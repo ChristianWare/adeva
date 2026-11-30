@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import localFont from "next/font/local";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+
+const HedvigLettersSerif = localFont({
+  src: "../../public/fonts/HedvigLettersSerif.ttf",
+  variable: "--HedvigLettersSerif",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const InterTight = localFont({
+  src: "../../public/fonts/InterTight400.ttf",
+  variable: "--InterTight",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -19,7 +22,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang='en'
+      className={`${HedvigLettersSerif.variable} ${InterTight.variable}`}
+    >
       <body>{children}</body>
     </html>
   );
