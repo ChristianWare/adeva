@@ -12,12 +12,12 @@ export default function WhatIsThis() {
           <header className={styles.header}>
             <div className={styles.titleBlock}>
               <SectionHeading text='New to this work?' />
-              <h2 className={`h4 ${styles.heading}`}>
+              {/* <h2 className={`h4 ${styles.heading}`}>
                 Three gentle ways
                 <span className={styles.headingSoft}>
                   to bring your body back into balance
                 </span>
-              </h2>
+              </h2> */}
             </div>
             <div className={styles.aside}>
               <p className={styles.blurb}>

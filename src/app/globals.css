@@ -37,7 +37,7 @@
   scroll-margin-top: 40px;
   -webkit-tap-highlight-color: transparent;
   font-family:
-    var(--CreatoDisplayMedium, "Creato Display"), system-ui, sans-serif;
+    var(--InterTight, "Inter Tight"), system-ui, sans-serif;
 }
 
 html {
@@ -58,7 +58,7 @@ body {
 
 b {
   font-family:
-    var(--CreatoDisplayMedium, "Creato Display"), system-ui, sans-serif;
+    var(--InterTight700, "inter tight"), system-ui, sans-serif;
   font-size: 2rem;
 }
 
