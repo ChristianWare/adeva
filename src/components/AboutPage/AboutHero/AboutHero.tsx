@@ -22,7 +22,7 @@ export default function AboutHero() {
           />
 
           <div className={styles.top}>
-            <h1 className={styles.heading}>Hi, I&apos;m Dionna</h1>
+            <h1 className={styles.heading}>Welcome to my studio</h1>
             <div className={styles.aside}>
               <p className={styles.eyebrow}>( Since 2020 — Central Phoenix )</p>
               <p className={styles.lead}>
