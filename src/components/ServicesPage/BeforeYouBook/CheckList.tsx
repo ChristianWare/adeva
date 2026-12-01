@@ -53,14 +53,16 @@ const ITEMS = [
   },
 ];
 
-/** One item open at a time; the first starts open. */
+/** One item is always open; the first starts open. Every answer is as tall
+ *  as the longest one, so the list (and the photo beside it, which matches
+ *  its height) stays the same size whichever item is open. */
 export default function CheckList() {
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState(0);
   const base = useId();
 
   return (
     <ul className={styles.list}>
-      {ITEMS.map(({ title, Icon, body }, i) => {
+      {ITEMS.map(({ title, Icon }, i) => {
         const isOpen = open === i;
         const id = `${base}-${i}`;
         return (
@@ -74,7 +76,7 @@ export default function CheckList() {
                 className={styles.question}
                 aria-expanded={isOpen}
                 aria-controls={id}
-                onClick={() => setOpen(isOpen ? null : i)}
+                onClick={() => setOpen(i)}
               >
                 <span className={styles.icon}>
                   <Icon />
@@ -83,7 +85,21 @@ export default function CheckList() {
               </button>
             </h3>
             <div id={id} className={styles.answerWrap} inert={!isOpen}>
-              <p className={styles.answer}>{body}</p>
+              <div className={styles.answer}>
+                {/* All answers share one cell; only this item's shows. The
+                    hidden ones just hold the height of the longest. */}
+                <div className={styles.stack}>
+                  {ITEMS.map((other, j) => (
+                    <p
+                      key={other.title}
+                      className={j === i ? undefined : styles.ghost}
+                      aria-hidden={j === i ? undefined : true}
+                    >
+                      {other.body}
+                    </p>
+                  ))}
+                </div>
+              </div>
             </div>
           </li>
         );

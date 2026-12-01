@@ -12,6 +12,8 @@
     "list media";
   grid-template-rows: auto 1fr;
   column-gap: 7rem;
+  max-width: 1380px;
+  margin: 0 auto;
   padding-top: 4rem;
   border-top: 1px solid var(--secondary4);
 }
@@ -133,6 +135,24 @@
 
 .open .answer {
   padding-bottom: 2.4rem;
+}
+
+.stack {
+  display: grid;
+}
+
+/* The answers are paragraphs; keep the answer's own size, not the global
+   paragraph style. */
+.stack > * {
+  grid-area: 1 / 1;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  hyphens: none;
+}
+
+.ghost {
+  visibility: hidden;
 }
 
 .link {
