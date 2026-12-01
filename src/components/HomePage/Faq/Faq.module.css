@@ -1,0 +1,271 @@
+.section {
+  padding: 11rem 0 4rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 45fr);
+  gap: 7rem;
+  max-width: 120rem;
+  margin: 0 auto;
+}
+
+/* Heading at the top, help card at the bottom. */
+.left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4rem;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.heading {
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+/* "Still have questions?" card on a photo. */
+.help {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 14rem;
+  padding: 2.8rem;
+  border-radius: 2.4rem;
+  overflow: hidden;
+}
+
+.helpImage {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.helpShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to right,
+    rgba(99, 59, 44, 0.85),
+    rgba(99, 59, 44, 0.35)
+  );
+}
+
+.helpText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  color: var(--gray3);
+}
+
+.helpTitle {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.4rem;
+  line-height: 1.15;
+  color: var(--gray3);
+}
+
+.helpBody {
+  max-width: 28rem;
+  font-size: 14px;
+  color: rgba(254, 253, 249, 0.9);
+}
+
+.helpButton {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 1rem;
+  padding: 0.5rem 1.8rem 0.5rem 0.5rem;
+  border-radius: 99rem;
+  background-color: var(--primary2);
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--secondary3);
+  transition: background-color 0.2s ease;
+}
+
+.helpButton:hover {
+  background-color: var(--gray3);
+}
+
+.helpIcon {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background-color: var(--pineGreen);
+  color: var(--white);
+}
+
+.helpIcon svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+/* Questions */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  list-style: none;
+}
+
+.item {
+  border-radius: 1.6rem;
+  background-color: var(--gray3);
+  transition: background-color 0.3s ease;
+}
+
+.open {
+  background-color: var(--primary3);
+}
+
+.qWrap {
+  font-size: inherit;
+}
+
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  width: 100%;
+  padding: 2.2rem 2.4rem;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2rem;
+  line-height: 1.25;
+  text-align: left;
+  color: var(--secondary3);
+  cursor: pointer;
+}
+
+.question:focus-visible {
+  outline: 2px solid var(--pineGreen);
+  outline-offset: -2px;
+  border-radius: 1.6rem;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  transition: background-color 0.3s ease;
+}
+
+.open .toggle {
+  background-color: var(--gray3);
+}
+
+.plus {
+  position: relative;
+  width: 1.3rem;
+  height: 1.3rem;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background-color: var(--primary1);
+}
+
+.plus::after {
+  transform: rotate(90deg);
+}
+
+.open .plus {
+  transform: rotate(45deg);
+}
+
+/* The answer slides open. */
+.answerWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.open .answerWrap {
+  grid-template-rows: 1fr;
+}
+
+.answer {
+  overflow: hidden;
+  padding: 0 2.4rem;
+  font-size: 14px;
+  line-height: 1.55;
+  hyphens: none;
+  transition: padding 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.open .answer {
+  padding-bottom: 2.4rem;
+}
+
+/* Below 968px: heading, then the help card, then the questions. */
+@media screen and (max-width: 968px) {
+  .section {
+    padding-top: 8rem;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 4rem;
+  }
+
+  .left {
+    gap: 3.2rem;
+  }
+
+  .help {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    min-height: 20rem;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .section {
+    padding-top: 6rem;
+  }
+
+  .question {
+    padding: 2rem;
+    font-size: 1.9rem;
+  }
+
+  .answer {
+    padding: 0 2rem;
+  }
+
+  .open .answer {
+    padding-bottom: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answerWrap,
+  .answer,
+  .plus {
+    transition: none;
+  }
+}

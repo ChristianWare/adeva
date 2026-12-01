@@ -1,0 +1,299 @@
+.footer {
+  padding: 4rem 0 2rem;
+}
+
+/* One big rounded panel: a photo up top that fades into the page colour,
+   the call to action over it, then the link columns. */
+.panel {
+  position: relative;
+  isolation: isolate;
+  padding: 12rem 6rem 3rem;
+  border-radius: 2.4rem;
+  overflow: hidden;
+  background-color: var(--primary2);
+}
+
+/* The photo covers the top 62rem; the fade blends its bottom away. */
+.bgWrap {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  height: 62rem;
+}
+
+.bg {
+  object-fit: cover;
+  object-position: 70% 40%;
+}
+
+.fade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      to right,
+      rgba(248, 240, 230, 0.92) 0%,
+      rgba(248, 240, 230, 0.7) 40%,
+      rgba(248, 240, 230, 0) 75%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(248, 240, 230, 0) 0,
+      rgba(248, 240, 230, 0) 30rem,
+      var(--primary2) 58rem
+    );
+}
+
+.cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.4rem;
+  max-width: 56rem;
+  margin-bottom: 14rem;
+}
+
+.ctaHeading {
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+.ctaText {
+  max-width: 46rem;
+  color: var(--secondary3);
+  hyphens: none;
+}
+
+.ctaButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+/* Columns */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: 4rem;
+  padding-bottom: 5rem;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.logoLink {
+  display: flex;
+}
+
+.logo {
+  width: auto;
+  height: 2.8rem;
+}
+
+.tagline {
+  max-width: 34rem;
+  font-size: 14px;
+  color: var(--secondary3);
+  hyphens: none;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.6rem;
+  list-style: none;
+}
+
+.badges li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--secondary3);
+}
+
+.badges svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--pineGreen);
+}
+
+.social {
+  display: flex;
+  gap: 0.8rem;
+  list-style: none;
+}
+
+.socialLink {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background-color: var(--primary3);
+  color: var(--secondary3);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.socialLink:hover {
+  background-color: var(--pineGreen);
+  color: var(--white);
+}
+
+.socialLink svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.col ul {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  list-style: none;
+}
+
+.colTitle {
+  margin-bottom: 2rem;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.2rem;
+  color: var(--secondary3);
+}
+
+.link {
+  font-size: 14px;
+  color: var(--secondary3);
+  transition: color 0.2s ease;
+}
+
+.link:hover {
+  color: var(--primary1);
+}
+
+.contact li {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--secondary3);
+}
+
+.contactIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.2rem;
+  height: 3.2rem;
+  margin-top: -0.4rem;
+  border-radius: 0.8rem;
+  background-color: var(--primary3);
+  color: var(--pineGreen);
+}
+
+.contactIcon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 12px;
+  color: var(--gray1);
+}
+
+.bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3rem;
+  padding-top: 2.4rem;
+  border-top: 1px solid var(--secondary4);
+}
+
+.disclaimer,
+.copy {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+.disclaimer {
+  max-width: 76rem;
+}
+
+.copy {
+  flex-shrink: 0;
+}
+
+.inlineLink {
+  color: var(--secondary3);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media screen and (max-width: 968px) {
+  .panel {
+    padding: 9rem 3.2rem 2.4rem;
+  }
+
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem 3rem;
+  }
+
+  .brand {
+    grid-column: 1 / -1;
+  }
+
+  .col:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .cta {
+    margin-bottom: 8rem;
+  }
+
+  /* A stronger cream wash, so the text reads over the hands. */
+  .fade {
+    background: linear-gradient(
+      to bottom,
+      rgba(248, 240, 230, 0.85) 0,
+      rgba(248, 240, 230, 0.6) 30rem,
+      var(--primary2) 60rem
+    );
+  }
+
+  .bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.2rem;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .panel {
+    padding: 6rem 2rem 2rem;
+  }
+
+  .bg {
+    object-position: 80% 40%;
+  }
+
+  .cta {
+    margin-bottom: 6rem;
+  }
+
+  .columns {
+    gap: 3.6rem 2rem;
+  }
+}
