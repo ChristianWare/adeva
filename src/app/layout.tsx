@@ -19,9 +19,16 @@ const InterTight600 = localFont({
   variable: "--InterTight600",
   display: "swap",
 });
+
 const InterTight700 = localFont({
   src: "../../public/fonts/InterTight700.ttf",
   variable: "--InterTight700",
+  display: "swap",
+});
+
+const GeneralSans = localFont({
+  src: "../../public/fonts/GeneralSans.otf",
+  variable: "--GeneralSans",
   display: "swap",
 });
 
@@ -34,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang='en'
-      className={`${HedvigLettersSerif.variable} ${InterTight.variable} ${InterTight600.variable} ${InterTight700.variable}`}
+      className={`${HedvigLettersSerif.variable} ${InterTight.variable} ${InterTight600.variable} ${InterTight700.variable} ${GeneralSans.variable}`}
     >
       <body>{children}</body>
     </html>
