@@ -167,6 +167,12 @@
     padding: 7rem 0;
   }
 
+  .head {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
   .grid {
     grid-template-columns: 1fr;
     grid-template-areas:
@@ -177,13 +183,17 @@
     padding-top: 3.2rem;
   }
 
+  .list {
+    margin-top: 3rem;
+  }
+
   .head {
     margin-bottom: 3.2rem;
   }
 
   .media {
-    aspect-ratio: 2 / 3;
-    min-height: 0;
+    aspect-ratio: auto;
+    height: 500px;
     margin-bottom: 2.4rem;
   }
 }
@@ -199,6 +209,7 @@
 
   .media {
     border-radius: 1.6rem;
+    height: 350px;
   }
 
   .question {
