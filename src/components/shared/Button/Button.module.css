@@ -103,7 +103,12 @@
 @media screen and (max-width: 568px) {
   .btn {
     font-size: 16px;
-      padding: 0.8rem 0.8rem 0.8rem 2.3rem;
+    padding: 0.8rem 0.8rem 0.8rem 2.3rem;
+  }
 
+  /* Buttons without the round arrow keep their smaller size on phones. */
+  .noArrow {
+    padding: 0.5rem 0.5rem 0.5rem 2rem;
+    font-size: 14px;
   }
 }
