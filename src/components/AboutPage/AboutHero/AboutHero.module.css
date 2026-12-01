@@ -3,6 +3,7 @@
 .hero {
   padding: 2rem;
   background-color: var(--white);
+  padding-bottom: 10rem;
 }
 
 /* Room below for Dionna's photo, which hangs over the bottom edge. */
@@ -127,6 +128,10 @@
 }
 
 @media screen and (max-width: 968px) {
+  .section {
+    padding-bottom: 7rem;
+  }
+
   .frame {
     min-height: 76rem;
   }
@@ -151,6 +156,10 @@
 }
 
 @media screen and (max-width: 568px) {
+  .section {
+    padding-bottom: 6rem;
+  }
+
   .stage {
     margin-bottom: 5rem;
   }

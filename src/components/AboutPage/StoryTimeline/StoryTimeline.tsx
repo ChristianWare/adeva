@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import Button from "@/components/shared/Button/Button";
-import LayoutWrapper from "@/components/shared/LayoutWrapper";
+// import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import styles from "./StoryTimeline.module.css";
 

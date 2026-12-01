@@ -118,7 +118,7 @@
 }
 
 /* 768px: two by two. */
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 968px) {
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
