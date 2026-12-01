@@ -108,7 +108,7 @@
 
   /* Buttons without the round arrow keep their smaller size on phones. */
   .noArrow {
-    padding: 0.5rem 0.5rem 0.5rem 2rem;
+    padding: 0.8rem 1.5rem;
     font-size: 14px;
   }
 }

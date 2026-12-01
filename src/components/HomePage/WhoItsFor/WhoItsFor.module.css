@@ -283,6 +283,17 @@
   .rowTitle {
     font-size: 2rem;
   }
+
+  .titleBlock {
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 2rem;
+  }
+
+  .hint {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
