@@ -30,7 +30,7 @@ export default function Faq() {
           <div className={styles.left}>
             <div className={styles.titleBlock}>
               <SectionHeading text='FAQs' />
-              <h2 className={styles.heading}>Frequently asked questions</h2>
+              <h2 className={` h4 ${styles.heading}`}>Frequently asked questions</h2>
             </div>
 
             <div className={styles.help}>
