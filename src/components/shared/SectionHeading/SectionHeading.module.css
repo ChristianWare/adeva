@@ -3,9 +3,14 @@
   align-items: center;
   gap: 0.8rem;
   font-family: var(--InterTight), system-ui, sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1;
-  color: var(--pineGreen);
+  background-color: var(--pineGreen);
+  color: var(--white);
+  padding:1rem 1.5rem;
+  border-radius: 50px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
 }
 
 .heading::before {

@@ -28,11 +28,17 @@
 
 .lotus {
   width: 1.15em;
-  color: #8eba4e;
+  color: var(--pineGreen);
 }
 
 @media screen and (max-width: 568px) {
   .intro {
     padding-top: 60px;
+  }
+
+  .inner {
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
   }
 }
