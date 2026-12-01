@@ -57,12 +57,19 @@
 @media screen and (max-width: 568px) {
   .intro {
     padding: 0px;
+    padding-top: 10rem;
   }
-
+/* 
   .inner {
     align-items: flex-start;
     justify-content: flex-start;
     text-align: left;
+  } */
+
+  .text {
+    font-size: 2.5rem;
+    width: 100%;
+    
   }
 
   .line,
