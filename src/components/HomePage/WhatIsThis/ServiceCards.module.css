@@ -1,5 +1,6 @@
 .cards {
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --flip: 0.9s;
 
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -9,25 +10,60 @@
   text-align: left;
 }
 
-.card {
+/* Each card turns around its vertical axis to show the back. */
+.item {
+  perspective: 1800px;
+}
+
+.flipper {
   position: relative;
-  display: block;
   aspect-ratio: 413 / 580;
+  transform-style: preserve-3d;
+  transition: transform var(--flip) var(--ease);
+}
+
+.flipped .flipper {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
   border-radius: 2rem;
   overflow: hidden;
   isolation: isolate;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   color: var(--gray3);
 }
 
-.card:focus-visible {
-  outline: 2px solid var(--pineGreen);
-  outline-offset: 3px;
+.back {
+  transform: rotateY(180deg);
 }
 
+/* Covers each face, so a tap or Enter flips the card. */
+.flipButton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.flipButton:focus-visible {
+  outline: 2px solid var(--gray3);
+  outline-offset: -4px;
+}
+
+/* Front */
 .image {
   z-index: -2;
   object-fit: cover;
-  transition: transform 0.8s var(--ease);
+  transition: transform 0.9s var(--ease);
+}
+
+.flipped .image {
+  transform: scale(1.06);
 }
 
 /* Darkens the top and bottom so the white text reads on any photo. */
@@ -44,14 +80,17 @@
   );
 }
 
+.number,
+.panelNumber {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 18px;
+  font-style: italic;
+}
+
 .number {
   position: absolute;
   top: 2.4rem;
   left: 2.4rem;
-  font-family: var(--HedvigLettersSerif), serif;
-  font-size: 18px;
-  font-style: italic;
-  transition: transform 0.6s var(--ease);
 }
 
 .bottom {
@@ -69,10 +108,10 @@
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
-  transition: transform 0.6s var(--ease);
 }
 
-.title {
+.title,
+.panelTitle {
   font-family: var(--HedvigLettersSerif), serif;
   font-size: 3.4rem;
   line-height: 1.05;
@@ -85,41 +124,142 @@
   color: rgba(254, 253, 249, 0.85);
 }
 
-/* The arrow stays put: up-right at rest, turns flat on hover. */
-.circle {
+.circle,
+.moreCircle {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 4rem;
-  height: 4rem;
   border-radius: 50%;
   background-color: var(--white);
   color: var(--black);
 }
 
-.arrow {
-  width: 1.4rem;
-  height: 1.4rem;
+.circle {
+  width: 4rem;
+  height: 4rem;
+}
+
+.arrow,
+.moreArrow {
   transform: rotate(45deg);
   transition: transform 0.5s var(--ease);
 }
 
-@media (hover: hover) {
-  .card:hover .image {
-    transform: scale(1.06);
-  }
+.arrow {
+  width: 1.4rem;
+  height: 1.4rem;
+}
 
-  .card:hover .copy {
-    transform: translateY(-0.8rem);
-  }
+/* Back: the photo blurred, a frosted panel, white text. */
+.backImage {
+  z-index: -1;
+  object-fit: cover;
+  filter: blur(12px) brightness(0.55) saturate(1.1);
+  transform: scale(1.15);
+}
 
-  .card:hover .number {
-    transform: translateX(0.8rem);
-  }
+.panel {
+  position: absolute;
+  inset: 1.2rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: 2.4rem;
+  border: 1px solid rgba(254, 253, 249, 0.28);
+  border-radius: 1.4rem;
+  background-color: rgba(15, 15, 17, 0.18);
+  box-shadow: inset 0 1px 0 rgba(254, 253, 249, 0.18);
+  text-shadow: 0 1px 12px rgba(15, 15, 17, 0.35);
+  /* Taps on the panel flip the card back; only the link is clickable. */
+  pointer-events: none;
+}
 
-  .card:hover .arrow {
-    transform: rotate(90deg);
-  }
+.panelTop {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.panelTitle {
+  font-size: 3rem;
+}
+
+.about {
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--gray3);
+  hyphens: none;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 1.2rem;
+  margin-top: auto;
+  padding: 0.5rem 0.5rem 0.5rem 1.8rem;
+  border-radius: 99rem;
+  background-color: rgba(254, 253, 249, 0.16);
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--gray3);
+  pointer-events: auto;
+  transition: background-color 0.2s ease;
+}
+
+.more:hover {
+  background-color: rgba(254, 253, 249, 0.28);
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--gray3);
+  outline-offset: 2px;
+}
+
+.moreCircle {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+
+.moreArrow {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.more:hover .moreArrow {
+  transform: rotate(90deg);
+}
+
+/* The back's text rises in one piece after another once the card turns. */
+.panelTop,
+.about,
+.more {
+  opacity: 0;
+  transform: translateY(1.2rem);
+  transition:
+    opacity 0.4s ease,
+    transform 0.6s var(--ease);
+}
+
+.flipped .panelTop,
+.flipped .about,
+.flipped .more {
+  opacity: 1;
+  transform: none;
+}
+
+.flipped .panelTop {
+  transition-delay: 0.3s;
+}
+
+.flipped .about {
+  transition-delay: 0.4s;
+}
+
+.flipped .more {
+  transition-delay: 0.5s;
 }
 
 /* Below 968px the cards stack. On tablets they turn wide so each one
@@ -130,18 +270,26 @@
     gap: 1.2rem;
   }
 
-  .card {
+  .flipper {
     aspect-ratio: 3 / 2;
   }
 }
 
 @media screen and (max-width: 568px) {
-  .card {
+  .flipper {
     aspect-ratio: 413 / 580;
   }
 
   .title {
     font-size: 3.2rem;
+  }
+
+  .panelTitle {
+    font-size: 2.8rem;
+  }
+
+  .about {
+    font-size: 14px;
   }
 
   .number {
@@ -154,13 +302,34 @@
     right: 2rem;
     bottom: 2rem;
   }
+
+  .panel {
+    padding: 2rem;
+  }
 }
 
+/* With reduced motion the back fades in instead of turning. */
 @media (prefers-reduced-motion: reduce) {
+  .flipper,
+  .flipped .flipper {
+    transform: none;
+    transition: none;
+  }
+
+  .back {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.2s linear;
+  }
+
+  .flipped .back {
+    opacity: 1;
+  }
+
   .image,
-  .copy,
-  .number,
-  .arrow {
+  .panelTop,
+  .about,
+  .more {
     transition: none;
   }
 }
