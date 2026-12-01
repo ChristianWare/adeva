@@ -211,17 +211,49 @@
   }
 }
 
+/* Phones: the tab holds only the logo, centred, and the menu button sits
+   on the photo to its right, white with brown lines. */
 @media screen and (max-width: 568px) {
   .wrap {
-    width: calc(100% - 15rem);
+    --side: 8.5rem;
+    width: calc(100% - var(--side) * 2);
   }
 
   .bar {
-    padding-left: 1.8rem;
+    /* Static, so the button below is placed against the whole nav. */
+    position: static;
+    grid-template-columns: 1fr;
+    padding: 1.4rem 1.8rem;
+  }
+
+  .logoLink {
+    justify-self: center;
   }
 
   .logo {
     height: 2rem;
+  }
+
+  /* Near the photo's right edge, clear of the tab's curved corner. */
+  .actions {
+    position: absolute;
+    top: 1rem;
+    right: calc(1.4rem - var(--side));
+  }
+
+  .menuButton {
+    background-color: var(--gray3);
+    box-shadow: 0 0.6rem 1.6rem rgba(15, 15, 17, 0.18);
+  }
+
+  .burger,
+  .burger::before,
+  .burger::after {
+    background-color: var(--secondary3);
+  }
+
+  .burgerOpen {
+    background-color: transparent;
   }
 }
 
