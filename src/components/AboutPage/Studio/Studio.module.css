@@ -1,0 +1,342 @@
+.panel {
+  padding: 10rem 6rem;
+  border-radius: 2.4rem;
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.inner {
+  max-width: 120rem;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.6rem;
+  margin-bottom: 4.8rem;
+}
+
+.heading {
+  color: var(--primary2);
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 56rem;
+  color: rgba(254, 253, 249, 0.82);
+  hyphens: none;
+}
+
+/* Photo · three small tiles · the card. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem minmax(0, 1.75fr);
+  gap: 1.2rem;
+  min-height: 42rem;
+}
+
+.photo {
+  position: relative;
+  border-radius: 2rem;
+  overflow: hidden;
+  background-color: rgba(254, 253, 249, 0.08);
+}
+
+.image {
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 0.9s ease,
+    transform 6s ease-out;
+}
+
+.imageOn {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tiles {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  border-radius: 2rem;
+}
+
+.tileTan {
+  background-color: var(--primary3);
+}
+
+.tileCream {
+  background-color: var(--gray3);
+}
+
+.tileSand {
+  background-color: var(--secondary1);
+}
+
+.tileLotus {
+  width: 6rem;
+  height: auto;
+  color: var(--pineGreen);
+}
+
+.tileIcon {
+  width: 5rem;
+  height: 5rem;
+  color: var(--pineGreen);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 3.2rem;
+  padding: 3.6rem;
+  border-radius: 2rem;
+  background-color: var(--primary2);
+  color: var(--secondary3);
+}
+
+.cardInner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.6rem;
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pill {
+  padding: 0.7rem 1.2rem;
+  border-radius: 99rem;
+  background-color: var(--primary3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--secondary3);
+}
+
+.title {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 4rem;
+  line-height: 1.1;
+  color: var(--secondary3);
+}
+
+.text {
+  max-width: 48rem;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+/* The row of photos to pick from. */
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 2rem;
+  list-style: none;
+}
+
+.thumb {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 1.4rem;
+  text-align: left;
+  color: var(--gray3);
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.thumb:hover {
+  background-color: rgba(254, 253, 249, 0.06);
+}
+
+.thumbOn {
+  border-color: var(--secondary1);
+  background-color: rgba(254, 253, 249, 0.1);
+}
+
+.thumb:focus-visible {
+  outline: 2px solid var(--primary2);
+  outline-offset: 2px;
+}
+
+.thumbImg {
+  position: relative;
+  flex-shrink: 0;
+  width: 4.8rem;
+  height: 4.8rem;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.thumbText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.thumbName {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--gray3);
+}
+
+.thumbShort {
+  font-size: 12px;
+  color: rgba(254, 253, 249, 0.7);
+}
+
+.count {
+  display: none;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  color: rgba(254, 253, 249, 0.75);
+  white-space: nowrap;
+}
+
+/* 968px and down: a wide photo with the tiles beside it, the card
+   underneath, and small square thumbnails with a count. */
+@media screen and (max-width: 968px) {
+  .panel {
+    padding: 7rem 3.2rem;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 9rem;
+    min-height: 0;
+  }
+
+  .photo {
+    aspect-ratio: 16 / 10;
+  }
+
+  .card {
+    grid-column: 1 / -1;
+    padding: 2.8rem;
+  }
+
+  .cardButton {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .tileLotus {
+    width: 4rem;
+  }
+
+  .tileIcon {
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  .title {
+    font-size: 3.2rem;
+  }
+
+  .thumbs {
+    display: flex;
+    gap: 0.8rem;
+  }
+
+  .thumb {
+    padding: 0.3rem;
+    border-width: 2px;
+    border-radius: 1.2rem;
+  }
+
+  .thumbText {
+    display: none;
+  }
+
+  .count {
+    display: block;
+    margin-left: 0.8rem;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .panel {
+    padding: 6rem 1.6rem 1.6rem;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 6.4rem;
+    gap: 0.8rem;
+  }
+
+  .photo {
+    aspect-ratio: 4 / 5;
+  }
+
+  .tiles {
+    gap: 0.8rem;
+  }
+
+  .tile {
+    border-radius: 1.4rem;
+  }
+
+  .tileLotus {
+    width: 3rem;
+  }
+
+  .tileIcon {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  .card {
+    padding: 2.4rem;
+  }
+
+  .title {
+    font-size: 2.8rem;
+  }
+
+  .thumbImg {
+    width: 4.4rem;
+    height: 4.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    transition: opacity 0.2s linear;
+    transform: none;
+  }
+
+  .cardInner {
+    animation: none;
+  }
+}

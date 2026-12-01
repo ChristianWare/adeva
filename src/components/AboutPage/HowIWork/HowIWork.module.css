@@ -1,0 +1,152 @@
+.inner {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-bottom: 4.8rem;
+}
+
+.heading {
+  color: var(--secondary3);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.6rem;
+  list-style: none;
+}
+
+/* Icon at the top, words at the bottom. */
+.card {
+  --fg: var(--secondary3);
+  --muted: var(--gray1);
+  --iconBg: var(--gray3);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6rem;
+  min-height: 34rem;
+  padding: 3.2rem 2.8rem;
+  border-radius: 2.4rem;
+  color: var(--fg);
+}
+
+.dark {
+  --fg: var(--gray3);
+  --muted: rgba(254, 253, 249, 0.8);
+  --iconBg: rgba(254, 253, 249, 0.12);
+  background-color: var(--secondary3);
+}
+
+.dark .title {
+  color: var(--secondary1);
+}
+
+.tan {
+  background-color: var(--primary3);
+}
+
+.green {
+  --fg: var(--gray3);
+  --muted: rgba(254, 253, 249, 0.82);
+  --iconBg: rgba(254, 253, 249, 0.12);
+  background-color: var(--pineGreen);
+}
+
+.outline {
+  border: 1px solid var(--secondary1);
+}
+
+.iconWrap {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  background-color: var(--iconBg);
+}
+
+.icon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--pineGreen);
+}
+
+.dark .icon,
+.green .icon {
+  color: var(--gray3);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.title {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.6rem;
+  line-height: 1.15;
+  color: var(--fg);
+}
+
+.text {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  hyphens: none;
+}
+
+.note {
+  margin-top: 2.4rem;
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+@media screen and (max-width: 1068px) {
+  .card {
+    min-height: 30rem;
+    padding: 2.8rem 2.4rem;
+  }
+}
+
+/* 768px: two by two. */
+@media screen and (max-width: 768px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card {
+    gap: 3.2rem;
+    min-height: 0;
+  }
+
+  .title {
+    font-size: 2.4rem;
+  }
+}
+
+/* Phones: one column. */
+@media screen and (max-width: 568px) {
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+
+  .iconWrap {
+    width: 5.2rem;
+    height: 5.2rem;
+  }
+
+  .icon {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+}

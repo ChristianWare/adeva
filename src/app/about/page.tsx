@@ -2,6 +2,13 @@ import type { Metadata } from "next";
 import AboutHero from "@/components/AboutPage/AboutHero/AboutHero";
 import MeetDionna from "@/components/HomePage/MeetDionna/MeetDionna";
 import StoryTimeline from "@/components/AboutPage/StoryTimeline/StoryTimeline";
+import BeforeThis from "@/components/AboutPage/BeforeThis/BeforeThis";
+import Training from "@/components/AboutPage/Training/Training";
+import HowIWork from "@/components/AboutPage/HowIWork/HowIWork";
+import Studio from "@/components/AboutPage/Studio/Studio";
+import NextEvent from "@/components/HomePage/NextEvent/NextEvent";
+import Testimonials from "@/components/HomePage/Testimonials/Testimonials";
+import Faq from "@/components/HomePage/Faq/Faq";
 import Lotus from "@/components/shared/icons/Lotus/Lotus";
 import Leaf from "@/components/shared/icons/Leaf/Leaf";
 import Magnet from "@/components/shared/icons/Magnet/Magnet";
@@ -37,6 +44,13 @@ export default function AboutPage() {
         button={null}
       />
       <StoryTimeline />
+      <BeforeThis />
+      <Training />
+      <HowIWork />
+      <Studio />
+      <NextEvent />
+      <Testimonials />
+      <Faq />
     </main>
   );
 }

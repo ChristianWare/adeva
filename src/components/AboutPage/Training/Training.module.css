@@ -1,0 +1,222 @@
+.inner {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 4rem;
+  text-align: center;
+}
+
+.heading {
+  color: var(--secondary3);
+}
+
+.list {
+  list-style: none;
+}
+
+.list > li + li {
+  border-top: 1px solid var(--secondary4);
+}
+
+/* Icon · words · (photo) · arrow. On hover the row fills in, the arrow
+   turns, and a photo rises up over the middle of the row. */
+.row {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1.6rem 2rem;
+  padding: 2.8rem 2.4rem;
+  border-radius: 2rem;
+  transition: background-color 0.35s ease;
+}
+
+.row:hover,
+.row:focus-visible {
+  background-color: var(--primary3);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--pineGreen);
+  outline-offset: 2px;
+}
+
+.iconBox {
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 1.2rem;
+  background-color: var(--gray3);
+}
+
+.icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  color: var(--pineGreen);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-width: 42rem;
+}
+
+.title {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.8rem;
+  line-height: 1.1;
+  color: var(--secondary3);
+}
+
+.text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gray1);
+}
+
+/* Hidden until hover on wide screens. */
+.media {
+  position: absolute;
+  top: 50%;
+  left: 60%;
+  z-index: 2;
+  width: 17rem;
+  aspect-ratio: 9 / 10;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -40%) rotate(-4deg) scale(0.9);
+  box-shadow: 0 2rem 4rem rgba(99, 59, 44, 0.25);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s var(--ease);
+}
+
+.row:hover .media {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-4deg) scale(1);
+}
+
+.image {
+  object-fit: cover;
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  grid-column: 3;
+  grid-row: 1;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background-color: var(--gray3);
+  color: var(--secondary3);
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease;
+}
+
+.arrow {
+  width: 1.3rem;
+  height: 1.3rem;
+  transform: rotate(45deg);
+  transition: transform 0.4s var(--ease);
+}
+
+.row:hover .circle {
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+.row:hover .arrow {
+  transform: rotate(90deg);
+}
+
+/* 768px: the photo sits in the row, always showing. */
+@media screen and (max-width: 768px) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) 17rem auto;
+    padding: 2.4rem 1.2rem;
+  }
+
+  .media {
+    position: relative;
+    top: auto;
+    left: auto;
+    grid-column: 3;
+    grid-row: 1;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    opacity: 1;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .row:hover .media {
+    transform: none;
+  }
+
+  .circle {
+    grid-column: 4;
+  }
+
+  .copy {
+    max-width: none;
+  }
+
+  .title {
+    font-size: 2.4rem;
+  }
+}
+
+/* Phones: icon, words, then the photo full width; no arrow. */
+@media screen and (max-width: 568px) {
+  .row {
+    grid-template-columns: 1fr;
+    padding: 2.4rem 0.8rem;
+  }
+
+  .iconBox,
+  .copy,
+  .media {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .iconBox {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .media {
+    aspect-ratio: 16 / 7;
+  }
+
+  .circle {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .row:hover {
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media,
+  .arrow {
+    transition: none;
+  }
+}

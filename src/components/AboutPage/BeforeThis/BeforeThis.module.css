@@ -1,0 +1,256 @@
+.section {
+  padding: 4rem 0;
+}
+
+.inner {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+/* Label on the left, heading on the right. */
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  align-items: start;
+  gap: 4rem;
+}
+
+.label {
+  justify-self: start;
+}
+
+.heading {
+  max-width: 900px;
+  margin-left: auto;
+  color: var(--secondary3);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 6rem;
+  padding-bottom: 1.6rem;
+  border-bottom: 1px solid var(--secondary4);
+}
+
+.metaText {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+/* Facts · photo · text */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 3.2rem;
+}
+
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.slide {
+  flex: 1;
+  min-height: 24rem;
+  padding: 2.8rem;
+  border-radius: 2rem;
+  background-color: var(--primary3);
+}
+
+.slideInner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.value {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 6.4rem;
+  line-height: 1;
+  color: var(--secondary3);
+}
+
+.slideLabel {
+  max-width: 28rem;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--gray1);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.6rem 1rem 1rem;
+  border-radius: 99rem;
+  background-color: var(--primary3);
+}
+
+.arrows {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background-color: var(--gray3);
+  color: var(--secondary3);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.arrow:hover {
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--pineGreen);
+  outline-offset: 2px;
+}
+
+.arrowIcon {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.left {
+  transform: rotate(-90deg);
+}
+
+.right {
+  transform: rotate(90deg);
+}
+
+.counter {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--secondary3);
+}
+
+.photo {
+  position: relative;
+  min-height: 34rem;
+  border-radius: 2rem;
+  overflow: hidden;
+  background-color: var(--primary3);
+}
+
+.image {
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 3.2rem;
+  padding: 0.4rem 0 0.4rem 2.4rem;
+  color: var(--secondary3);
+}
+
+.copy {
+  max-width: 42rem;
+  color: var(--secondary3);
+  hyphens: none;
+}
+
+/* 1068px: facts and photo side by side, the text underneath. The photo
+   stays at every width. */
+@media screen and (max-width: 1068px) {
+  .top {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .heading {
+    margin-left: 0;
+  }
+
+  .meta {
+    margin-top: 4rem;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .text {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 2.4rem 0 0;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .text {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+}
+
+/* Phones: one column, the photo between the facts and the text. */
+@media screen and (max-width: 568px) {
+  .meta {
+    margin-top: 3.2rem;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .slide {
+    min-height: 0;
+    padding: 2.4rem;
+  }
+
+  .value {
+    font-size: 5.2rem;
+  }
+
+  .photo {
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+
+  .copy {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slideInner {
+    animation: none;
+  }
+}

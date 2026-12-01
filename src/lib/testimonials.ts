@@ -22,4 +22,11 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Biomagnetic client",
     detail: "Biomagnetic Adjustment Therapy",
   },
+  {
+    quote:
+      "All four of our family members have experienced positive results with biomagnetic adjustments, especially in regard to emotional well being. Dionna is compassionate and generous with her knowledge when it comes to fascia release and herbal remedies, always sharing things we can do at home between visits to improve our well-being.",
+    name: "K.M.",
+    initials: "KM",
+    detail: "Biomagnetic, fascia and herbal support",
+  },
 ];
