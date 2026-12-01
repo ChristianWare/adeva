@@ -82,7 +82,7 @@ export default function Hero() {
           </svg>
           <span className={styles.exploreText}>
             <Lotus className={styles.exploreLotus} />
-            Explore our services
+            Our services
           </span>
         </Link>
       </div>

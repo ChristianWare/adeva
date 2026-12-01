@@ -240,4 +240,8 @@
   .exploreText {
     bottom: 1.4rem;
   }
+
+  .lead {
+    font-size: 14px !important;
+  }
 }
