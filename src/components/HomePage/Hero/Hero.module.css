@@ -63,12 +63,16 @@
 }
 
 .lead {
-  max-width: 800px;
+  max-width: 600px;
   font-size: 1.6rem;
   hyphens: auto;
   letter-spacing: 1px;
   text-wrap: balance;
   color: rgba(254, 253, 249, 0.9);
+}
+
+.mobileText {
+  display: none;
 }
 
 .actions {
@@ -178,7 +182,7 @@
 .exploreText {
   position: absolute;
   left: 50%;
-  bottom: .5rem;
+  bottom: 0.5rem;
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
@@ -239,7 +243,7 @@
   }
 
   .exploreText {
-    bottom: .5rem;
+    bottom: 0.5rem;
     font-size: 1.4rem;
   }
 
@@ -248,7 +252,10 @@
   }
 
   .lead {
-    font-size: 14px !important;
-  
+    font-size: 13px !important;
+  }
+
+  .mobileText {
+    display: none;
   }
 }

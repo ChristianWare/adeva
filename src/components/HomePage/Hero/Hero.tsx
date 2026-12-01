@@ -30,9 +30,12 @@ export default function Hero() {
         <div className={styles.content}>
           <h1 className={styles.heading}>Where Earth & Body Connect</h1>
           <p className={` ${styles.lead}`}>
-            Gentle, non-invasive sessions that help your body find its balance
-            again. Biomagnetic Adjustment Therapy, fascia maneuvers and
-            emotional release with Dionna, in a calm studio in Central Phoenix.
+            <span className={styles.mobileText}>
+              Gentle, non-invasive sessions that help your body find its balance
+              again.
+            </span>
+            Biomagnetic Adjustment Therapy, fascia maneuvers and emotional
+            release with Dionna, in a calm studio in Central Phoenix.
           </p>
           <div className={styles.actions}>
             <Button href='/#' text='Book a session' variant='cream' />
