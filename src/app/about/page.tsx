@@ -23,7 +23,7 @@ export default function AboutPage() {
         plateRole='Founder & Practitioner'
         label='About Dionna'
         heading='Dionna Carranza'
-        subtitle='Herbalist, Biomagnetic practitioner & instructor'
+        subtitle='Herbalist, Biomagnetic Practitioner & Instructor'
         paragraphs={[
           "I'm the founder of Adeva4Wellness and a business owner of more than 20 years. I started out selling burritos, and I learned early that people remember how you make them feel.",
           "Since 2020 I've brought that same care to wellness: gentle, root-cause sessions that help your body find its balance, in a calm studio in Central Phoenix.",

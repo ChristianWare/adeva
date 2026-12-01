@@ -26,7 +26,7 @@ export default function AboutHero() {
             <div className={styles.aside}>
               <p className={styles.eyebrow}>( Since 2020 — Central Phoenix )</p>
               <p className={styles.lead}>
-                Herbalist, Biomagnetic practitioner and instructor, and someone
+                Herbalist, Biomagnetic practitioner and Instructor, and someone
                 who found this work when I needed it most. I&apos;m here to help
                 you slow down, listen to your body and find the root of what
                 you&apos;re feeling.
