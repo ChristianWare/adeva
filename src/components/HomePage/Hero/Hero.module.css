@@ -63,7 +63,8 @@
 }
 
 .lead {
-  max-width: 62rem;
+  max-width: 650px;
+  font-size: 1.5rem;
   hyphens: none;
   text-wrap: balance;
   color: rgba(254, 253, 249, 0.9);
