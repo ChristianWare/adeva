@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
+import { serviceHref } from "@/lib/serviceLinks";
 import styles from "./WhoItsFor.module.css";
 
 const ROWS = [
@@ -11,35 +12,35 @@ const ROWS = [
     big: "Autoimmune",
     title: "Autoimmune challenges",
     text: "Gentle support for your body's balance, alongside your medical care.",
-    href: "/#",
+    href: serviceHref("biomagnetic"),
     image: "/images/d11.jpg",
   },
   {
     big: "Emotion",
     title: "Emotional trauma and stress",
     text: "For the stress and emotion that's settled into the body.",
-    href: "/#",
+    href: serviceHref("emotional-release"),
     image: "/images/d4.jpg",
   },
   {
     big: "Tension",
     title: "Ongoing pain, tension or inflammation",
     text: "Slow, gentle work that helps your body let go.",
-    href: "/#",
+    href: serviceHref("fascia"),
     image: "/images/d14.jpg",
   },
   {
     big: "Answers",
     title: "Symptoms without answers yet",
     text: "Looking for the root of what you're feeling.",
-    href: "/#",
+    href: serviceHref("biomagnetic"),
     image: "/images/d3.jpg",
   },
   {
     big: "4 weeks+",
     title: "Babies and children",
     text: "Gentle sessions from 4 weeks old, with a parent in the room.",
-    href: "/#",
+    href: serviceHref("babies-children"),
     image: "/images/d15.jpg",
   },
 ];

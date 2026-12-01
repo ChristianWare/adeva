@@ -16,7 +16,7 @@ export default function Services() {
             </div>
             <div className={styles.btnContainer}>
               <Button
-                href='/#'
+                href='/services'
                 text='View all'
                 variant='dark'
                 className={styles.viewAll}
@@ -26,7 +26,7 @@ export default function Services() {
           <ServiceList />
           <div className={styles.btnContainerii}>
             <Button
-              href='/#'
+              href='/services'
               text='View all'
               variant='dark'
               className={styles.viewAll}

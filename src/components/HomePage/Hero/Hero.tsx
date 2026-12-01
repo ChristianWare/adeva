@@ -74,7 +74,7 @@ export default function Hero() {
           </ul>
         </div>
 
-        <Link href='/#' className={styles.explore}>
+        <Link href='/services' className={styles.explore}>
           <svg
             className={styles.mound}
             viewBox='0 0 360 90'

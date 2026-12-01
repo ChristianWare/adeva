@@ -6,6 +6,7 @@ import Magnet from "@/components/shared/icons/Magnet/Magnet";
 import Breath from "@/components/shared/icons/Breath/Breath";
 import Droplet from "@/components/shared/icons/Droplet/Droplet";
 import Baby from "@/components/shared/icons/Baby/Baby";
+import { serviceHref } from "@/lib/serviceLinks";
 import styles from "./Services.module.css";
 
 const SERVICES = [
@@ -13,7 +14,7 @@ const SERVICES = [
     title: "Biomagnetic Adjustment Therapy",
     Icon: Magnet,
     text: "Magnets placed on the body to support its natural balance and help find the root of what you're feeling.",
-    href: "/#",
+    href: serviceHref("biomagnetic"),
     details: [
       ["Length", "First session about 2 hours, follow-ups 1 hour"],
       ["Where", "The studio in Central Phoenix"],
@@ -24,7 +25,7 @@ const SERVICES = [
     title: "Fascia Maneuvers",
     Icon: Breath,
     text: "Gentle movements and breath to release tension, including mouth and jaw fascia release.",
-    href: "/#",
+    href: serviceHref("fascia"),
     details: [
       ["Length", "1 hour one-on-one"],
       ["Where", "The studio or Zoom, plus group classes across the Valley"],
@@ -34,7 +35,7 @@ const SERVICES = [
     title: "Emotional Trauma Release",
     Icon: Droplet,
     text: "A quiet, supported space to release what your body is holding, with essential oils or Bach flowers.",
-    href: "/#",
+    href: serviceHref("emotional-release"),
     details: [
       ["Length", "1.5 hours with Bach flowers, up to 2 with essential oils"],
       ["Where", "The studio in Central Phoenix"],
@@ -44,7 +45,7 @@ const SERVICES = [
     title: "Babies & Children",
     Icon: Baby,
     text: "Gentle sessions for little ones from 4 weeks old, with a parent in the room the whole time.",
-    href: "/#",
+    href: serviceHref("babies-children"),
     details: [
       ["Ages", "4 weeks and up"],
       ["Parents", "A parent or guardian stays in the room for anyone under 18"],

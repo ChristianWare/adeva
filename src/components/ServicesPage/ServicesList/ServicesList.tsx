@@ -2,6 +2,7 @@ import Image from "next/image";
 import Button from "@/components/shared/Button/Button";
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
+import { serviceHref, type ServiceId } from "@/lib/serviceLinks";
 import ServicesNav from "./ServicesNav";
 import { GROUPS, SERVICES } from "./services";
 import styles from "./ServicesList.module.css";
@@ -106,6 +107,11 @@ export default function ServicesList() {
                                   arrow={bi === 0}
                                 />
                               ))}
+                              <Button
+                                href={serviceHref(s.id as ServiceId)}
+                                text='Learn more'
+                                variant='link'
+                              />
                             </div>
                           </div>
                         </li>

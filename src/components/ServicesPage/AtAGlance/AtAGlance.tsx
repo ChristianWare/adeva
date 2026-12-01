@@ -1,8 +1,12 @@
+import Link from "next/link";
+import { serviceHref, type ServiceId } from "@/lib/serviceLinks";
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import styles from "./AtAGlance.module.css";
 
 type Row = {
+  /** The service whose page the name links to. */
+  id: ServiceId;
   name: string;
   kind?: string;
   length: string;
@@ -16,6 +20,7 @@ type Row = {
 /** From the services copy doc, "Sessions at a glance". */
 const ROWS: Row[] = [
   {
+    id: "biomagnetic",
     name: "Biomagnetic",
     kind: "First session",
     length: "About 2 hours",
@@ -24,6 +29,7 @@ const ROWS: Row[] = [
     goodFor: "Your first visit; finding the root",
   },
   {
+    id: "biomagnetic",
     name: "Biomagnetic",
     kind: "Follow-up",
     length: "1 hour",
@@ -32,6 +38,7 @@ const ROWS: Row[] = [
     goodFor: "After your first session",
   },
   {
+    id: "fascia",
     name: "Fascia Maneuvers",
     kind: "One-on-one",
     length: "1 hour",
@@ -40,6 +47,7 @@ const ROWS: Row[] = [
     goodFor: "Tension, pain, stress held in the body",
   },
   {
+    id: "emotional-release",
     name: "Emotional Trauma Release",
     kind: "Essential oils",
     length: "Up to 2 hours",
@@ -48,6 +56,7 @@ const ROWS: Row[] = [
     goodFor: "Letting go of stored stress and emotion",
   },
   {
+    id: "emotional-release",
     name: "Emotional Trauma Release",
     kind: "Bach flowers",
     length: "About 1.5 hours",
@@ -56,6 +65,7 @@ const ROWS: Row[] = [
     goodFor: "Letting go of stored stress and emotion",
   },
   {
+    id: "babies-children",
     name: "Babies & Children",
     kind: "From 4 weeks",
     length: "Ask Dionna",
@@ -63,6 +73,7 @@ const ROWS: Row[] = [
     goodFor: "Little ones from 4 weeks, with a parent",
   },
   {
+    id: "classes",
     name: "Group classes",
     kind: "Fascia & workshops",
     length: "Varies",
@@ -115,7 +126,9 @@ export default function AtAGlance() {
                 >
                   <td className={styles.num}>{pad(i + 1)}</td>
                   <th scope='row' className={styles.session}>
-                    <span className={styles.name}>{r.name}</span>
+                    <Link href={serviceHref(r.id)} className={styles.name}>
+                      {r.name}
+                    </Link>
                     {r.kind && <span className={styles.kind}>{r.kind}</span>}
                   </th>
                   <td className={styles.cell} data-label='Length'>

@@ -4,13 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
+import { serviceHref } from "@/lib/serviceLinks";
 import styles from "./ServiceCards.module.css";
 
 const CARDS = [
   {
     title: "Biomagnetic Therapy",
     tags: "Magnets · Balance · Root cause",
-    href: "/#",
+    href: serviceHref("biomagnetic"),
     image: "/images/other1.jpg",
     focus: "45%",
     alt: "Pads placed along a woman's neck and shoulders",
@@ -20,7 +21,7 @@ const CARDS = [
   {
     title: "Fascia Maneuvers",
     tags: "Movement · Breath · Release",
-    href: "/#",
+    href: serviceHref("fascia"),
     image: "/images/other3.jpg",
     focus: "18%",
     alt: "A practitioner's hands resting on a woman's shoulders",
@@ -30,7 +31,7 @@ const CARDS = [
   {
     title: "Emotional Release",
     tags: "Essential oils · Bach flowers",
-    href: "/#",
+    href: serviceHref("emotional-release"),
     image: "/images/other2.jpg",
     focus: "48%",
     alt: "A woman resting while a practitioner cradles her head",

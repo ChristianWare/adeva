@@ -1,5 +1,7 @@
+import { serviceHref } from "@/lib/serviceLinks";
+
 /** Every service, as shown in the hero's rotating pills. `href` points at
- *  the page (or section) planned for it in the site plan. */
+ *  the service's own page. */
 export type ServicePill = {
   label: string;
   href: string;
@@ -9,42 +11,42 @@ export type ServicePill = {
 export const SERVICE_PILLS: ServicePill[] = [
   {
     label: "Biomagnetic Therapy",
-    href: "/#",
+    href: serviceHref("biomagnetic"),
     thumb: "/images/services/biomagnetic.jpg",
   },
   {
     label: "Fascia Maneuvers",
-    href: "/#",
+    href: serviceHref("fascia"),
     thumb: "/images/services/fascia.jpg",
   },
   {
     label: "Emotional Release",
-    href: "/#",
+    href: serviceHref("emotional-release"),
     thumb: "/images/services/emotional.jpg",
   },
   {
     label: "Babies & Children",
-    href: "/#",
+    href: serviceHref("babies-children"),
     thumb: "/images/services/babies.jpg",
   },
   {
     label: "Mouth & Jaw Release",
-    href: "/#",
+    href: serviceHref("mouth-jaw"),
     thumb: "/images/services/jaw.jpg",
   },
   {
     label: "Herbal Support",
-    href: "/#",
+    href: serviceHref("herbal"),
     thumb: "/images/services/herbal.jpg",
   },
   {
     label: "Classes & Workshops",
-    href: "/#",
+    href: serviceHref("classes"),
     thumb: "/images/services/classes.jpg",
   },
   {
     label: "Practitioner Training",
-    href: "/#",
+    href: serviceHref("training"),
     thumb: "/images/services/training.jpg",
   },
 ];
