@@ -216,7 +216,7 @@
 @media screen and (max-width: 568px) {
   .wrap {
     --side: 8.5rem;
-    width: calc(100% - var(--side) * 2);
+    width: calc(95% - var(--side) * 2);
   }
 
   .bar {
@@ -238,7 +238,7 @@
   .actions {
     position: absolute;
     top: 1rem;
-    right: calc(1.4rem - var(--side));
+    right: calc(0rem - var(--side));
   }
 
   .menuButton {
