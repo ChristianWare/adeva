@@ -37,6 +37,22 @@
   font-family: var(--InterTight700);
 }
 
+.light .link {
+  color: rgba(254, 253, 249, 0.8);
+}
+
+.light .link:hover {
+  color: var(--gray3);
+}
+
+.light .sep {
+  color: rgba(254, 253, 249, 0.55);
+}
+
+.light .current {
+  color: var(--gray3);
+}
+
 @media screen and (max-width: 568px) {
   .crumbs {
     margin-bottom: 20px;

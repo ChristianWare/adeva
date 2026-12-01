@@ -9,9 +9,12 @@ const SITE = "https://adeva4wellness.com";
  *  the current page and isn't a link. */
 export default function Breadcrumbs({
   items,
+  variant = "dark",
   className = "",
 }: {
   items: Crumb[];
+  /** light: cream text, for photos and dark backgrounds. */
+  variant?: "dark" | "light";
   className?: string;
 }) {
   const jsonLd = {
@@ -26,7 +29,10 @@ export default function Breadcrumbs({
   };
 
   return (
-    <nav aria-label='Breadcrumb' className={`${styles.crumbs} ${className}`}>
+    <nav
+      aria-label='Breadcrumb'
+      className={`${styles.crumbs} ${variant === "light" ? styles.light : ""} ${className}`}
+    >
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
