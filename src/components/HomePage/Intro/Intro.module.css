@@ -46,22 +46,12 @@
   text-align: center;
   text-transform: uppercase;
   color: var(--secondary3);
-  transition: color 0.2s ease;
-}
-
-.feature:hover {
-  color: var(--pineGreen);
 }
 
 .featureIcon {
   width: 4rem;
   height: 4rem;
   color: var(--pineGreen);
-  transition: transform 0.3s ease;
-}
-
-.feature:hover .featureIcon {
-  transform: translateY(-0.3rem);
 }
 
 @media screen and (max-width: 568px) {
