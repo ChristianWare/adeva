@@ -64,7 +64,11 @@ export default function WhoRows() {
       onPointerLeave={() => setActive(null)}
     >
       {ROWS.map((row, i) => (
-        <li key={row.big}>
+        <li
+          key={row.big}
+          className={styles.rowItem}
+          style={{ "--i": i } as React.CSSProperties}
+        >
           <Link
             href={row.href}
             className={styles.row}

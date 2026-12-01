@@ -266,29 +266,85 @@
   }
 }
 
+/* Phones: every row shows as a cream card (the desktop hover look). The
+   heading stays put at the top while the cards slide up and stack on each
+   other, until the end of the section. */
 @media screen and (max-width: 568px) {
   .panel {
+    --headH: 14rem;
+
     padding: 6rem 1.6rem 5rem;
   }
 
-  .row {
-    grid-template-columns: 3.6rem minmax(0, 1fr);
-    padding: 2.8rem 0.8rem;
-  }
-
-  .rowTitle {
-    font-size: 2rem;
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: var(--headH);
+    justify-content: center;
+    margin-bottom: 0;
+    padding-top: 2rem;
+    background-color: var(--secondary3);
   }
 
   .titleBlock {
     align-items: center;
     justify-content: center;
     width: 100%;
-    margin-bottom: 2rem;
   }
 
   .hint {
     display: none;
+  }
+
+  .rows {
+    border-top: none;
+  }
+
+  .rows > li:not(.float) {
+    border-bottom: none;
+  }
+
+  /* Each card sticks a little lower than the one before, so their tops
+     show as a stack. */
+  .rowItem {
+    position: sticky;
+    top: calc(var(--headH) + var(--i) * 1.2rem);
+    margin-bottom: 1.6rem;
+  }
+
+  .row {
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+    padding: 2.8rem 2.4rem;
+    border-radius: 1.6rem;
+    color: var(--secondary3);
+    box-shadow: 0 -0.8rem 2.4rem rgba(15, 15, 17, 0.25);
+  }
+
+  .row::before {
+    transform: none;
+  }
+
+  .num {
+    color: var(--primary1);
+  }
+
+  .rowText {
+    color: var(--gray1);
+  }
+
+  .circle {
+    border-color: var(--secondary3);
+    background-color: var(--secondary3);
+    color: var(--gray3);
+  }
+
+  .arrow {
+    transform: rotate(90deg);
+  }
+
+  .rowTitle {
+    font-size: 2rem;
   }
 }
 
