@@ -21,3 +21,8 @@
   border-radius: 50%;
   background-color: currentColor;
 }
+
+.light {
+  background-color: var(--primary2);
+  color: var(--pineGreen);
+}

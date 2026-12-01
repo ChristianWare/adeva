@@ -1,0 +1,228 @@
+/* A rounded panel on a blurred photo of the studio, darkened. */
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5.6rem;
+  padding: 11rem 3rem 12rem;
+  border-radius: 2.4rem;
+  overflow: hidden;
+}
+
+.bg {
+  z-index: -2;
+  object-fit: cover;
+  transform: scale(1.08);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(15, 15, 17, 0.62),
+      rgba(15, 15, 17, 0.45) 55%,
+      rgba(15, 15, 17, 0.6)
+    ),
+    rgba(99, 59, 44, 0.18);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  max-width: 56rem;
+  text-align: center;
+}
+
+.heading {
+  color: var(--gray3);
+}
+
+.headingSoft {
+  /* The global * rule sets a font on every element, so name it here. */
+  font-family: var(--HedvigLettersSerif), serif;
+  font-style: italic;
+  color: var(--secondary1);
+}
+
+.lead {
+  color: rgba(254, 253, 249, 0.85);
+  hyphens: none;
+  text-wrap: balance;
+}
+
+/* The event: text on the left, photos on the right. */
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  align-items: center;
+  gap: 2.4rem;
+  width: 100%;
+  max-width: 76rem;
+  padding: 1.2rem;
+  border-radius: 2rem;
+  background-color: var(--primary3);
+  box-shadow: 0 3rem 6rem rgba(15, 15, 17, 0.25);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 3.2rem 2.4rem;
+  text-align: center;
+}
+
+.date {
+  padding: 0.7rem 1.2rem;
+  border-radius: 99rem;
+  background-color: var(--pineGreen);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+.title {
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+.where {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary3);
+}
+
+.meta {
+  margin-top: -0.6rem;
+  font-size: 14px;
+  color: var(--gray1);
+}
+
+.summary {
+  max-width: 38rem;
+  margin-bottom: 0.8rem;
+  hyphens: none;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  max-width: 56rem;
+  padding: 4rem 3rem;
+  text-align: center;
+}
+
+/* Photos: 360 wide, 508 tall, cross-fading. */
+.media {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  height: 508px;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.photo {
+  z-index: -1;
+  object-fit: cover;
+  object-position: center 35%;
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 1.2s ease,
+    transform 6s ease-out;
+}
+
+.photoOn {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.dots {
+  position: absolute;
+  left: 50%;
+  bottom: 1.4rem;
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 99rem;
+  background-color: rgba(15, 15, 17, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transform: translateX(-50%);
+}
+
+.dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 99rem;
+  background-color: rgba(254, 253, 249, 0.5);
+  cursor: pointer;
+  transition:
+    width 0.35s ease,
+    background-color 0.35s ease;
+}
+
+.dotOn {
+  width: 2rem;
+  background-color: var(--gray3);
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--gray3);
+  outline-offset: 2px;
+}
+
+@media screen and (max-width: 968px) {
+  .panel {
+    gap: 4rem;
+    padding: 8rem 2.4rem 9rem;
+  }
+}
+
+/* Below 768px the photos go on top, wide and short. */
+@media screen and (max-width: 768px) {
+  .card {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .media {
+    order: -1;
+    max-width: none;
+    height: 222px;
+  }
+
+  .info {
+    padding: 3.2rem 1.6rem 2.4rem;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .panel {
+    padding: 6rem 1.2rem 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo {
+    transition: opacity 0.3s linear;
+    transform: none;
+  }
+}

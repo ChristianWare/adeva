@@ -1,0 +1,79 @@
+/** Upcoming events, soonest first. Until the events builder exists, add
+ *  new ones here; past ones drop off the home page on their own. */
+export type EventPhoto = { src: string; alt: string };
+
+export type SiteEvent = {
+  title: string;
+  /** Start and end in Arizona time (no daylight saving: -07:00). */
+  start: string;
+  end: string;
+  venue: string;
+  address: string;
+  price: string;
+  summary: string;
+  /** Where people get tickets: the host's page, or our own later. */
+  href: string;
+  photos: EventPhoto[];
+};
+
+export const EVENTS: SiteEvent[] = [
+  {
+    title: "Full Body Fascia Workshop",
+    start: "2026-12-06T10:30:00-07:00",
+    end: "2026-12-06T11:30:00-07:00",
+    venue: "Balencia Wellness Studio, Scottsdale",
+    address: "8010 E McDowell Rd, Suite 209, Scottsdale, AZ 85257",
+    price: "$35",
+    summary:
+      "Human Garage fascia maneuvers with guided group movement and intentional breathwork. Gentle twists, stretches and movements to ease tension and find more freedom in how you move.",
+    href: "https://www.sweatpals.com/class/full-body-fascia-workshop",
+    photos: [
+      {
+        src: "/images/events/balencia-dionna.jpg",
+        alt: "Dionna at Balencia Wellness Studio",
+      },
+      {
+        src: "/images/events/balencia-studio.jpg",
+        alt: "The movement room at Balencia, mats and cushions laid out",
+      },
+      {
+        src: "/images/events/balencia-lobby.jpg",
+        alt: "Balencia's front desk",
+      },
+      {
+        src: "/images/events/balencia-hall.jpg",
+        alt: "The arched hallway at Balencia",
+      },
+      {
+        src: "/images/events/balencia-lounge.jpg",
+        alt: "Lounge chairs under an archway at sunset",
+      },
+    ],
+  },
+];
+
+/** The next event that hasn't ended yet, if any. */
+export function nextEvent(now = new Date()): SiteEvent | undefined {
+  return EVENTS.find((e) => new Date(e.end) > now);
+}
+
+const TZ = "America/Phoenix";
+
+export function eventDate(e: SiteEvent) {
+  return new Date(e.start).toLocaleDateString("en-US", {
+    timeZone: TZ,
+    weekday: "short",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+export function eventTime(e: SiteEvent) {
+  const t = (iso: string) =>
+    new Date(iso).toLocaleTimeString("en-US", {
+      timeZone: TZ,
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  return `${t(e.start)} – ${t(e.end)}`;
+}
