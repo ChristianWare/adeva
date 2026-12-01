@@ -10,7 +10,7 @@ const LINKS = [
   { label: "Services", href: "/services" },
   { label: "Events", href: "/events" },
   { label: "About", href: "/about" },
-  { label: "First Visit", href: "/first-visit" },
+  // { label: "First Visit", href: "/first-visit" },
 ];
 
 const BOOK = { label: "Book a Session", href: "/book" };
