@@ -264,4 +264,8 @@ textarea:focus {
   .h6 {
     font-size: 20px;
   }
+
+    .textLead {
+    font-size: 17px;
+  }
 }

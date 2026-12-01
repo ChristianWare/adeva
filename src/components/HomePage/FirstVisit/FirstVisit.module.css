@@ -327,4 +327,8 @@
     left: 12%;
     right: 12%;
   }
+
+  .blurb {
+    max-width: 100%;
+  }
 }
