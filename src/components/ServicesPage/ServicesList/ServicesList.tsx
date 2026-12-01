@@ -98,19 +98,10 @@ export default function ServicesList() {
                               ))}
                             </ul>
                             <div className={styles.actions}>
-                              {s.buttons.map((b, bi) => (
-                                <Button
-                                  key={b.text}
-                                  href={b.href}
-                                  text={b.text}
-                                  variant={bi === 0 ? "dark" : "link"}
-                                  arrow={bi === 0}
-                                />
-                              ))}
                               <Button
                                 href={serviceHref(s.id as ServiceId)}
                                 text='Learn more'
-                                variant='link'
+                                variant='dark'
                               />
                             </div>
                           </div>
