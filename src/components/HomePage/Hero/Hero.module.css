@@ -1,13 +1,24 @@
 .hero {
   /* Where the pills start, measured out from the wheel's centre. */
   --pillStart: 14rem;
+  /* Every pill is this long, whatever its label. In px, like the label
+     text, so it fits the longest label at every breakpoint. */
+  --pillLength: 196px;
   /* One full turn takes this long. */
   --turn: 160s;
 
-  position: relative;
-  isolation: isolate;
   height: 100vh;
   min-height: 56rem;
+  padding: 2rem;
+  background-color: var(--white);
+}
+
+/* The photo sits inside a 2rem border of the page colour. */
+.frame {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  border-radius: 2.4rem;
   overflow: hidden;
 }
 
@@ -102,6 +113,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.8rem;
+  height: var(--pillLength);
   padding: 0.5rem 0.5rem 1.4rem;
   border: 1px solid rgba(254, 253, 249, 0.38);
   border-radius: 99rem;
@@ -190,6 +202,7 @@
 @media screen and (max-width: 568px) {
   .hero {
     --pillStart: 10rem;
+    --pillLength: 172px;
   }
 
   .content {

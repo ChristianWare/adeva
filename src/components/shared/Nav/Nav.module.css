@@ -1,14 +1,16 @@
-/* The nav hangs from the top of the hero image like a tab: flush with the
-   top edge, rounded at the bottom, with curved "ears" joining the edge. */
+/* The nav hangs from the top of the hero image like a tab, in the page
+   colour, so it joins the border around the photo: flush with the top
+   edge, rounded at the bottom, with curved "ears" into the edge. */
 .wrap {
-  --navBg: var(--gray3);
+  --navBg: var(--white);
   --ear: 2.4rem;
 
   position: absolute;
   top: 0;
   left: 50%;
   z-index: 10;
-  width: min(120rem, calc(100% - 6rem));
+  /* Leaves room for the ears and the photo's rounded corners. */
+  width: min(120rem, calc(100% - 10rem));
   transform: translateX(-50%);
 }
 
@@ -240,7 +242,7 @@
 
 @media screen and (max-width: 568px) {
   .wrap {
-    width: calc(100% - 3.2rem);
+    width: calc(100% - 8rem);
   }
 
   .bar {
