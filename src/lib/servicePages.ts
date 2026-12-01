@@ -38,7 +38,7 @@ const DETAILS: Record<string, PageDetails> = {
     facts: [
       { label: "One-on-one", value: "1 hour" },
       { label: "Where", value: "Studio or Zoom" },
-      { label: "Pace", value: "Yours" },
+      { label: "Pace", value: "At your pace" },
       { label: "Group classes", value: "Monthly" },
     ],
   },
@@ -50,7 +50,7 @@ const DETAILS: Record<string, PageDetails> = {
       { label: "Essential oils", value: "Up to 2 hours" },
       { label: "Bach flowers", value: "About 1.5 hours" },
       { label: "Where", value: "Studio" },
-      { label: "Pace", value: "Yours" },
+      { label: "Pace", value: "At your pace" },
     ],
   },
   "babies-children": {
@@ -59,7 +59,7 @@ const DETAILS: Record<string, PageDetails> = {
     highlight: { label: "Sessions from", value: "4 weeks old" },
     facts: [
       { label: "Ages", value: "4 weeks and up" },
-      { label: "Parent", value: "In the room" },
+      { label: "In the room", value: "A parent or guardian" },
       { label: "Where", value: "Studio" },
       { label: "Consent form", value: "When booking" },
     ],
@@ -72,7 +72,7 @@ const DETAILS: Record<string, PageDetails> = {
       { label: "Booked as", value: "A Fascia session" },
       { label: "Session", value: "1 hour" },
       { label: "Where", value: "Studio" },
-      { label: "Pace", value: "Yours" },
+      { label: "Pace", value: "At your pace" },
     ],
   },
   herbal: {
@@ -82,7 +82,7 @@ const DETAILS: Record<string, PageDetails> = {
     facts: [
       { label: "Part of", value: "Your sessions" },
       { label: "Between visits", value: "Ideas for home" },
-      { label: "Ask", value: "By text" },
+      { label: "Questions", value: "Text Dionna" },
     ],
   },
   classes: {

@@ -1,0 +1,286 @@
+/* Built like the reference: "On this page" in a narrow column on the left,
+   the content on the right. */
+.section {
+  padding: 10rem 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  gap: 6rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+
+/* The list stays on screen while this section scrolls past. */
+.sticky {
+  position: sticky;
+  top: 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3.2rem;
+}
+
+.toc {
+  width: 100%;
+}
+
+.tocLabel {
+  margin-bottom: 1.6rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary2);
+}
+
+/* Same look as the home page's First Visit list. */
+.tocList {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.tocLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.2rem;
+  border-bottom: 1px solid var(--secondary4);
+  border-radius: 0;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--gray1);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease,
+    border-radius 0.3s ease;
+}
+
+.tocLink:hover {
+  color: var(--secondary3);
+}
+
+.tocActive {
+  border-bottom-color: transparent;
+  border-radius: 1rem;
+  background-color: var(--gray3);
+  box-shadow: 0 0.6rem 2rem rgba(99, 59, 44, 0.08);
+  color: var(--secondary3);
+}
+
+.tocDot {
+  flex-shrink: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--secondary1);
+  transition: background-color 0.3s ease;
+}
+
+.tocActive .tocDot {
+  background-color: var(--pineGreen);
+}
+
+.tocButton {
+  margin-left: 1.2rem;
+}
+
+/* Content */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 6rem;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.4rem;
+}
+
+.overview {
+  max-width: 64rem;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.6rem;
+  line-height: 1.35;
+  color: var(--secondary3);
+  hyphens: none;
+}
+
+.note {
+  margin-top: -1rem;
+  font-size: 14px;
+  color: var(--gray1);
+}
+
+/* "Good for" cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 2rem;
+  border: 1px solid var(--secondary4);
+  border-radius: 1.4rem;
+  background-color: var(--gray3);
+}
+
+/* A small pine green circle with a white tick. */
+.check {
+  position: relative;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-bottom: 0.4rem;
+  border-radius: 50%;
+  background-color: var(--pineGreen);
+}
+
+.check::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 0.4rem;
+  height: 0.75rem;
+  border-right: 1.5px solid var(--gray3);
+  border-bottom: 1.5px solid var(--gray3);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.cardTitle {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.2rem;
+  line-height: 1.15;
+  color: var(--secondary3);
+}
+
+.cardText {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+/* The two fit boxes */
+.fit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.fitBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.6rem;
+  padding: 2.8rem;
+  border: 1px solid var(--secondary4);
+  border-radius: 1.6rem;
+  background-color: var(--gray3);
+}
+
+.fitOther {
+  background-color: var(--secondary4);
+}
+
+.fitTitle {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.4rem;
+  line-height: 1.15;
+  color: var(--secondary3);
+}
+
+.fitList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding-left: 2rem;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--gray1);
+}
+
+.fitList li::marker {
+  color: var(--secondary2);
+}
+
+.fitLink {
+  margin-top: auto;
+  padding-top: 0.8rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--secondary3);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media screen and (max-width: 968px) {
+  .section {
+    padding: 8rem 0;
+  }
+
+  .grid {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: 4rem;
+    padding: 0 2rem;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .cards,
+  .fit {
+    grid-template-columns: 1fr;
+  }
+
+  .overview {
+    font-size: 2.2rem;
+  }
+}
+
+/* Phones: everything stacked, the list first. */
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 6rem 0;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 5rem;
+    padding: 0 0.8rem;
+  }
+
+  .sticky {
+    position: static;
+    gap: 2.4rem;
+  }
+
+  .tocButton {
+    margin-left: 0;
+  }
+
+  .main {
+    gap: 5rem;
+  }
+
+  .fitBox {
+    padding: 2.4rem 2rem;
+  }
+}

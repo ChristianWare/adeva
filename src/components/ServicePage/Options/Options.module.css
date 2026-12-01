@@ -1,0 +1,183 @@
+.section {
+  background-color: var(--secondary4);
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12rem 3rem;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4rem;
+  margin-bottom: 5rem;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.heading {
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+.soft {
+  /* The global * rule sets a font on every element, so name it here. */
+  font-family: var(--HedvigLettersSerif), serif;
+  font-style: italic;
+  color: var(--secondary2);
+}
+
+.blurb {
+  max-width: 34rem;
+  margin-bottom: 1rem;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 1.6rem;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 2.8rem;
+  border-radius: 2rem;
+  background-color: var(--gray3);
+  color: var(--secondary3);
+}
+
+.featured {
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+.name {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.6rem;
+  line-height: 1.15;
+  color: inherit;
+}
+
+.sub {
+  margin-top: 0.8rem;
+  font-size: 14px;
+  color: var(--gray1);
+}
+
+.featured .sub {
+  color: var(--secondary1);
+}
+
+/* The length, in the spot a price would take. */
+.value {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  margin-top: 2.8rem;
+  padding-bottom: 2.4rem;
+  border-bottom: 1px solid rgba(99, 59, 44, 0.14);
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 5.2rem;
+  line-height: 1;
+  color: inherit;
+}
+
+.featured .value {
+  border-bottom-color: rgba(254, 253, 249, 0.16);
+}
+
+.prefix {
+  padding-top: 0.4rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--gray1);
+}
+
+.featured .prefix {
+  color: var(--secondary1);
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 2.4rem 0 3.2rem;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.checks li {
+  position: relative;
+  padding-left: 2.2rem;
+  color: inherit;
+}
+
+/* A thin tick before each line. */
+.checks li::before {
+  content: "";
+  position: absolute;
+  left: 0.3rem;
+  top: 0.2em;
+  width: 0.45rem;
+  height: 0.85rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.button {
+  justify-content: space-between;
+  width: 100%;
+  margin-top: auto;
+}
+
+@media screen and (max-width: 968px) {
+  .inner {
+    padding: 8rem 2rem;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2.4rem;
+    margin-bottom: 4rem;
+  }
+
+  .blurb {
+    margin-bottom: 0;
+  }
+
+  .card {
+    padding: 2.4rem;
+  }
+
+  .value {
+    font-size: 4.4rem;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .inner {
+    padding: 6rem 0.8rem;
+  }
+}

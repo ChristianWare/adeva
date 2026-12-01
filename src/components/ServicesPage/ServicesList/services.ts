@@ -1,3 +1,4 @@
+import { BOOK_HREF } from "@/lib/booking";
 import { CONTACT } from "@/lib/contact";
 
 /** Every service on the Services page, in order: the four main sessions,
@@ -50,8 +51,8 @@ export const SERVICES: ServiceItem[] = [
       note: "Bring up to 10 things you use daily",
     },
     buttons: [
-      { text: "Book your first session", href: "/#" },
-      { text: "Book a follow-up", href: "/#" },
+      { text: "Book your first session", href: BOOK_HREF },
+      { text: "Book a follow-up", href: BOOK_HREF },
     ],
   },
   {
@@ -78,7 +79,7 @@ export const SERVICES: ServiceItem[] = [
       ],
     },
     buttons: [
-      { text: "Book a session", href: "/#" },
+      { text: "Book a session", href: BOOK_HREF },
       { text: "See upcoming classes", href: "/#" },
     ],
   },
@@ -105,7 +106,7 @@ export const SERVICES: ServiceItem[] = [
         "In the studio",
       ],
     },
-    buttons: [{ text: "Book a session", href: "/#" }],
+    buttons: [{ text: "Book a session", href: BOOK_HREF }],
   },
   {
     id: "babies-children",
@@ -131,7 +132,7 @@ export const SERVICES: ServiceItem[] = [
       ],
       note: "Consent form signed when booking",
     },
-    buttons: [{ text: "Book for your child", href: "/#" }],
+    buttons: [{ text: "Book for your child", href: BOOK_HREF }],
   },
   {
     id: "mouth-jaw",
@@ -151,7 +152,7 @@ export const SERVICES: ServiceItem[] = [
       title: "Good to know",
       rows: ["Part of a Fascia session", "In the studio"],
     },
-    buttons: [{ text: "Book a session", href: "/#" }],
+    buttons: [{ text: "Book a session", href: BOOK_HREF }],
   },
   {
     id: "herbal",
