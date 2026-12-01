@@ -1,7 +1,10 @@
+.section {
+  background-color: var(--pineGreen);
+}
+
 .panel {
   padding: 10rem 6rem;
   border-radius: 2.4rem;
-  background-color: var(--pineGreen);
   color: var(--gray3);
 }
 
@@ -21,6 +24,7 @@
 .heading {
   color: var(--primary2);
   text-wrap: balance;
+  max-width: 900px;
 }
 
 .lead {
