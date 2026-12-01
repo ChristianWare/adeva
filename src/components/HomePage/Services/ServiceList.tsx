@@ -61,13 +61,13 @@ function ServiceRow({ service }: { service: Service }) {
 
   return (
     <li className={`${styles.row} ${open ? styles.open : ""}`}>
-      <h3 className={`h4 ${styles.title}`}>
+      <h3 className={`h5 ${styles.title}`}>
         <Icon className={styles.icon} />
         {service.title}
       </h3>
 
       <div className={styles.body}>
-        <p className={`textLead ${styles.text}`}>{service.text}</p>
+        <p className={` ${styles.text}`}>{service.text}</p>
         <Button
           href={service.href}
           text='View details'

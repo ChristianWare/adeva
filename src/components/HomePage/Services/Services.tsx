@@ -11,8 +11,8 @@ export default function Services() {
         <div className={styles.inner}>
           <header className={styles.header}>
             <div className={styles.titleBlock}>
-              <SectionHeading text='Sessions' />
-              <h2 className={styles.heading}>Find the session that fits you</h2>
+              <SectionHeading text='Services' />
+              <h2 className={styles.heading}>Our services</h2>
             </div>
             <Button
               href='/services'

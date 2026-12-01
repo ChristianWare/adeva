@@ -130,6 +130,7 @@ textarea {
   font-family: var(--cdCopy);
   font-size: 16px;
   line-height: 1.3em;
+  letter-spacing: .2px;
 }
 
 strong,
