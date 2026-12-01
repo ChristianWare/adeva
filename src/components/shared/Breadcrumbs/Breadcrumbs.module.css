@@ -1,0 +1,37 @@
+.crumbs {
+  margin-bottom: 56px;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.link {
+  color: var(--gray1);
+  transition: color 0.2s ease;
+}
+
+.link:hover {
+  color: var(--primary1);
+}
+
+/* The global span rule sets a colour, so set it here. */
+.sep {
+  margin: 0 1rem;
+  color: var(--secondary1);
+}
+
+.current {
+  color: var(--secondary3);
+}
