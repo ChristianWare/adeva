@@ -1,0 +1,172 @@
+.cards {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+  width: 100%;
+  margin-top: 4rem;
+  list-style: none;
+  text-align: left;
+}
+
+.card {
+  position: relative;
+  display: block;
+  aspect-ratio: 413 / 580;
+  border-radius: 2rem;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--gray3);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--pineGreen);
+  outline-offset: 3px;
+}
+
+.image {
+  z-index: -2;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease);
+}
+
+/* Darkens the top and bottom so the white text reads on any photo. */
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 15, 17, 0.45) 0%,
+    rgba(15, 15, 17, 0) 26%,
+    rgba(15, 15, 17, 0) 50%,
+    rgba(15, 15, 17, 0.6) 100%
+  );
+}
+
+.number {
+  position: absolute;
+  top: 2.4rem;
+  left: 2.4rem;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 18px;
+  font-style: italic;
+  transition: transform 0.6s var(--ease);
+}
+
+.bottom {
+  position: absolute;
+  left: 2.4rem;
+  right: 2.4rem;
+  bottom: 2.4rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.6rem;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  transition: transform 0.6s var(--ease);
+}
+
+.title {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 3.4rem;
+  line-height: 1.05;
+}
+
+.tags {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.3;
+  color: rgba(254, 253, 249, 0.85);
+}
+
+/* The arrow stays put: up-right at rest, turns flat on hover. */
+.circle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background-color: var(--white);
+  color: var(--black);
+}
+
+.arrow {
+  width: 1.4rem;
+  height: 1.4rem;
+  transform: rotate(45deg);
+  transition: transform 0.5s var(--ease);
+}
+
+@media (hover: hover) {
+  .card:hover .image {
+    transform: scale(1.06);
+  }
+
+  .card:hover .copy {
+    transform: translateY(-0.8rem);
+  }
+
+  .card:hover .number {
+    transform: translateX(0.8rem);
+  }
+
+  .card:hover .arrow {
+    transform: rotate(90deg);
+  }
+}
+
+/* Below 968px the cards become a row you swipe through. */
+@media screen and (max-width: 968px) {
+  .cards {
+    display: flex;
+    gap: 1.2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 0;
+    margin-top: 3.2rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .item {
+    flex: 0 0 58%;
+    scroll-snap-align: start;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .item {
+    flex-basis: 82%;
+  }
+
+  .title {
+    font-size: 3.2rem;
+  }
+
+  .number {
+    top: 2rem;
+    left: 2rem;
+  }
+
+  .bottom {
+    left: 2rem;
+    right: 2rem;
+    bottom: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image,
+  .copy,
+  .number,
+  .arrow {
+    transition: none;
+  }
+}
