@@ -37,7 +37,7 @@ export const SERVICES: ServiceItem[] = [
       "Rest on the table, fully clothed, while the magnets are placed",
       "Go over what's supporting your body and what's working against it",
     ],
-    image: "/images/d4.jpg",
+    image: "/images/d14.jpg",
     alt: "Dionna misting the session table beside a body chart",
     focus: "75%",
     card: {
@@ -66,7 +66,7 @@ export const SERVICES: ServiceItem[] = [
       "Mouth and jaw release is part of this work",
       "Group classes each month around the Valley",
     ],
-    image: "/images/d19.jpg",
+    image: "/images/breath.jpg",
     alt: "A hand resting gently on the back of a client's neck",
     focus: "30%",
     card: {
@@ -94,7 +94,7 @@ export const SERVICES: ServiceItem[] = [
       "At a pace that feels safe for you",
       "Wellness support that can sit alongside counseling or therapy, not replace it",
     ],
-    image: "/images/d7.jpg",
+    image: "/images/other2.jpg",
     alt: "Dionna holding a small bottle in front of the oil shelves",
     focus: "50%",
     card: {
@@ -119,7 +119,7 @@ export const SERVICES: ServiceItem[] = [
       "Gentle, and at your child's pace",
       "A parent or guardian in the room for anyone under 18",
     ],
-    image: "/images/d6.jpg",
+    image: "/images/babies.jpg",
     alt: "Dionna smiling in her studio",
     focus: "30%",
     card: {
@@ -144,7 +144,7 @@ export const SERVICES: ServiceItem[] = [
       "Booked as part of a Fascia Maneuvers session",
       "Slow and gentle, at your pace",
     ],
-    image: "/images/other2.jpg",
+    image: "/images/biomagnetic.jpg",
     alt: "A client resting while a practitioner cradles her jaw",
     focus: "45%",
     card: {
@@ -164,7 +164,7 @@ export const SERVICES: ServiceItem[] = [
       "Brought into your sessions",
       "Simple ideas for home, between visits",
     ],
-    image: "/images/d11.jpg",
+    image: "/images/sage.jpg",
     alt: "Dionna with a small bottle by the herb shelves",
     focus: "50%",
     card: {
