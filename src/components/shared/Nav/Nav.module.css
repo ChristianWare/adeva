@@ -94,39 +94,6 @@
   gap: 1rem;
 }
 
-.book {
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.6rem 1.8rem 0.6rem 0.6rem;
-  border-radius: 99rem;
-  background-color: var(--secondary4);
-  font-family: var(--InterTight700), system-ui, sans-serif;
-  font-size: 14px;
-  color: var(--secondary3);
-  white-space: nowrap;
-  transition: background-color 0.2s ease;
-}
-
-.book:hover {
-  background-color: var(--primary3);
-}
-
-.bookIcon {
-  display: grid;
-  place-items: center;
-  width: 3.2rem;
-  height: 3.2rem;
-  border-radius: 50%;
-  background-color: var(--gray3);
-}
-
-.bookLotus {
-  width: 1.8rem;
-  height: auto;
-  color: #8eba4e;
-}
-
 /* Menu button: only below 968px */
 .menuButton {
   display: none;
@@ -212,7 +179,7 @@
   .wrap {
     width: min(70vw, calc(100% - 10rem));
   }
-  
+
   .bar {
     grid-template-columns: 1fr auto;
   }

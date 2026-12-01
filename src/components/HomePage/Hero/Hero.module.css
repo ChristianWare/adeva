@@ -42,7 +42,8 @@
     rgba(15, 15, 17, 0.15);
 }
 
-/* Heading and lead, centred in the space between the nav and the wheel. */
+/* Heading, lead and buttons, centred in the space between the nav and the
+   top of the wheel (where the pills start + their length + a gap). */
 .content {
   position: absolute;
   inset: 0;
@@ -51,7 +52,7 @@
   align-items: center;
   justify-content: center;
   gap: 2.4rem;
-  padding: 9rem 3rem 24rem;
+  padding: 9rem 3rem calc(var(--pillStart) + var(--pillLength) + 2.4rem);
   text-align: center;
 }
 
@@ -66,6 +67,16 @@
   hyphens: none;
   text-wrap: balance;
   color: rgba(254, 253, 249, 0.9);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem 2.8rem;
+  margin-top: 0.8rem;
+  color: var(--gray3);
 }
 
 /* The wheel turns around a point on the bottom edge, centred. */
@@ -193,20 +204,21 @@
   .hero {
     --pillStart: 12rem;
   }
-
-  .content {
-    padding-bottom: 22rem;
-  }
 }
 
 @media screen and (max-width: 568px) {
+  .content .lead {
+    font-size: 16px;
+  }
+
   .hero {
     --pillStart: 10rem;
     --pillLength: 172px;
   }
 
   .content {
-    padding: 8rem 2rem 20rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
   }
 
   .pill {

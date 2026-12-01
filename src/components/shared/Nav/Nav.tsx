@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Logo from "../Logo/Logo";
-import Lotus from "../icons/Lotus/Lotus";
+import Button from "../Button/Button";
 import styles from "./Nav.module.css";
 
 const LINKS = [
@@ -17,12 +17,12 @@ const BOOK = { label: "Book a Session", href: "/book" };
 
 export function BookButton({ className = "" }: { className?: string }) {
   return (
-    <Link href={BOOK.href} className={`${styles.book} ${className}`}>
-      <span className={styles.bookIcon}>
-        <Lotus className={styles.bookLotus} />
-      </span>
-      {BOOK.label}
-    </Link>
+    <Button
+      href={BOOK.href}
+      text={BOOK.label}
+      variant='light'
+      className={className}
+    />
   );
 }
 

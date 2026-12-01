@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Nav from "@/components/shared/Nav/Nav";
+import Button from "@/components/shared/Button/Button";
 import Lotus from "@/components/shared/icons/Lotus/Lotus";
 import { SERVICE_PILLS } from "@/lib/services";
 import styles from "./Hero.module.css";
@@ -33,6 +34,10 @@ export default function Hero() {
             again. Biomagnetic Adjustment Therapy, fascia maneuvers and
             emotional release with Dionna, in a calm studio in Central Phoenix.
           </p>
+          <div className={styles.actions}>
+            <Button href='/events' text='See upcoming events' variant='cream' />
+            <Button href='/book' text='Book a session' variant='link' />
+          </div>
         </div>
 
         <div className={styles.wheelWrap}>

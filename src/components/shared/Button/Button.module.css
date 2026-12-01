@@ -1,0 +1,86 @@
+/* Pill with the label, then a round arrow at the end. */
+.btn {
+  --bg: var(--black);
+  --fg: var(--gray3);
+  --circleBg: var(--gray3);
+  --circleFg: var(--black);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 0.5rem 0.5rem 0.5rem 2rem;
+  border-radius: 99rem;
+  background-color: var(--bg);
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--fg);
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background-color: var(--circleBg);
+  color: var(--circleFg);
+}
+
+/* The arrow points up-right, and turns to point right on hover. */
+.arrow {
+  width: 1.3rem;
+  height: 1.3rem;
+  transform: rotate(45deg);
+  transition: transform 0.25s ease;
+}
+
+.btn:hover .arrow {
+  transform: rotate(90deg);
+}
+
+.dark:hover {
+  --bg: var(--secondary3);
+}
+
+.light {
+  --bg: var(--secondary4);
+  --fg: var(--secondary3);
+  --circleBg: var(--gray3);
+  --circleFg: var(--secondary3);
+}
+
+.light:hover {
+  --bg: var(--primary3);
+}
+
+.cream {
+  --bg: var(--white);
+  --fg: var(--black);
+  --circleBg: var(--black);
+  --circleFg: var(--gray3);
+}
+
+.cream:hover {
+  --bg: var(--gray3);
+}
+
+/* Underlined text link; takes the colour around it. */
+.link {
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-size: 14px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  transition: opacity 0.2s ease;
+}
+
+.link:hover {
+  opacity: 0.75;
+}
