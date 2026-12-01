@@ -180,6 +180,10 @@
   transform: rotate(45deg);
 }
 
+.btnContainerii {
+  display: none;
+}
+
 @media screen and (max-width: 968px) {
   .section {
     padding: 7rem 0rem;
@@ -204,12 +208,13 @@
 
 @media screen and (max-width: 568px) {
   .section {
-  padding: 5rem 0rem;
-}
-  
-  .header {
+    padding: 5rem 0rem;
+  }
+
+  .header,
+  .titleBlock {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 2.4rem;
   }
 
@@ -224,6 +229,17 @@
 
   .title {
     gap: 1.2rem;
+  }
+
+  .btnContainer {
+    display: none;
+  }
+
+  .btnContainerii {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 5rem;
   }
 }
 

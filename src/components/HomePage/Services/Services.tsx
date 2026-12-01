@@ -14,14 +14,24 @@ export default function Services() {
               <SectionHeading text='Services' />
               <h2 className={styles.heading}>Our services</h2>
             </div>
+            <div className={styles.btnContainer}>
+              <Button
+                href='/services'
+                text='View all'
+                variant='dark'
+                className={styles.viewAll}
+              />
+            </div>
+          </header>
+          <ServiceList />
+          <div className={styles.btnContainerii}>
             <Button
               href='/services'
               text='View all'
               variant='dark'
               className={styles.viewAll}
             />
-          </header>
-          <ServiceList />
+          </div>
         </div>
       </LayoutWrapper>
     </section>
