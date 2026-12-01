@@ -26,46 +26,48 @@ const STRIP = [...PHOTOS, ...PHOTOS];
 export default function ServicesHero() {
   return (
     <section className={styles.hero}>
-      <Nav tone='light' />
+      <div className={styles.frame}>
+        <Nav />
 
-      <div className={styles.inner}>
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Services", href: "/services" },
-          ]}
-        />
-        <h1 className={styles.heading}>Gentle sessions for body and mind</h1>
-        <p className={`textLead ${styles.lead}`}>
-          Biomagnetic Adjustment Therapy, fascia maneuvers, emotional trauma
-          release and sessions for little ones. Every session is personal, and
-          every one starts with what you&apos;re feeling.
-        </p>
-      </div>
+        <div className={styles.inner}>
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Services", href: "/services" },
+            ]}
+          />
+          <h1 className={styles.heading}>Gentle sessions for body and mind</h1>
+          <p className={`textLead ${styles.lead}`}>
+            Biomagnetic Adjustment Therapy, fascia maneuvers, emotional trauma
+            release and sessions for little ones. Every session is personal, and
+            every one starts with what you&apos;re feeling.
+          </p>
+        </div>
 
-      {/* A slow, endless strip of photos that fades out at both edges. */}
-      <div className={styles.carousel}>
-        <ul className={styles.track}>
-          {STRIP.map((p, i) => {
-            const repeat = i >= PHOTOS.length;
-            return (
-              <li
-                key={`${p.src}-${i}`}
-                className={styles.slide}
-                aria-hidden={repeat || undefined}
-              >
-                <Image
-                  src={p.src}
-                  alt={repeat ? "" : p.alt}
-                  fill
-                  preload={i < 4}
-                  sizes='(max-width: 568px) 200px, (max-width: 768px) 280px, 400px'
-                  className={styles.image}
-                />
-              </li>
-            );
-          })}
-        </ul>
+        {/* A slow, endless strip of photos that fades out at both edges. */}
+        <div className={styles.carousel}>
+          <ul className={styles.track}>
+            {STRIP.map((p, i) => {
+              const repeat = i >= PHOTOS.length;
+              return (
+                <li
+                  key={`${p.src}-${i}`}
+                  className={styles.slide}
+                  aria-hidden={repeat || undefined}
+                >
+                  <Image
+                    src={p.src}
+                    alt={repeat ? "" : p.alt}
+                    fill
+                    preload={i < 4}
+                    sizes='(max-width: 568px) 200px, (max-width: 768px) 280px, 400px'
+                    className={styles.image}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </section>
   );

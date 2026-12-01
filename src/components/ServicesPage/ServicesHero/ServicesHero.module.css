@@ -1,5 +1,6 @@
-/* The nav hangs from the top of the page here, on the plain page colour.
-   The 2rem sides match the other heroes' border. */
+/* Same 2rem border as the home and about heroes. The nav hangs from the
+   top of the panel inside it, in the page colour, so it joins the border.
+   The phone menu button's position is measured from this border too. */
 .hero {
   --w: 400px;
   --h: 450px;
@@ -7,8 +8,15 @@
   /* Seconds for one full loop of the photos. */
   --loop: 60s;
 
+  padding: 2rem;
+  background-color: var(--white);
+}
+
+.frame {
   position: relative;
-  padding: 18rem 2rem 10rem;
+  padding: 16rem 2rem 8rem;
+  border-radius: 2.4rem;
+  background-color: var(--secondary4);
   overflow: hidden;
 }
 
@@ -86,8 +94,8 @@
 }
 
 @media screen and (max-width: 968px) {
-  .hero {
-    padding-top: 15rem;
+  .frame {
+    padding-top: 14rem;
   }
 
   .inner {
@@ -114,8 +122,11 @@
     --h: 225px;
     --gap: 1rem;
     --loop: 36s;
+  }
 
-    padding: 12rem 2rem 6rem;
+  .frame {
+    padding: 11rem 1.6rem 5rem;
+    border-radius: 1.6rem;
   }
 
   .inner {
@@ -123,8 +134,9 @@
     padding: 0 0.4rem;
   }
 
+  /* Runs to the panel's edges on phones. */
   .carousel {
-    margin: 0 -2rem;
+    margin: 0 -1.6rem;
   }
 
   .slide {
