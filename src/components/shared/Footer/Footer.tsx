@@ -19,7 +19,7 @@ import styles from "./Footer.module.css";
 
 const QUICK = [
   { label: "Home", href: "/" },
-  { label: "Services", href: "/#" },
+  { label: "Services", href: "/services" },
   { label: "Events", href: "/#" },
   { label: "About", href: "/#" },
   { label: "First Visit", href: "/#" },

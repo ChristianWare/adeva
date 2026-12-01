@@ -20,7 +20,7 @@ import { CONTACT } from "@/lib/contact";
 import styles from "./Nav.module.css";
 
 const LINKS = [
-  { label: "Services", href: "/#" },
+  { label: "Services", href: "/services" },
   { label: "Events", href: "/#" },
   { label: "About", href: "/about" },
   // { label: "First Visit", href: "/#" },
@@ -29,7 +29,7 @@ const LINKS = [
 /** The full-screen menu's rows. */
 const MENU_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Services", href: "/#" },
+  { label: "Services", href: "/services" },
   { label: "Events", href: "/#" },
   { label: "About", href: "/about" },
   { label: "First Visit", href: "/#" },
@@ -62,7 +62,13 @@ export function BookButton({ className = "" }: { className?: string }) {
   );
 }
 
-export default function Nav() {
+type NavProps = {
+  /** light: a near-white tab, for pages where the nav sits on the plain
+   *  page colour instead of a photo. */
+  tone?: "page" | "light";
+};
+
+export default function Nav({ tone = "page" }: NavProps) {
   const pathname = usePathname() ?? "/";
   // The menu remembers the page it was opened on, so it closes by itself
   // when a link takes you somewhere else.
@@ -201,7 +207,9 @@ export default function Nav() {
   );
 
   return (
-    <header className={styles.wrap}>
+    <header
+      className={`${styles.wrap} ${tone === "light" ? styles.light : ""}`}
+    >
       <nav className={styles.bar} aria-label='Main'>
         <ul className={styles.links}>
           {LINKS.map((l) => (

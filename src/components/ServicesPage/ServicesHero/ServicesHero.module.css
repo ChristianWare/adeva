@@ -1,0 +1,139 @@
+/* The nav hangs from the top of the page here, on the plain page colour.
+   The 2rem sides match the other heroes' border. */
+.hero {
+  --w: 400px;
+  --h: 450px;
+  --gap: 1.6rem;
+  /* Seconds for one full loop of the photos. */
+  --loop: 60s;
+
+  position: relative;
+  padding: 18rem 2rem 10rem;
+  overflow: hidden;
+}
+
+.inner {
+  max-width: 1360px;
+  margin: 0 auto 6rem;
+  padding: 0 3rem;
+}
+
+.heading {
+  max-width: 16ch;
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 62rem;
+  margin-top: 2.4rem;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+/* The strip fades into the page at the left and right. */
+.carousel {
+  max-width: 1360px;
+  margin: 0 auto;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 12%,
+    #000 88%,
+    transparent 100%
+  );
+}
+
+.track {
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+  list-style: none;
+  animation: slide var(--loop) linear infinite;
+}
+
+.carousel:hover .track {
+  animation-play-state: paused;
+}
+
+/* Moves exactly one set of photos, so the second set takes the first's
+   place and the loop is seamless. */
+@keyframes slide {
+  to {
+    transform: translateX(calc(-50% - var(--gap) / 2));
+  }
+}
+
+.slide {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 2rem;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+}
+
+@media screen and (max-width: 968px) {
+  .hero {
+    padding-top: 15rem;
+  }
+
+  .inner {
+    padding: 0 2rem;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .hero {
+    --w: 280px;
+    --h: 300px;
+    --gap: 1.2rem;
+    --loop: 45s;
+  }
+
+  .slide {
+    border-radius: 1.6rem;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .hero {
+    --w: 200px;
+    --h: 225px;
+    --gap: 1rem;
+    --loop: 36s;
+
+    padding: 12rem 2rem 6rem;
+  }
+
+  .inner {
+    margin-bottom: 4rem;
+    padding: 0 0.4rem;
+  }
+
+  .carousel {
+    margin: 0 -2rem;
+  }
+
+  .slide {
+    border-radius: 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}
