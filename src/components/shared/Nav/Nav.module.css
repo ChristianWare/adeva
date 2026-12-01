@@ -63,7 +63,7 @@
 
 .link,
 .menuLink {
-  font-family: var(--InterTight), system-ui, sans-serif;
+  font-family: var(--InterTight700), system-ui, sans-serif;
   font-size: 16px;
   color: var(--secondary3);
   transition: color 0.2s ease;
@@ -101,7 +101,7 @@
   padding: 0.6rem 1.8rem 0.6rem 0.6rem;
   border-radius: 99rem;
   background-color: var(--secondary4);
-  font-family: var(--InterTight), system-ui, sans-serif;
+  font-family: var(--InterTight700), system-ui, sans-serif;
   font-size: 14px;
   color: var(--secondary3);
   white-space: nowrap;
@@ -208,7 +208,11 @@
   margin-top: 2rem;
 }
 
-@media screen and (max-width: 968px) {
+@media screen and (max-width: 1268px) {
+  .wrap {
+    width: min(70vw, calc(100% - 10rem));
+  }
+  
   .bar {
     grid-template-columns: 1fr auto;
   }
@@ -242,7 +246,7 @@
 
 @media screen and (max-width: 568px) {
   .wrap {
-    width: calc(100% - 8rem);
+    width: calc(100% - 15rem);
   }
 
   .bar {
