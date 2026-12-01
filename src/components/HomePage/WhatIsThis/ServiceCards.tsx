@@ -10,7 +10,7 @@ const CARDS = [
   {
     title: "Biomagnetic Therapy",
     tags: "Magnets · Balance · Root cause",
-    href: "/biomagnetic-therapy-phoenix",
+    href: "/#",
     image: "/images/other1.jpg",
     focus: "45%",
     alt: "Pads placed along a woman's neck and shoulders",
@@ -20,7 +20,7 @@ const CARDS = [
   {
     title: "Fascia Maneuvers",
     tags: "Movement · Breath · Release",
-    href: "/fascia-maneuvers-phoenix",
+    href: "/#",
     image: "/images/other3.jpg",
     focus: "18%",
     alt: "A practitioner's hands resting on a woman's shoulders",
@@ -30,7 +30,7 @@ const CARDS = [
   {
     title: "Emotional Release",
     tags: "Essential oils · Bach flowers",
-    href: "/emotional-release-therapy-phoenix",
+    href: "/#",
     image: "/images/other2.jpg",
     focus: "48%",
     alt: "A woman resting while a practitioner cradles her head",
@@ -127,7 +127,7 @@ export default function ServiceCards() {
   return (
     <ul className={styles.cards}>
       {CARDS.map((c, i) => (
-        <FlipCard key={c.href} card={c} index={i} />
+        <FlipCard key={c.title} card={c} index={i} />
       ))}
     </ul>
   );

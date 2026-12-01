@@ -35,8 +35,8 @@ export default function Hero() {
             emotional release with Dionna, in a calm studio in Central Phoenix.
           </p>
           <div className={styles.actions}>
-            <Button href='/events' text='Book a session' variant='cream' />
-            {/* <Button href='/book' text='Book a session' variant='link' /> */}
+            <Button href='/#' text='Book a session' variant='cream' />
+            {/* <Button href='/#' text='Book a session' variant='link' /> */}
           </div>
         </div>
 
@@ -71,7 +71,7 @@ export default function Hero() {
           </ul>
         </div>
 
-        <Link href='/services' className={styles.explore}>
+        <Link href='/#' className={styles.explore}>
           <svg
             className={styles.mound}
             viewBox='0 0 360 90'

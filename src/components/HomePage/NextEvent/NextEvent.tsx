@@ -34,7 +34,7 @@ export default async function NextEvent() {
               workshops across the Valley, every month.
             </p>
             <Button
-              href='/events'
+              href='/#'
               text='See all events'
               variant='cream'
               arrow={false}

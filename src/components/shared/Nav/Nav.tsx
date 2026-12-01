@@ -20,21 +20,21 @@ import { CONTACT } from "@/lib/contact";
 import styles from "./Nav.module.css";
 
 const LINKS = [
-  { label: "Services", href: "/services" },
-  { label: "Events", href: "/events" },
-  { label: "About", href: "/about" },
-  // { label: "First Visit", href: "/first-visit" },
+  { label: "Services", href: "/#" },
+  { label: "Events", href: "/#" },
+  { label: "About", href: "/#" },
+  // { label: "First Visit", href: "/#" },
 ];
 
 /** The full-screen menu's rows. */
 const MENU_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
-  { label: "Events", href: "/events" },
-  { label: "About", href: "/about" },
-  { label: "First Visit", href: "/first-visit" },
-  { label: "Results", href: "/results" },
-  { label: "FAQ", href: "/faq" },
+  { label: "Services", href: "/#" },
+  { label: "Events", href: "/#" },
+  { label: "About", href: "/#" },
+  { label: "First Visit", href: "/#" },
+  { label: "Results", href: "/#" },
+  { label: "FAQ", href: "/#" },
 ];
 
 const SOCIAL_ICONS = {
@@ -49,7 +49,7 @@ const noop = () => () => {};
 /** The width at and below which the links fold into the menu. */
 const MENU_MAX = 1268;
 
-const BOOK = { label: "Book a Session", href: "/book" };
+const BOOK = { label: "Book a Session", href: "/#" };
 
 export function BookButton({ className = "" }: { className?: string }) {
   return (
@@ -140,7 +140,7 @@ export default function Nav() {
           const active = isActive(l.href);
           return (
             <li
-              key={l.href}
+              key={l.label}
               className={styles.menuItem}
               style={{ "--i": i } as React.CSSProperties}
             >
@@ -205,7 +205,7 @@ export default function Nav() {
       <nav className={styles.bar} aria-label='Main'>
         <ul className={styles.links}>
           {LINKS.map((l) => (
-            <li key={l.href}>
+            <li key={l.label}>
               <Link href={l.href} className={styles.link}>
                 {l.label}
               </Link>

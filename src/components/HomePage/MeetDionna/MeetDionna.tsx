@@ -56,7 +56,7 @@ export default function MeetDionna() {
                   </li>
                 ))}
               </ul>
-              <Button href='/about' text='Read my story' variant='dark' />
+              <Button href='/#' text='Read my story' variant='dark' />
             </div>
           </div>
         </div>

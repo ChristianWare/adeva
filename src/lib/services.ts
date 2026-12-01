@@ -9,42 +9,42 @@ export type ServicePill = {
 export const SERVICE_PILLS: ServicePill[] = [
   {
     label: "Biomagnetic Therapy",
-    href: "/biomagnetic-therapy-phoenix",
+    href: "/#",
     thumb: "/images/services/biomagnetic.jpg",
   },
   {
     label: "Fascia Maneuvers",
-    href: "/fascia-maneuvers-phoenix",
+    href: "/#",
     thumb: "/images/services/fascia.jpg",
   },
   {
     label: "Emotional Release",
-    href: "/emotional-release-therapy-phoenix",
+    href: "/#",
     thumb: "/images/services/emotional.jpg",
   },
   {
     label: "Babies & Children",
-    href: "/babies-and-children",
+    href: "/#",
     thumb: "/images/services/babies.jpg",
   },
   {
     label: "Mouth & Jaw Release",
-    href: "/fascia-maneuvers-phoenix#mouth-and-jaw",
+    href: "/#",
     thumb: "/images/services/jaw.jpg",
   },
   {
     label: "Herbal Support",
-    href: "/services#herbal-support",
+    href: "/#",
     thumb: "/images/services/herbal.jpg",
   },
   {
     label: "Classes & Workshops",
-    href: "/events",
+    href: "/#",
     thumb: "/images/services/classes.jpg",
   },
   {
     label: "Practitioner Training",
-    href: "/events#training",
+    href: "/#",
     thumb: "/images/services/training.jpg",
   },
 ];

@@ -19,19 +19,19 @@ import styles from "./Footer.module.css";
 
 const QUICK = [
   { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
-  { label: "Events", href: "/events" },
-  { label: "About", href: "/about" },
-  { label: "First Visit", href: "/first-visit" },
-  { label: "Results", href: "/results" },
+  { label: "Services", href: "/#" },
+  { label: "Events", href: "/#" },
+  { label: "About", href: "/#" },
+  { label: "First Visit", href: "/#" },
+  { label: "Results", href: "/#" },
 ];
 
 const MORE = [
-  { label: "Book a Session", href: "/book" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Favorites", href: "/favorites" },
-  { label: "Policies & Disclaimer", href: "/policies" },
-  { label: "Privacy", href: "/privacy" },
+  { label: "Book a Session", href: "/#" },
+  { label: "FAQ", href: "/#" },
+  { label: "Favorites", href: "/#" },
+  { label: "Policies & Disclaimer", href: "/#" },
+  { label: "Privacy", href: "/#" },
 ];
 
 const SOCIAL_ICONS = {
@@ -72,12 +72,8 @@ export default async function Footer() {
               you&apos;ll be in gentle, caring hands.
             </p>
             <div className={styles.ctaButtons}>
-              <Button href='/book' text='Book a session' variant='dark' />
-              <Button
-                href='/events'
-                text='See upcoming events'
-                variant='light'
-              />
+              <Button href='/#' text='Book a session' variant='dark' />
+              <Button href='/#' text='See upcoming events' variant='light' />
             </div>
           </div>
 
@@ -128,7 +124,7 @@ export default async function Footer() {
               <p className={styles.colTitle}>Quick links</p>
               <ul>
                 {QUICK.map((l) => (
-                  <li key={l.href}>
+                  <li key={l.label}>
                     <Link href={l.href} className={styles.link}>
                       {l.label}
                     </Link>
@@ -141,7 +137,7 @@ export default async function Footer() {
               <p className={styles.colTitle}>More</p>
               <ul>
                 {MORE.map((l) => (
-                  <li key={l.href}>
+                  <li key={l.label}>
                     <Link href={l.href} className={styles.link}>
                       {l.label}
                     </Link>
@@ -195,7 +191,7 @@ export default async function Footer() {
               release work and herbal support are wellness practices, not
               medical care. Dionna does not diagnose, treat, cure or heal any
               disease or condition. Results are based on each individual.{" "}
-              <Link href='/policies' className={styles.inlineLink}>
+              <Link href='/#' className={styles.inlineLink}>
                 Full disclaimer
               </Link>
             </p>
