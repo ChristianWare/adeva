@@ -12,8 +12,8 @@ export default function Home() {
       <Intro />
       <WhatIsThis />
       <Services />
-      <FirstVisit />
       <MeetDionna />
+      <FirstVisit />
     </main>
   );
 }

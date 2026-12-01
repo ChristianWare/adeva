@@ -37,7 +37,7 @@ export default function StepsNav() {
               aria-current={active === s.id ? "step" : undefined}
             >
               <span>
-                {String(i + 1).padStart(2, "0")} {s.short}
+                {String(i + 1).padStart(2, "0")} - {s.short}
               </span>
               <span className={styles.tocDot} aria-hidden='true' />
             </a>
