@@ -1,4 +1,7 @@
-/* A rounded panel on a blurred photo of the studio, darkened. */
+.section {
+  padding: 10rem 0rem;
+}
+
 .panel {
   position: relative;
   isolation: isolate;
@@ -7,6 +10,7 @@
   align-items: center;
   gap: 5.6rem;
   padding: 11rem 3rem 12rem;
+  margin: 2rem;
   border-radius: 2.4rem;
   overflow: hidden;
 }
@@ -64,7 +68,7 @@
   align-items: center;
   gap: 2.4rem;
   width: 100%;
-  max-width: 76rem;
+  max-width: 80rem;
   padding: 1.2rem;
   border-radius: 2rem;
   background-color: var(--primary3);
@@ -98,11 +102,11 @@
 }
 
 .where {
-  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-family: var(--InterTight700), system-ui, sans-serif;
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--secondary3);
+  color: var(--pineGreen);
 }
 
 .meta {
@@ -115,6 +119,7 @@
   max-width: 38rem;
   margin-bottom: 0.8rem;
   hyphens: none;
+  font-size: 1.4rem;
 }
 
 .empty {
@@ -190,6 +195,10 @@
 }
 
 @media screen and (max-width: 968px) {
+  .section {
+    padding: 7rem 0rem;
+  }
+
   .panel {
     gap: 4rem;
     padding: 8rem 2.4rem 9rem;
@@ -215,6 +224,10 @@
 }
 
 @media screen and (max-width: 568px) {
+  .section {
+    padding: 6rem 0rem;
+  }
+
   .panel {
     padding: 6rem 1.2rem 1.2rem;
   }

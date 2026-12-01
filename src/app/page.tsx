@@ -12,10 +12,10 @@ export default function Home() {
       <Hero />
       <Intro />
       <WhatIsThis />
-      <NextEvent />
       <Services />
       <MeetDionna />
       <FirstVisit />
+      <NextEvent />
     </main>
   );
 }

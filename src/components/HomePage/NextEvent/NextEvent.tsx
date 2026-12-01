@@ -15,7 +15,7 @@ export default async function NextEvent() {
 
   return (
     <section className={styles.section}>
-      <LayoutWrapper>
+      {/* <LayoutWrapper> */}
         <div className={styles.panel}>
           <Image
             src='/images/events/events-bg.jpg'
@@ -28,9 +28,7 @@ export default async function NextEvent() {
 
           <header className={styles.header}>
             <SectionHeading text='Events' variant='light' />
-            <h2 className={styles.heading}>
-              Upcoming <span className={styles.headingSoft}>Event</span>
-            </h2>
+            <h2 className={styles.heading}>Upcoming event</h2>
             <p className={styles.lead}>
               Gather, move and reset together. Group fascia classes and
               workshops across the Valley, every month.
@@ -47,7 +45,7 @@ export default async function NextEvent() {
             <article className={styles.card}>
               <div className={styles.info}>
                 <span className={styles.date}>{eventDate(event)}</span>
-                <h3 className={`h4 ${styles.title}`}>{event.title}</h3>
+                <h3 className={`h5 ${styles.title}`}>{event.title}</h3>
                 <p className={styles.where}>{event.venue}</p>
                 <p className={styles.meta}>
                   {eventTime(event)} · {event.price}
@@ -71,7 +69,7 @@ export default async function NextEvent() {
             </div>
           )}
         </div>
-      </LayoutWrapper>
+      {/* </LayoutWrapper> */}
     </section>
   );
 }
