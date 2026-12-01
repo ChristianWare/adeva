@@ -22,7 +22,7 @@ import styles from "./Nav.module.css";
 const LINKS = [
   { label: "Services", href: "/#" },
   { label: "Events", href: "/#" },
-  { label: "About", href: "/#" },
+  { label: "About", href: "/about" },
   // { label: "First Visit", href: "/#" },
 ];
 
@@ -31,7 +31,7 @@ const MENU_LINKS = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/#" },
   { label: "Events", href: "/#" },
-  { label: "About", href: "/#" },
+  { label: "About", href: "/about" },
   { label: "First Visit", href: "/#" },
   { label: "Results", href: "/#" },
   { label: "FAQ", href: "/#" },
