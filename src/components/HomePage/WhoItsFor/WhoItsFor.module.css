@@ -1,0 +1,291 @@
+.panel {
+  padding: 11rem 6rem 9rem;
+  border-radius: 2.4rem;
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3rem;
+  margin-bottom: 5rem;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.heading {
+  color: var(--gray3);
+  text-wrap: balance;
+}
+
+.headingSoft {
+  /* The global * rule sets a font on every element, so name it here. */
+  font-family: var(--HedvigLettersSerif), serif;
+  font-style: italic;
+  color: var(--secondary1);
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  color: rgba(254, 253, 249, 0.85);
+  white-space: nowrap;
+}
+
+.hintDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--secondary1);
+}
+
+/* Rows */
+.rows {
+  position: relative;
+  list-style: none;
+  border-top: 1px solid rgba(254, 253, 249, 0.16);
+}
+
+.rows > li:not(.float) {
+  border-bottom: 1px solid rgba(254, 253, 249, 0.16);
+}
+
+.row {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2.4rem;
+  padding: 3.2rem 2rem;
+  border-radius: 1.4rem;
+  color: var(--gray3);
+  transition: color 0.45s var(--ease);
+}
+
+/* The cream fill slides in from the left like a door. */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--primary2);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.55s var(--ease);
+}
+
+.row:hover::before,
+.row:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.row:hover,
+.row:focus-visible {
+  color: var(--secondary3);
+}
+
+.row:focus-visible {
+  outline: none;
+}
+
+.num {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--secondary1);
+  transition: color 0.45s var(--ease);
+}
+
+.row:hover .num,
+.row:focus-visible .num {
+  color: var(--primary1);
+}
+
+.big {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 7.2rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rowTitle {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.2rem;
+  line-height: 1.15;
+}
+
+.rowText {
+  font-family: var(--GeneralSans), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  border: 1px solid rgba(254, 253, 249, 0.35);
+  border-radius: 50%;
+  transition:
+    background-color 0.45s var(--ease),
+    border-color 0.45s var(--ease),
+    color 0.45s var(--ease);
+}
+
+.arrow {
+  width: 1.4rem;
+  height: 1.4rem;
+  transform: rotate(45deg);
+  transition: transform 0.45s var(--ease);
+}
+
+.row:hover .circle,
+.row:focus-visible .circle {
+  border-color: var(--secondary3);
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+.row:hover .arrow,
+.row:focus-visible .arrow {
+  transform: rotate(90deg);
+}
+
+/* The photo that follows the cursor, tilted, over the rows. */
+.float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 18rem;
+  height: 22rem;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%))
+    rotate(-6deg) scale(0.85);
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+  box-shadow: 0 2rem 4rem rgba(15, 15, 17, 0.35);
+}
+
+.floatOn {
+  opacity: 1;
+  transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%))
+    rotate(-6deg) scale(1);
+}
+
+.floatImg {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.floatImgOn {
+  opacity: 1;
+}
+
+.note {
+  max-width: 72rem;
+  margin-top: 4rem;
+  font-size: 14px;
+  color: rgba(254, 253, 249, 0.75);
+  hyphens: none;
+}
+
+/* Touch screens: no photo, no hint. */
+@media (hover: none) {
+  .float,
+  .hint {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 968px) {
+  .panel {
+    padding: 8rem 3.2rem 7rem;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2.4rem;
+    margin-bottom: 4rem;
+  }
+
+  .row {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-items: start;
+    row-gap: 1.6rem;
+    padding: 3.2rem 1.2rem;
+  }
+
+  .num {
+    padding-top: 1.6rem;
+  }
+
+  .copy,
+  .circle {
+    grid-column: 2;
+  }
+
+  .circle {
+    grid-column: 1 / -1;
+    margin-top: 0.8rem;
+  }
+
+  .float {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .panel {
+    padding: 6rem 1.6rem 5rem;
+  }
+
+  .row {
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+    padding: 2.8rem 0.8rem;
+  }
+
+  .big {
+    font-size: 5.2rem;
+  }
+
+  .rowTitle {
+    font-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row::before,
+  .float {
+    transition: none;
+  }
+}
