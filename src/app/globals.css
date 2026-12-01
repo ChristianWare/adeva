@@ -1,5 +1,28 @@
 :root {
-  --black: #0d0d0e;
+  /* Primary */
+  --primary1: #986a3e;
+  --primary2: #f8f0e6;
+  --primary3: #f3eade;
+
+  /* Secondary */
+  --secondary1: #c2a58b;
+  --secondary2: #ad8966;
+  --secondary3: #633b2c;
+  --secondary4: #eee6dd;
+
+  /* Grays */
+  --gray1: #7a685d;
+  --gray2: #0f0f11;
+  --gray3: #fefdf9;
+  --gray4: #cfcfcf;
+
+  /* Base */
+  --black: #0f0f11;
+  --white: #fbf6ed;
+  --tan: #beac94;
+
+  /* Roles */
+  --text: var(--gray1);
 }
 
 * {
