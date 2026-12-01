@@ -8,17 +8,21 @@ import { FAQS } from "@/lib/faqs";
 import FaqList from "./FaqList";
 import styles from "./Faq.module.css";
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
+type FaqItem = { q: string; a: string };
 
-export default function Faq() {
+/** `items` defaults to the home page questions; the Services page passes
+ *  its own. */
+export default function Faq({ items = FAQS }: { items?: FaqItem[] }) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+
   return (
     <section className={styles.section}>
       <script
@@ -57,7 +61,7 @@ export default function Faq() {
             </div>
           </div>
 
-          <FaqList items={FAQS} />
+          <FaqList items={items} />
         </div>
       </LayoutWrapper>
     </section>

@@ -26,3 +26,36 @@ export const FAQS = [
     a: "No. These are wellness practices that work alongside your medical care, not in place of it. Keep working with your doctor, and don't change any medication or treatment without talking to them first.",
   },
 ];
+
+/** Services page questions, from the services copy doc. Replace the home
+ *  set on that page. */
+export const SERVICE_FAQS = [
+  {
+    q: "Which session should I book first?",
+    a: "Most people start with a first Biomagnetic session. It's the fullest look at what your body needs. If another session would suit you better, Dionna will tell you.",
+  },
+  {
+    q: "Does it hurt?",
+    a: "No. Biomagnetic sessions are gentle and non-invasive, and you stay fully clothed. Fascia maneuvers are slow and done at your pace.",
+  },
+  {
+    q: "How many sessions will I need?",
+    a: "It depends on what you're working on and how your body responds. Dionna talks it through with you at your first visit.",
+  },
+  {
+    q: "Can I do a session online?",
+    a: "Yes, Fascia Maneuver one-on-one sessions are available on Zoom. Biomagnetic and Emotional Trauma Release sessions happen in the studio.",
+  },
+  {
+    q: "Do you take HSA or FSA cards?",
+    a: "Yes. You can pay the balance at your visit by card, cash, Zelle or HSA/FSA card.",
+  },
+  {
+    q: "Can my child come?",
+    a: "Yes, from 4 weeks old, with a parent or guardian in the room the whole time.",
+  },
+  {
+    q: "Is there a cancellation fee?",
+    a: "You can reschedule up to 24 hours ahead and keep your deposit. Within 24 hours, deposits and payments aren't refunded.",
+  },
+];
