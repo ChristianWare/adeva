@@ -2,7 +2,7 @@ import { SVGProps } from "react";
 
 /** The Adeva4Wellness logo on one line: the lotus, then ADEVA·4·WELLNESS,
  *  in dark green. Size it by height; the width follows. */
-export const LOGO_COLOR = "#1a2f21";
+export const LOGO_COLOR = "#24442f";
 
 export default function Logo(props: SVGProps<SVGSVGElement>) {
   return (
