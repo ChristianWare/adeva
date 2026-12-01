@@ -3,6 +3,7 @@ import Intro from "@/components/HomePage/Intro/Intro";
 import WhatIsThis from "@/components/HomePage/WhatIsThis/WhatIsThis";
 import Services from "@/components/HomePage/Services/Services";
 import MeetDionna from "@/components/HomePage/MeetDionna/MeetDionna";
+import FirstVisit from "@/components/HomePage/FirstVisit/FirstVisit";
 
 export default function Home() {
   return (
@@ -11,6 +12,7 @@ export default function Home() {
       <Intro />
       <WhatIsThis />
       <Services />
+      <FirstVisit />
       <MeetDionna />
     </main>
   );

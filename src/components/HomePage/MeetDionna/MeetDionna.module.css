@@ -62,7 +62,6 @@
 
 .role {
   margin-top: 0.6rem;
-  font-family: var(--InterTight600), system-ui, sans-serif;
   font-size: 14px;
   color: rgba(254, 253, 249, 0.9);
 }

@@ -1,0 +1,318 @@
+.inner {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+/* Title on the left, a short line on the right. */
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4rem;
+  margin-bottom: 6rem;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.headingSoft {
+  display: block;
+  /* The global * rule sets a font on every element, so name it here. */
+  font-family: var(--HedvigLettersSerif), serif;
+  font-style: italic;
+  color: var(--secondary2);
+}
+
+.blurb {
+  max-width: 34rem;
+  hyphens: none;
+}
+
+/* The step list on the left, the steps on the right. */
+.body {
+  display: grid;
+  grid-template-columns: 22rem minmax(0, 1fr);
+  gap: 6rem;
+}
+
+.toc {
+  position: sticky;
+  top: 4rem;
+}
+
+.tocList {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.tocLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.2rem 1.2rem;
+  border-bottom: 1px solid var(--secondary4);
+  border-radius: 0;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--gray1);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease,
+    border-radius 0.3s ease;
+}
+
+.tocLink:hover {
+  color: var(--secondary3);
+}
+
+.tocActive {
+  border-bottom-color: transparent;
+  border-radius: 1rem;
+  background-color: var(--gray3);
+  box-shadow: 0 0.6rem 2rem rgba(99, 59, 44, 0.08);
+  color: var(--secondary3);
+}
+
+.tocDot {
+  flex-shrink: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--secondary1);
+  transition: background-color 0.3s ease;
+}
+
+.tocActive .tocDot {
+  background-color: var(--pineGreen);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10rem;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 50fr) minmax(0, 40fr);
+  align-items: start;
+  gap: 5rem;
+}
+
+/* Photo, 500:580, with thin guide lines and a frosted card. */
+.media {
+  position: relative;
+  aspect-ratio: 500 / 580;
+  border-radius: 2rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.image {
+  z-index: -1;
+  object-fit: cover;
+}
+
+.grid::before,
+.grid::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Two vertical lines near the sides… */
+.grid::before {
+  inset: 0 9%;
+  border-left: 1px solid rgba(254, 253, 249, 0.35);
+  border-right: 1px solid rgba(254, 253, 249, 0.35);
+}
+
+/* …and two horizontal lines near the top and bottom. */
+.grid::after {
+  inset: 12% 0;
+  border-top: 1px solid rgba(254, 253, 249, 0.35);
+  border-bottom: 1px solid rgba(254, 253, 249, 0.35);
+}
+
+.card {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 14%;
+  padding: 1.6rem 1.8rem;
+  border: 1px solid rgba(254, 253, 249, 0.6);
+  border-radius: 1.4rem;
+  background-color: rgba(254, 253, 249, 0.72);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 1.2rem 3rem rgba(15, 15, 17, 0.12);
+}
+
+.cardTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.cardTitle {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--secondary3);
+}
+
+.cardCount {
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--gray1);
+  white-space: nowrap;
+}
+
+.cardRows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  list-style: none;
+}
+
+.cardRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--secondary3);
+}
+
+/* A small pine green circle with a white tick. */
+.check {
+  position: relative;
+  flex-shrink: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background-color: var(--pineGreen);
+}
+
+.check::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 0.4rem;
+  height: 0.75rem;
+  border-right: 1.5px solid var(--gray3);
+  border-bottom: 1.5px solid var(--gray3);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.cardNote {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(99, 59, 44, 0.15);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--secondary3);
+}
+
+/* Text beside the photo. */
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.6rem;
+  padding-top: 2.4rem;
+}
+
+.number {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2rem;
+  font-style: italic;
+  color: var(--secondary2);
+}
+
+.title {
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+.text p {
+  hyphens: none;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  list-style: none;
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--secondary3);
+}
+
+/* Below 968px the step list goes away and the steps scroll as usual. */
+@media screen and (max-width: 968px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2.4rem;
+    margin-bottom: 4rem;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .tocCol {
+    display: none;
+  }
+
+  .steps {
+    gap: 7rem;
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+
+  .card {
+    left: 8%;
+    right: 8%;
+  }
+}
+
+/* Phones: photo on top, text below. */
+@media screen and (max-width: 568px) {
+  .steps {
+    gap: 5rem;
+  }
+
+  .step {
+    grid-template-columns: 1fr;
+    gap: 2.4rem;
+  }
+
+  .text {
+    padding-top: 0;
+  }
+
+  .card {
+    left: 12%;
+    right: 12%;
+  }
+}
