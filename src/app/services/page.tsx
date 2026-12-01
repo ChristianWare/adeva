@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AtAGlance from "@/components/ServicesPage/AtAGlance/AtAGlance";
 import ServicesHero from "@/components/ServicesPage/ServicesHero/ServicesHero";
 import ServicesList from "@/components/ServicesPage/ServicesList/ServicesList";
 
@@ -14,6 +15,7 @@ export default function ServicesPage() {
     <main>
       <ServicesHero />
       <ServicesList />
+      <AtAGlance />
     </main>
   );
 }
