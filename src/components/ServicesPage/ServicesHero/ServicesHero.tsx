@@ -14,10 +14,10 @@ const PHOTOS = [
     src: "/images/other2.jpg",
     alt: "A client resting while a practitioner cradles her head",
   },
-  { src: "/images/d2.jpg", alt: "Dionna on the session table" },
+  { src: "/images/stones.jpg", alt: "stones" },
   { src: "/images/d7.jpg", alt: "Essential oils on the studio shelves" },
-  { src: "/images/d15.jpg", alt: "Dionna holding a shell and sage" },
-  { src: "/images/d4.jpg", alt: "Dionna misting the session table" },
+  { src: "/images/oils.jpg", alt: "oils" },
+  { src: "/images/sage.jpg", alt: "sage" },
 ];
 
 /** The photos run twice in a row so the strip can loop without a jump. */
