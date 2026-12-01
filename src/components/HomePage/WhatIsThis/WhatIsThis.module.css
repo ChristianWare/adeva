@@ -21,6 +21,7 @@
 
 .heading {
   color: var(--secondary3);
+  
 }
 
 .headingSoft {
@@ -39,6 +40,10 @@
   max-width: 38rem;
   text-align: right;
   color: var(--secondary3);
+}
+
+.link {
+  display: none;
 }
 
 .blurb {

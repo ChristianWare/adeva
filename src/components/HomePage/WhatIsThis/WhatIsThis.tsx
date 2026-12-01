@@ -24,7 +24,7 @@ export default function WhatIsThis() {
                 Every session is personal. Dionna starts with what you&apos;re
                 feeling, then chooses the approach that fits.
               </p>
-              <Button href='/services' text='All services' variant='link' />
+              {/* <Button href='/services' text='All services' variant='link' /> */}
             </div>
           </header>
           <ServiceCards />
