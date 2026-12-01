@@ -291,6 +291,14 @@
 
   .cta {
     margin-bottom: 6rem;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ctaButtons {
+    align-items: center;
+    justify-content: center;
   }
 
   .columns {

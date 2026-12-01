@@ -260,6 +260,16 @@
   .open .answer {
     padding-bottom: 2rem;
   }
+
+  .titleBlock {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .heading {
+    width: 80%;
+    text-align: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
