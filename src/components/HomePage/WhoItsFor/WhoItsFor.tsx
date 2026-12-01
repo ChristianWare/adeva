@@ -10,11 +10,8 @@ export default function WhoItsFor() {
         <div className={styles.panel}>
           <header className={styles.header}>
             <div className={styles.titleBlock}>
-              <SectionHeading text="Who it's for" variant='light' />
-              <h2 className={styles.heading}>
-                Ready to look{" "}
-                <span className={styles.headingSoft}>for the root cause.</span>
-              </h2>
+              <SectionHeading text=' Is this for you?' variant='light' />
+              <h2 className={styles.heading}>Who is this for?</h2>
             </div>
             <p className={styles.hint} aria-hidden='true'>
               <span className={styles.hintDot} />

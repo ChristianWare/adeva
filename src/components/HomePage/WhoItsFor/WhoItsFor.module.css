@@ -1,7 +1,9 @@
-.panel {
-  padding: 11rem 6rem 9rem;
-  border-radius: 2.4rem;
+.section {
   background-color: var(--secondary3);
+}
+
+.panel {
+  padding: 12rem 6rem;
   color: var(--gray3);
 }
 
@@ -118,7 +120,7 @@
 
 .big {
   font-family: var(--HedvigLettersSerif), serif;
-  font-size: 7.2rem;
+  /* font-size: 7.2rem; */
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -211,7 +213,7 @@
 }
 
 .note {
-  max-width: 72rem;
+  max-width: 50rem;
   margin-top: 4rem;
   font-size: 14px;
   color: rgba(254, 253, 249, 0.75);

@@ -72,7 +72,7 @@ export default function WhoRows() {
             onFocus={() => setActive(null)}
           >
             <span className={styles.num}>{String(i + 1).padStart(2, "0")}</span>
-            <span className={styles.big}>{row.big}</span>
+            <span className={`${styles.big} h4`}>{row.big}</span>
             <span className={styles.copy}>
               <span className={styles.rowTitle}>{row.title}</span>
               <span className={styles.rowText}>{row.text}</span>

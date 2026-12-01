@@ -1,7 +1,10 @@
+.section {
+  background-color: var(--primary3);
+}
+
 .panel {
   padding: 11rem 6rem;
   border-radius: 2.4rem;
-  background-color: var(--primary3);
 }
 
 .grid {
@@ -238,7 +241,7 @@
   text-transform: uppercase;
 }
 
-@media screen and (max-width: 968px) {
+@media screen and (max-width: 1268px) {
   .panel {
     padding: 8rem 3.2rem;
   }
