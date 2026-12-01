@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ServicesHero from "@/components/ServicesPage/ServicesHero/ServicesHero";
+import ServicesList from "@/components/ServicesPage/ServicesList/ServicesList";
 
 export const metadata: Metadata = {
   title:
@@ -12,6 +13,7 @@ export default function ServicesPage() {
   return (
     <main>
       <ServicesHero />
+      <ServicesList />
     </main>
   );
 }
