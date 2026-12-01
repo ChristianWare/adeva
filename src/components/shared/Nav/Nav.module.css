@@ -61,16 +61,14 @@
   list-style: none;
 }
 
-.link,
-.menuLink {
+.link {
   font-family: var(--InterTight700), system-ui, sans-serif;
   font-size: 16px;
   color: var(--secondary3);
   transition: color 0.2s ease;
 }
 
-.link:hover,
-.menuLink:hover {
+.link:hover {
   color: var(--primary1);
 }
 
@@ -137,44 +135,6 @@
   top: 5px;
 }
 
-.burgerOpen {
-  background-color: transparent;
-}
-
-.burgerOpen::before {
-  transform: translateY(5px) rotate(45deg);
-}
-
-.burgerOpen::after {
-  transform: translateY(-5px) rotate(-45deg);
-}
-
-/* Dropdown menu */
-.menu {
-  display: none;
-  margin-top: 1rem;
-  padding: 2rem;
-  border-radius: 2.4rem;
-  background-color: var(--navBg);
-  box-shadow: 0 2rem 4rem rgba(15, 15, 17, 0.18);
-}
-
-.menuLinks {
-  display: flex;
-  flex-direction: column;
-  list-style: none;
-}
-
-.menuLink {
-  display: block;
-  padding: 1.2rem 0.4rem;
-  border-bottom: 1px solid var(--secondary4);
-}
-
-.menuBook {
-  margin-top: 2rem;
-}
-
 @media screen and (max-width: 1268px) {
   .wrap {
     width: min(70vw, calc(100% - 10rem));
@@ -194,10 +154,6 @@
 
   .menuButton {
     display: grid;
-  }
-
-  .menu:not([hidden]) {
-    display: block;
   }
 }
 
@@ -251,14 +207,268 @@
   .burger::after {
     background-color: var(--secondary3);
   }
+}
 
-  .burgerOpen {
-    background-color: transparent;
+/* ── The full-screen menu (1268px and below) ──
+   Drawn into <body>, over everything. */
+
+.menu {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  padding: 0 3rem 3rem;
+  background-color: var(--white);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-1.2rem);
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s var(--ease),
+    visibility 0.35s;
+}
+
+.menuOpen {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  /* Visible at once on opening, so the close button can take focus. */
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s var(--ease),
+    visibility 0s;
+}
+
+.menuTop {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 8rem;
+  border-bottom: 1px solid var(--secondary4);
+}
+
+.menuLogo {
+  display: flex;
+}
+
+.menuLogoSvg {
+  width: auto;
+  height: 2.6rem;
+}
+
+/* Round close button with an ×. */
+.close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  background-color: var(--secondary3);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.close:hover {
+  background-color: var(--black);
+}
+
+.closeX {
+  position: relative;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.closeX::before,
+.closeX::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background-color: var(--gray3);
+  transform: rotate(45deg);
+}
+
+.closeX::after {
+  transform: rotate(-45deg);
+}
+
+/* The pages, as big rows that rise in one after another. */
+.menuLinks {
+  margin: 1.6rem 0 4rem;
+  list-style: none;
+}
+
+.menuItem {
+  opacity: 0;
+  transform: translateY(1.6rem);
+  transition:
+    opacity 0.4s ease,
+    transform 0.6s var(--ease);
+}
+
+.menuOpen .menuItem {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.08s + var(--i) * 0.045s);
+}
+
+.menuLink {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.6rem 0;
+  border-bottom: 1px solid var(--secondary4);
+  color: var(--secondary3);
+  transition: color 0.2s ease;
+}
+
+.menuNum {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--secondary1);
+}
+
+.menuLabel {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 4.4rem;
+  line-height: 1.05;
+}
+
+.menuArrow {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 1px solid var(--secondary4);
+  border-radius: 50%;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.menuArrow svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  transform: rotate(45deg);
+  transition: transform 0.3s var(--ease);
+}
+
+.menuLink:hover .menuArrow {
+  border-color: var(--secondary3);
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+.menuLink:hover .menuArrow svg {
+  transform: rotate(90deg);
+}
+
+.menuLinkActive {
+  color: var(--pineGreen);
+}
+
+.menuLinkActive .menuNum {
+  color: var(--pineGreen);
+}
+
+.menuLinkActive .menuArrow {
+  border-color: var(--pineGreen);
+  background-color: var(--pineGreen);
+  color: var(--white);
+}
+
+.menuLink:focus-visible {
+  outline: 2px solid var(--pineGreen);
+  outline-offset: 2px;
+  border-radius: 0.8rem;
+}
+
+/* Book a Session, then ways to get in touch. */
+.menuFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-top: auto;
+}
+
+.menuContact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.menuText {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--secondary3);
+}
+
+.menuHours {
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+.menuSocial {
+  display: flex;
+  gap: 0.8rem;
+  list-style: none;
+}
+
+.menuSocialLink {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background-color: var(--primary3);
+  color: var(--secondary3);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.menuSocialLink:hover {
+  background-color: var(--pineGreen);
+  color: var(--white);
+}
+
+.menuSocialLink svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+@media screen and (max-width: 568px) {
+  .menu {
+    padding: 0 2rem 2.4rem;
+  }
+
+  .menuLabel {
+    font-size: 3.8rem;
+  }
+
+  .menuLink {
+    grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+    padding: 1.4rem 0;
   }
 }
 
-@media screen and (min-width: 969px) {
-  .menu {
-    display: none !important;
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menuItem {
+    transition: none;
+    transform: none;
   }
 }
