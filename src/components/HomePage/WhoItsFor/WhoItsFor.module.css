@@ -276,7 +276,7 @@
     padding: 6rem 1.6rem 5rem;
   }
 
-  .header {
+  /* .header {
     position: sticky;
     top: 0;
     z-index: 2;
@@ -285,7 +285,7 @@
     margin-bottom: 0;
     padding-top: 2rem;
     background-color: var(--secondary3);
-  }
+  } */
 
   .titleBlock {
     align-items: center;
