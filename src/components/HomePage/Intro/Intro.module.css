@@ -12,6 +12,12 @@
   text-align: center;
 }
 
+.lotus {
+  color: var(--pineGreen);
+  width: 5rem;
+  height: 5rem;
+}
+
 .text {
   color: var(--secondary3);
   text-wrap: balance;
@@ -56,10 +62,9 @@
 
 @media screen and (max-width: 568px) {
   .intro {
-    padding: 0px;
-    padding-top: 10rem;
+    padding: 10rem 0rem;
   }
-/* 
+  /* 
   .inner {
     align-items: flex-start;
     justify-content: flex-start;
@@ -69,7 +74,6 @@
   .text {
     font-size: 2.5rem;
     width: 100%;
-    
   }
 
   .line,
@@ -83,5 +87,11 @@
 
   .features {
     gap: 1.6rem;
+  }
+
+  .feature {
+    width: 50%;
+    margin-left: auto;
+    margin-right: auto;
   }
 }

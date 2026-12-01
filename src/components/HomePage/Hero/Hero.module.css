@@ -178,11 +178,11 @@
 .exploreText {
   position: absolute;
   left: 50%;
-  bottom: 1.8rem;
+  bottom: .5rem;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
-  gap: 0.6rem;
+  gap: 1rem;
   transform: translateX(-50%);
   font-family: var(--InterTight700), system-ui, sans-serif;
   font-size: 14px;
@@ -193,7 +193,8 @@
 .exploreLotus {
   width: 2rem;
   height: auto;
-  color: #8eba4e;
+  transform: rotate(180deg);
+  /* color: #8eba4e; */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -238,13 +239,16 @@
   }
 
   .exploreText {
-    bottom: 1.4rem;
+    bottom: .5rem;
+    font-size: 1.4rem;
+  }
+
+  .exploreLotus {
+    width: 1.7rem;
   }
 
   .lead {
     font-size: 14px !important;
-    /* text-align: left;
-    width: 100%;
-    hyphens: auto; */
+  
   }
 }

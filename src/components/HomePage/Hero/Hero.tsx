@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import Nav from "@/components/shared/Nav/Nav";
 import Button from "@/components/shared/Button/Button";
-import Lotus from "@/components/shared/icons/Lotus/Lotus";
 import { SERVICE_PILLS } from "@/lib/services";
 import styles from "./Hero.module.css";
+import Arrow from "@/components/shared/icons/Arrow/Arrow";
 
 /* The services go around the wheel twice, so pills keep arriving on the
    left as others leave on the right. */
@@ -81,7 +81,7 @@ export default function Hero() {
             <path d='M0 90C62 90 82 4 180 4S298 90 360 90Z' />
           </svg>
           <span className={styles.exploreText}>
-            <Lotus className={styles.exploreLotus} />
+            <Arrow className={styles.exploreLotus} />
             Our services
           </span>
         </Link>

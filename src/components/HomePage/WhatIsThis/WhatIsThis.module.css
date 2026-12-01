@@ -76,4 +76,14 @@
   .section {
     padding: 6rem 0rem;
   }
+
+  .header {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .blurb {
+    text-align: center;
+  }
 }

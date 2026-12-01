@@ -4,6 +4,7 @@ import Breath from "@/components/shared/icons/Breath/Breath";
 import Droplet from "@/components/shared/icons/Droplet/Droplet";
 import styles from "./Intro.module.css";
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
+import Lotus from "@/components/shared/icons/Lotus/Lotus";
 
 const FEATURES = [
   { label: "Biomagnetic Therapy", Icon: Magnet },
@@ -16,7 +17,9 @@ export default function Intro() {
     <section className={styles.intro}>
       <LayoutWrapper>
         <div className={styles.inner}>
-          <SectionHeading text='Holistic wellness in Central Phoenix' />
+          {/* <SectionHeading text='Holistic wellness in Central Phoenix' /> */}
+          <Lotus className={styles.lotus} />
+
           <h2 className={`h4 ${styles.text}`}>
             Dionna blends Biomagnetic Adjustment Therapy, gentle fascia work and
             emotional release to help your body find its natural balance and get

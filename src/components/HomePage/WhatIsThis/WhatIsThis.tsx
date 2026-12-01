@@ -11,7 +11,7 @@ export default function WhatIsThis() {
         <div className={styles.inner}>
           <header className={styles.header}>
             <div className={styles.titleBlock}>
-              <SectionHeading text='New to this work?' />
+              <SectionHeading text='Our Focus' />
               {/* <h2 className={`h4 ${styles.heading}`}>
                 Three gentle ways
                 <span className={styles.headingSoft}>
