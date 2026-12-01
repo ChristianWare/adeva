@@ -1,9 +1,28 @@
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
-import Lotus from "@/components/shared/icons/Lotus/Lotus";
-import Target from "@/components/shared/icons/Target/Target";
-import IntroCards from "./IntroCards";
+import Link from "next/link";
+import Magnet from "@/components/shared/icons/Magnet/Magnet";
+import Breath from "@/components/shared/icons/Breath/Breath";
+import Droplet from "@/components/shared/icons/Droplet/Droplet";
 import styles from "./Intro.module.css";
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
+
+const FEATURES = [
+  {
+    label: "Biomagnetic Therapy",
+    href: "/biomagnetic-therapy-phoenix",
+    Icon: Magnet,
+  },
+  {
+    label: "Fascia Maneuvers",
+    href: "/fascia-maneuvers-phoenix",
+    Icon: Breath,
+  },
+  {
+    label: "Emotional Release",
+    href: "/emotional-release-therapy-phoenix",
+    Icon: Droplet,
+  },
+];
 
 export default function Intro() {
   return (
@@ -12,12 +31,21 @@ export default function Intro() {
         <div className={styles.inner}>
           <SectionHeading text='Holistic wellness in Central Phoenix' />
           <h2 className={`h4 ${styles.text}`}>
-            Dionna blends Biomagnetic Adjustment Therapy, gentle fascia work{" "}
-            <Lotus className={`${styles.icon} ${styles.lotus}`} /> and emotional
-            release to help your body find its natural balance and get to the
-            root <Target className={styles.icon} /> of what you&apos;re feeling.
+            Dionna blends Biomagnetic Adjustment Therapy, gentle fascia work and
+            emotional release to help your body find its natural balance and get
+            to the root of what you&apos;re feeling.
           </h2>
-          <IntroCards />
+          <span className={styles.line} aria-hidden='true' />
+          <ul className={styles.features}>
+            {FEATURES.map(({ label, href, Icon }) => (
+              <li key={href}>
+                <Link href={href} className={styles.feature}>
+                  <Icon className={styles.featureIcon} />
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </LayoutWrapper>
     </section>
