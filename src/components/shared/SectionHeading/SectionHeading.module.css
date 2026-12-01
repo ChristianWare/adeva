@@ -1,0 +1,18 @@
+.heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--pineGreen);
+}
+
+.heading::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}

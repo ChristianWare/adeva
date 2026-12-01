@@ -21,6 +21,9 @@
   --white: #fbf6ed;
   --tan: #beac94;
 
+  /* Brand */
+  --pineGreen: #1a2f21;
+
   /* Roles */
   --text: var(--gray1);
 }
