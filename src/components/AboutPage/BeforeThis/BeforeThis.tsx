@@ -37,7 +37,7 @@ export default function BeforeThis() {
         <div className={styles.inner}>
           <div className={styles.top}>
             <SectionHeading text='Before this' className={styles.label} />
-            <h2 id='before-heading' className={`h4 ${styles.heading}`}>
+            <h2 id='before-heading' className={`h5 ${styles.heading}`}>
               From burritos to biomagnetism: twenty years of running my own
               businesses taught me that people remember how you make them feel,
               and I still work that way.
