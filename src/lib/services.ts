@@ -45,7 +45,7 @@ export const SERVICE_PILLS: ServicePill[] = [
     thumb: "/images/services/classes.jpg",
   },
   {
-    label: "Practitioner Training",
+    label: "Advanced Training",
     href: serviceHref("training"),
     thumb: "/images/services/training.jpg",
   },

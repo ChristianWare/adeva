@@ -92,7 +92,7 @@ export default async function Footer() {
               </p>
               <ul className={styles.badges}>
                 <li>
-                  <Magnet /> BMA approved instructor
+                  <Magnet /> Biomagnetic instructor
                 </li>
                 <li>
                   <Leaf /> Certified Herbalist

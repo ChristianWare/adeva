@@ -24,7 +24,7 @@ const SERVICES = [
   {
     title: "Fascia Maneuvers",
     Icon: Breath,
-    text: "Gentle movements and breath to release tension, including mouth and jaw fascia release.",
+    text: "Human Garage Fascia Maneuvers: gentle movements and breath to release tension, including mouth and jaw fascia release.",
     href: serviceHref("fascia"),
     details: [
       ["Length", "1 hour one-on-one"],

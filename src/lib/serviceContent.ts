@@ -1,6 +1,7 @@
 import { BOOK_HREF } from "@/lib/booking";
 import { CONTACT } from "@/lib/contact";
 import type { ServiceId } from "@/lib/serviceLinks";
+import { MOM_TESTIMONIAL, type Testimonial } from "@/lib/testimonials";
 
 /** The sections under the hero on each service page. Everything here comes
  *  from the services copy doc, Dionna's answers and the rest of the site:
@@ -37,6 +38,8 @@ export type ServiceContent = {
   }[];
   /** "Before you come": Dionna's own list, for Biomagnetic and Fascia. */
   prep?: { note: string; image: string; alt: string };
+  /** A client's words, with a photo beside them. */
+  testimonial?: { quote: Testimonial; image: string; alt: string };
   related: ServiceId[];
   faqs: { q: string; a: string }[];
   /** The main call to action on the page. */
@@ -199,7 +202,7 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
 
   fascia: {
     overview:
-      "Fascia Maneuvers are a few simple movements and six breaths: slow, gentle work that helps your body let go of the tension, pain, stress and emotion it's been holding. Many people feel a difference in a single session.",
+      "Human Garage Fascia Maneuvers are a few simple movements and six breaths: slow, gentle work that helps your body let go of the tension, pain, stress and emotion it's been holding. Many people feel a difference in a single session.",
     goodFor: [
       { title: "Tension", text: "What your body has been holding onto" },
       { title: "Pain", text: "Slow, gentle movements at your pace" },
@@ -297,6 +300,10 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
     },
     related: ["mouth-jaw", "biomagnetic", "classes"],
     faqs: [
+      {
+        q: "Is it a massage?",
+        a: "No. Human Garage Fascia Maneuvers are gentle movements and breathing that Dionna guides you through, at your pace.",
+      },
       {
         q: "Does it hurt?",
         a: "No. Fascia maneuvers are slow, gentle and done at your pace.",
@@ -444,6 +451,11 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
         },
       ],
     },
+    testimonial: {
+      quote: MOM_TESTIMONIAL,
+      image: "/images/kids-forehead.jpg",
+      alt: "Dionna placing a small magnet on a young boy's forehead as he smiles",
+    },
     related: ["biomagnetic", "emotional-release", "herbal"],
     faqs: [
       {
@@ -564,22 +576,30 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
 
   training: {
     overview:
-      "As a BMA approved instructor, Dionna teaches Biomagnetic Adjustment Therapy to new practitioners.",
+      "Dionna offers continuing, advanced training in Biomagnetic Adjustment Therapy for practitioners who are already certified and experienced.",
     fit: {
       good: [
-        "Want to learn Biomagnetic Adjustment Therapy",
-        "Are starting out as a practitioner",
+        "Are a certified Biomagnetic practitioner",
+        "Have experience and want to keep growing your practice",
       ],
       other: {
         title: "Good to know",
-        items: ["Text Dionna to ask about the next training"],
+        items: [
+          "This training is for certified, experienced practitioners only",
+          "It isn't a first certification",
+          "Text Dionna to ask about the next training",
+        ],
       },
     },
     related: ["biomagnetic", "herbal", "classes"],
     faqs: [
       {
-        q: "Who teaches the training?",
-        a: "Dionna, a BMA approved Biomagnetic instructor.",
+        q: "Who is the training for?",
+        a: "Certified, experienced Biomagnetic practitioners. It's continuing, advanced training, not a first certification.",
+      },
+      {
+        q: "Who teaches it?",
+        a: "Dionna, a Biomagnetic practitioner and instructor who has worked with clients since 2020.",
       },
       {
         q: "When is the next training?",

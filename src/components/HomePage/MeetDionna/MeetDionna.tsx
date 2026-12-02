@@ -15,7 +15,7 @@ type Credential = {
 
 const CREDENTIALS: Credential[] = [
   { text: "Certified Herbalist (SWHerbs)", Icon: Leaf },
-  { text: "BMA approved Biomagnetic instructor", Icon: Magnet },
+  { text: "Biomagnetic practitioner & instructor", Icon: Magnet },
   { text: "Certified in Emotional Trauma Release", Icon: Droplet },
 ];
 

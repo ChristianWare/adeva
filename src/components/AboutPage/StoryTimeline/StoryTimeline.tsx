@@ -26,7 +26,7 @@ const CHAPTERS = [
   {
     title: "Since 2020",
     label: "Sharing it",
-    text: "I began working with clients in 2020. Today I'm a Certified Herbalist, a BMA approved Biomagnetic instructor and certified in Emotional Trauma Release.",
+    text: "I began working with clients in 2020. Today I'm a Certified Herbalist, a Biomagnetic practitioner and instructor, and certified in Emotional Trauma Release.",
   },
 ];
 

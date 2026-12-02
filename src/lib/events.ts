@@ -25,7 +25,7 @@ export const EVENTS: SiteEvent[] = [
     address: "8010 E McDowell Rd, Suite 209, Scottsdale, AZ 85257",
     price: "$35",
     summary:
-      "Human Garage fascia maneuvers with guided group movement and intentional breathwork. Gentle twists, stretches and movements to ease tension and find more freedom in how you move.",
+      "Human Garage Fascia Maneuvers with guided group movement and intentional breathwork. Gentle twists, stretches and movements to ease tension and find more freedom in how you move.",
     href: "https://www.sweatpals.com/class/full-body-fascia-workshop",
     photos: [
       {

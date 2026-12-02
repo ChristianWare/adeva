@@ -8,6 +8,15 @@ export type Testimonial = {
   initials?: string;
 };
 
+/** From a mom, about sessions for herself and her daughter. Also shown on
+ *  the Babies & Children page. */
+export const MOM_TESTIMONIAL: Testimonial = {
+  quote:
+    "Hey Dionna, I just wanted to say thank you. Words cannot fully express how thankful I am to have found you and this type of therapy. Therapy has made a difference in my life. As well as my daughter. To finally get answers, and how we are able to pinpoint the issue has been wonderful. I have tried so many different types of therapy for my daughter and I have to say this one has been the best for her! And for myself as well. I thank Jehovah every day for you!",
+  name: "A client and mom",
+  detail: "Sessions for herself and her daughter",
+};
+
 export const TESTIMONIALS: Testimonial[] = [
   {
     quote:
@@ -29,4 +38,5 @@ export const TESTIMONIALS: Testimonial[] = [
     initials: "KM",
     detail: "Biomagnetic, fascia and herbal support",
   },
+  MOM_TESTIMONIAL,
 ];

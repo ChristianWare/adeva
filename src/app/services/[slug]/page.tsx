@@ -6,6 +6,7 @@ import Overview from "@/components/ServicePage/Overview/Overview";
 import Steps from "@/components/ServicePage/Steps/Steps";
 import Options from "@/components/ServicePage/Options/Options";
 import Prep from "@/components/ServicePage/Prep/Prep";
+import Quote from "@/components/ServicePage/Quote/Quote";
 import Related from "@/components/ServicePage/Related/Related";
 import { SERVICE_CONTENT } from "@/lib/serviceContent";
 import type { ServiceId } from "@/lib/serviceLinks";
@@ -55,6 +56,7 @@ export default async function ServicePageRoute({ params }: Props) {
     steps: c.steps ? next() : undefined,
     options: c.options ? next() : undefined,
     prep: c.prep ? next() : undefined,
+    testimonial: c.testimonial ? next() : undefined,
     related: next(),
   };
   const toc = [
@@ -62,6 +64,7 @@ export default async function ServicePageRoute({ params }: Props) {
     c.steps && { id: "your-session", label: "Your session" },
     c.options && { id: "sessions", label: "Sessions" },
     c.prep && { id: "before-you-come", label: "Before you come" },
+    c.testimonial && { id: "kind-words", label: "Kind words" },
     { id: "more-services", label: "More services" },
     { id: "faq", label: "FAQ" },
   ].filter((t) => !!t);
@@ -95,6 +98,13 @@ export default async function ServicePageRoute({ params }: Props) {
           number={numbers.prep}
           prep={c.prep}
           cta={c.cta}
+        />
+      )}
+      {c.testimonial && numbers.testimonial && (
+        <Quote
+          id='kind-words'
+          number={numbers.testimonial}
+          testimonial={c.testimonial}
         />
       )}
       <Related id='more-services' number={numbers.related} services={related} />

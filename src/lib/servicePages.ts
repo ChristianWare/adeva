@@ -32,7 +32,7 @@ const DETAILS: Record<string, PageDetails> = {
     ],
   },
   fascia: {
-    lead: "Slow, gentle movements that help your body let go of tension, pain and the stress and emotion it's been holding. Many people feel a difference in a single session.",
+    lead: "Human Garage Fascia Maneuvers are slow, gentle movements that help your body let go of tension, pain and the stress and emotion it's been holding. Many people feel a difference in a single session.",
     tag: "Studio or Zoom",
     highlight: { label: "Also on", value: "Zoom" },
     facts: [
@@ -97,13 +97,13 @@ const DETAILS: Record<string, PageDetails> = {
     ],
   },
   training: {
-    lead: "As a BMA approved instructor, Dionna teaches Biomagnetic Adjustment Therapy to new practitioners.",
+    lead: "Continuing, advanced training in Biomagnetic Adjustment Therapy for practitioners who are already certified and experienced.",
     tag: "Training",
-    highlight: { label: "Taught by a", value: "BMA approved instructor" },
+    highlight: { label: "For", value: "Certified practitioners" },
     facts: [
       { label: "Teaching", value: "Biomagnetic" },
-      { label: "Instructor", value: "BMA approved" },
-      { label: "For", value: "New practitioners" },
+      { label: "Level", value: "Advanced" },
+      { label: "For", value: "Certified practitioners" },
     ],
   },
 };

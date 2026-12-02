@@ -12,7 +12,7 @@ import styles from "./Training.module.css";
 const ROWS = [
   {
     title: "Biomagnetic Adjustment Therapy",
-    text: "A BMA approved instructor: I practice biomagnetism with clients and teach it to new practitioners.",
+    text: "I practice biomagnetism with clients and offer advanced training to certified, experienced practitioners.",
     Icon: Magnet,
     image: "/images/d2.jpg",
     focus: "40%",
@@ -33,7 +33,7 @@ const ROWS = [
   },
   {
     title: "Fascia maneuvers",
-    text: "Slow, simple movements and breath that ease tension, one-on-one and in group classes across the Valley.",
+    text: "Human Garage Fascia Maneuvers: slow, simple movements and breath that ease tension, one-on-one and in group classes across the Valley.",
     Icon: Breath,
     image: "/images/other3.jpg",
     focus: "20%",

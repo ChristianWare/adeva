@@ -61,7 +61,7 @@ export const SERVICES: ServiceItem[] = [
     short: "Fascia",
     title: "Fascia Maneuvers",
     tagline: "A few simple movements and six breaths",
-    text: "Slow, gentle movements that help your body let go of tension, pain and the stress and emotion it's been holding. Many people feel a difference in a single session. Dionna guides you through each movement and breath at your pace, adjusting to how your body feels that day.",
+    text: "Human Garage Fascia Maneuvers are slow, gentle movements that help your body let go of tension, pain and the stress and emotion it's been holding. Many people feel a difference in a single session. Dionna guides you through each movement and breath at your pace, adjusting to how your body feels that day.",
     points: [
       "Guided movement by movement, at your pace",
       "Mouth and jaw release is part of this work",
@@ -120,9 +120,9 @@ export const SERVICES: ServiceItem[] = [
       "Gentle, and at your child's pace",
       "A parent or guardian in the room for anyone under 18",
     ],
-    image: "/images/babies.jpg",
-    alt: "Dionna smiling in her studio",
-    focus: "30%",
+    image: "/images/kids-magnets.jpg",
+    alt: "Dionna placing small magnets on a smiling boy lying on the session table",
+    focus: "50%",
     card: {
       title: "Good to know",
       rows: [
@@ -197,17 +197,20 @@ export const SERVICES: ServiceItem[] = [
   {
     id: "training",
     group: "also",
-    short: "Training",
-    title: "Practitioner Training",
-    tagline: "From a BMA approved instructor",
-    text: "As a BMA approved instructor, Dionna teaches Biomagnetic Adjustment Therapy to new practitioners.",
-    points: ["Biomagnetic Adjustment Therapy", "For new practitioners"],
+    short: "Advanced Training",
+    title: "Advanced Practitioner Training",
+    tagline: "For certified, experienced practitioners",
+    text: "Dionna offers continuing, advanced training in Biomagnetic Adjustment Therapy for practitioners who are already certified and experienced.",
+    points: [
+      "Biomagnetic Adjustment Therapy",
+      "For certified, experienced practitioners",
+    ],
     image: "/images/d3.jpg",
     alt: "Dionna reviewing a body chart on a stand",
     focus: "45%",
     card: {
       title: "Training",
-      rows: ["Biomagnetic Adjustment Therapy", "For new practitioners"],
+      rows: ["Advanced and continuing", "For certified practitioners"],
     },
     buttons: [{ text: "Ask about the next training", href: CONTACT.sms }],
   },

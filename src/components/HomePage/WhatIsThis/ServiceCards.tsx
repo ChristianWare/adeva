@@ -26,7 +26,7 @@ const CARDS = [
     focus: "18%",
     alt: "A practitioner's hands resting on a woman's shoulders",
     about:
-      "Slow, gentle movements that help your body let go of tension, pain and the stress and emotion it's been holding. It takes a few simple movements and six breaths, and many people feel the difference in a single session. One-on-one at the studio or on Zoom, or in group classes across the Valley.",
+      "Human Garage Fascia Maneuvers are slow, gentle movements that help your body let go of tension, pain and the stress and emotion it's been holding. It takes a few simple movements and six breaths, and many people feel the difference in a single session. One-on-one at the studio or on Zoom, or in group classes across the Valley.",
   },
   {
     title: "Emotional Release",

@@ -17,7 +17,7 @@ import Droplet from "@/components/shared/icons/Droplet/Droplet";
 export const metadata: Metadata = {
   title: "About Dionna Carranza | Adeva4Wellness, Phoenix",
   description:
-    "Meet Dionna Carranza, a Certified Herbalist and BMA approved Biomagnetic instructor sharing gentle, root-cause wellness in Central Phoenix since 2020.",
+    "Meet Dionna Carranza, a Certified Herbalist and Biomagnetic practitioner and instructor sharing gentle, root-cause wellness in Central Phoenix since 2020.",
 };
 
 export default function AboutPage() {
@@ -37,7 +37,7 @@ export default function AboutPage() {
         ]}
         credentials={[
           { text: "Certified Herbalist (SWHerbs)", Icon: Leaf },
-          { text: "BMA approved Biomagnetic instructor", Icon: Magnet },
+          { text: "Biomagnetic practitioner & instructor", Icon: Magnet },
           { text: "Certified in Emotional Trauma Release", Icon: Droplet },
           { text: "Working with clients since 2020", Icon: Lotus },
         ]}
