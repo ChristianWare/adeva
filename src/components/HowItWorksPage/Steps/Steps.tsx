@@ -87,7 +87,9 @@ export default function Steps() {
         <div className={styles.inner}>
           <header className={styles.header}>
             <SectionHeading text='The process' />
-            <h2 className={`${styles.heading} h3`}>Your visit, <br /> step by step</h2>
+            <h2 className={`${styles.heading} h3`}>
+              Your visit, <br /> step by step
+            </h2>
           </header>
 
           <StepsList>

@@ -1,0 +1,231 @@
+.section {
+  padding: 12rem 0;
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 6rem;
+  text-align: center;
+}
+
+.heading {
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+/* Cards, photo, cards. */
+.grid {
+  --p: 1;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.2rem;
+}
+
+.col {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.media {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 652 / 517;
+  border-radius: 2rem;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.card {
+  border: 1px solid var(--secondary4);
+  border-radius: 1.6rem;
+  background-color: var(--gray3);
+}
+
+.quoteCard {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.6rem;
+  margin: 0;
+  padding: 2.4rem;
+}
+
+.left .quoteCard {
+  justify-content: flex-start;
+}
+
+.quote {
+  margin: 0;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2rem;
+  line-height: 1.35;
+  color: var(--secondary3);
+}
+
+.name {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--gray1);
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  width: 9.6rem;
+  aspect-ratio: 1;
+  margin-bottom: auto;
+  border-radius: 1.2rem;
+  overflow: hidden;
+}
+
+.small {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 7.6rem;
+  padding: 1.6rem 2rem;
+  text-align: center;
+}
+
+.left .small {
+  flex-direction: row;
+  gap: 1.2rem;
+  text-align: left;
+}
+
+.badge {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.badge svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.smallTitle {
+  display: block;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 1.8rem;
+  line-height: 1.2;
+  color: var(--secondary3);
+}
+
+.smallText {
+  display: block;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+.note {
+  margin-top: 3.2rem;
+  font-size: 13px;
+  text-align: center;
+  color: var(--gray1);
+}
+
+/* Desktop: as the section scrolls in, the side cards slide out from
+   behind the photo. */
+@media screen and (min-width: 969px) {
+  .left {
+    transform: translateX(calc((1 - var(--p)) * 75%));
+  }
+
+  .right {
+    transform: translateX(calc((1 - var(--p)) * -75%));
+  }
+
+  .left,
+  .right {
+    will-change: transform;
+  }
+}
+
+/* Two across: quote and small card, then the photo, then the rest. */
+@media screen and (max-width: 968px) {
+  .section {
+    padding: 8rem 0;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .col {
+    display: contents;
+  }
+
+  .media {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .left .quoteCard {
+    order: 1;
+  }
+
+  .left .small {
+    order: 2;
+  }
+
+  .right .small {
+    order: 4;
+  }
+
+  .right .quoteCard {
+    order: 5;
+  }
+}
+
+/* Phones: one column. */
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 6rem 0;
+  }
+
+  .header {
+    align-items: flex-start;
+    margin-bottom: 4rem;
+    text-align: left;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quote {
+    font-size: 1.9rem;
+  }
+
+  .media {
+    border-radius: 1.6rem;
+  }
+}

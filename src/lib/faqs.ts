@@ -59,3 +59,35 @@ export const SERVICE_FAQS = [
     a: "You can reschedule up to 24 hours ahead and keep your deposit. Within 24 hours, deposits and payments aren't refunded.",
   },
 ];
+
+/** How it works page questions, from Dionna's booking rules and answers. */
+export const HOW_IT_WORKS_FAQS = [
+  {
+    q: "How do I book?",
+    a: "Book online any time. Sessions are Wednesday to Friday, 11am to 5pm, booked at least 24 hours ahead.",
+  },
+  {
+    q: "Why is there a deposit?",
+    a: "A small deposit holds your spot and goes toward your session. You pay the rest at your visit by card, cash, Zelle or HSA/FSA card.",
+  },
+  {
+    q: "What if I need to reschedule?",
+    a: "You can reschedule up to 24 hours ahead and keep your deposit. Within 24 hours, deposits and payments aren't refunded.",
+  },
+  {
+    q: "Do I need to fill anything out?",
+    a: "First-time clients fill out a short intake and consent form when booking, so Dionna knows your goals and health history before you arrive.",
+  },
+  {
+    q: "Where is the studio?",
+    a: "In Central Phoenix (85012). You'll get the full address and parking directions in your booking confirmation.",
+  },
+  {
+    q: "What should I wear and bring?",
+    a: "Comfortable cotton clothing, socks and a wireless bra, with dry hair and no fragrance. For Biomagnetic sessions, bring up to 10 things you use every day.",
+  },
+  {
+    q: "Can I do a session online?",
+    a: "Yes, Fascia Maneuver one-on-one sessions are available on Zoom. Biomagnetic and Emotional Trauma Release sessions happen in the studio.",
+  },
+];
