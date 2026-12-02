@@ -19,7 +19,7 @@ export default function Related({ id, number, services }: Props) {
               <SectionHeading text={`(${number}) More services`} />
               <h2 className={styles.heading}>
                 More ways to{" "}
-                <span className={styles.soft}>work with Dionna.</span>
+                work with Dionna
               </h2>
             </div>
             <Link href='/services' className={styles.all}>

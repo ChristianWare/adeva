@@ -20,10 +20,8 @@ export default function Options({ id, number, options }: Props) {
         <div className={styles.inner}>
           <header className={styles.header}>
             <div className={styles.titleBlock}>
-              <SectionHeading text={`(${number}) Sessions`} />
-              <h2 className={styles.heading}>
-                Choose your <span className={styles.soft}>session.</span>
-              </h2>
+              <SectionHeading text={`(${number}) Sessions`} variant='light' />
+              <h2 className={`${styles.heading} h4`}>Choose your session</h2>
             </div>
             <p className={styles.blurb}>
               Prices show when you book. A small deposit holds your spot and

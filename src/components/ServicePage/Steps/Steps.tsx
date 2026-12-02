@@ -22,7 +22,7 @@ export default function Steps({ id, number, steps, cta }: Props) {
           <header className={styles.header}>
             <SectionHeading text={`(${number}) Your session`} variant='light' />
             <h2 className={styles.heading}>
-              {plain} <span className={styles.soft}>{soft}</span>
+              {plain} {soft}
             </h2>
           </header>
 

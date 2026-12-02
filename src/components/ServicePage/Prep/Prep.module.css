@@ -63,8 +63,8 @@
 
 .boxTitle {
   margin-bottom: 1.6rem;
-  font-family: var(--HedvigLettersSerif), serif;
-  font-size: 2.4rem;
+  font-family: var(--InterTight700), serif;
+  font-size: 1.6rem;
   line-height: 1.15;
   color: var(--secondary3);
 }

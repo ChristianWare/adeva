@@ -30,9 +30,12 @@ export default function Prep({ id, number, prep, cta }: Props) {
           </div>
 
           <div className={styles.content}>
-            <SectionHeading text={`(${number}) Before you come`} />
-            <h2 className={styles.heading}>
-              The day of <span className={styles.soft}>your session.</span>
+            <SectionHeading
+              text={`(${number}) Before you come`}
+              variant='light'
+            />
+            <h2 className={`${styles.heading} h3`}>
+              The day of your session.
             </h2>
 
             <div className={styles.boxes}>
