@@ -34,7 +34,7 @@ export default async function NextEvent() {
               workshops across the Valley, every month.
             </p>
             <Button
-              href='/#'
+              href='/events'
               text='See all events'
               variant='cream'
               arrow={false}
@@ -51,7 +51,11 @@ export default async function NextEvent() {
                   {eventTime(event)} · {event.price}
                 </p>
                 <p className={styles.summary}>{event.summary}</p>
-                <Button href={event.href} text='Get tickets' variant='dark' />
+                <Button
+                  href={event.href ?? "/events"}
+                  text='Get tickets'
+                  variant='dark'
+                />
               </div>
               <EventCarousel photos={event.photos} />
             </article>

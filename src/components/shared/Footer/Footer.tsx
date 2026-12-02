@@ -20,8 +20,8 @@ import styles from "./Footer.module.css";
 const QUICK = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
-  { label: "Events", href: "/#" },
-  { label: "About", href: "/#" },
+  { label: "Events", href: "/events" },
+  { label: "About", href: "/about" },
   { label: "First Visit", href: "/#" },
   { label: "Results", href: "/#" },
 ];
@@ -73,7 +73,11 @@ export default async function Footer() {
             </p>
             <div className={styles.ctaButtons}>
               <Button href='/#' text='Book a session' variant='dark' />
-              <Button href='/#' text='See upcoming events' variant='light' />
+              <Button
+                href='/events'
+                text='See upcoming events'
+                variant='light'
+              />
             </div>
           </div>
 

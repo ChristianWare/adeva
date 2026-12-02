@@ -80,7 +80,7 @@ export const SERVICES: ServiceItem[] = [
     },
     buttons: [
       { text: "Book a session", href: BOOK_HREF },
-      { text: "See upcoming classes", href: "/#" },
+      { text: "See upcoming classes", href: "/events" },
     ],
   },
   {
@@ -192,7 +192,7 @@ export const SERVICES: ServiceItem[] = [
       title: "Group classes",
       rows: ["Fascia classes", "Workshops", "Partner studios"],
     },
-    buttons: [{ text: "See upcoming events", href: "/#" }],
+    buttons: [{ text: "See upcoming events", href: "/events" }],
   },
   {
     id: "training",

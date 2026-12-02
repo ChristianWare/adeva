@@ -1,0 +1,74 @@
+/* Same 2rem border and panel as the Services hero; the nav hangs from the
+   top of the panel in the page colour. */
+.hero {
+  padding: 2rem;
+  background-color: var(--white);
+}
+
+.frame {
+  position: relative;
+  padding: 14rem 2rem 8rem;
+  border-radius: 2.4rem;
+  background-color: var(--secondary4);
+  overflow: hidden;
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+
+/* Heading on the left, the intro lower on the right. */
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 5rem;
+  margin-top: 4rem;
+}
+
+.heading {
+  max-width: 12ch;
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 36rem;
+  margin-bottom: 1.4rem;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+@media screen and (max-width: 968px) {
+  .frame {
+    padding-top: 12rem;
+  }
+
+  .inner {
+    padding: 0 2rem;
+  }
+
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2.4rem;
+    margin-top: 3.2rem;
+  }
+
+  .lead {
+    margin-bottom: 0;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .frame {
+    padding: 11rem 1.6rem 5rem;
+    border-radius: 1.6rem;
+  }
+
+  .inner {
+    padding: 0 0.4rem;
+  }
+}

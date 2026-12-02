@@ -2,8 +2,23 @@
  *  new ones here; past ones drop off the home page on their own. */
 export type EventPhoto = { src: string; alt: string };
 
+/** What kind of event it is: the filters on the Events page. */
+export type EventKind = "class" | "workshop" | "training";
+
+export const EVENT_KINDS: { key: EventKind; label: string }[] = [
+  { key: "class", label: "Group classes" },
+  { key: "workshop", label: "Workshops" },
+  { key: "training", label: "Training" },
+];
+
+export const kindLabel = (k: EventKind) =>
+  ({ class: "Group class", workshop: "Workshop", training: "Training" })[k];
+
 export type SiteEvent = {
+  /** Used in the page address and as a key. */
+  id: string;
   title: string;
+  kind: EventKind;
   /** Start and end in Arizona time (no daylight saving: -07:00). */
   start: string;
   end: string;
@@ -11,14 +26,20 @@ export type SiteEvent = {
   address: string;
   price: string;
   summary: string;
-  /** Where people get tickets: the host's page, or our own later. */
-  href: string;
+  /** Where people get tickets: the host's page, or our own later. Left
+   *  out on sample events. */
+  href?: string;
   photos: EventPhoto[];
+  /** A placeholder until events come from the dashboard: marked "Sample"
+   *  on the Events page and never shown on the home page. */
+  sample?: boolean;
 };
 
 export const EVENTS: SiteEvent[] = [
   {
+    id: "full-body-fascia-workshop-2026-12-06",
     title: "Full Body Fascia Workshop",
+    kind: "workshop",
     start: "2026-12-06T10:30:00-07:00",
     end: "2026-12-06T11:30:00-07:00",
     venue: "Balencia Wellness Studio, Scottsdale",

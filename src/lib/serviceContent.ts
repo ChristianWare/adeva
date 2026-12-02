@@ -290,7 +290,7 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
           "Often at partner studios",
           "Dates on the Events page",
         ],
-        cta: { text: "See upcoming classes", href: "/#" },
+        cta: { text: "See upcoming classes", href: "/events" },
       },
     ],
     prep: {
@@ -571,7 +571,7 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
         a: "Yes. Fascia Maneuver one-on-one sessions are 1 hour, in the studio or on Zoom.",
       },
     ],
-    cta: { text: "See upcoming events", href: "/#" },
+    cta: { text: "See upcoming events", href: "/events" },
   },
 
   training: {

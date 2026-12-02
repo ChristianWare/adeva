@@ -1,0 +1,356 @@
+.section {
+  padding: 4rem 0 12rem;
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 5rem;
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding-bottom: 4rem;
+  border-bottom: 1px solid var(--secondary4);
+}
+
+.filter {
+  padding: 1rem 1.8rem;
+  border: 1px solid rgba(99, 59, 44, 0.25);
+  border-radius: 99rem;
+  background: none;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--secondary3);
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.filter:hover {
+  border-color: var(--secondary3);
+}
+
+.filterOn {
+  border-color: var(--pineGreen);
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.filterOn:hover {
+  border-color: var(--pineGreen);
+}
+
+/* The next event, large: photo left, details right. */
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+  align-items: center;
+  gap: 5rem;
+  padding: 6rem 0 8rem;
+}
+
+.featuredMedia {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 2rem;
+  overflow: hidden;
+}
+
+.featuredContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+.metaKind {
+  color: var(--secondary2);
+}
+
+.featuredTitle {
+  margin-top: 1.6rem;
+  font-size: 5rem;
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+.summary {
+  margin-top: 2rem;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  margin: 2.8rem 0 3.2rem;
+  padding: 2rem 0;
+  border-top: 1px solid var(--secondary4);
+  border-bottom: 1px solid var(--secondary4);
+  list-style: none;
+  font-size: 15px;
+  color: var(--secondary3);
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.factIcon {
+  flex-shrink: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  color: var(--secondary2);
+}
+
+.empty {
+  padding: 6rem 0;
+  color: var(--gray1);
+}
+
+.emptyLink {
+  color: var(--secondary3);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The other events, built like the "More services" cards. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6rem 1.6rem;
+  padding-top: 8rem;
+  border-top: 1px solid var(--secondary4);
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: var(--secondary3);
+}
+
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 10 / 9;
+  border-radius: 1.6rem;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a.card:hover .image {
+  transform: scale(1.04);
+}
+
+/* The white guide lines from the Services page photos: two near the sides,
+   two near the top and bottom. */
+.lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lines::before,
+.lines::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.lines::before {
+  inset: 0 9%;
+  border-left: 1px solid rgba(254, 253, 249, 0.35);
+  border-right: 1px solid rgba(254, 253, 249, 0.35);
+}
+
+.lines::after {
+  inset: 12% 0;
+  border-top: 1px solid rgba(254, 253, 249, 0.35);
+  border-bottom: 1px solid rgba(254, 253, 249, 0.35);
+}
+
+.badge {
+  position: absolute;
+  left: 1.2rem;
+  top: 1.2rem;
+  z-index: 1;
+  padding: 0.6rem 1.2rem;
+  border-radius: 99rem;
+  background-color: rgba(254, 253, 249, 0.9);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--secondary3);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.6rem;
+  margin-top: 2rem;
+}
+
+.name {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.6rem;
+  line-height: 1.15;
+}
+
+.circle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 1px solid rgba(99, 59, 44, 0.3);
+  border-radius: 50%;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.arrow {
+  width: 1.3rem;
+  height: 1.3rem;
+  transform: rotate(45deg);
+  transition: transform 0.3s ease;
+}
+
+a.card:hover .circle {
+  border-color: var(--secondary3);
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+a.card:hover .arrow {
+  transform: rotate(90deg);
+}
+
+.text {
+  margin-top: 1rem;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--gray1);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+}
+
+.chip {
+  padding: 0.5rem 1.1rem;
+  border-radius: 99rem;
+  background-color: var(--primary3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--secondary3);
+}
+
+@media screen and (max-width: 968px) {
+  .section {
+    padding-bottom: 8rem;
+  }
+
+  .inner {
+    padding: 0 4rem;
+  }
+
+  .featured {
+    grid-template-columns: 1fr;
+    gap: 3.2rem;
+    padding: 4.8rem 0 6rem;
+  }
+
+  .featuredTitle {
+    font-size: 4.2rem;
+  }
+
+  .cards {
+    gap: 4.8rem 1.6rem;
+    padding-top: 6rem;
+  }
+
+  .name {
+    font-size: 2.2rem;
+  }
+}
+
+/* One card per row, with a wider photo. */
+@media screen and (max-width: 768px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .name {
+    font-size: 2.6rem;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 3.2rem 0 6rem;
+  }
+
+  .inner {
+    padding: 0 2.4rem;
+  }
+
+  .filters {
+    padding-bottom: 3.2rem;
+  }
+
+  .filter {
+    padding: 0.9rem 1.4rem;
+    font-size: 13px;
+  }
+
+  .featuredTitle {
+    font-size: 3.4rem;
+  }
+
+  .featuredMedia {
+    border-radius: 1.6rem;
+  }
+
+  .media {
+    aspect-ratio: 4 / 3;
+  }
+}
