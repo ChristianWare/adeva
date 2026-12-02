@@ -16,7 +16,8 @@
    across the full layout width. */
 .band {
   padding: 10rem 0 12rem;
-  background-color: var(--primary3);
+  padding-top: 0rem;
+  /* background-color: var(--primary3); */
 }
 
 /* The "More services" grid has one row; events can run to several, so

@@ -49,7 +49,7 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.6rem;
+  gap: 2rem;
   list-style: none;
 }
 
@@ -100,7 +100,7 @@
 
 .name {
   font-family: var(--InterTight700), serif;
-  font-size: 1.6rem;
+  font-size: 2rem;
   line-height: 1.15;
 }
 
@@ -137,9 +137,10 @@
 
 .text {
   margin-top: 1rem;
-  font-size: 15px;
-  line-height: 1.45;
+  font-size: 1.6rem;
+  line-height: 1.5;
   color: var(--gray1);
+  width: 90%;
 }
 
 .chips {
