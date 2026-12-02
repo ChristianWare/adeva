@@ -34,7 +34,7 @@
 }
 
 .current {
-  color: var(--secondary3);
+  color: var(--pineGreen);
   font-family: var(--InterTight700);
 }
 
