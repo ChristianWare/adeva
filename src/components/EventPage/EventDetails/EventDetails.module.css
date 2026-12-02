@@ -1,0 +1,304 @@
+.section {
+  padding: 10rem 0 12rem;
+}
+
+/* Details on the left, the ticket and host cards on the right. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40rem;
+  align-items: start;
+  gap: 8rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+}
+
+.lead {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 3rem;
+  line-height: 1.3;
+  color: var(--secondary3);
+  hyphens: none;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  margin-top: 4.8rem;
+  padding-top: 4rem;
+  border-top: 1px solid var(--secondary4);
+}
+
+.blockTitle {
+  margin-bottom: 0.8rem;
+  font-size: 2.6rem;
+  line-height: 1.15;
+  color: var(--secondary3);
+}
+
+.text {
+  color: var(--gray1);
+  hyphens: none;
+}
+
+.small {
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+/* Two columns of ticks. */
+.checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem 2.4rem;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--secondary3);
+}
+
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.tick {
+  position: relative;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--pineGreen);
+}
+
+.tick::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 0.45rem;
+  height: 0.85rem;
+  border-right: 1.5px solid var(--gray3);
+  border-bottom: 1.5px solid var(--gray3);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  list-style: none;
+}
+
+.schedule li {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.4rem;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.3rem;
+  border-radius: 50%;
+  background-color: var(--secondary1);
+}
+
+.slotTitle {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--secondary3);
+}
+
+.slotSub {
+  margin-top: 0.4rem;
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+.venueName {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-weight: normal;
+  color: var(--secondary3);
+}
+
+.venuePhoto {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin-top: 0.8rem;
+  border-radius: 1.6rem;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+}
+
+/* Sidebar */
+.sticky {
+  position: sticky;
+  top: 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.ticket {
+  padding: 2.8rem;
+  border: 1px solid var(--secondary4);
+  border-radius: 2rem;
+  background-color: var(--gray3);
+}
+
+.price {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 4.4rem;
+  line-height: 1;
+  color: var(--secondary3);
+}
+
+.priceNote {
+  margin-top: 0.8rem;
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+.button {
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 2.4rem;
+}
+
+.rows {
+  margin: 2rem 0 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
+  padding: 1.4rem 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.row + .row {
+  border-top: 1px solid var(--secondary4);
+}
+
+.row dt {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  color: var(--secondary3);
+}
+
+.row dd {
+  margin: 0;
+  color: var(--gray1);
+  text-align: right;
+}
+
+.rowIcon {
+  width: 1.7rem;
+  height: 1.7rem;
+  color: var(--secondary2);
+}
+
+.host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 2.8rem;
+  border-radius: 2rem;
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.avatar {
+  position: relative;
+  width: 5.6rem;
+  height: 5.6rem;
+  margin-bottom: 0.6rem;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.hostName {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.4rem;
+  line-height: 1.15;
+  color: var(--gray3);
+}
+
+.hostText {
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(254, 253, 249, 0.78);
+  hyphens: none;
+}
+
+.hostLink {
+  margin-top: 0.6rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--secondary1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The ticket and host cards move under the details. */
+@media screen and (max-width: 968px) {
+  .section {
+    padding: 8rem 0;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 5rem;
+    padding: 0 2rem;
+  }
+
+  .sticky {
+    position: static;
+  }
+
+  .lead {
+    font-size: 2.6rem;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 6rem 0;
+  }
+
+  .grid {
+    padding: 0 0.8rem;
+  }
+
+  .lead {
+    font-size: 2.2rem;
+  }
+
+  .checks {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket,
+  .host {
+    padding: 2.4rem 2rem;
+  }
+}

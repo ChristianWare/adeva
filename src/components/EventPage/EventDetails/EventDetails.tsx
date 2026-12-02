@@ -1,0 +1,160 @@
+import Image from "next/image";
+import Link from "next/link";
+import Button from "@/components/shared/Button/Button";
+import LayoutWrapper from "@/components/shared/LayoutWrapper";
+import Calendar from "@/components/shared/icons/Calendar/Calendar";
+import Clock from "@/components/shared/icons/Clock/Clock";
+import Leaf from "@/components/shared/icons/Leaf/Leaf";
+import Location from "@/components/shared/icons/Location/Location";
+import Money from "@/components/shared/icons/Money/Money";
+import Together from "@/components/shared/icons/Together/Together";
+import { CONTACT } from "@/lib/contact";
+import type { ListedEvent } from "@/lib/events";
+import styles from "./EventDetails.module.css";
+
+/** The event's details on the left; the ticket card and host card on the
+ *  right, staying on screen while the details scroll. */
+export default function EventDetails({ event: e }: { event: ListedEvent }) {
+  const rows = [
+    { label: "Type", value: e.kindName, Icon: Leaf },
+    { label: "Date", value: e.date, Icon: Calendar },
+    { label: "Time", value: e.time, Icon: Clock },
+    { label: "Where", value: e.venue, Icon: Location },
+    { label: "Price", value: e.price || "Coming soon", Icon: Money },
+    { label: "Host", value: "Dionna Carranza", Icon: Together },
+  ];
+  const venuePhoto = e.photos[1] ?? e.photos[0];
+
+  return (
+    <section className={styles.section}>
+      <LayoutWrapper>
+        <div className={styles.grid}>
+          <div className={styles.main}>
+            <p className={styles.lead}>{e.summary}</p>
+
+            {e.about && (
+              <div className={styles.block}>
+                <h2 className={styles.blockTitle}>About this event</h2>
+                {e.about.map((t) => (
+                  <p key={t} className={styles.text}>
+                    {t}
+                  </p>
+                ))}
+                <p className={styles.small}>
+                  Results are based on each individual.
+                </p>
+              </div>
+            )}
+
+            {e.experience && (
+              <div className={styles.block}>
+                <h2 className={styles.blockTitle}>
+                  What you&apos;ll experience
+                </h2>
+                <ul className={styles.checks}>
+                  {e.experience.map((t) => (
+                    <li key={t}>
+                      <span className={styles.tick} aria-hidden='true' />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className={styles.block}>
+              <h2 className={styles.blockTitle}>Date &amp; time</h2>
+              <ul className={styles.schedule}>
+                <li>
+                  <span className={styles.dot} aria-hidden='true' />
+                  <div>
+                    <p className={styles.slotTitle}>
+                      {e.longDate} · {e.time}
+                    </p>
+                    <p className={styles.slotSub}>{e.length} · Arizona time</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div className={styles.block}>
+              <h2 className={styles.blockTitle}>The venue</h2>
+              <p className={styles.text}>
+                <strong className={styles.venueName}>{e.venue}</strong>
+                <br />
+                {e.address}
+              </p>
+              <div className={styles.venuePhoto}>
+                <Image
+                  src={venuePhoto.src}
+                  alt={venuePhoto.alt}
+                  fill
+                  sizes='(max-width: 968px) 100vw, 60vw'
+                  className={styles.image}
+                />
+              </div>
+            </div>
+          </div>
+
+          <aside className={styles.side}>
+            <div className={styles.sticky}>
+              <div className={styles.ticket}>
+                <p className={styles.price}>
+                  {e.price || "Details coming soon"}
+                </p>
+                <p className={styles.priceNote}>
+                  {e.sample ? "Sample event" : (e.ticketNote ?? "Per person")}
+                </p>
+                {e.href ? (
+                  <Button
+                    href={e.href}
+                    text='Get tickets'
+                    className={styles.button}
+                  />
+                ) : (
+                  <Button
+                    href={CONTACT.sms}
+                    text='Ask Dionna'
+                    className={styles.button}
+                  />
+                )}
+                <dl className={styles.rows}>
+                  {rows.map(({ label, value, Icon }) => (
+                    <div key={label} className={styles.row}>
+                      <dt>
+                        <Icon className={styles.rowIcon} />
+                        {label}
+                      </dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+
+              <div className={styles.host}>
+                <span className={styles.avatar}>
+                  <Image
+                    src='/images/d6.jpg'
+                    alt=''
+                    fill
+                    sizes='56px'
+                    className={styles.image}
+                  />
+                </span>
+                <p className={styles.hostName}>Dionna Carranza</p>
+                <p className={styles.hostText}>
+                  Certified Herbalist and Biomagnetic practitioner and
+                  instructor, leading Human Garage Fascia Maneuvers classes
+                  across the Valley. Working with clients since 2020.
+                </p>
+                <Link href={CONTACT.sms} className={styles.hostLink}>
+                  Questions? Text Dionna →
+                </Link>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </LayoutWrapper>
+    </section>
+  );
+}

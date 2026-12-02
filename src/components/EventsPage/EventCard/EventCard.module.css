@@ -1,0 +1,27 @@
+/* The white guide lines from the Services page photos: two near the sides,
+   two near the top and bottom. */
+.lines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lines::before,
+.lines::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.lines::before {
+  inset: 0 9%;
+  border-left: 1px solid rgba(254, 253, 249, 0.35);
+  border-right: 1px solid rgba(254, 253, 249, 0.35);
+}
+
+.lines::after {
+  inset: 12% 0;
+  border-top: 1px solid rgba(254, 253, 249, 0.35);
+  border-bottom: 1px solid rgba(254, 253, 249, 0.35);
+}

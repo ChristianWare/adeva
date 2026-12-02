@@ -5,23 +5,19 @@ import Link from "next/link";
 import { useState } from "react";
 import Button from "@/components/shared/Button/Button";
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
-import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import Calendar from "@/components/shared/icons/Calendar/Calendar";
 import Clock from "@/components/shared/icons/Clock/Clock";
 import Location from "@/components/shared/icons/Location/Location";
 import { CONTACT } from "@/lib/contact";
-import { EVENT_KINDS, type EventKind, type SiteEvent } from "@/lib/events";
-// The event cards use the "More services" card styles from the service
-// pages, so the two always match.
+import {
+  EVENT_KINDS,
+  eventPath,
+  type EventKind,
+  type ListedEvent,
+} from "@/lib/events";
 import card from "@/components/ServicePage/Related/Related.module.css";
+import EventCard from "../EventCard/EventCard";
 import styles from "./EventsBrowser.module.css";
-
-/** An upcoming event with its date and time already written out. */
-export type ListedEvent = SiteEvent & {
-  date: string;
-  time: string;
-  kindName: string;
-};
 
 type Filter = "all" | EventKind;
 
@@ -106,11 +102,18 @@ export default function EventsBrowser({ events }: { events: ListedEvent[] }) {
                     </li>
                   </ul>
 
-                  {featured.href ? (
-                    <Button href={featured.href} text='Get tickets' />
-                  ) : (
-                    <Button href={CONTACT.sms} text='Ask Dionna' />
-                  )}
+                  <div className={styles.actions}>
+                    {featured.href ? (
+                      <Button href={featured.href} text='Get tickets' />
+                    ) : (
+                      <Button href={CONTACT.sms} text='Ask Dionna' />
+                    )}
+                    <Button
+                      href={eventPath(featured)}
+                      text='View details'
+                      variant='outline'
+                    />
+                  </div>
                 </div>
               </article>
             ) : (
@@ -142,49 +145,5 @@ export default function EventsBrowser({ events }: { events: ListedEvent[] }) {
         </div>
       )}
     </section>
-  );
-}
-
-/** The "More services" card from the service pages, plus the white guide
- *  lines on the photo. */
-function EventCard({ event: e }: { event: ListedEvent }) {
-  const body = (
-    <>
-      <span className={card.media}>
-        <Image
-          src={e.photos[0].src}
-          alt=''
-          fill
-          sizes='(max-width: 868px) 100vw, 33vw'
-          className={card.image}
-        />
-        <span className={styles.lines} aria-hidden='true' />
-        <span className={card.badge}>
-          {e.sample ? `Sample · ${e.kindName}` : e.kindName}
-        </span>
-      </span>
-      <span className={card.top}>
-        <span className={card.name}>{e.title}</span>
-        {e.href && (
-          <span className={card.circle} aria-hidden='true'>
-            <Arrow className={card.arrow} />
-          </span>
-        )}
-      </span>
-      <span className={card.text}>{e.summary}</span>
-      <span className={card.chips}>
-        <span className={card.chip}>{e.date}</span>
-        <span className={card.chip}>{e.time}</span>
-        <span className={card.chip}>{e.venue}</span>
-      </span>
-    </>
-  );
-
-  return e.href ? (
-    <Link href={e.href} className={card.card}>
-      {body}
-    </Link>
-  ) : (
-    <div className={card.card}>{body}</div>
   );
 }

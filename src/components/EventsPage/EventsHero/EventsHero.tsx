@@ -16,7 +16,7 @@ export default function EventsHero() {
             ]}
           />
           <div className={styles.row}>
-            <h1 className={styles.heading}>
+            <h1 className={`h2 ${styles.heading}`}>
               Gather, learn and reset together.
             </h1>
             <p className={styles.lead}>

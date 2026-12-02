@@ -33,6 +33,20 @@ export type SiteEvent = {
   /** A placeholder until events come from the dashboard: marked "Sample"
    *  on the Events page and never shown on the home page. */
   sample?: boolean;
+  /** The event's own page. */
+  about?: string[];
+  experience?: string[];
+  /** Under the price, e.g. who sells the tickets. */
+  ticketNote?: string;
+};
+
+/** An event with its date and time written out, for the pages. */
+export type ListedEvent = SiteEvent & {
+  date: string;
+  longDate: string;
+  time: string;
+  length: string;
+  kindName: string;
 };
 
 export const EVENTS: SiteEvent[] = [
@@ -48,6 +62,19 @@ export const EVENTS: SiteEvent[] = [
     summary:
       "Human Garage Fascia Maneuvers with guided group movement and intentional breathwork. Gentle twists, stretches and movements to ease tension and find more freedom in how you move.",
     href: "https://www.sweatpals.com/class/full-body-fascia-workshop",
+    ticketNote: "Tickets are sold by the host on Sweatpals.",
+    about: [
+      "Join Dionna at Balencia Wellness Studio in Scottsdale for a full-body workshop of Human Garage Fascia Maneuvers: guided group movement paired with intentional breathwork.",
+      "Expect gentle twists, stretches and movements that ease tension and help you find more freedom in how you move.",
+    ],
+    experience: [
+      "Human Garage Fascia Maneuvers",
+      "Guided group movement",
+      "Intentional breathwork",
+      "Gentle twists & stretches",
+      "Easing tension",
+      "More freedom in how you move",
+    ],
     photos: [
       {
         src: "/images/events/balencia-dionna.jpg",
@@ -97,4 +124,33 @@ export function eventTime(e: SiteEvent) {
       minute: "2-digit",
     });
   return `${t(e.start)} – ${t(e.end)}`;
+}
+
+export const eventPath = (e: SiteEvent) => `/events/${e.id}`;
+
+export function eventLongDate(e: SiteEvent) {
+  return new Date(e.start).toLocaleDateString("en-US", {
+    timeZone: TZ,
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+/** "1 hour", "1.5 hours", "6 hours". */
+export function eventLength(e: SiteEvent) {
+  const h = (+new Date(e.end) - +new Date(e.start)) / 3_600_000;
+  return `${Number(h.toFixed(1))} ${h === 1 ? "hour" : "hours"}`;
+}
+
+export function toListed(e: SiteEvent): ListedEvent {
+  return {
+    ...e,
+    date: eventDate(e),
+    longDate: eventLongDate(e),
+    time: eventTime(e),
+    length: eventLength(e),
+    kindName: kindLabel(e.kind),
+  };
 }

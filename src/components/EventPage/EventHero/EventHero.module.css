@@ -1,0 +1,132 @@
+/* Same 2rem border and panel as the Services hero. */
+.hero {
+  padding: 2rem;
+  background-color: var(--white);
+}
+
+.frame {
+  position: relative;
+  padding: 16rem 2rem 8rem;
+  border-radius: 2.4rem;
+  background-color: var(--secondary4);
+  overflow: hidden;
+}
+
+.inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+
+.sample {
+  display: inline-block;
+  margin-top: 3.2rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 99rem;
+  background-color: var(--gray3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--secondary3);
+}
+
+.heading {
+  max-width: 20ch;
+  margin-top: 2.4rem;
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--secondary3);
+}
+
+.metaIcon {
+  flex-shrink: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  color: var(--secondary2);
+}
+
+/* One large photo (20:19, up to 680px) beside four smaller (332:315). */
+.gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 680fr) minmax(0, 332fr) minmax(0, 332fr);
+  align-items: start;
+  gap: 1.2rem;
+  margin-top: 4.8rem;
+}
+
+.photo {
+  position: relative;
+  border-radius: 1.6rem;
+  overflow: hidden;
+}
+
+.main {
+  grid-row: span 2;
+  max-width: 680px;
+  aspect-ratio: 20 / 19;
+}
+
+.small {
+  aspect-ratio: 332 / 315;
+}
+
+.image {
+  object-fit: cover;
+}
+
+@media screen and (max-width: 968px) {
+  .frame {
+    padding-top: 14rem;
+  }
+
+  .inner {
+    padding: 0 2rem;
+  }
+}
+
+/* The large photo across the top, the four below it two by two. */
+@media screen and (max-width: 768px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 3.2rem;
+  }
+
+  .main {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    max-width: none;
+  }
+}
+
+/* Phones: one photo after another. */
+@media screen and (max-width: 568px) {
+  .frame {
+    padding: 11rem 1.6rem 5rem;
+    border-radius: 1.6rem;
+  }
+
+  .inner {
+    padding: 0 0.4rem;
+  }
+
+  .meta {
+    align-items: flex-start;
+    font-size: 14px;
+  }
+
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .photo {
+    border-radius: 1.2rem;
+  }
+}
