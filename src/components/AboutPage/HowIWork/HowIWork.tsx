@@ -71,9 +71,10 @@ const CARDS: Card[] = [
   },
 ];
 
-export default function HowIWork() {
+/** `swipe` turns the cards into a swipe row on phones (the home page). */
+export default function HowIWork({ swipe = false }: { swipe?: boolean }) {
   return (
-    <section className={styles.section}>
+    <section className={`${styles.section} ${swipe ? styles.swipe : ""}`}>
       <LayoutWrapper>
         <div className={styles.inner}>
           <header className={styles.header}>

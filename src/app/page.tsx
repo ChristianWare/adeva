@@ -19,7 +19,7 @@ export default function Home() {
       <NextEvent />
       <Services />
       <MeetDionna />
-      <HowIWork />
+      <HowIWork swipe />
       <FirstVisit />
       <WhoItsFor />
       <Testimonials />

@@ -178,3 +178,26 @@
     font-size: 2.4rem;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 48px 0;
+  }
+
+  .panel {
+    margin: 0 5px;
+    padding: 1.2rem 1.2rem 3.2rem;
+  }
+
+  .content {
+    padding: 0 0.8rem;
+  }
+
+  /* Credentials a step below the paragraph, so the paragraph leads. */
+  .item :global(.textLead) {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}

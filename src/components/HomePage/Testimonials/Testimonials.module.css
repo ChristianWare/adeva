@@ -290,3 +290,60 @@
     height: 36rem;
   }
 }
+
+/* "Read more" only shows on phones. */
+.more {
+  display: none;
+  align-self: flex-start;
+  padding: 0;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--primary1);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .panel {
+    padding: 48px 5px;
+  }
+
+  /* The track runs to the screen edge, so the next card peeks in clean
+     instead of being cut off by the panel. */
+  .track {
+    grid-auto-columns: 84%;
+    gap: 1.2rem;
+    width: calc(100% + 20px);
+    margin-right: -20px;
+    padding-right: 20px;
+  }
+
+  .main {
+    min-width: 0;
+  }
+
+  .card {
+    padding: 2.4rem 2rem;
+  }
+
+  .quote {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* Long quotes show 9 lines until "Read more". */
+  .clamped .quote {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 9;
+    line-clamp: 9;
+  }
+
+  .more {
+    display: inline;
+  }
+}

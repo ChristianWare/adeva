@@ -333,3 +333,38 @@
     transition: none;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+/* Phones: the three cards become a swipe row, the next one peeking in
+   from the right edge of the screen. */
+@media screen and (max-width: 568px) {
+  .cards {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 82%;
+    gap: 1.2rem;
+    width: calc(100% + 20px);
+    margin-right: -20px;
+    padding-right: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .item {
+    scroll-snap-align: start;
+  }
+
+  .flipper {
+    aspect-ratio: 4 / 5;
+  }
+
+  .title {
+    font-size: 2.8rem;
+  }
+}

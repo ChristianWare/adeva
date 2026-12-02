@@ -259,3 +259,18 @@
     display: none;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .content .lead {
+    font-size: 15px !important;
+    line-height: 1.45;
+    letter-spacing: 0.2px;
+  }
+
+  /* Slightly shorter pills, so more of the photo shows. */
+  .hero {
+    --pillLength: 160px;
+  }
+}

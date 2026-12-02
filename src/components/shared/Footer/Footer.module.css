@@ -305,3 +305,19 @@
     gap: 3.6rem 2rem;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  /* The two buttons stacked at one width. */
+  .ctaButtons {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 30rem;
+  }
+
+  .ctaButtons > * {
+    justify-content: space-between;
+  }
+}

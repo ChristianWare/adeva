@@ -95,3 +95,31 @@
     margin-right: auto;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .intro {
+    padding: 56px 20px;
+  }
+
+  .inner {
+    gap: 2rem;
+  }
+
+  .text {
+    font-size: 22px;
+  }
+
+  .line {
+    height: 32px;
+    margin: 0.4rem 0;
+  }
+
+  .feature {
+    font-family: var(--InterTight600), system-ui, sans-serif;
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}

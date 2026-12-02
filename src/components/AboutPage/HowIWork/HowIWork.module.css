@@ -214,3 +214,44 @@
     padding-bottom: 2.4rem;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 48px 0;
+  }
+
+  .inner {
+    padding: 0 5px;
+  }
+
+  .header {
+    margin-bottom: 2.4rem;
+  }
+
+  /* On the home page the four cards become a swipe row. */
+  .swipe .cards {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    width: calc(100% + 20px);
+    margin-right: -20px;
+    padding-right: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .swipe .cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .swipe .card {
+    scroll-snap-align: start;
+  }
+
+  .note {
+    margin-top: 1.6rem;
+  }
+}

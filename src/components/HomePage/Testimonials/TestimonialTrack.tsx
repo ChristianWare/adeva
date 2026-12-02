@@ -6,6 +6,9 @@ import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import Lotus from "@/components/shared/icons/Lotus/Lotus";
 import styles from "./Testimonials.module.css";
 
+/** Quotes longer than this get "Read more" on phones. */
+const LONG = 320;
+
 /** Header (passed in), the arrows, and a row of cards that scrolls. */
 export default function TestimonialTrack({
   items,
@@ -17,6 +20,7 @@ export default function TestimonialTrack({
   const trackRef = useRef<HTMLUListElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);
+  const [expanded, setExpanded] = useState<string[]>([]);
 
   const update = useCallback(() => {
     const t = trackRef.current;
@@ -75,23 +79,39 @@ export default function TestimonialTrack({
         onScroll={update}
         aria-label='Testimonials'
       >
-        {items.map((t) => (
-          <li key={t.name} className={styles.card}>
-            <span className={styles.quoteMark} aria-hidden='true'>
-              &ldquo;
-            </span>
-            <blockquote className={styles.quote}>{t.quote}</blockquote>
-            <div className={styles.person}>
-              <span className={styles.avatar} aria-hidden='true'>
-                {t.initials ?? <Lotus className={styles.avatarLotus} />}
+        {items.map((t) => {
+          // On phones, long quotes show 9 lines until "Read more".
+          const long = t.quote.length > LONG && !expanded.includes(t.name);
+          return (
+            <li
+              key={t.name}
+              className={`${styles.card} ${long ? styles.clamped : ""}`}
+            >
+              <span className={styles.quoteMark} aria-hidden='true'>
+                &ldquo;
               </span>
-              <span>
-                <span className={styles.name}>{t.name}</span>
-                <span className={styles.detail}>{t.detail}</span>
-              </span>
-            </div>
-          </li>
-        ))}
+              <blockquote className={styles.quote}>{t.quote}</blockquote>
+              {long && (
+                <button
+                  type='button'
+                  className={styles.more}
+                  onClick={() => setExpanded((e) => [...e, t.name])}
+                >
+                  Read more
+                </button>
+              )}
+              <div className={styles.person}>
+                <span className={styles.avatar} aria-hidden='true'>
+                  {t.initials ?? <Lotus className={styles.avatarLotus} />}
+                </span>
+                <span>
+                  <span className={styles.name}>{t.name}</span>
+                  <span className={styles.detail}>{t.detail}</span>
+                </span>
+              </div>
+            </li>
+          );
+        })}
       </ul>
 
       <div className={styles.arrowsBelow}>{arrows}</div>

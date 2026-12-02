@@ -332,3 +332,59 @@
     max-width: 100%;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 48px 0;
+  }
+
+  .inner {
+    padding: 0 5px;
+  }
+
+  .header {
+    margin-bottom: 3.2rem;
+  }
+
+  .steps {
+    gap: 4.8rem;
+  }
+
+  .step {
+    gap: 2rem;
+  }
+
+  /* Shorter photos. */
+  .media {
+    aspect-ratio: 4 / 3;
+    border-radius: 1.6rem;
+  }
+
+  /* The card on the photo, wide enough to read. */
+  .card {
+    left: 7%;
+    right: 7%;
+    bottom: 8%;
+    padding: 1.4rem 1.6rem;
+  }
+
+  .cardTitle {
+    font-size: 18px;
+  }
+
+  .cardCount {
+    font-size: 12px;
+  }
+
+  .cardRow,
+  .cardNote {
+    font-size: 13px;
+  }
+
+  .points {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}

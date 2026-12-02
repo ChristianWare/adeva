@@ -87,3 +87,32 @@
     text-align: center;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 48px 0;
+  }
+
+  .inner {
+    padding: 0 5px;
+  }
+
+  .header {
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 1.6rem;
+    margin-bottom: 2.4rem;
+    text-align: left;
+  }
+
+  .aside {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .blurb {
+    text-align: left;
+  }
+}

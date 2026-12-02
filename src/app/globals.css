@@ -269,3 +269,12 @@ textarea:focus {
     font-size: 17px;
   }
 }
+
+/* Phones: paragraphs at a steady 16px (the 113.7% above comes out at
+   14.55px once the root size drops). Classes that set their own size
+   still win. */
+@media screen and (max-width: 568px) {
+  p {
+    font-size: 16px;
+  }
+}

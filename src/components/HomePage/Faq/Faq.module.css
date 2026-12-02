@@ -279,3 +279,22 @@
     transition: none;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 48px 5px;
+  }
+
+  .titleBlock {
+    align-items: flex-start;
+  }
+
+  /* The same size as the other section headings. */
+  .heading {
+    width: auto;
+    font-size: 38px;
+    text-align: left;
+  }
+}

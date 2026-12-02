@@ -1,9 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 import { cacheLife } from "next/cache";
 import Button from "@/components/shared/Button/Button";
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
-import { eventDate, eventTime, nextEvent } from "@/lib/events";
+import { eventDate, eventPath, eventTime, nextEvent } from "@/lib/events";
 import EventCarousel from "./EventCarousel";
 import styles from "./NextEvent.module.css";
 
@@ -51,11 +52,17 @@ export default async function NextEvent() {
                   {eventTime(event)} · {event.price}
                 </p>
                 <p className={styles.summary}>{event.summary}</p>
-                <Button
-                  href={event.href ?? "/events"}
-                  text='Get tickets'
-                  variant='dark'
-                />
+                <div className={styles.actions}>
+                  <Button
+                    href={event.href ?? "/events"}
+                    text='Get tickets'
+                    variant='dark'
+                  />
+                  {/* Shown on phones only. */}
+                  <Link href={eventPath(event)} className={styles.details}>
+                    View details →
+                  </Link>
+                </div>
               </div>
               <EventCarousel photos={event.photos} />
             </article>

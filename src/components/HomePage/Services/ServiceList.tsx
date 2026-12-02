@@ -74,6 +74,7 @@ function ServiceRow({ service }: { service: Service }) {
           text='View details'
           variant='outline'
           arrow={false}
+          className={styles.viewDetails}
         />
 
         {/* Session length and the like, shown by the + button. */}

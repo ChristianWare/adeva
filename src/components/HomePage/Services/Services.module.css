@@ -249,3 +249,56 @@
     transition: none;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 48px 0;
+  }
+
+  .inner {
+    padding: 0 5px;
+  }
+
+  .header,
+  .titleBlock {
+    align-items: flex-start;
+  }
+
+  .header {
+    gap: 1.6rem;
+    margin-bottom: 2.4rem;
+  }
+
+  .row {
+    padding: 2.4rem 2rem;
+  }
+
+  .text {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* "View details" as a plain link with an arrow. */
+  .body .viewDetails {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 15px;
+    color: var(--secondary3);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .body .viewDetails::after {
+    content: " →";
+  }
+
+  .btnContainerii {
+    justify-content: flex-start;
+    margin-top: 3.2rem;
+  }
+}

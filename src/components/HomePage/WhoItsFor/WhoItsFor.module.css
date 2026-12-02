@@ -354,3 +354,69 @@
     transition: none;
   }
 }
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .panel {
+    padding: 56px 5px 48px;
+  }
+
+  .header {
+    margin-bottom: 3.2rem;
+  }
+
+  .titleBlock {
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  /* Tighter cards: the longer line becomes the heading, and the arrow
+     moves up to the top right. */
+  .row {
+    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 1.2rem;
+    padding: 2.4rem 2rem;
+  }
+
+  .big {
+    display: none;
+  }
+
+  .num {
+    padding-top: 0.4rem;
+  }
+
+  .rowTitle {
+    font-size: 20px;
+  }
+
+  .rowText {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .num {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .copy {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .circle {
+    grid-column: 3;
+    grid-row: 1;
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+
+  .note {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}

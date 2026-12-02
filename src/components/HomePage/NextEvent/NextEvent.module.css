@@ -237,3 +237,78 @@
     transform: none;
   }
 }
+
+/* Larger screens show only the ticket button, as before. */
+.actions {
+  display: contents;
+}
+
+.details {
+  display: none;
+}
+
+/* Phone polish: one 20px side margin, one section rhythm and one set of
+   text sizes on phones. Nothing here changes larger screens. */
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 0;
+  }
+
+  .panel {
+    align-items: stretch;
+    gap: 3.2rem;
+    padding: 56px 20px 20px;
+  }
+
+  .header {
+    align-items: flex-start;
+    max-width: none;
+    text-align: left;
+  }
+
+  .info {
+    align-items: flex-start;
+    gap: 1.2rem;
+    padding: 2.8rem 2rem 2.8rem;
+    text-align: left;
+  }
+
+  .date {
+    font-size: 12px;
+  }
+
+  /* The venue in plain text instead of green capitals. */
+  .where {
+    font-family: var(--InterTight600), system-ui, sans-serif;
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--secondary3);
+  }
+
+  .meta {
+    margin-top: -0.4rem;
+  }
+
+  .summary {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2rem 2rem;
+    margin-top: 0.4rem;
+  }
+
+  .details {
+    display: inline;
+    font-family: var(--InterTight600), system-ui, sans-serif;
+    font-size: 15px;
+    color: var(--secondary3);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
