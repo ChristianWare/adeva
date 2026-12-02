@@ -144,7 +144,7 @@
    links a little closer, so they stay on one line beside the logo. */
 @media screen and (max-width: 1668px) {
   .wrap {
-    width: calc(100% - 12rem);
+    width: calc(100% - 14rem);
   }
 
   .links {
@@ -156,7 +156,7 @@
   }
 }
 
-@media screen and (max-width: 1468px) {
+@media screen and (max-width: 1368px) {
   .wrap {
     width: min(70vw, calc(100% - 10rem));
   }
