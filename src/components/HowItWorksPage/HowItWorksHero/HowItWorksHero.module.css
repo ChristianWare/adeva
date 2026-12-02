@@ -1,5 +1,4 @@
-/* Same 2rem border and photo frame as the About hero, without the smaller
-   photo, so no room is kept below the frame for it. */
+/* Same 2rem border and photo frame as the other heroes. */
 .hero {
   padding: 2rem;
   background-color: var(--white);
@@ -10,47 +9,46 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  min-height: min(86vh, 84rem);
+  justify-content: center;
+  min-height: min(92vh, 88rem);
   border-radius: 2.4rem;
   overflow: hidden;
 }
 
-/* The photo is tall, so keep the lotus on the door in view. */
 .image {
   z-index: -2;
   object-fit: cover;
   object-position: center 35%;
 }
 
-/* Darker at the top where the words are. */
+/* Even, a little darker, so the centred words read anywhere on the photo. */
 .overlay {
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(
-      to bottom,
-      rgba(15, 15, 17, 0.6) 0%,
-      rgba(15, 15, 17, 0.4) 50%,
-      rgba(15, 15, 17, 0.2) 100%
+    radial-gradient(
+      ellipse at center,
+      rgba(15, 15, 17, 0.25) 0%,
+      rgba(15, 15, 17, 0.45) 100%
     ),
-    rgba(15, 15, 17, 0.1);
+    rgba(15, 15, 17, 0.2);
 }
 
-/* The words, under the nav. */
+/* The words, centred. */
 .content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
-  max-width: 1360px;
+  max-width: 100rem;
   margin: 0 auto;
-  padding: 16rem 6rem 12rem;
+  padding: 16rem 4rem 18rem;
+  text-align: center;
 }
 
-.top {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 4rem;
+.crumbs {
+  margin-bottom: 3.2rem;
 }
 
 .heading {
@@ -58,79 +56,188 @@
   text-wrap: balance;
 }
 
-.aside {
-  display: flex;
-  flex-direction: column;
-  gap: 1.6rem;
-  max-width: 44rem;
-  justify-self: end;
-}
-
-.eyebrow {
-  font-family: var(--InterTight600), system-ui, sans-serif;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(254, 253, 249, 0.8);
-}
-
 .lead {
+  max-width: 52rem;
+  margin-top: 2.4rem;
   color: rgba(254, 253, 249, 0.9);
   hyphens: none;
 }
 
-.tag {
-  position: absolute;
-  left: 2.4rem;
-  bottom: 2.4rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8rem;
-  padding: 0.9rem 1.4rem;
-  border-radius: 99rem;
-  background-color: var(--gray3);
-  font-family: var(--InterTight600), system-ui, sans-serif;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--secondary3);
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-top: 3.6rem;
 }
 
-.tagDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--pineGreen);
+/* The first button in her tan, like the reference's coloured one. */
+.primary {
+  --bg: var(--secondary1);
+  --fg: var(--secondary3);
+  --circleBg: var(--secondary3);
+  --circleFg: var(--gray3);
+}
+
+.primary:hover {
+  --bg: var(--primary3);
+}
+
+/* "2020 · Working with clients in Central Phoenix since", in the spot of
+   the reference's rating. */
+.since {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 3.2rem;
+  color: var(--gray3);
+}
+
+.sinceYear {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 4.4rem;
+  line-height: 1;
+}
+
+.sinceText {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+/* The tab: page coloured, rising from the bottom edge, with curved ears
+   into the photo's bottom edge. */
+.tab {
+  --ear: 3.2rem;
+
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: min(66rem, calc(100% - 14rem));
+  padding: 2.4rem 3.2rem 2rem;
+  border-radius: 4rem 4rem 0 0;
+  background-color: var(--white);
+  transform: translateX(-50%);
+}
+
+.tab::before,
+.tab::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--ear);
+  height: var(--ear);
+  pointer-events: none;
+}
+
+.tab::before {
+  /* 1px overlap, so no hairline shows between the tab and its ear. */
+  left: calc(var(--ear) * -1 + 1px);
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--ear) - 0.5px),
+    var(--white) var(--ear)
+  );
+}
+
+.tab::after {
+  right: calc(var(--ear) * -1 + 1px);
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--ear) - 0.5px),
+    var(--white) var(--ear)
+  );
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2rem 2.8rem;
+  list-style: none;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary3);
+  white-space: nowrap;
+}
+
+/* The first fact on its own line, the other two below, like the
+   reference. */
+.fact:first-child {
+  flex-basis: 100%;
+  justify-content: center;
+}
+
+.factIcon {
+  flex-shrink: 0;
+  width: 1.6rem;
+  height: auto;
+  color: var(--pineGreen);
 }
 
 @media screen and (max-width: 968px) {
   .frame {
-    min-height: 76rem;
+    min-height: 80rem;
   }
 
   .content {
-    padding: 14rem 4rem 12rem;
-  }
-
-  .top {
-    grid-template-columns: 1fr;
-    gap: 2.4rem;
-  }
-
-  .aside {
-    justify-self: start;
+    padding: 14rem 3.2rem 18rem;
   }
 }
 
 @media screen and (max-width: 568px) {
   .frame {
-    min-height: 68rem;
+    min-height: 72rem;
   }
 
   .content {
-    padding: 11rem 2rem 10rem;
+    padding: 11rem 2rem 20rem;
+  }
+
+  .crumbs {
+    margin-bottom: 2.4rem;
   }
 
   .lead {
     font-size: 15px;
+  }
+
+  .since {
+    margin-top: 2.8rem;
+  }
+
+  .sinceYear {
+    font-size: 3.6rem;
+  }
+
+  /* One fact per line. */
+  .tab {
+    --ear: 2rem;
+
+    width: calc(100% - 4.8rem);
+    padding: 2rem 1.2rem 1.6rem;
+    border-radius: 2.8rem 2.8rem 0 0;
+  }
+
+  .facts {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .fact {
+    font-size: 11px;
+    letter-spacing: 0.04em;
   }
 }

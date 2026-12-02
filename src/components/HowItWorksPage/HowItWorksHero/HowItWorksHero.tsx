@@ -1,10 +1,20 @@
 import Image from "next/image";
 import Breadcrumbs from "@/components/shared/Breadcrumbs/Breadcrumbs";
+import Button from "@/components/shared/Button/Button";
 import Nav from "@/components/shared/Nav/Nav";
+import Lotus from "@/components/shared/icons/Lotus/Lotus";
+import { BOOK_HREF } from "@/lib/booking";
 import styles from "./HowItWorksHero.module.css";
 
-/** Built like the About hero (2rem border, darkened photo, nav inside the
- *  frame), without the smaller overlapping photo. */
+const FACTS = [
+  "Wednesday to Friday, 11am to 5pm",
+  "Studio in Central Phoenix · Fascia on Zoom",
+  "HSA / FSA cards accepted",
+];
+
+/** Inside the 2rem border like the other heroes: the words centred on the
+ *  photo, two buttons, and a tab in the page colour rising from the
+ *  bottom edge with a few quick facts. */
 export default function HowItWorksHero() {
   return (
     <section className={styles.hero}>
@@ -24,31 +34,50 @@ export default function HowItWorksHero() {
         <div className={styles.content}>
           <Breadcrumbs
             variant='light'
+            className={styles.crumbs}
             items={[
               { label: "Home", href: "/" },
               { label: "How it works", href: "/how-it-works" },
             ]}
           />
+          <h1 className={styles.heading}>
+            How it works, from booking to after your visit
+          </h1>
+          <p className={styles.lead}>
+            Gentle, personal and at your pace. Here&apos;s what working with
+            Dionna looks like, step by step.
+          </p>
 
-          <div className={styles.top}>
-            <h1 className={styles.heading}>How it works</h1>
-            <div className={styles.aside}>
-              <p className={styles.eyebrow}>
-                ( Book · Prepare · Visit · After )
-              </p>
-              <p className={styles.lead}>
-                From choosing a session to what happens after your visit,
-                here&apos;s what working with Dionna looks like, step by step.
-                Gentle, personal and at your pace.
-              </p>
-            </div>
+          <div className={styles.actions}>
+            <Button
+              href={BOOK_HREF}
+              text='Book a session'
+              variant='light'
+              className={styles.primary}
+            />
+            <Button href='/services' text='Explore services' variant='cream' />
           </div>
+
+          <p className={styles.since}>
+            <span className={styles.sinceText}>
+              Supporting clients
+              <br />
+              in Central Phoenix since
+            </span>
+            <span className={styles.sinceYear}>2020</span>
+          </p>
         </div>
 
-        <span className={styles.tag}>
-          <span className={styles.tagDot} aria-hidden='true' />
-          The studio, Central Phoenix
-        </span>
+        <div className={styles.tab}>
+          <ul className={styles.facts}>
+            {FACTS.map((f) => (
+              <li key={f} className={styles.fact}>
+                <Lotus className={styles.factIcon} />
+                {f}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
