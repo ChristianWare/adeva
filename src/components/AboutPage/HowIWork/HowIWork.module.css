@@ -23,10 +23,14 @@
 }
 
 /* Every card is pine green: a number, the title and a sentence, then a
-   darker panel with the details. */
+   darker panel with the details. The cards share the grid's rows
+   (subgrid), so the titles and panels line up across a row and every
+   panel in a row is the same height. */
 .card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 0;
   padding: 3.2rem 2.8rem 2.8rem;
   border: 1px solid rgba(254, 253, 249, 0.08);
   border-radius: 2.4rem;
@@ -77,9 +81,7 @@
   hyphens: none;
 }
 
-/* The panels sit at the bottom so they line up across the row. */
 .panel {
-  margin-top: auto;
   padding: 0.4rem 1.8rem;
   border: 1px solid rgba(254, 253, 249, 0.08);
   border-radius: 1.6rem;
@@ -114,11 +116,10 @@
   text-align: right;
 }
 
+/* Spaced like the label and value rows, with the same dividers. */
 .checks {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
-  padding: 1.6rem 0;
   list-style: none;
   font-size: 14px;
   line-height: 1.3;
@@ -129,6 +130,11 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  padding: 1.4rem 0;
+}
+
+.checks li + li {
+  border-top: 1px solid rgba(254, 253, 249, 0.08);
 }
 
 /* A tan circle with a pine green tick. */
