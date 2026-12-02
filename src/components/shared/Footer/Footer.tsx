@@ -22,13 +22,11 @@ const QUICK = [
   { label: "Services", href: "/services" },
   { label: "Events", href: "/events" },
   { label: "About", href: "/about" },
-  { label: "First Visit", href: "/#" },
-  { label: "Results", href: "/#" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const MORE = [
   { label: "Book a Session", href: "/#" },
-  { label: "FAQ", href: "/#" },
   { label: "Favorites", href: "/#" },
   { label: "Policies & Disclaimer", href: "/#" },
   { label: "Privacy", href: "/#" },
