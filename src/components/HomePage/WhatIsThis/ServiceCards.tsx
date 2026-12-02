@@ -12,7 +12,7 @@ const CARDS = [
     title: "Biomagnetic Therapy",
     tags: "Magnets · Balance · Root cause",
     href: serviceHref("biomagnetic"),
-    image: "/images/other1.jpg",
+    image: "/images/magnets.png",
     focus: "45%",
     alt: "Pads placed along a woman's neck and shoulders",
     about:
