@@ -227,7 +227,7 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
       },
     },
     steps: {
-      heading: ["How a session", "flows."],
+      heading: ["How a session", "flows:"],
       items: [
         {
           label: "Book",
