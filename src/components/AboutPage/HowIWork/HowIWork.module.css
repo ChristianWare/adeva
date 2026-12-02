@@ -22,86 +22,135 @@
   list-style: none;
 }
 
-/* Icon at the top, words at the bottom. */
+/* Every card is pine green: a number, the title and a sentence, then a
+   darker panel with the details. */
 .card {
-  --fg: var(--secondary3);
-  --muted: var(--gray1);
-  --iconBg: var(--gray3);
-
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 6rem;
-  min-height: 34rem;
-  padding: 3.2rem 2.8rem;
+  padding: 3.2rem 2.8rem 2.8rem;
+  border: 1px solid rgba(254, 253, 249, 0.08);
   border-radius: 2.4rem;
-  color: var(--fg);
+  background-color: var(--pineGreen);
+  color: var(--gray3);
 }
 
-.dark {
-  --fg: var(--gray3);
-  --muted: rgba(254, 253, 249, 0.8);
-  --iconBg: rgba(254, 253, 249, 0.12);
-  background-color: var(--secondary3);
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
 }
 
-.dark .title {
+.number {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 4.4rem;
+  font-style: italic;
+  line-height: 1;
   color: var(--secondary1);
 }
 
-.tan {
-  background-color: var(--primary3);
-}
-
-.green {
-  --fg: var(--gray3);
-  --muted: rgba(254, 253, 249, 0.82);
-  --iconBg: rgba(254, 253, 249, 0.12);
-  background-color: var(--pineGreen);
-}
-
-.outline {
-  border: 1px solid var(--secondary1);
-}
-
-.iconWrap {
-  display: grid;
-  place-items: center;
-  width: 6rem;
-  height: 6rem;
-  border-radius: 50%;
-  background-color: var(--iconBg);
-}
-
 .icon {
-  width: 3rem;
-  height: 3rem;
-  color: var(--pineGreen);
-}
-
-.dark .icon,
-.green .icon {
-  color: var(--gray3);
+  width: 2.6rem;
+  height: 2.6rem;
+  color: rgba(254, 253, 249, 0.55);
 }
 
 .copy {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 1rem;
+  margin-top: 3.2rem;
+  padding-bottom: 3.2rem;
 }
 
 .title {
   font-family: var(--HedvigLettersSerif), serif;
   font-size: 2.6rem;
   line-height: 1.15;
-  color: var(--fg);
+  color: var(--gray3);
 }
 
 .text {
   font-size: 15px;
   line-height: 1.5;
-  color: var(--muted);
+  color: rgba(254, 253, 249, 0.75);
   hyphens: none;
+}
+
+/* The panels sit at the bottom so they line up across the row. */
+.panel {
+  margin-top: auto;
+  padding: 0.4rem 1.8rem;
+  border: 1px solid rgba(254, 253, 249, 0.08);
+  border-radius: 1.6rem;
+  background-color: rgba(15, 15, 17, 0.22);
+}
+
+.rows {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.4rem 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.row + .row {
+  border-top: 1px solid rgba(254, 253, 249, 0.08);
+}
+
+.row dt {
+  color: var(--gray3);
+}
+
+.row dd {
+  margin: 0;
+  color: var(--secondary1);
+  text-align: right;
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  padding: 1.6rem 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--gray3);
+}
+
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* A tan circle with a pine green tick. */
+.tick {
+  position: relative;
+  flex-shrink: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background-color: var(--secondary1);
+}
+
+.tick::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 0.4rem;
+  height: 0.75rem;
+  border-right: 1.5px solid var(--pineGreen);
+  border-bottom: 1.5px solid var(--pineGreen);
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 
 .note {
@@ -110,22 +159,20 @@
   color: var(--gray1);
 }
 
-@media screen and (max-width: 1068px) {
-  .card {
-    min-height: 30rem;
-    padding: 2.8rem 2.4rem;
-  }
-}
-
-/* 768px: two by two. */
-@media screen and (max-width: 968px) {
+/* Two by two once four across gets tight. */
+@media screen and (max-width: 1168px) {
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
+@media screen and (max-width: 968px) {
   .card {
-    gap: 3.2rem;
-    min-height: 0;
+    padding: 2.8rem 2.2rem 2.4rem;
+  }
+
+  .panel {
+    padding: 0.2rem 1.4rem;
   }
 
   .title {
@@ -140,13 +187,12 @@
     gap: 1.2rem;
   }
 
-  .iconWrap {
-    width: 5.2rem;
-    height: 5.2rem;
+  .number {
+    font-size: 3.8rem;
   }
 
-  .icon {
-    width: 2.6rem;
-    height: 2.6rem;
+  .copy {
+    margin-top: 2.4rem;
+    padding-bottom: 2.4rem;
   }
 }
