@@ -419,4 +419,12 @@
     font-size: 14px;
     line-height: 1.5;
   }
+
+   .titleBlock, .heder, .blurb {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    margin-bottom: 2rem;
+  }
 }

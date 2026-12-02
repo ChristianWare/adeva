@@ -320,4 +320,25 @@
   .ctaButtons > * {
     justify-content: space-between;
   }
+
+  .brand {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .social {
+    margin: 5rem 0rem;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 3rem;
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .socialLink svg {
+    width: 5rem;
+    height: 5rem;
+  }
 }

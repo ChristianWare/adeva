@@ -263,7 +263,7 @@
 
   .header,
   .titleBlock {
-    align-items: flex-start;
+    margin-bottom: 2rem;
   }
 
   .header {
@@ -273,6 +273,7 @@
 
   .row {
     padding: 2.4rem 2rem;
+    /* gap: 5rem; */
   }
 
   .text {
@@ -291,6 +292,12 @@
     color: var(--secondary3);
     text-decoration: underline;
     text-underline-offset: 0.25em;
+    margin-top: 1rem;
+  }
+
+  .body {
+    align-items: center;
+    justify-content: center;
   }
 
   .body .viewDetails::after {
@@ -300,5 +307,22 @@
   .btnContainerii {
     justify-content: flex-start;
     margin-top: 3.2rem;
+  }
+
+  .title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .text {
+    text-align: center;
+    opacity: 0.8;
   }
 }

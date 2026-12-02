@@ -346,4 +346,8 @@
   .more {
     display: inline;
   }
+
+  .avatar {
+    font-size: 13px;
+  }
 }
