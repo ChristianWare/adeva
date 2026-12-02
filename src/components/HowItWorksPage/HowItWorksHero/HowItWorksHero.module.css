@@ -1,0 +1,136 @@
+/* Same 2rem border and photo frame as the About hero, without the smaller
+   photo, so no room is kept below the frame for it. */
+.hero {
+  padding: 2rem;
+  background-color: var(--white);
+}
+
+.frame {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: min(86vh, 84rem);
+  border-radius: 2.4rem;
+  overflow: hidden;
+}
+
+/* The photo is tall, so keep the lotus on the door in view. */
+.image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+/* Darker at the top where the words are. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(15, 15, 17, 0.6) 0%,
+      rgba(15, 15, 17, 0.4) 50%,
+      rgba(15, 15, 17, 0.2) 100%
+    ),
+    rgba(15, 15, 17, 0.1);
+}
+
+/* The words, under the nav. */
+.content {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 16rem 6rem 12rem;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 4rem;
+}
+
+.heading {
+  color: var(--gray3);
+  text-wrap: balance;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  max-width: 44rem;
+  justify-self: end;
+}
+
+.eyebrow {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(254, 253, 249, 0.8);
+}
+
+.lead {
+  color: rgba(254, 253, 249, 0.9);
+  hyphens: none;
+}
+
+.tag {
+  position: absolute;
+  left: 2.4rem;
+  bottom: 2.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem 1.4rem;
+  border-radius: 99rem;
+  background-color: var(--gray3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--secondary3);
+}
+
+.tagDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--pineGreen);
+}
+
+@media screen and (max-width: 968px) {
+  .frame {
+    min-height: 76rem;
+  }
+
+  .content {
+    padding: 14rem 4rem 12rem;
+  }
+
+  .top {
+    grid-template-columns: 1fr;
+    gap: 2.4rem;
+  }
+
+  .aside {
+    justify-self: start;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .frame {
+    min-height: 68rem;
+  }
+
+  .content {
+    padding: 11rem 2rem 10rem;
+  }
+
+  .lead {
+    font-size: 15px;
+  }
+}

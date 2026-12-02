@@ -69,6 +69,7 @@
   font-family: var(--InterTight700), system-ui, sans-serif;
   font-size: 16px;
   color: var(--secondary3);
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
@@ -137,6 +138,22 @@
 
 .burger::after {
   top: 5px;
+}
+
+/* Five links: on smaller desktops the tab gets a little wider and the
+   links a little closer, so they stay on one line beside the logo. */
+@media screen and (max-width: 1600px) {
+  .wrap {
+    width: calc(100% - 12rem);
+  }
+
+  .links {
+    gap: 2rem;
+  }
+
+  .link {
+    font-size: 15px;
+  }
 }
 
 @media screen and (max-width: 1268px) {

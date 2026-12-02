@@ -22,9 +22,9 @@ import styles from "./Nav.module.css";
 const LINKS = [
   { label: "Services", href: "/services" },
   { label: "Events", href: "/events" },
+  { label: "How it works", href: "/how-it-works" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
-  // { label: "First Visit", href: "/#" },
 ];
 
 /** The full-screen menu's rows. */
@@ -32,6 +32,7 @@ const MENU_LINKS = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
   { label: "Events", href: "/events" },
+  { label: "How it works", href: "/how-it-works" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
