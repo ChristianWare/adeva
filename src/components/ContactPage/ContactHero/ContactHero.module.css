@@ -363,4 +363,8 @@
   .cardTitle {
     font-size: 2.8rem;
   }
+
+    .lead {
+    font-size: 14px;
+  }
 }

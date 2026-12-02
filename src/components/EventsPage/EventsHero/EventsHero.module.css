@@ -73,4 +73,8 @@
   .inner {
     padding: 0 0.4rem;
   }
+
+  .lead {
+    font-size: 14px;
+  }
 }

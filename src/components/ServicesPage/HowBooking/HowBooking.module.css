@@ -170,4 +170,9 @@
   .media {
     height: 350px;
   }
+
+  .text {
+    font-size: 14px;
+    opacity: 0.8;
+  }
 }

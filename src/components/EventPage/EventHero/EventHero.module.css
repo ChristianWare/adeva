@@ -129,4 +129,8 @@
   .photo {
     border-radius: 1.2rem;
   }
+
+  .lead {
+    font-size: 14px;
+  }
 }

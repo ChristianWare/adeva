@@ -142,6 +142,10 @@
   .slide {
     border-radius: 1.4rem;
   }
+
+  .lead {
+    font-size: 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

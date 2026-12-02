@@ -409,4 +409,10 @@
   .blurb {
     max-width: 100%;
   }
+
+  .text p {
+    font-size: 14px;
+    margin-bottom: 3rem;
+    opacity: 0.8;
+  }
 }

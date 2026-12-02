@@ -264,7 +264,7 @@
    text sizes on phones. Nothing here changes larger screens. */
 @media screen and (max-width: 568px) {
   .content .lead {
-    font-size: 15px !important;
+    font-size: 14px !important;
     line-height: 1.45;
     letter-spacing: 0.2px;
   }
@@ -273,4 +273,6 @@
   .hero {
     --pillLength: 160px;
   }
+
+ 
 }
