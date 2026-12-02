@@ -1,6 +1,4 @@
-.section {
-  padding: 10rem 0rem;
-}
+
 
 .panel {
   position: relative;
@@ -10,8 +8,8 @@
   align-items: center;
   gap: 5.6rem;
   padding: 11rem 3rem 12rem;
-  margin: 2rem;
-  border-radius: 2.4rem;
+  /* margin: 2rem; */
+  /* border-radius: 2.4rem; */
   overflow: hidden;
 }
 
