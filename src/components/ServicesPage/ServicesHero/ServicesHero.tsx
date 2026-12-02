@@ -36,7 +36,7 @@ export default function ServicesHero() {
               { label: "Services", href: "/services" },
             ]}
           />
-          <h1 className={styles.heading}>Gentle sessions for body and mind</h1>
+          <h1 className={` h2 ${styles.heading}`}>Gentle sessions for body and mind</h1>
           <p className={`textLead ${styles.lead}`}>
             Biomagnetic Adjustment Therapy, fascia maneuvers, emotional trauma
             release and sessions for little ones. Every session is personal, and
