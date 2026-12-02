@@ -45,8 +45,8 @@ export default function AboutPage() {
       />
       <StoryTimeline />
       <BeforeThis />
-      <Training />
       <HowIWork />
+      <Training />
       <Studio />
       <NextEvent />
       <Testimonials />

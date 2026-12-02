@@ -1,3 +1,7 @@
+.section {
+  padding-top: 10rem;
+}
+
 .inner {
   max-width: 1360px;
   margin: 0 auto;
@@ -173,6 +177,10 @@
 }
 
 @media screen and (max-width: 968px) {
+  .section {
+    padding-top: 7rem;
+  }
+
   .card {
     padding: 2.8rem 2.2rem 2.4rem;
   }
@@ -188,6 +196,10 @@
 
 /* Phones: one column. */
 @media screen and (max-width: 568px) {
+  .section {
+    padding-top: 6rem;
+  }
+
   .cards {
     grid-template-columns: 1fr;
     gap: 1.2rem;
