@@ -8,6 +8,7 @@ import Leaf from "@/components/shared/icons/Leaf/Leaf";
 import Magnet from "@/components/shared/icons/Magnet/Magnet";
 import { BOOK_HREF } from "@/lib/booking";
 import { CONTACT } from "@/lib/contact";
+import StepsList from "./StepsList";
 import styles from "./Steps.module.css";
 
 /** From Dionna's booking rules, her session description and her list. */
@@ -89,7 +90,7 @@ export default function Steps() {
             <h2 className={`${styles.heading} h3`}>Your visit, <br /> step by step</h2>
           </header>
 
-          <ol className={styles.list}>
+          <StepsList>
             {STEPS.map((s, i) => (
               <li
                 key={s.tab}
@@ -137,7 +138,7 @@ export default function Steps() {
                 </article>
               </li>
             ))}
-          </ol>
+          </StepsList>
 
           <p className={styles.note}>Results are based on each individual.</p>
         </div>

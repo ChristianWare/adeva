@@ -26,16 +26,30 @@
 }
 
 /* The cards. Each step is its tab plus its card. */
+/* Every row is as tall as the tallest card (1fr), so all the cards are
+   the same height. A stuck card can't go past the bottom of the list, so
+   uneven heights would push the taller cards up and the tabs out of
+   line. The gap is the scroll distance between one card arriving and the
+   next. */
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.6rem;
+  display: grid;
+  grid-auto-rows: 1fr;
+  row-gap: 12rem;
   list-style: none;
 }
 
+/* Each step sticks at the same spot, so each card slides over the one
+   before. --stick is set by StepsList: 4rem from the top, or lower down
+   when a card is taller than the screen, so its bottom still shows. */
 .item {
+  position: sticky;
+  top: var(--stick, 4rem);
   display: flex;
   flex-direction: column;
+}
+
+.item .card {
+  flex: 1;
 }
 
 /* The tab: a soft trapezoid, a little further right on each step, each in
@@ -206,24 +220,6 @@
   color: var(--gray1);
 }
 
-/* Stacking: on screens wide and tall enough, every step sticks at the same
-   spot, so each card slides over the one before and the tabs end up side
-   by side. */
-@media screen and (min-width: 769px) and (min-height: 700px) {
-  .list {
-    gap: 0;
-  }
-
-  .item {
-    position: sticky;
-    top: 4rem;
-  }
-
-  .item + .item {
-    margin-top: 12rem;
-  }
-}
-
 @media screen and (max-width: 1168px) {
   .inner {
     --tabW: 18rem;
@@ -280,9 +276,10 @@
   }
 
   .list {
-    gap: 2.4rem;
+    row-gap: 8rem;
   }
 
+  /* The tabs sit centred on top of each card. */
   .tab {
     margin-left: 0;
     align-self: center;
@@ -290,6 +287,7 @@
 
   .card {
     grid-template-columns: 1fr;
+    align-content: start;
     gap: 2.4rem;
     padding: 1.2rem;
   }
