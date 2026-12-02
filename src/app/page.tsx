@@ -8,6 +8,7 @@ import FirstVisit from "@/components/HomePage/FirstVisit/FirstVisit";
 import WhoItsFor from "@/components/HomePage/WhoItsFor/WhoItsFor";
 import Testimonials from "@/components/HomePage/Testimonials/Testimonials";
 import Faq from "@/components/HomePage/Faq/Faq";
+import HowIWork from "@/components/AboutPage/HowIWork/HowIWork";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
       <NextEvent />
       <Services />
       <MeetDionna />
+      <HowIWork />
       <FirstVisit />
       <WhoItsFor />
       <Testimonials />

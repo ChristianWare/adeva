@@ -43,7 +43,7 @@ export default function ServiceHero({ service: s }: { service: ServicePage }) {
                 <li className={`${styles.tag} ${styles.tagFilled}`}>{s.tag}</li>
               </ul>
 
-              <h1 className={`h2 ${styles.heading}`}>{s.title}</h1>
+              <h1 className={`h3 ${styles.heading}`}>{s.title}</h1>
               <p className={styles.tagline}>{s.tagline}</p>
               <p className={styles.lead}>{s.lead}</p>
 
