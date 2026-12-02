@@ -10,7 +10,7 @@
   left: 50%;
   z-index: 10;
   /* Leaves room for the ears and the photo's rounded corners. */
-  width: min(100rem, calc(100% - 10rem));
+  width: min(150rem, calc(100% - 25rem));
   transform: translateX(-50%);
 }
 
