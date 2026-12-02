@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HowItWorksHero from "@/components/HowItWorksPage/HowItWorksHero/HowItWorksHero";
+import Steps from "@/components/HowItWorksPage/Steps/Steps";
 
 export const metadata: Metadata = {
   title: "How It Works | Booking, Your Session & After | Adeva4Wellness",
@@ -11,6 +12,7 @@ export default function HowItWorksPage() {
   return (
     <main>
       <HowItWorksHero />
+      <Steps />
     </main>
   );
 }

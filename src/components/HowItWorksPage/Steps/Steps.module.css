@@ -1,0 +1,325 @@
+.section {
+  padding: 12rem 0;
+}
+
+.inner {
+  --tabW: 21rem;
+  --tabStep: 20rem;
+  --tabH: 3.8rem;
+
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 6rem;
+  text-align: center;
+}
+
+.heading {
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+/* The cards. Each step is its tab plus its card. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The tab: a soft trapezoid, a little further right on each step, each in
+   its own colour. */
+.tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  width: var(--tabW);
+  height: var(--tabH);
+  margin-bottom: -1px;
+  margin-left: calc(4rem + var(--i) * var(--tabStep));
+  padding: 0 2rem;
+  clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tabIcon {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.item:nth-child(1) .tab {
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.item:nth-child(2) .tab {
+  background-color: var(--secondary4);
+  color: var(--secondary3);
+}
+
+.item:nth-child(3) .tab {
+  background-color: var(--secondary1);
+  color: var(--secondary3);
+}
+
+.item:nth-child(4) .tab {
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+/* The card: words left, photo right. Solid, so each card covers the one
+   before it. */
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4rem;
+  padding: 1.2rem 1.2rem 1.2rem 4.8rem;
+  border: 1px solid var(--secondary4);
+  border-radius: 2rem;
+  background-color: var(--gray3);
+  box-shadow: 0 -1rem 3rem rgba(99, 59, 44, 0.06);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 3.2rem 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 99rem;
+  background-color: var(--primary3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secondary3);
+}
+
+.pillIcon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.title {
+  margin-top: 1.6rem;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 3.6rem;
+  line-height: 1.1;
+  color: var(--secondary3);
+}
+
+.text {
+  max-width: 52rem;
+  margin-top: 1.6rem;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 2.4rem;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--secondary3);
+}
+
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* A small pine green circle with a white tick. */
+.tick {
+  position: relative;
+  flex-shrink: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background-color: var(--pineGreen);
+}
+
+.tick::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 0.4rem;
+  height: 0.75rem;
+  border-right: 1.5px solid var(--gray3);
+  border-bottom: 1.5px solid var(--gray3);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.button {
+  margin-top: 3.2rem;
+}
+
+/* The photo: 174:173, never shorter than 460px. */
+.media {
+  position: relative;
+  width: 100%;
+  min-height: 460px;
+  aspect-ratio: 174 / 173;
+  border-radius: 1.4rem;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.note {
+  margin-top: 3.2rem;
+  font-size: 13px;
+  text-align: center;
+  color: var(--gray1);
+}
+
+/* Stacking: on screens wide and tall enough, every step sticks at the same
+   spot, so each card slides over the one before and the tabs end up side
+   by side. */
+@media screen and (min-width: 769px) and (min-height: 700px) {
+  .list {
+    gap: 0;
+  }
+
+  .item {
+    position: sticky;
+    top: 4rem;
+  }
+
+  .item + .item {
+    margin-top: 12rem;
+  }
+}
+
+@media screen and (max-width: 1168px) {
+  .inner {
+    --tabW: 18rem;
+    --tabStep: 17rem;
+  }
+
+  .card {
+    gap: 3.2rem;
+    padding-left: 3.2rem;
+  }
+
+  .title {
+    font-size: 3.2rem;
+  }
+
+  .tab {
+    padding: 0 1.4rem;
+    font-size: 11px;
+  }
+}
+
+@media screen and (max-width: 968px) {
+  .section {
+    padding: 8rem 0;
+  }
+
+  .inner {
+    --tabW: 16rem;
+    --tabStep: 15rem;
+  }
+
+  .tab {
+    margin-left: calc(2.4rem + var(--i) * var(--tabStep));
+  }
+
+  .card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+
+  .content {
+    padding: 2.4rem 0;
+  }
+}
+
+/* Words above, photo below, full width. The cards no longer stack; each
+   tab sits above its card. */
+@media screen and (max-width: 768px) {
+  .inner {
+    --tabW: 22rem;
+  }
+
+  .header {
+    margin-bottom: 4.8rem;
+  }
+
+  .list {
+    gap: 2.4rem;
+  }
+
+  .tab {
+    margin-left: 0;
+    align-self: center;
+  }
+
+  .card {
+    grid-template-columns: 1fr;
+    gap: 2.4rem;
+    padding: 1.2rem;
+  }
+
+  .content {
+    padding: 2rem 1.2rem 0;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .section {
+    padding: 6rem 0;
+  }
+
+  .header {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .title {
+    font-size: 2.8rem;
+  }
+
+  .text {
+    font-size: 15px;
+  }
+
+  /* Photo at 350px tall on phones. */
+  .media {
+    min-height: 0;
+    height: 350px;
+    aspect-ratio: auto;
+  }
+}
