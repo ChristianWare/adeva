@@ -40,7 +40,7 @@ export default function HowItWorksHero() {
               { label: "How it works", href: "/how-it-works" },
             ]}
           />
-          <h1 className={styles.heading}>
+          <h1 className={`${styles.heading} h2`}>
             How it works, from booking to after your visit
           </h1>
           <p className={styles.lead}>

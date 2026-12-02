@@ -45,7 +45,7 @@ export default function Stories() {
 
             <div className={styles.media}>
               <Image
-                src='/images/d16.jpg'
+                src='/images/lady.jpg'
                 alt='Dionna sitting on the green sofa in her studio'
                 fill
                 sizes='(max-width: 968px) 100vw, 50vw'
