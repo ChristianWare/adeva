@@ -23,6 +23,7 @@ const LINKS = [
   { label: "Services", href: "/services" },
   { label: "Events", href: "/events" },
   { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
   // { label: "First Visit", href: "/#" },
 ];
 
@@ -32,9 +33,7 @@ const MENU_LINKS = [
   { label: "Services", href: "/services" },
   { label: "Events", href: "/events" },
   { label: "About", href: "/about" },
-  { label: "First Visit", href: "/#" },
-  { label: "Results", href: "/#" },
-  { label: "FAQ", href: "/#" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const SOCIAL_ICONS = {
