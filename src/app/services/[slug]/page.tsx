@@ -10,6 +10,7 @@ import Related from "@/components/ServicePage/Related/Related";
 import { SERVICE_CONTENT } from "@/lib/serviceContent";
 import type { ServiceId } from "@/lib/serviceLinks";
 import { SERVICE_PAGES, servicePage } from "@/lib/servicePages";
+import Testimonials from "@/components/HomePage/Testimonials/Testimonials";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -100,6 +101,7 @@ export default async function ServicePageRoute({ params }: Props) {
       <div id='faq'>
         <Faq items={c.faqs} />
       </div>
+      <Testimonials />
     </main>
   );
 }

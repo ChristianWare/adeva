@@ -17,7 +17,7 @@ export default function Related({ id, number, services }: Props) {
           <header className={styles.header}>
             <div className={styles.titleBlock}>
               <SectionHeading text={`(${number}) More services`} />
-              <h2 className={styles.heading}>
+              <h2 className={`${styles.heading} h4`}>
                 More ways to{" "}
                 work with Dionna
               </h2>

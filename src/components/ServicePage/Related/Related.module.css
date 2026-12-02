@@ -26,6 +26,7 @@
 .heading {
   color: var(--secondary3);
   text-wrap: balance;
+  max-width: 500px;
 }
 
 .soft {
@@ -98,8 +99,8 @@
 }
 
 .name {
-  font-family: var(--HedvigLettersSerif), serif;
-  font-size: 2.6rem;
+  font-family: var(--InterTight700), serif;
+  font-size: 1.6rem;
   line-height: 1.15;
 }
 
@@ -169,7 +170,7 @@
 }
 
 /* One card per row, with a wider photo. */
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 868px) {
   .cards {
     grid-template-columns: 1fr;
     row-gap: 4rem;
