@@ -38,7 +38,7 @@ export default function Hero() {
             release with Dionna, in a calm studio in Central Phoenix.
           </p>
           <div className={styles.actions}>
-            <Button href='/#' text='Book a session' variant='cream' />
+            <Button href='/book' text='Book a session' variant='cream' />
             {/* <Button href='/#' text='Book a session' variant='link' /> */}
           </div>
         </div>

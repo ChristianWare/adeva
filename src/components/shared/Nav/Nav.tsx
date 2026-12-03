@@ -49,7 +49,7 @@ const noop = () => () => {};
 /** The width at and below which the links fold into the menu. */
 const MENU_MAX = 1268;
 
-const BOOK = { label: "Book a Session", href: "/#" };
+const BOOK = { label: "Book a Session", href: "/book" };
 
 export function BookButton({ className = "" }: { className?: string }) {
   return (

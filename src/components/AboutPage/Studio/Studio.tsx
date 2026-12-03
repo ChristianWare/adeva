@@ -125,7 +125,7 @@ export default function Studio() {
                   <p className={styles.text}>{s.text}</p>
                 </div>
                 <Button
-                  href='/#'
+                  href='/book'
                   text='Book a session'
                   variant='dark'
                   className={styles.cardButton}

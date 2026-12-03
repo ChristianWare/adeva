@@ -1,0 +1,248 @@
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.6rem;
+}
+
+.calendar,
+.times {
+  padding: 2.4rem;
+  border: 1px solid var(--secondary4);
+  border-radius: 1.6rem;
+  background-color: var(--white);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.month {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.4rem;
+  line-height: 1.1;
+  color: var(--secondary3);
+}
+
+.arrows {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.arrowBtn {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 1px solid rgba(99, 59, 44, 0.25);
+  border-radius: 50%;
+  background: none;
+  color: var(--secondary3);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.arrowBtn:hover:not(:disabled) {
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+.arrowBtn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.arrow {
+  width: 1.3rem;
+  height: 1.3rem;
+  transform: rotate(90deg);
+}
+
+.prev {
+  transform: rotate(-90deg);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.weekday {
+  padding-bottom: 0.8rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+.day {
+  position: relative;
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: rgba(122, 104, 93, 0.45);
+  cursor: default;
+}
+
+.open {
+  background-color: var(--primary3);
+  color: var(--secondary3);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.open:hover {
+  background-color: var(--secondary4);
+}
+
+/* A small dot under open days. */
+.open::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--primary1);
+  transform: translateX(-50%);
+}
+
+.today {
+  box-shadow: inset 0 0 0 1px var(--secondary1);
+}
+
+.selected,
+.selected:hover {
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.selected::after {
+  background-color: var(--gray3);
+}
+
+.day:focus-visible,
+.slot:focus-visible,
+.arrowBtn:focus-visible {
+  outline: 2px solid var(--primary1);
+  outline-offset: 2px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+.legendDot {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background-color: var(--primary3);
+}
+
+.timesTitle {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.2rem;
+  line-height: 1.15;
+  color: var(--secondary3);
+}
+
+.timesSub {
+  margin-top: 0.6rem;
+  font-size: 14px;
+  color: var(--gray1);
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+.slot {
+  padding: 1.2rem 1rem;
+  border: 1px solid rgba(99, 59, 44, 0.2);
+  border-radius: 99rem;
+  background-color: var(--gray3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--secondary3);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.slot:hover:not(:disabled) {
+  border-color: var(--secondary3);
+}
+
+.slot:disabled {
+  color: rgba(122, 104, 93, 0.45);
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.slotOn,
+.slotOn:hover {
+  border-color: var(--pineGreen);
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 768px) {
+  .wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .calendar,
+  .times {
+    padding: 2rem 1.4rem;
+  }
+
+  .slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .slot {
+    padding: 1.1rem 0.4rem;
+    font-size: 13px;
+  }
+}

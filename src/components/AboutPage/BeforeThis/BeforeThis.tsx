@@ -98,7 +98,7 @@ export default function BeforeThis() {
                 a way to serve, and every person who walks through my door is
                 welcomed with care.
               </p>
-              <Button href='/#' text='Book a session' variant='link' />
+              <Button href='/book' text='Book a session' variant='link' />
             </div>
           </div>
         </div>

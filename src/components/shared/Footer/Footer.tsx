@@ -27,7 +27,7 @@ const QUICK = [
 ];
 
 const MORE = [
-  { label: "Book a Session", href: "/#" },
+  { label: "Book a Session", href: "/book" },
   { label: "Favorites", href: "/#" },
   { label: "Policies & Disclaimer", href: "/#" },
   { label: "Privacy", href: "/#" },
@@ -71,7 +71,7 @@ export default async function Footer() {
               you&apos;ll be in gentle, caring hands.
             </p>
             <div className={styles.ctaButtons}>
-              <Button href='/#' text='Book a session' variant='dark' />
+              <Button href='/book' text='Book a session' variant='dark' />
               <Button
                 href='/events'
                 text='See upcoming events'

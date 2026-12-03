@@ -61,7 +61,7 @@ export default function StoryTimeline() {
                   it unfolded, and why I believe so deeply in listening to it.
                 </p>
               </div>
-              <Button href='/#' text='Book a session' variant='cream' />
+              <Button href='/book' text='Book a session' variant='cream' />
             </div>
 
             <div className={styles.bottom}>
