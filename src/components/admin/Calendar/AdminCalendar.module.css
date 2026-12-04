@@ -1,0 +1,188 @@
+.monthHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
+  margin-bottom: 2rem;
+}
+
+.arrows {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background-color: var(--secondary4);
+  font-size: 16px;
+  color: var(--secondary3);
+  cursor: pointer;
+}
+
+.arrow:hover {
+  background-color: var(--secondary1);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.dow {
+  padding-bottom: 0.8rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+/* An open day is tan, like the booking calendar. */
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 8.4rem;
+  padding: 1rem 1.2rem;
+  border-radius: 1.4rem;
+  background-color: var(--secondary4);
+  text-align: left;
+  color: var(--secondary3);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+.day:hover {
+  box-shadow: inset 0 0 0 1px rgba(99, 59, 44, 0.4);
+}
+
+.num {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+}
+
+/* How many sessions are booked that day. */
+.n {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background-color: var(--pineGreen);
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--gray3);
+}
+
+.closed {
+  background-color: transparent;
+  color: rgba(122, 104, 93, 0.6);
+}
+
+.blocked {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(99, 59, 44, 0.1) 0 6px,
+    transparent 6px 12px
+  );
+  box-shadow: inset 0 0 0 1px rgba(99, 59, 44, 0.16);
+}
+
+.offTag {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary3);
+}
+
+.today .num {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  margin: -0.4rem 0 0 -0.5rem;
+  border-radius: 50%;
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+.picked,
+.picked:hover {
+  box-shadow: inset 0 0 0 2px var(--pineGreen);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+  margin-top: 2rem;
+  font-size: 12px;
+  color: var(--gray1);
+}
+
+.key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.key i {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 0.4rem;
+}
+
+.keyOpen {
+  background-color: var(--secondary4);
+}
+
+.keyClosed {
+  box-shadow: inset 0 0 0 1px rgba(99, 59, 44, 0.2);
+}
+
+.keyOff {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(99, 59, 44, 0.25) 0 3px,
+    transparent 3px 6px
+  );
+  box-shadow: inset 0 0 0 1px rgba(99, 59, 44, 0.2);
+}
+
+@media (max-width: 768px) {
+  .grid {
+    gap: 0.4rem;
+  }
+
+  .day {
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 6.4rem;
+    padding: 0.8rem 0.2rem;
+    border-radius: 1.2rem;
+  }
+
+  .today .num {
+    margin: -0.4rem 0 0;
+  }
+
+  .n {
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 11px;
+  }
+
+  .offTag {
+    font-size: 9px;
+  }
+}

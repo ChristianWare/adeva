@@ -1,0 +1,227 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import {
+  endOf,
+  flagsOf,
+  money,
+  owed,
+  sessionShort,
+  type AdminBooking,
+  type BookingStatus,
+} from "@/lib/admin/data";
+import { formatDay, formatTime } from "@/lib/bookingTimes";
+import { IconChevron, IconFlag, IconLock, IconPin, IconVideo } from "./icons";
+import { useAdmin } from "./store";
+import ui from "./ui.module.css";
+
+export function PageHead({
+  title,
+  sub,
+  back,
+  children,
+}: {
+  title: string;
+  sub?: ReactNode;
+  back?: { href: string; text: string };
+  children?: ReactNode;
+}) {
+  return (
+    <div>
+      {back && (
+        <Link href={back.href} className={ui.back}>
+          <IconChevron /> {back.text}
+        </Link>
+      )}
+      <div className={ui.head}>
+        <div>
+          <h1 className={ui.title}>{title}</h1>
+          {sub && <p className={ui.sub}>{sub}</p>}
+        </div>
+        {children && <div className={ui.actions}>{children}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function Card({
+  title,
+  count,
+  action,
+  green,
+  order,
+  children,
+}: {
+  title?: string;
+  count?: number;
+  action?: ReactNode;
+  green?: boolean;
+  /** Where the card sits once the page's columns stack (with ui.flat). */
+  order?: 1 | 2 | 3 | 4 | 5 | 6;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className={`${ui.card} ${green ? ui.cardGreen : ""} ${order ? ui[`o${order}`] : ""}`}
+    >
+      {(title || action) && (
+        <div className={ui.cardHead}>
+          {title && (
+            <h2 className={ui.cardTitle}>
+              {title}
+              {count ? <span className={ui.count}>{count}</span> : null}
+            </h2>
+          )}
+          {action}
+        </div>
+      )}
+      <div>{children}</div>
+    </section>
+  );
+}
+
+const STATUS: Record<BookingStatus, { text: string; cls: string }> = {
+  confirmed: { text: "Confirmed", cls: ui.confirmed },
+  completed: { text: "Done", cls: ui.completed },
+  cancelled: { text: "Cancelled", cls: ui.cancelled },
+  "no-show": { text: "No-show", cls: ui.noshow },
+};
+
+export function StatusPill({ status }: { status: BookingStatus }) {
+  const s = STATUS[status];
+  return <span className={`${ui.pill} ${s.cls}`}>{s.text}</span>;
+}
+
+export function Flags({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <span className={ui.flags}>
+      {items.map((f) => (
+        <span key={f} className={ui.flag}>
+          <IconFlag /> {f}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Shown to the support login in place of health details. */
+export function Locked({ what = "Health details" }: { what?: string }) {
+  return (
+    <p className={ui.locked}>
+      <IconLock />
+      <span>
+        {what} are visible to Dionna only. This login can&apos;t open them.
+      </span>
+    </p>
+  );
+}
+
+export function Where({ b }: { b: AdminBooking }) {
+  return (
+    <span className={ui.where}>
+      {b.location === "zoom" ? <IconVideo /> : <IconPin />}
+      {b.location === "zoom" ? "Zoom" : "Studio"}
+    </span>
+  );
+}
+
+/** One booking in a list: time, who, what, where, and anything to note. */
+export function BookingRow({
+  b,
+  showDay,
+}: {
+  b: AdminBooking;
+  showDay?: boolean;
+}) {
+  const { client, canSeeHealth } = useAdmin();
+  const cl = client(b.clientId);
+  const flags = flagsOf(cl);
+  const due = owed(b);
+  return (
+    <Link href={`/admin/bookings/${b.id}`} className={ui.row}>
+      <span className={ui.rowTime}>
+        {formatTime(b.start)}
+        <small>
+          {showDay ? formatDay(b.day) : `to ${formatTime(endOf(b))}`}
+        </small>
+      </span>
+      <span className={ui.rowMain}>
+        <span className={ui.rowName}>
+          {cl?.name ?? "Client"}
+          {cl?.child && b.sessionId === "babies"
+            ? ` · for ${cl.child.name.split(" ")[0]}`
+            : ""}
+        </span>
+        <span className={ui.rowMeta}>
+          {sessionShort(b.sessionId)}
+          <Where b={b} />
+        </span>
+      </span>
+      <span className={ui.rowEnd}>
+        <StatusPill status={b.status} />
+        {flags.length > 0 && b.status === "confirmed" && (
+          <span className={ui.flag}>
+            <IconFlag />
+            {canSeeHealth
+              ? flags.length === 1
+                ? flags[0]
+                : `${flags.length} health notes`
+              : "Health note"}
+          </span>
+        )}
+        {due > 0 && b.status === "completed" && (
+          <span className={ui.owed}>{money(due)} owed</span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+export function Toggle({
+  title,
+  note,
+  checked,
+  onChange,
+}: {
+  title: string;
+  note?: string;
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <label className={ui.toggle}>
+      <span className={ui.toggleText}>
+        {title}
+        {note && <small>{note}</small>}
+      </span>
+      <input
+        type='checkbox'
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className={ui.switch} aria-hidden='true' />
+    </label>
+  );
+}
+
+export function Field({
+  label,
+  hint,
+  wide,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <label className={`${ui.field} ${wide ? ui.wide : ""}`}>
+      <span className={ui.label}>{label}</span>
+      {children}
+      {hint && <span className={ui.hint}>{hint}</span>}
+    </label>
+  );
+}

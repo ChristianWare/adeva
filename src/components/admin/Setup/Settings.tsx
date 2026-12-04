@@ -1,0 +1,189 @@
+"use client";
+
+import { useState } from "react";
+import { PREVIEW_USERS } from "@/lib/admin/auth";
+import { POLICY } from "@/lib/bookingConfig";
+import { CONTACT } from "@/lib/contact";
+import { useAdmin } from "../store";
+import { Card, Field, PageHead, Toggle } from "../ui";
+import ui from "../ui.module.css";
+import styles from "./Setup.module.css";
+
+const CONNECTIONS = [
+  {
+    name: "Square",
+    status: "Test mode",
+    cls: "warn",
+    note: "Takes deposits and ticket payments into your Square account. In test mode no real card is charged.",
+  },
+  {
+    name: "Google Calendar",
+    status: "Not connected",
+    cls: "",
+    note: `Will sync with ${CONTACT.email}: bookings show on your calendar, and your busy times block booking.`,
+  },
+  {
+    name: "Zoom",
+    status: "Not connected",
+    cls: "",
+    note: "Makes a private link for each online Fascia session. Needs a paid Zoom plan, since free meetings end at 40 minutes.",
+  },
+  {
+    name: "Email",
+    status: "On",
+    cls: "confirmed",
+    note: "Confirmations, reminders and reschedule links go out by email.",
+  },
+  {
+    name: "Text messages",
+    status: "Waiting on registration",
+    cls: "warn",
+    note: "Carriers have to approve the business number first, which takes 1 to 3 weeks. Email covers it until then.",
+  },
+];
+
+export default function Settings() {
+  const { toast, user } = useAdmin();
+  const [remind, setRemind] = useState({ d3: true, d1: true, h1: true });
+  const [tell, setTell] = useState({
+    booked: true,
+    moved: true,
+    cancelled: true,
+  });
+  const [policy, setPolicy] = useState(POLICY);
+
+  return (
+    <div>
+      <PageHead title='Settings' sub='Your details, connections and reminders.'>
+        <button
+          type='button'
+          className={ui.btn}
+          onClick={() => toast("Saved for this preview")}
+        >
+          Save changes
+        </button>
+      </PageHead>
+
+      <div className={ui.half}>
+        <div className={ui.stack}>
+          <Card title='Business details'>
+            <div className={ui.fields}>
+              <Field label='Business name' wide>
+                <input className={ui.input} defaultValue='Adeva4Wellness LLC' />
+              </Field>
+              <Field label='Text line' hint='Texts only. Shown on the site.'>
+                <input
+                  className={ui.input}
+                  defaultValue={CONTACT.phoneDisplay}
+                />
+              </Field>
+              <Field label='Email'>
+                <input className={ui.input} defaultValue={CONTACT.email} />
+              </Field>
+              <Field
+                label='Shown on the site'
+                hint='The public pages only ever show the area.'
+                wide
+              >
+                <input className={ui.input} defaultValue={CONTACT.area} />
+              </Field>
+              <Field
+                label='Studio address'
+                hint='Never on the public pages. It goes out in the booking confirmation.'
+                wide
+              >
+                <input
+                  className={ui.input}
+                  defaultValue='On file · sent only after booking'
+                  readOnly
+                />
+              </Field>
+            </div>
+          </Card>
+
+          <Card title='Booking policy'>
+            <Field label='Shown before paying, and in every confirmation' wide>
+              <textarea
+                className={ui.input}
+                style={{ minHeight: "14rem" }}
+                value={policy}
+                onChange={(e) => setPolicy(e.target.value)}
+              />
+            </Field>
+          </Card>
+
+          <Card title='Who can sign in'>
+            {PREVIEW_USERS.map((u) => (
+              <div key={u.username} className={ui.todo}>
+                <span className={ui.todoText}>
+                  <span className={ui.todoTitle}>
+                    {u.name}
+                    {u.username === user.username ? " (you)" : ""}
+                  </span>
+                  <span className={ui.todoNote}>{u.about}</span>
+                </span>
+                <span
+                  className={`${ui.pill} ${u.role === "owner" ? ui.completed : ""}`}
+                >
+                  {u.role === "owner" ? "Owner" : "Support"}
+                </span>
+              </div>
+            ))}
+          </Card>
+        </div>
+
+        <div className={ui.stack}>
+          <Card title='Connections'>
+            {CONNECTIONS.map((c) => (
+              <div key={c.name} className={styles.conn}>
+                <span className={styles.connName}>{c.name}</span>
+                <span className={`${ui.pill} ${c.cls ? ui[c.cls] : ""}`}>
+                  {c.status}
+                </span>
+                <span className={styles.connNote}>{c.note}</span>
+              </div>
+            ))}
+          </Card>
+
+          <Card title='Reminders to clients'>
+            <Toggle
+              title='3 days before'
+              checked={remind.d3}
+              onChange={(on) => setRemind({ ...remind, d3: on })}
+            />
+            <Toggle
+              title='1 day before'
+              checked={remind.d1}
+              onChange={(on) => setRemind({ ...remind, d1: on })}
+            />
+            <Toggle
+              title='1 hour before'
+              note='Zoom reminders include the link.'
+              checked={remind.h1}
+              onChange={(on) => setRemind({ ...remind, h1: on })}
+            />
+          </Card>
+
+          <Card title='Tell me when'>
+            <Toggle
+              title='Someone books'
+              checked={tell.booked}
+              onChange={(on) => setTell({ ...tell, booked: on })}
+            />
+            <Toggle
+              title='Someone reschedules'
+              checked={tell.moved}
+              onChange={(on) => setTell({ ...tell, moved: on })}
+            />
+            <Toggle
+              title='Someone cancels'
+              note='By email for now, and by text once texting is approved.'
+              checked={tell.cancelled}
+              onChange={(on) => setTell({ ...tell, cancelled: on })}
+            />
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

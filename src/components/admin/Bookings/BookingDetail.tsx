@@ -1,0 +1,567 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import {
+  PAY_METHODS,
+  addDays,
+  ageOf,
+  atMs,
+  endOf,
+  flagsOf,
+  freeTimes,
+  lengthOf,
+  money,
+  owed,
+  priceOf,
+  shortDate,
+  type PayMethod,
+} from "@/lib/admin/data";
+import { sessionById } from "@/lib/bookingConfig";
+import { formatDay, formatTime } from "@/lib/bookingTimes";
+import { IconCheck, IconFile } from "../icons";
+import { useAdmin } from "../store";
+import { Card, Field, Flags, Locked, PageHead, StatusPill } from "../ui";
+import ui from "../ui.module.css";
+
+export default function BookingDetail({ id }: { id: string }) {
+  const admin = useAdmin();
+  const { bookings, timeOff, client, now, today, canSeeHealth } = admin;
+  const b = bookings.find((x) => x.id === id);
+
+  const [method, setMethod] = useState<PayMethod>("Card");
+  const [note, setNote] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [moveDay, setMoveDay] = useState("");
+  const [moveTime, setMoveTime] = useState("");
+
+  if (!b) {
+    return (
+      <div>
+        <PageHead
+          title='Booking not found'
+          back={{ href: "/admin/bookings", text: "Bookings" }}
+        />
+        <p className={ui.empty}>
+          This booking isn&apos;t in the preview any more. Bookings added during
+          a visit are cleared when the page is refreshed.
+        </p>
+      </div>
+    );
+  }
+
+  const cl = client(b.clientId);
+  const s = sessionById(b.sessionId)!;
+  const price = priceOf(b);
+  const due = owed(b);
+  const flags = flagsOf(cl);
+  const start = atMs(b.day, b.start);
+  const over = atMs(b.day, endOf(b)) < now;
+  const times = moveDay
+    ? freeTimes(moveDay, lengthOf(b), bookings, timeOff, b.id)
+    : [];
+
+  const reminders = [
+    { label: "Confirmation", at: atMs(b.bookedOn, 12 * 60) },
+    { label: "3 days before", at: start - 3 * 86_400_000 },
+    { label: "1 day before", at: start - 86_400_000 },
+    { label: "1 hour before", at: start - 3_600_000 },
+  ];
+
+  const saveNote = () => {
+    if (!note.trim()) return;
+    admin.addNote(b.id, note.trim());
+    setNote("");
+  };
+
+  return (
+    <div>
+      <PageHead
+        title={cl?.name ?? "Booking"}
+        sub={
+          <>
+            {s.group} · {s.name}
+          </>
+        }
+        back={{ href: "/admin/bookings", text: "Bookings" }}
+      >
+        <StatusPill status={b.status} />
+      </PageHead>
+
+      <div className={ui.cols}>
+        <div className={`${ui.stack} ${ui.flat}`}>
+          <Card title='Session' order={1}>
+            <dl className={ui.dl}>
+              <div>
+                <dt>When</dt>
+                <dd>
+                  {formatDay(b.day, true)}, {formatTime(b.start)} to{" "}
+                  {formatTime(endOf(b))}
+                </dd>
+              </div>
+              <div>
+                <dt>Length</dt>
+                <dd>{s.lengthLabel}</dd>
+              </div>
+              <div>
+                <dt>Where</dt>
+                <dd>
+                  {b.location === "zoom"
+                    ? "On Zoom. The link is made and sent once Zoom is connected."
+                    : "In the studio. The full address goes out in the confirmation."}
+                </dd>
+              </div>
+              {cl?.child && b.sessionId === "babies" && (
+                <div>
+                  <dt>For</dt>
+                  <dd>
+                    {cl.child.name}, {ageOf(cl.child.dob, today)}.{" "}
+                    {cl.name.split(" ")[0]} stays in the room.
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Booked</dt>
+                <dd>
+                  {shortDate(b.bookedOn, true)} · {b.source}
+                </dd>
+              </div>
+              {b.cancelledOn && (
+                <div>
+                  <dt>Cancelled</dt>
+                  <dd>{shortDate(b.cancelledOn, true)}</dd>
+                </div>
+              )}
+            </dl>
+
+            <div className={ui.formFoot}>
+              {b.status === "confirmed" && !moving && !asking && (
+                <div className={ui.btnRow}>
+                  <button
+                    type='button'
+                    className={`${ui.btn} ${ui.green}`}
+                    onClick={() => admin.setStatus(b.id, "completed")}
+                  >
+                    <IconCheck /> Mark as done
+                  </button>
+                  {over && (
+                    <button
+                      type='button'
+                      className={`${ui.btn} ${ui.ghost}`}
+                      onClick={() => admin.setStatus(b.id, "no-show")}
+                    >
+                      No-show
+                    </button>
+                  )}
+                  <button
+                    type='button'
+                    className={`${ui.btn} ${ui.ghost}`}
+                    onClick={() => {
+                      setMoving(true);
+                      setMoveDay("");
+                      setMoveTime("");
+                    }}
+                  >
+                    Reschedule
+                  </button>
+                  <button
+                    type='button'
+                    className={`${ui.btn} ${ui.ghost}`}
+                    onClick={() => setAsking(true)}
+                  >
+                    Cancel booking
+                  </button>
+                </div>
+              )}
+              {b.status !== "confirmed" && (
+                <button
+                  type='button'
+                  className={`${ui.btn} ${ui.ghost}`}
+                  onClick={() => admin.setStatus(b.id, "confirmed")}
+                >
+                  {b.status === "completed"
+                    ? "Undo: not done yet"
+                    : "Restore booking"}
+                </button>
+              )}
+            </div>
+
+            {asking && (
+              <div className={ui.noteItem}>
+                <small>Cancel this booking?</small>
+                The deposit is kept, per the policy. {
+                  cl?.name.split(" ")[0]
+                }{" "}
+                gets a cancellation email.
+                <div className={ui.btnRow} style={{ marginTop: "1.4rem" }}>
+                  <button
+                    type='button'
+                    className={ui.btn}
+                    onClick={() => {
+                      admin.setStatus(b.id, "cancelled");
+                      setAsking(false);
+                    }}
+                  >
+                    Yes, cancel it
+                  </button>
+                  <button
+                    type='button'
+                    className={`${ui.btn} ${ui.ghost}`}
+                    onClick={() => setAsking(false)}
+                  >
+                    Keep it
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {moving && (
+              <div className={ui.noteItem}>
+                <small>Move to a new time</small>
+                <div className={ui.fields} style={{ marginTop: "1rem" }}>
+                  <Field label='New date'>
+                    <input
+                      type='date'
+                      className={ui.input}
+                      min={addDays(today, 1)}
+                      value={moveDay}
+                      onChange={(e) => {
+                        setMoveDay(e.target.value);
+                        setMoveTime("");
+                      }}
+                    />
+                  </Field>
+                  <Field
+                    label='New time'
+                    hint={
+                      moveDay && times.length === 0
+                        ? "Nothing open that day. Try another date."
+                        : "Open times, with 15 minutes between sessions."
+                    }
+                  >
+                    <select
+                      className={ui.input}
+                      value={moveTime}
+                      disabled={times.length === 0}
+                      onChange={(e) => setMoveTime(e.target.value)}
+                    >
+                      <option value=''>Choose a time</option>
+                      {times.map((t) => (
+                        <option key={t} value={t}>
+                          {formatTime(t)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                <div className={ui.btnRow} style={{ marginTop: "1.4rem" }}>
+                  <button
+                    type='button'
+                    className={ui.btn}
+                    disabled={!moveDay || !moveTime}
+                    onClick={() => {
+                      admin.reschedule(b.id, moveDay, Number(moveTime));
+                      setMoving(false);
+                    }}
+                  >
+                    Move booking
+                  </button>
+                  <button
+                    type='button'
+                    className={`${ui.btn} ${ui.ghost}`}
+                    onClick={() => setMoving(false)}
+                  >
+                    Never mind
+                  </button>
+                </div>
+              </div>
+            )}
+          </Card>
+
+          <Card title='Health & forms' order={3}>
+            {canSeeHealth ? (
+              <div className={ui.stack}>
+                {flags.length > 0 ? (
+                  <div className={ui.stack} style={{ gap: "1.2rem" }}>
+                    <Flags items={flags} />
+                    {b.flagsReviewed ? (
+                      <p className={ui.muted}>
+                        <IconCheck /> You&apos;ve reviewed these for this
+                        session.
+                      </p>
+                    ) : (
+                      <div>
+                        <button
+                          type='button'
+                          className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                          onClick={() => admin.markReviewed(b.id)}
+                        >
+                          Mark as reviewed
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className={ui.muted}>
+                    Nothing checked on the health form.
+                  </p>
+                )}
+                {b.clientNote && (
+                  <p className={ui.quote}>&ldquo;{b.clientNote}&rdquo;</p>
+                )}
+                <div className={ui.todo}>
+                  <span className={ui.todoText}>
+                    <span className={ui.todoTitle}>
+                      Intake &amp; consent form
+                    </span>
+                    <span className={ui.todoNote}>
+                      {cl?.intakeSignedOn
+                        ? `Signed ${shortDate(cl.intakeSignedOn, true)}`
+                        : "Not signed yet"}
+                    </span>
+                  </span>
+                  {cl?.intakeSignedOn ? (
+                    <button
+                      type='button'
+                      className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                      onClick={() =>
+                        admin.toast("The signed PDF opens here once it's live")
+                      }
+                    >
+                      <IconFile /> View form
+                    </button>
+                  ) : (
+                    <span className={ui.btnRow}>
+                      <button
+                        type='button'
+                        className={`${ui.btn} ${ui.small}`}
+                        onClick={() => admin.toast("Form link sent again")}
+                      >
+                        Send link again
+                      </button>
+                      {cl && (
+                        <button
+                          type='button'
+                          className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                          onClick={() => admin.markSigned(cl.id)}
+                        >
+                          Signed on paper
+                        </button>
+                      )}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <Locked what='Health details and signed forms' />
+            )}
+          </Card>
+
+          <Card title='Private notes' order={4}>
+            {canSeeHealth ? (
+              <>
+                {b.notes.length > 0 && (
+                  <div className={ui.notes}>
+                    {b.notes.map((n, i) => (
+                      <p key={i} className={ui.noteItem}>
+                        <small>{shortDate(n.on, true)}</small>
+                        {n.text}
+                      </p>
+                    ))}
+                  </div>
+                )}
+                <Field label='Add a note' hint='Only you can see these.'>
+                  <textarea
+                    className={ui.input}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder='Anything to remember for next time'
+                  />
+                </Field>
+                <div className={ui.formFoot}>
+                  <button
+                    type='button'
+                    className={ui.btn}
+                    disabled={!note.trim()}
+                    onClick={saveNote}
+                  >
+                    Save note
+                  </button>
+                </div>
+              </>
+            ) : (
+              <Locked what='Session notes' />
+            )}
+          </Card>
+        </div>
+
+        <div className={`${ui.stack} ${ui.flat}`}>
+          <Card title='Payment' order={2}>
+            <dl className={ui.dl}>
+              <div>
+                <dt>Session price</dt>
+                <dd className={ui.strong}>{money(price)}</dd>
+              </div>
+              <div>
+                <dt>{b.location === "zoom" ? "Paid online" : "Deposit"}</dt>
+                <dd>
+                  {b.depositPaid > 0 ? (
+                    <>
+                      {money(b.depositPaid)} · card through Square ·{" "}
+                      {shortDate(b.bookedOn)}
+                    </>
+                  ) : b.depositLinkSent ? (
+                    "Link sent, not paid yet"
+                  ) : (
+                    "No deposit taken"
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Balance</dt>
+                <dd>
+                  {b.balance ? (
+                    <>
+                      {money(price - b.depositPaid)} · {b.balance.method} ·{" "}
+                      {shortDate(b.balance.on)}
+                    </>
+                  ) : b.status === "cancelled" || b.status === "no-show" ? (
+                    b.depositPaid > 0 ? (
+                      "None. The deposit is kept, per the policy."
+                    ) : (
+                      "None"
+                    )
+                  ) : due > 0 ? (
+                    <span className={ui.strong}>
+                      {money(due)} due at the visit
+                    </span>
+                  ) : (
+                    "Nothing left to pay"
+                  )}
+                </dd>
+              </div>
+            </dl>
+
+            {b.depositLinkSent &&
+              b.depositPaid === 0 &&
+              b.status === "confirmed" && (
+                <div className={ui.formFoot}>
+                  <div className={ui.btnRow}>
+                    <button
+                      type='button'
+                      className={`${ui.btn} ${ui.small}`}
+                      onClick={() => admin.toast("Deposit link sent again")}
+                    >
+                      Send link again
+                    </button>
+                    <button
+                      type='button'
+                      className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                      onClick={() => admin.payDeposit(b.id)}
+                    >
+                      Mark deposit paid
+                    </button>
+                  </div>
+                </div>
+              )}
+
+            {due > 0 &&
+              (b.status === "completed" || b.status === "confirmed") &&
+              !(b.depositLinkSent && b.depositPaid === 0) && (
+                <div style={{ marginTop: "2rem" }}>
+                  <p className={ui.label} style={{ marginBottom: "1rem" }}>
+                    How did they pay the {money(due)}?
+                  </p>
+                  <div className={ui.chips}>
+                    {PAY_METHODS.map((m) => (
+                      <button
+                        key={m}
+                        type='button'
+                        className={`${ui.chip} ${method === m ? ui.chipOn : ""}`}
+                        style={
+                          method === m
+                            ? undefined
+                            : { backgroundColor: "var(--secondary4)" }
+                        }
+                        onClick={() => setMethod(m)}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                  <div className={ui.formFoot}>
+                    <button
+                      type='button'
+                      className={`${ui.btn} ${ui.green}`}
+                      onClick={() => admin.payBalance(b.id, method)}
+                    >
+                      <IconCheck /> Mark balance paid
+                    </button>
+                  </div>
+                </div>
+              )}
+          </Card>
+
+          {cl && (
+            <Card
+              order={5}
+              title='Client'
+              action={
+                <Link href={`/admin/clients/${cl.id}`} className={ui.link}>
+                  Open client
+                </Link>
+              }
+            >
+              <dl className={ui.dl}>
+                <div>
+                  <dt>Name</dt>
+                  <dd>{cl.name}</dd>
+                </div>
+                <div>
+                  <dt>Mobile</dt>
+                  <dd>{cl.phone}</dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd>{cl.email}</dd>
+                </div>
+                <div>
+                  <dt>Visits</dt>
+                  <dd>
+                    {
+                      bookings.filter(
+                        (x) => x.clientId === cl.id && x.status === "completed",
+                      ).length
+                    }{" "}
+                    finished
+                  </dd>
+                </div>
+              </dl>
+            </Card>
+          )}
+
+          <Card title='Reminders' order={6}>
+            <dl className={ui.dl}>
+              {reminders.map((r) => (
+                <div key={r.label}>
+                  <dt>{r.label}</dt>
+                  <dd>
+                    {b.status === "cancelled" && r.at > now
+                      ? "Stopped"
+                      : r.at <= now
+                        ? "Email sent"
+                        : "Email scheduled"}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className={ui.muted} style={{ marginTop: "1.6rem" }}>
+              Text reminders start once the business number is registered.
+            </p>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

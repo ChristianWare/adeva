@@ -278,3 +278,9 @@ textarea:focus {
     font-size: 16px;
   }
 }
+
+/* The sign-in page and the admin are an app, not a site page: no footer.
+   (Set by useAppPage while one of them is on screen.) */
+html[data-app] body > footer {
+  display: none;
+}

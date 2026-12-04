@@ -1,0 +1,356 @@
+/* The page keeps the site's cream border; the menu is a pine green panel
+   and the work area a tan one, like the framed heroes. */
+.shell {
+  display: grid;
+  grid-template-columns: 27rem minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: var(--white);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background-color: var(--white);
+}
+
+.loadingLogo {
+  width: 22rem;
+  height: auto;
+  opacity: 0.5;
+}
+
+/* ---------- Side menu (computer) ---------- */
+.side {
+  position: sticky;
+  top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3.2rem;
+  height: calc(100vh - 4rem);
+  padding: 3rem 1.6rem 2rem;
+  overflow-y: auto;
+  border-radius: 2rem;
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.brand {
+  display: block;
+  padding: 0 1.2rem;
+  color: var(--gray3);
+}
+
+.logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.groupLabel {
+  padding: 0 1.2rem 0.6rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(254, 253, 249, 0.5);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 1.2rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  color: rgba(254, 253, 249, 0.82);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.item:hover {
+  background-color: rgba(254, 253, 249, 0.08);
+  color: var(--gray3);
+}
+
+.itemOn,
+.itemOn:hover {
+  background-color: var(--primary2);
+  color: var(--pineGreen);
+}
+
+.itemIcon {
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(254, 253, 249, 0.14);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0 1.2rem 1.2rem;
+}
+
+.avatar,
+.avatarDark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 50%;
+  background-color: var(--secondary1);
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--pineGreen);
+}
+
+.avatarDark {
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.whoText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.whoName {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+}
+
+.whoRole {
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.footLink {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1rem 1.2rem;
+  border-radius: 1.2rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  text-align: left;
+  color: rgba(254, 253, 249, 0.82);
+  cursor: pointer;
+}
+
+.footLink:hover {
+  background-color: rgba(254, 253, 249, 0.08);
+  color: var(--gray3);
+}
+
+.footLink svg {
+  font-size: 17px;
+}
+
+/* ---------- Work area ---------- */
+.main {
+  min-width: 0;
+  min-height: calc(100vh - 4rem);
+  padding: 3.6rem 4rem 6rem;
+  border-radius: 2rem;
+  background-color: var(--secondary4);
+}
+
+.top {
+  display: none;
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
+  margin-bottom: 2.8rem;
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+.previewTag {
+  padding: 0.5rem 1.2rem;
+  border-radius: 99rem;
+  background-color: var(--secondary3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray3);
+}
+
+.tabs,
+.sheetWrap {
+  display: none;
+}
+
+/* ---------- Phone and tablet ---------- */
+@media (max-width: 1068px) {
+  .shell {
+    display: block;
+    padding: 1.2rem 1.2rem 11rem;
+  }
+
+  .side {
+    display: none;
+  }
+
+  .main {
+    min-height: calc(100vh - 12rem);
+    padding: 2rem 2rem 4rem;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .topLogo {
+    display: block;
+    width: 19rem;
+    height: auto;
+  }
+
+  .preview {
+    margin-bottom: 2.4rem;
+    font-size: 12px;
+  }
+
+  /* Bottom tabs: a floating pine green bar. */
+  .tabs {
+    position: fixed;
+    right: 1.2rem;
+    bottom: 1.2rem;
+    left: 1.2rem;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 0.8rem;
+    border-radius: 2.4rem;
+    background-color: var(--pineGreen);
+    box-shadow: 0 1.2rem 3rem rgba(15, 15, 17, 0.25);
+  }
+
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 0.4rem;
+    border-radius: 1.8rem;
+    font-family: var(--InterTight600), system-ui, sans-serif;
+    font-size: 11px;
+    color: rgba(254, 253, 249, 0.7);
+    cursor: pointer;
+  }
+
+  .tab svg {
+    font-size: 20px;
+  }
+
+  .tab span {
+    font-family: inherit;
+  }
+
+  .tabOn {
+    background-color: var(--primary2);
+    color: var(--pineGreen);
+  }
+
+  /* "More": the rest of the menu, sliding up. */
+  .sheetWrap {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 15, 17, 0.45);
+  }
+
+  .sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 2.4rem 1.6rem 3rem;
+    border-radius: 2.4rem 2.4rem 0 0;
+    background-color: var(--pineGreen);
+    color: var(--gray3);
+    animation: up 0.25s ease;
+  }
+
+  .sheetHead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .sheetClose {
+    display: grid;
+    place-items: center;
+    width: 3.8rem;
+    height: 3.8rem;
+    border-radius: 50%;
+    background-color: rgba(254, 253, 249, 0.1);
+    font-size: 16px;
+    color: var(--gray3);
+    cursor: pointer;
+  }
+
+  .sheetFoot {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid rgba(254, 253, 249, 0.14);
+  }
+}
+
+@keyframes up {
+  from {
+    transform: translateY(100%);
+  }
+}
