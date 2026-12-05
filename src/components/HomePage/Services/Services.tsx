@@ -12,7 +12,7 @@ export default function Services() {
           <header className={styles.header}>
             <div className={styles.titleBlock}>
               <SectionHeading text='Services' />
-              <h2 className={styles.heading}>Our services</h2>
+              <h2 className={styles.heading}>My services</h2>
             </div>
             <div className={styles.btnContainer}>
               <Button
