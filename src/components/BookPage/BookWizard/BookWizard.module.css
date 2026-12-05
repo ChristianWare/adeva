@@ -527,6 +527,13 @@
   color: var(--gray1);
 }
 
+.policyLink {
+  font-family: inherit;
+  color: var(--primary1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 /* Buttons */
 .nav {
   display: flex;

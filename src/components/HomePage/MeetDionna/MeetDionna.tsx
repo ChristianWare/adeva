@@ -48,7 +48,7 @@ export default function MeetDionna({
     "Living with trigeminal neuralgia, and later MS, sent me looking beyond what I'd been offered. These gentle, root-cause practices became part of how I care for my own body, and since 2020 I've shared them with clients in Phoenix.",
   ],
   credentials = CREDENTIALS,
-  button = { href: "/#", text: "Read my story" },
+  button = { href: "/about#story", text: "Read my story" },
 }: Props) {
   return (
     <section className={styles.section}>

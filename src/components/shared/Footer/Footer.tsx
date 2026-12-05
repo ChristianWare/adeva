@@ -28,9 +28,9 @@ const QUICK = [
 
 const MORE = [
   { label: "Book a Session", href: "/book" },
-  { label: "Favorites", href: "/#" },
-  { label: "Policies & Disclaimer", href: "/#" },
-  { label: "Privacy", href: "/#" },
+  { label: "Favorites", href: "/favorites" },
+  { label: "Policies & Disclaimer", href: "/policies" },
+  { label: "Privacy", href: "/privacy" },
 ];
 
 const SOCIAL_ICONS = {
@@ -194,7 +194,7 @@ export default async function Footer() {
               release work and herbal support are wellness practices, not
               medical care. Dionna does not diagnose, treat, cure or heal any
               disease or condition. Results are based on each individual.{" "}
-              <Link href='/#' className={styles.inlineLink}>
+              <Link href='/policies#disclaimer' className={styles.inlineLink}>
                 Full disclaimer
               </Link>
             </p>

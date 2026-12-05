@@ -1,0 +1,152 @@
+/* Same 2rem border and tan panel as the other page heroes. */
+.hero {
+  padding: 2rem;
+  background-color: var(--white);
+}
+
+.frame {
+  position: relative;
+  min-height: calc(100vh - 4rem);
+  padding: 15rem 2rem 6rem;
+  border-radius: 2.4rem;
+  background-color: var(--secondary4);
+  overflow: hidden;
+}
+
+.inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8rem;
+  margin-top: 4rem;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 2.4rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 99rem;
+  background-color: var(--pineGreen);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray3);
+}
+
+.tagIcon {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--secondary1);
+}
+
+.heading {
+  color: var(--secondary3);
+}
+
+/* The global * rule sets a font, so the italic word names its own. */
+.italic {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-style: italic;
+  color: var(--primary1);
+}
+
+.lead {
+  max-width: 50rem;
+  margin-top: 2rem;
+  line-height: 1.6;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2.4rem;
+  margin-top: 3.6rem;
+}
+
+.follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--secondary3);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.followIcon {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 5 / 6;
+  max-height: 64rem;
+  overflow: hidden;
+  border-radius: 2rem;
+  background-color: var(--secondary1);
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+@media screen and (max-width: 968px) {
+  .frame {
+    min-height: 0;
+    padding-top: 13rem;
+  }
+
+  .inner {
+    padding: 0 2rem;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5rem;
+  }
+
+  .photo {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .frame {
+    padding: 11rem 1.6rem 4rem;
+    border-radius: 1.6rem;
+  }
+
+  .inner {
+    padding: 0 0.4rem;
+  }
+
+  .row {
+    margin-top: 3.2rem;
+    gap: 4rem;
+  }
+
+  .photo {
+    aspect-ratio: 1 / 1;
+    border-radius: 1.6rem;
+  }
+}

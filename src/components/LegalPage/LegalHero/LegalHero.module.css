@@ -1,0 +1,136 @@
+/* Same 2rem border and panel as the Book and Services heroes. */
+.hero {
+  padding: 2rem;
+  background-color: var(--white);
+}
+
+.frame {
+  position: relative;
+  padding: 15rem 2rem 6rem;
+  border-radius: 2.4rem;
+  background-color: var(--secondary4);
+  overflow: hidden;
+}
+
+.inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6rem;
+  margin-top: 4rem;
+}
+
+.updated {
+  display: inline-block;
+  margin-bottom: 2rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 99rem;
+  background-color: var(--gray3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secondary3);
+}
+
+.heading {
+  color: var(--secondary3);
+}
+
+.lead {
+  max-width: 52rem;
+  margin-top: 2rem;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  margin: 0 0 1rem;
+  border-left: 1px solid rgba(99, 59, 44, 0.16);
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0 2.4rem;
+  border-right: 1px solid rgba(99, 59, 44, 0.16);
+}
+
+.factLabel {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+.factValue {
+  margin: 0;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--secondary3);
+}
+
+@media screen and (max-width: 1068px) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3.2rem;
+  }
+}
+
+@media screen and (max-width: 968px) {
+  .frame {
+    padding-top: 13rem;
+  }
+
+  .inner {
+    padding: 0 2rem;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .frame {
+    padding: 11rem 1.6rem 4rem;
+    border-radius: 1.6rem;
+  }
+
+  .inner {
+    padding: 0 0.4rem;
+  }
+
+  .row {
+    margin-top: 3.2rem;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+    width: 100%;
+    border-left: none;
+  }
+
+  .fact {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 1.2rem 0 0;
+    border-top: 1px solid rgba(99, 59, 44, 0.16);
+    border-right: none;
+  }
+
+  .factValue {
+    font-size: 1.8rem;
+  }
+}

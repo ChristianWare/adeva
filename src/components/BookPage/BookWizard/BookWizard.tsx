@@ -1003,7 +1003,14 @@ export default function BookWizard({
                       onChange={(e) => setAgree(e.target.checked)}
                     />
                     <span>
-                      I understand the deposit and cancellation policy.
+                      I understand the deposit and cancellation policy.{" "}
+                      <Link
+                        href='/policies#rescheduling'
+                        className={styles.policyLink}
+                        target='_blank'
+                      >
+                        Read the full policies
+                      </Link>
                     </span>
                   </label>
                 </div>

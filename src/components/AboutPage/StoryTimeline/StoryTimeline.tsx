@@ -32,7 +32,7 @@ const CHAPTERS = [
 
 export default function StoryTimeline() {
   return (
-    <section className={styles.section}>
+    <section id='story' className={styles.section}>
       {/* <LayoutWrapper> */}
         <div className={styles.panel}>
           {/* The photo stays put while the page scrolls over it. */}
