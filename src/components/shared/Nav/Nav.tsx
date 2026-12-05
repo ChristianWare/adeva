@@ -9,6 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { useLenis } from "lenis/react";
 import Logo from "../Logo/Logo";
 import Button from "../Button/Button";
 import Arrow from "../icons/Arrow/Arrow";
@@ -70,6 +71,7 @@ type NavProps = {
 
 export default function Nav({ tone = "page" }: NavProps) {
   const pathname = usePathname() ?? "/";
+  const lenis = useLenis();
   // The menu remembers the page it was opened on, so it closes by itself
   // when a link takes you somewhere else.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -94,6 +96,8 @@ export default function Nav({ tone = "page" }: NavProps) {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Smooth scrolling moves the page itself, so it has to pause too.
+    lenis?.stop();
     // Next frame, once the menu is no longer inert.
     const raf = requestAnimationFrame(() => closeRef.current?.focus());
     const onKey = (e: KeyboardEvent) => {
@@ -106,10 +110,11 @@ export default function Nav({ tone = "page" }: NavProps) {
     return () => {
       cancelAnimationFrame(raf);
       document.body.style.overflow = prev;
+      lenis?.start();
       window.removeEventListener("keydown", onKey);
       wide.removeEventListener("change", onWide);
     };
-  }, [open]);
+  }, [open, lenis]);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -124,6 +129,7 @@ export default function Nav({ tone = "page" }: NavProps) {
       aria-label='Menu'
       aria-hidden={!open}
       inert={!open}
+      data-lenis-prevent
     >
       <div className={styles.menuTop}>
         <Link href='/' className={styles.menuLogo} onClick={closeMenu}>

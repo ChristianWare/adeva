@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useLenis } from "lenis/react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import BookCalendar from "@/components/BookPage/BookCalendar/BookCalendar";
 import {
@@ -45,6 +46,7 @@ export default function BookWizard({
     () => false,
   );
   const topRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
 
   const [step, setStep] = useState<Step>(1);
   const [done, setDone] = useState(false);
@@ -146,10 +148,18 @@ export default function BookWizard({
     agree;
   const okFor: Record<Step, boolean> = { 1: ok1, 2: ok2, 3: ok3, 4: ok4 };
 
+  // Back to the top of the tool, through the smooth scroller when it's on.
+  const toTop = () => {
+    const el = topRef.current;
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el);
+    else el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const go = (s: Step) => {
     setStep(s);
     setTried(false);
-    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    toTop();
   };
   const next = () => {
     if (!okFor[step]) {
@@ -158,7 +168,7 @@ export default function BookWizard({
     }
     if (step === 4) {
       setDone(true);
-      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      toTop();
       return;
     }
     go((step + 1) as Step);

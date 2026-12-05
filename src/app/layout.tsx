@@ -3,6 +3,7 @@ import "./globals.css";
 import localFont from "next/font/local";
 
 import Footer from "@/components/shared/Footer/Footer";
+import SmoothScroll from "@/components/shared/SmoothScroll/SmoothScroll";
 
 const HedvigLettersSerif = localFont({
   src: "../../public/fonts/HedvigLettersSerif.ttf",
@@ -44,11 +45,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang='en'
+      // Tells Next to switch off the CSS smooth scrolling (globals.css)
+      // while it changes page, so a new page opens at the top at once.
+      data-scroll-behavior='smooth'
       className={`${HedvigLettersSerif.variable} ${InterTight.variable} ${InterTight600.variable} ${InterTight700.variable} ${GeneralSans.variable}`}
     >
       <body>
-        {children}
-        <Footer />
+        <SmoothScroll>
+          {children}
+          <Footer />
+        </SmoothScroll>
       </body>
     </html>
   );
