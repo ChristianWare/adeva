@@ -100,7 +100,7 @@
    text sizes on phones. Nothing here changes larger screens. */
 @media screen and (max-width: 568px) {
   .intro {
-    padding: 56px 20px;
+    padding: 56px 0px;
   }
 
   .inner {
