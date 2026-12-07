@@ -1,21 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { PREVIEW_USERS } from "@/lib/admin/auth";
+import { useEffect, useState } from "react";
+import type { AdminUser } from "@/lib/admin/auth";
 import { POLICY } from "@/lib/bookingConfig";
 import { CONTACT } from "@/lib/contact";
 import { useAdmin } from "../store";
 import { Card, Field, PageHead, Toggle } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Setup.module.css";
+import SquareCard from "./SquareCard";
 
 const CONNECTIONS = [
-  {
-    name: "Square",
-    status: "Test mode",
-    cls: "warn",
-    note: "Takes deposits and ticket payments into your Square account. In test mode no real card is charged.",
-  },
   {
     name: "Google Calendar",
     status: "Not connected",
@@ -51,6 +46,21 @@ export default function Settings() {
     cancelled: true,
   });
   const [policy, setPolicy] = useState(POLICY);
+  // The real logins, from the database. Null until they load.
+  const [logins, setLogins] = useState<AdminUser[] | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/admin/users", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { users: AdminUser[] } | null) => {
+        if (live && data) setLogins(data.users);
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, []);
 
   return (
     <div>
@@ -113,14 +123,19 @@ export default function Settings() {
           </Card>
 
           <Card title='Who can sign in'>
-            {PREVIEW_USERS.map((u) => (
+            {(logins ?? [user]).map((u) => (
               <div key={u.username} className={ui.todo}>
                 <span className={ui.todoText}>
                   <span className={ui.todoTitle}>
                     {u.name}
                     {u.username === user.username ? " (you)" : ""}
                   </span>
-                  <span className={ui.todoNote}>{u.about}</span>
+                  <span className={ui.todoNote}>
+                    Signs in as {u.username}.{" "}
+                    {u.role === "owner"
+                      ? "Sees everything."
+                      : "Health details stay hidden."}
+                  </span>
                 </span>
                 <span
                   className={`${ui.pill} ${u.role === "owner" ? ui.completed : ""}`}
@@ -129,11 +144,16 @@ export default function Settings() {
                 </span>
               </div>
             ))}
+            <p className={`${ui.hint} ${styles.loginsNote}`}>
+              Logins and passwords are set up by site support.
+            </p>
           </Card>
         </div>
 
         <div className={ui.stack}>
-          <Card title='Connections'>
+          <SquareCard />
+
+          <Card title='Other connections'>
             {CONNECTIONS.map((c) => (
               <div key={c.name} className={styles.conn}>
                 <span className={styles.connName}>{c.name}</span>

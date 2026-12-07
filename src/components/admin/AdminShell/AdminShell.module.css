@@ -11,10 +11,37 @@
 }
 
 .loading {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
   min-height: 100vh;
+  padding: 2rem;
   background-color: var(--white);
+}
+
+/* Shown when the admin can't confirm who is signed in. */
+.down {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 16px;
+  text-align: center;
+  color: var(--secondary3);
+}
+
+.downBtn {
+  padding: 1.2rem 2.4rem;
+  border: 0;
+  border-radius: 10rem;
+  background-color: var(--pineGreen);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--gray3);
+  cursor: pointer;
 }
 
 .loadingLogo {

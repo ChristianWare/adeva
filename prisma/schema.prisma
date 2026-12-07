@@ -1,0 +1,69 @@
+// The Adeva4Wellness database (Postgres on Neon).
+// After changing this file, run `npm run db:push` to update the database.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// The "client" engine runs in plain JavaScript through the pg driver, so
+// there is no native engine file to ship to Vercel.
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+enum AdminRole {
+  OWNER
+  SUPPORT
+}
+
+/// People who can sign in to /admin. Add or change one with
+/// `npm run admin:user`. Passwords are stored hashed, never as typed.
+model AdminUser {
+  id             String    @id @default(cuid())
+  username       String    @unique
+  name           String
+  role           AdminRole @default(SUPPORT)
+  passwordHash   String
+  /// Goes up when the password changes, which signs out older sessions.
+  sessionVersion Int       @default(1)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+/// Wrong-password counts, kept per username typed, to slow down guessing.
+model LoginThrottle {
+  key         String    @id
+  fails       Int       @default(0)
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
+/// The Square account connected in Settings. One row per Square
+/// environment, so a test connection never stands in for the live one.
+model SquareConnection {
+  /// "sandbox" or "production"
+  environment   String    @id
+  merchantId    String
+  businessName  String
+  /// Both tokens are encrypted with SQUARE_TOKEN_KEY before they're saved.
+  accessToken   String
+  refreshToken  String
+  expiresAt     DateTime
+  refreshedAt   DateTime
+  /// The permissions that were asked for, space separated.
+  scopes        String
+  /// The account's locations, as last read from Square.
+  locations     Json      @default("[]")
+  /// The location payments are taken under.
+  locationId    String?
+  /// "active", or "revoked" once Square says access was removed.
+  status        String    @default("active")
+  lastCheckedAt DateTime?
+  lastError     String?
+  connectedBy   String
+  connectedAt   DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}

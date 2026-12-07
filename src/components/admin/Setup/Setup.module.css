@@ -88,6 +88,11 @@
   justify-self: end;
 }
 
+.loginsNote {
+  display: block;
+  margin-top: 1.6rem;
+}
+
 @media (max-width: 568px) {
   .dayBtn {
     width: 4.8rem;

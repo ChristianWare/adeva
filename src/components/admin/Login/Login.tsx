@@ -2,49 +2,49 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-} from "react";
+import { useState, type FormEvent } from "react";
 import Logo from "@/components/shared/Logo/Logo";
-import {
-  PREVIEW_USERS,
-  checkLogin,
-  parseUser,
-  readUser,
-  signIn,
-  subscribeUser,
-} from "@/lib/admin/auth";
 import { IconEye, IconLock } from "../icons";
 import { useAppPage } from "../useAppPage";
 import styles from "./Login.module.css";
 
+/** The admin's sign-in page. The username and password are checked on the
+ *  server; a wrong guess gets the same answer whether or not the username
+ *  exists, and five wrong tries lock that username for 15 minutes. */
 export default function Login() {
-  const router = useRouter();
-  const raw = useSyncExternalStore(subscribeUser, readUser, () => undefined);
-  const signedIn = Boolean(parseUser(raw));
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   useAppPage();
 
-  // Already signed in: straight to the admin.
-  useEffect(() => {
-    if (signedIn) router.replace("/admin");
-  }, [signedIn, router]);
-
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const user = checkLogin(username, password);
-    if (!user) {
-      setError("That username and password don't match. Try again.");
-      return;
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      if (response.ok) {
+        // A full page load on purpose, so the admin starts fresh with the
+        // new cookie and nothing from an earlier visit.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/admin");
+        return;
+      }
+      const data = (await response.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      setError(data?.error ?? "Signing in isn't working right now.");
+    } catch {
+      setError("Couldn't reach the site. Check your connection and try again.");
     }
-    signIn(user);
+    setBusy(false);
   };
 
   return (
@@ -115,36 +115,11 @@ export default function Login() {
               <button
                 type='submit'
                 className={styles.submit}
-                disabled={!username || !password}
+                disabled={!username || !password || busy}
               >
-                Sign in
+                {busy ? "Signing in…" : "Sign in"}
               </button>
             </form>
-
-            <div className={styles.preview}>
-              <p className={styles.previewHead}>
-                <span className={styles.tag}>Preview</span>
-                Sample sign-ins. Tap one to fill it in.
-              </p>
-              {PREVIEW_USERS.map((u) => (
-                <button
-                  key={u.username}
-                  type='button'
-                  className={styles.sample}
-                  onClick={() => {
-                    setUsername(u.username);
-                    setPassword(u.password);
-                    setError("");
-                  }}
-                >
-                  <span className={styles.sampleWho}>
-                    <code>{u.username}</code>
-                    <code>{u.password}</code>
-                  </span>
-                  <span className={styles.sampleAbout}>{u.about}</span>
-                </button>
-              ))}
-            </div>
           </div>
 
           <Link href='/' className={styles.back}>

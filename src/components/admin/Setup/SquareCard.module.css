@@ -1,0 +1,182 @@
+/* The Square connection card on the Settings page. */
+.body,
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Names and instructions read better unbroken. */
+.body p,
+.body li {
+  hyphens: manual;
+}
+
+/* Where the trip to Square ended. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 1.4rem 1.6rem;
+  border-radius: 1.4rem;
+  background-color: var(--primary2);
+  box-shadow: inset 0 0 0 1px rgba(152, 106, 62, 0.4);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--secondary3);
+}
+
+.good {
+  background-color: rgba(36, 68, 47, 0.12);
+  box-shadow: none;
+  color: var(--pineGreen);
+}
+
+.noticeText {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+}
+
+.noticeText svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  font-size: 16px;
+}
+
+.dismiss {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background-color: transparent;
+  font-size: 14px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  background-color: rgba(99, 59, 44, 0.1);
+}
+
+/* The connected account's name and state. */
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.6rem;
+}
+
+.name {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.2rem;
+  line-height: 1.15;
+  color: var(--secondary3);
+  overflow-wrap: anywhere;
+}
+
+.listHead {
+  margin-bottom: 1rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--secondary3);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  padding-left: 1.8rem;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--gray1);
+  overflow-wrap: anywhere;
+}
+
+.list li::before {
+  content: "";
+  position: absolute;
+  top: 0.8rem;
+  left: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background-color: var(--secondary1);
+}
+
+/* A note that needs noticing: test mode, or something to fix. */
+.tip {
+  padding: 1.4rem 1.6rem;
+  border-radius: 1.4rem;
+  background-color: var(--primary2);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--secondary3);
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: 1.8rem;
+  border-radius: 1.4rem;
+  background-color: var(--secondary4);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--secondary3);
+}
+
+.error {
+  padding: 1.2rem 1.6rem;
+  border-radius: 1.2rem;
+  background-color: var(--secondary3);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--gray3);
+}
+
+.details {
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--secondary4);
+}
+
+.details summary {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--gray1);
+  cursor: pointer;
+}
+
+.details[open] summary {
+  margin-bottom: 1.6rem;
+}
+
+.code {
+  display: block;
+  margin-bottom: 0.8rem;
+  padding: 1rem 1.2rem;
+  border-radius: 1rem;
+  background-color: var(--secondary4);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--secondary3);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+@media (max-width: 568px) {
+  .name {
+    font-size: 2rem;
+  }
+}

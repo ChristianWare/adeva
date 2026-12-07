@@ -1,15 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import {
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Logo from "@/components/shared/Logo/Logo";
-import { parseUser, readUser, signOut, subscribeUser } from "@/lib/admin/auth";
+import type { AdminUser } from "@/lib/admin/auth";
 import { initials } from "@/lib/admin/data";
 import { AdminStore } from "../store";
 import { IconExternal, IconLogOut, IconMore, IconX } from "../icons";
@@ -17,34 +12,75 @@ import { NAV, isActive } from "../nav";
 import { useAppPage } from "../useAppPage";
 import styles from "./AdminShell.module.css";
 
+type Who =
+  { state: "loading" } | { state: "error" } | { state: "in"; user: AdminUser };
+
 /** The admin's frame: the green menu on the left on a computer, a top bar
- *  and bottom tabs on a phone. Nothing inside shows until someone is
- *  signed in. */
+ *  and bottom tabs on a phone. Nothing inside shows until the server has
+ *  confirmed who is signed in. */
 export default function AdminShell({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const pathname = usePathname();
-  // undefined while the page loads, null when nobody is signed in.
-  const raw = useSyncExternalStore(subscribeUser, readUser, () => undefined);
-  const user = parseUser(raw);
+  const [who, setWho] = useState<Who>({ state: "loading" });
   const [more, setMore] = useState(false);
   useAppPage();
 
-  useEffect(() => {
-    if (raw !== undefined && !user) router.replace("/login");
-  }, [raw, user, router]);
+  /** Ends the session on the server, then opens the sign-in page with a
+   *  full page load so nothing from this visit stays in memory. */
+  const leave = useCallback(async () => {
+    await fetch("/api/admin/logout", { method: "POST" }).catch(() => null);
+    // A full page load on purpose: Next keeps pages you leave in memory,
+    // and nothing from the admin should outlive signing out.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/login");
+  }, []);
 
-  if (!user) {
+  const load = useCallback(async () => {
+    try {
+      const response = await fetch("/api/admin/me", { cache: "no-store" });
+      if (response.ok) {
+        const data = (await response.json()) as { user: AdminUser };
+        setWho({ state: "in", user: data.user });
+        return;
+      }
+      // Signed out, or the login was removed or its password changed.
+      // The cookie is cleared first so the sign-in page stays put.
+      if (response.status === 401) return leave();
+      setWho({ state: "error" });
+    } catch {
+      setWho({ state: "error" });
+    }
+  }, [leave]);
+
+  useEffect(() => {
+    // The answer arrives later, so this sets nothing during the effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  if (who.state !== "in") {
     return (
       <div className={styles.loading}>
         <Logo className={styles.loadingLogo} />
+        {who.state === "error" && (
+          <div className={styles.down} role='alert'>
+            <p>The admin can&apos;t be reached right now.</p>
+            <button
+              type='button'
+              className={styles.downBtn}
+              onClick={() => {
+                setWho({ state: "loading" });
+                void load();
+              }}
+            >
+              Try again
+            </button>
+          </div>
+        )}
       </div>
     );
   }
 
-  const leave = () => {
-    signOut();
-    router.replace("/login");
-  };
+  const user = who.user;
 
   const tabs = NAV[0].items;
   const rest = NAV.slice(1).flatMap((g) => g.items);
@@ -108,8 +144,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
           <p className={styles.preview}>
             <span className={styles.previewTag}>Preview</span>
-            Sample data. Nothing here is saved, and changes reset when you
-            refresh.
+            Bookings, clients and payments here are sample data and reset when
+            you refresh. Signing in and the Square connection are real.
           </p>
 
           {children}
