@@ -3,6 +3,7 @@ import "./globals.css";
 import localFont from "next/font/local";
 
 import Footer from "@/components/shared/Footer/Footer";
+import PageTransition from "@/components/shared/PageTransition/PageTransition";
 import SmoothScroll from "@/components/shared/SmoothScroll/SmoothScroll";
 
 const HedvigLettersSerif = localFont({
@@ -52,7 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <SmoothScroll>
-          {children}
+          <PageTransition>{children}</PageTransition>
           <Footer />
         </SmoothScroll>
       </body>

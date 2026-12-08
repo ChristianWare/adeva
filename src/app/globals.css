@@ -284,3 +284,42 @@ textarea:focus {
 html[data-app] body > footer {
   display: none;
 }
+
+/* ── Page transitions ──
+   The fade between pages (components/shared/PageTransition). The page
+   being left fades out quickly, and the new one fades in just behind it,
+   a little slower, so the two barely overlap. */
+::view-transition-old(.page-fade) {
+  animation: 180ms ease-in both page-fade-out;
+}
+
+::view-transition-new(.page-fade) {
+  animation: 420ms ease-out 120ms both page-fade-in;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Clicks reach the page while a fade is running. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* With motion turned off on the device, pages change at once. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
