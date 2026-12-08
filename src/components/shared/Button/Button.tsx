@@ -13,6 +13,8 @@ type Props = {
   variant?: Variant;
   /** Set false for a plain pill with no round arrow at the end. */
   arrow?: boolean;
+  /** Set "_blank" to open the link in a new tab. */
+  target?: "_self" | "_blank";
   className?: string;
 };
 
@@ -21,11 +23,20 @@ export default function Button({
   text,
   variant = "dark",
   arrow = true,
+  target,
   className = "",
 }: Props) {
+  // A new tab shouldn't get a handle back to this page.
+  const rel = target === "_blank" ? "noopener noreferrer" : undefined;
+
   if (variant === "link") {
     return (
-      <Link href={href} className={`${styles.link} ${className}`}>
+      <Link
+        href={href}
+        target={target}
+        rel={rel}
+        className={`${styles.link} ${className}`}
+      >
         {text}
       </Link>
     );
@@ -34,6 +45,8 @@ export default function Button({
   return (
     <Link
       href={href}
+      target={target}
+      rel={rel}
       className={`${styles.btn} ${styles[variant]} ${arrow ? "" : styles.noArrow} ${className}`}
     >
       {text}

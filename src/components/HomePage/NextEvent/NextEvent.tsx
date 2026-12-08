@@ -79,6 +79,7 @@ export default async function NextEvent() {
               href='https://www.instagram.com/a_deva4wellness'
               text='Follow @a_deva4wellness'
               variant='dark'
+              target='_blank'
             />
           </div>
         )}
