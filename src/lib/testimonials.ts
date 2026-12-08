@@ -17,6 +17,16 @@ export const MOM_TESTIMONIAL: Testimonial = {
   detail: "Sessions for herself and her daughter",
 };
 
+/** From a mom whose autistic son has seen Dionna for years. Also shown on
+ *  the Babies & Children page. */
+export const AUTISM_TESTIMONIAL: Testimonial = {
+  quote:
+    "My son is non verbal level 3 autistic and has mild intellectual disability. Dionna treats him with dignity and patience. She's also accommodating by keeping his sessions to a tolerable length of time for him. His biomagnetic adjustments have helped calm his nervous system and assist in keeping his bowel movements regular, which has been a lifelong struggle for him.",
+  name: "K.H.",
+  initials: "KH",
+  detail: "Biomagnetic sessions for her son, for years",
+};
+
 export const TESTIMONIALS: Testimonial[] = [
   {
     quote:
@@ -38,5 +48,13 @@ export const TESTIMONIALS: Testimonial[] = [
     initials: "KM",
     detail: "Biomagnetic, fascia and herbal support",
   },
+  {
+    quote:
+      "A friend recommended BMA Therapy to me, and while I didn't expect much at first, the results have been life-changing. Dionna pinpointed health issues that doctors hadn't been able to figure out and helped relieve several of my ongoing ailments. She also performed a fascia maneuver that gave me immediate, tremendous relief from a long-term issue in just one session. The quality of my life has improved so much that I now bring my children to see her, and they are thriving as well. I cannot thank Dionna enough for everything she has done for my family.",
+    name: "L.W.",
+    initials: "LW",
+    detail: "Biomagnetic and fascia, for herself and her children",
+  },
+  AUTISM_TESTIMONIAL,
   MOM_TESTIMONIAL,
 ];

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import EventsHero from "@/components/EventsPage/EventsHero/EventsHero";
 import EventsBrowser from "@/components/EventsPage/EventsBrowser/EventsBrowser";
-import { EVENTS, toListed, type ListedEvent } from "@/lib/events";
-import { ALL_EVENTS } from "@/lib/sampleEvents";
+import { toListed, type ListedEvent } from "@/lib/events";
+import { EVENTS_TAG, listedEvents } from "@/lib/eventsData";
 
 export const metadata: Metadata = {
   title: "Events & Classes | Group Fascia Classes in Phoenix | Adeva4Wellness",
@@ -12,14 +12,13 @@ export const metadata: Metadata = {
 };
 
 /** Upcoming events, soonest first, with dates written out. Re-checked
- *  every hour, so a finished event drops off on its own. */
+ *  every hour, so a finished event drops off on its own, and at once when
+ *  one is published or changed in the admin. */
 async function upcoming(): Promise<ListedEvent[]> {
   "use cache";
+  cacheTag(EVENTS_TAG);
   cacheLife("hours");
-  const now = new Date();
-  return ALL_EVENTS(EVENTS)
-    .filter((e) => new Date(e.end) > now)
-    .map(toListed);
+  return (await listedEvents()).map(toListed);
 }
 
 export default async function EventsPage() {

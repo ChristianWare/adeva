@@ -6,8 +6,6 @@
   align-items: center;
   gap: 5.6rem;
   padding: 11rem 3rem 12rem;
-  /* margin: 2rem; */
-  /* border-radius: 2.4rem; */
   overflow: hidden;
 }
 
@@ -44,43 +42,89 @@
   color: var(--gray3);
 }
 
-.headingSoft {
-  /* The global * rule sets a font on every element, so name it here. */
-  font-family: var(--HedvigLettersSerif), serif;
-  font-style: italic;
-  color: var(--secondary1);
-}
-
 .lead {
   color: rgba(254, 253, 249, 0.85);
   hyphens: none;
   text-wrap: balance;
 }
 
-/* The event: text on the left, photos on the right. */
-.card {
+/* The events: up to four cards side by side. Fewer cards stay narrow and
+   centred rather than stretching across the page. */
+.cards {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
-  align-items: center;
-  gap: 2.4rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.6rem;
   width: 100%;
-  max-width: 80rem;
-  padding: 1.2rem;
+  max-width: 128rem;
+  list-style: none;
+}
+
+.count1 {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 34rem;
+}
+
+.count2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 70rem;
+}
+
+.count3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 100rem;
+}
+
+.cardItem {
+  display: flex;
+  min-width: 0;
+}
+
+.eventCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 1rem;
   border-radius: 2rem;
   background-color: var(--primary3);
   box-shadow: 0 3rem 6rem rgba(15, 15, 17, 0.25);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.35s ease;
 }
 
-.info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.4rem;
-  padding: 3.2rem 2.4rem;
-  text-align: center;
+.eventCard:hover {
+  transform: translateY(-4px);
+}
+
+.eventCard:focus-visible {
+  outline: 2px solid var(--gray3);
+  outline-offset: 3px;
+}
+
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.photo {
+  z-index: -1;
+  object-fit: cover;
+  object-position: center 35%;
+  transition: transform 0.6s ease;
+}
+
+.eventCard:hover .photo {
+  transform: scale(1.04);
 }
 
 .date {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
   padding: 0.7rem 1.2rem;
   border-radius: 99rem;
   background-color: var(--pineGreen);
@@ -92,30 +136,91 @@
   color: var(--white);
 }
 
-.title {
-  color: var(--secondary3);
-  text-wrap: balance;
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 2rem 1rem 1rem;
 }
 
-.where {
+.kind {
   font-family: var(--InterTight700), system-ui, sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--pineGreen);
 }
 
+.title {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.2rem;
+  line-height: 1.2;
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
 .meta {
-  margin-top: -0.6rem;
   font-size: 14px;
+  line-height: 1.5;
   color: var(--gray1);
 }
 
-.summary {
-  max-width: 38rem;
-  margin-bottom: 0.8rem;
-  hyphens: none;
-  font-size: 1.4rem;
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin-top: auto;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(99, 59, 44, 0.14);
+}
+
+.price {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--secondary3);
+}
+
+.circle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 1px solid rgba(99, 59, 44, 0.3);
+  border-radius: 50%;
+  color: var(--secondary3);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.arrow {
+  width: 1.3rem;
+  height: 1.3rem;
+  transform: rotate(45deg);
+  transition: transform 0.3s ease;
+}
+
+.eventCard:hover .circle {
+  border-color: var(--secondary3);
+  background-color: var(--secondary3);
+  color: var(--gray3);
+}
+
+.eventCard:hover .arrow {
+  transform: rotate(90deg);
+}
+
+/* No upcoming events: a note and the Instagram link. */
+.card {
+  width: 100%;
+  max-width: 80rem;
+  border-radius: 2rem;
+  background-color: var(--primary3);
+  box-shadow: 0 3rem 6rem rgba(15, 15, 17, 0.25);
 }
 
 .empty {
@@ -128,191 +233,43 @@
   text-align: center;
 }
 
-/* Photos: 360 wide, 508 tall, cross-fading. */
-.media {
-  position: relative;
-  width: 100%;
-  max-width: 360px;
-  height: 508px;
-  border-radius: 1.4rem;
-  overflow: hidden;
-  isolation: isolate;
+.summary {
+  max-width: 38rem;
+  hyphens: none;
+  font-size: 1.4rem;
 }
 
-.photo {
-  z-index: -1;
-  object-fit: cover;
-  object-position: center 35%;
-  opacity: 0;
-  transform: scale(1.06);
-  transition:
-    opacity 1.2s ease,
-    transform 6s ease-out;
-}
-
-.photoOn {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.dots {
-  position: absolute;
-  left: 50%;
-  bottom: 1.4rem;
+.btnContainer {
   display: flex;
-  gap: 0.6rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: 99rem;
-  background-color: rgba(15, 15, 17, 0.28);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transform: translateX(-50%);
+  justify-content: center;
 }
 
-.dot {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 99rem;
-  background-color: rgba(254, 253, 249, 0.5);
-  cursor: pointer;
-  transition:
-    width 0.35s ease,
-    background-color 0.35s ease;
-}
+@media screen and (max-width: 1068px) {
+  .cards,
+  .count3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 76rem;
+  }
 
-.dotOn {
-  width: 2rem;
-  background-color: var(--gray3);
-}
-
-.dot:focus-visible {
-  outline: 2px solid var(--gray3);
-  outline-offset: 2px;
-}
-
-.btnContainerii {
-  display: none;
+  .count1 {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 34rem;
+  }
 }
 
 @media screen and (max-width: 968px) {
-  .section {
-    padding: 7rem 0rem;
-  }
-
   .panel {
     gap: 4rem;
     padding: 8rem 2.4rem 9rem;
   }
 }
 
-/* Below 768px the photos go on top, wide and short. */
-@media screen and (max-width: 768px) {
-  .card {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .media {
-    order: -1;
-    max-width: none;
-    height: 222px;
-  }
-
-  .info {
-    padding: 3.2rem 1.6rem 2.4rem;
-  }
-}
-
+/* Phones: the cards scroll sideways, one and a bit on screen. */
 @media screen and (max-width: 568px) {
-  .section {
-    padding: 6rem 0rem;
-  }
-
-  .panel {
-    padding: 6rem 1.2rem 1.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .photo {
-    transition: opacity 0.3s linear;
-    transform: none;
-  }
-}
-
-/* Larger screens show only the ticket button, as before. */
-.actions {
-  display: contents;
-}
-
-.details {
-  display: none;
-}
-
-/* Phone polish: one 20px side margin, one section rhythm and one set of
-   text sizes on phones. Nothing here changes larger screens. */
-@media screen and (max-width: 568px) {
-  .section {
-    padding: 0;
-  }
-
   .panel {
     align-items: stretch;
     gap: 3.2rem;
-    padding: 56px 20px 20px;
-  }
-
-  .header {
-    align-items: center;
-    max-width: none;
-    text-align: center;
-  }
-
-  .info {
-    align-items: flex-start;
-    gap: 1.2rem;
-    padding: 2.8rem 2rem 2.8rem;
-    text-align: left;
-  }
-
-  .date {
-    font-size: 12px;
-  }
-
-  /* The venue in plain text instead of green capitals. */
-  .where {
-    font-family: var(--InterTight600), system-ui, sans-serif;
-    font-size: 15px;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--secondary3);
-  }
-
-  .meta {
-    margin-top: -0.4rem;
-  }
-
-  .summary {
-    font-size: 15px;
-    line-height: 1.5;
-    margin-top: 3rem;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.2rem 2rem;
-    margin-top: 0.4rem;
-  }
-
-  .details {
-    display: inline;
-    font-family: var(--InterTight600), system-ui, sans-serif;
-    font-size: 15px;
-    color: var(--secondary3);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+    padding: 56px 20px 40px;
   }
 
   .lead {
@@ -320,14 +277,58 @@
     opacity: 0.7;
   }
 
-  .btnContainerii {
+  .cards,
+  .count1,
+  .count2,
+  .count3 {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
+    gap: 1.2rem;
+    width: calc(100% + 40px);
+    max-width: none;
+    margin: 0 -20px;
+    padding: 0 20px 0.4rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 20px;
+    scrollbar-width: none;
   }
 
-  .btnContainer {
+  .cards::-webkit-scrollbar {
     display: none;
+  }
+
+  .cardItem {
+    flex: 0 0 80%;
+    scroll-snap-align: start;
+  }
+
+  .count1 .cardItem {
+    flex-basis: 100%;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .meta {
+    font-size: 15px;
+  }
+
+  .empty {
+    padding: 3.2rem 2rem;
+  }
+
+  .summary {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eventCard,
+  .photo,
+  .circle,
+  .arrow {
+    transition: none;
   }
 }

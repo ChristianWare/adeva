@@ -67,3 +67,89 @@ model SquareConnection {
   connectedAt   DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 }
+
+/// Someone who booked online, found again by their email address. The
+/// intake form (goals, health checklist, emergency contact, photo release
+/// and signature) is kept here, from their first visit. Only the owner
+/// sees it in the admin.
+model Client {
+  id             String    @id @default(cuid())
+  name           String
+  /// Always lowercase.
+  email          String    @unique
+  phone          String
+  intake         Json?
+  intakeSignedAt DateTime?
+  bookings       Booking[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+/// A session booked and paid for online. The time is held for a few
+/// minutes while the card is charged ("holding"), then "confirmed".
+model Booking {
+  id              String    @id @default(cuid())
+  clientId        String
+  client          Client    @relation(fields: [clientId], references: [id])
+  /// One of the session ids in lib/bookingConfig.ts.
+  sessionId       String
+  /// YYYY-MM-DD, Arizona time.
+  day             String
+  /// Minutes after midnight, Arizona time.
+  start           Int
+  /// Minutes.
+  length          Int
+  /// "studio" or "zoom"
+  location        String
+  /// "holding", "confirmed", "completed", "cancelled" or "no-show"
+  status          String    @default("holding")
+  /// A hold that's still being paid for keeps the time until then.
+  holdUntil       DateTime?
+  /// { name, dob } when the session is for a child.
+  child           Json?
+  firstVisit      Boolean
+  /// Dollars: the session price, and what was paid online.
+  price           Int
+  paid            Int       @default(0)
+  /// "sandbox" or "production": which Square the payment went through.
+  environment     String
+  squarePaymentId String?   @unique
+  receiptUrl      String?
+  note            String?
+  emailedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([day])
+}
+
+/// An event added in the admin. Shown on the home page and the Events
+/// page once published.
+model Event {
+  /// Used in the page address, e.g. self-amor-2027-01-10.
+  id         String   @id
+  title      String
+  /// "class", "workshop" or "training"
+  kind       String
+  start      DateTime
+  end        DateTime
+  venue      String
+  address    String   @default("")
+  /// As shown, e.g. "$35". Empty: "Details coming soon".
+  price      String   @default("")
+  summary    String
+  /// Paragraphs for the event's page.
+  about      String[]
+  /// "What you'll experience", one item each.
+  experience String[]
+  /// The host's ticket page. Left empty, people text Dionna to join.
+  href       String?
+  ticketNote String?
+  /// [{ src, alt }] from the site's own photos. The first is the cover.
+  photos     Json     @default("[]")
+  published  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([start])
+}

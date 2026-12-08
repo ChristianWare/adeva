@@ -1,0 +1,291 @@
+import "server-only";
+import { POLICY, type Session } from "@/lib/bookingConfig";
+import type { IntakeForm } from "@/lib/bookingRequest";
+import { formatDay, formatTime } from "@/lib/bookingTimes";
+import { CONTACT } from "@/lib/contact";
+import type { Email } from "./send";
+
+/** The two emails sent when someone books: their confirmation, and the
+ *  alert to Dionna. Plain, warm and short, in the site's colours. */
+
+export type BookingEmailData = {
+  id: string;
+  session: Session;
+  day: string;
+  time: number;
+  location: "studio" | "zoom";
+  name: string;
+  email: string;
+  phone: string;
+  child: { name: string; dob: string } | null;
+  firstVisit: boolean;
+  price: number;
+  paid: number;
+  receiptUrl: string | null;
+  paymentId: string;
+  testMode: boolean;
+  intake: IntakeForm | null;
+  notes: string;
+  /** The site's address, for the link to the booking in the admin. */
+  origin: string;
+};
+
+const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+const esc = (s: string) =>
+  s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const C = {
+  page: "#f3eade",
+  card: "#fefdf9",
+  text: "#0f0f11",
+  muted: "#7a685d",
+  brown: "#633b2c",
+  green: "#24442f",
+  line: "#eee6dd",
+};
+
+type Row = [label: string, value: string];
+
+/** Label and value rows. Values are HTML already escaped by the caller. */
+function rows(list: Row[]) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:8px 0 4px">${list
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:10px 0;border-top:1px solid ${C.line};color:${C.muted};font-size:13px;width:38%;vertical-align:top">${esc(label)}</td><td style="padding:10px 0;border-top:1px solid ${C.line};color:${C.text};font-size:14px;vertical-align:top">${value}</td></tr>`,
+    )
+    .join("")}</table>`;
+}
+
+const h2 = (text: string) =>
+  `<h2 style="margin:28px 0 6px;font-family:Georgia,serif;font-weight:normal;font-size:19px;color:${C.brown}">${esc(text)}</h2>`;
+
+const p = (html: string, muted = false) =>
+  `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:${muted ? C.muted : C.text}">${html}</p>`;
+
+function layout(title: string, body: string, footer: string) {
+  return `<!doctype html><html><body style="margin:0;padding:0;background:${C.page}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page};padding:32px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${C.card};border-radius:16px;padding:36px 32px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<tr><td>
+<p style="margin:0 0 22px;font-size:12px;letter-spacing:3px;color:${C.brown}">ADEVA&middot;4&middot;WELLNESS</p>
+<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:normal;font-size:26px;line-height:1.25;color:${C.text}">${esc(title)}</h1>
+${body}
+</td></tr></table>
+<p style="max-width:520px;margin:18px auto 0;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:${C.muted}">${footer}</p>
+</td></tr></table></body></html>`;
+}
+
+const whenOf = (d: BookingEmailData) =>
+  `${formatDay(d.day, true)} at ${formatTime(d.time)}`;
+
+const sessionName = (s: Session) => `${s.group}: ${s.name}`;
+
+const testLine = (d: BookingEmailData) =>
+  d.testMode
+    ? p(
+        `<strong>Test mode.</strong> This booking was paid with a Square test card. No real money moved.`,
+        true,
+      )
+    : "";
+
+/** Where the session is, as HTML. The studio address is only ever sent
+ *  here, never shown on the site. */
+function whereHtml(d: BookingEmailData) {
+  if (d.location === "zoom") {
+    const link = process.env.ZOOM_LINK?.trim();
+    return link
+      ? `Zoom: <a href="${esc(link)}" style="color:${C.green}">${esc(link)}</a>`
+      : "On Zoom. Dionna will send your link before your session.";
+  }
+  const address = process.env.STUDIO_ADDRESS?.trim();
+  const directions = process.env.STUDIO_DIRECTIONS?.trim();
+  if (!address) {
+    return `${esc(CONTACT.area)}. Text Dionna at ${esc(CONTACT.phoneDisplay)} for the full address.`;
+  }
+  return `${esc(address)}${directions ? `<br><span style="color:${C.muted}">${esc(directions)}</span>` : ""}`;
+}
+
+/** The client's confirmation. */
+export function clientEmail(d: BookingEmailData): Email {
+  const first = d.name.trim().split(/\s+/)[0];
+  const atVisit = d.price - d.paid;
+  const paidLabel = d.paid >= d.price ? "Paid in full" : "Deposit paid";
+
+  const list: Row[] = [
+    ["Session", esc(sessionName(d.session))],
+    ...(d.child ? ([["For", esc(d.child.name)]] as Row[]) : []),
+    ["When", `${esc(whenOf(d))} <span style="color:${C.muted}">(Arizona time)</span>`],
+    ["Length", esc(d.session.lengthLabel)],
+    ["Where", whereHtml(d)],
+    [
+      paidLabel,
+      `${money(d.paid)}${d.receiptUrl ? ` &middot; <a href="${esc(d.receiptUrl)}" style="color:${C.green}">Receipt</a>` : ""}`,
+    ],
+    ...(atVisit > 0
+      ? ([
+          [
+            "At your visit",
+            `${money(atVisit)} by card, cash, Zelle or HSA/FSA card`,
+          ],
+        ] as Row[])
+      : []),
+  ];
+
+  const body = [
+    p(`Hi ${esc(first)}, thank you for booking. Here are your details.`),
+    testLine(d),
+    rows(list),
+    d.session.note ? h2("Before you come") + p(esc(d.session.note)) : "",
+    h2("Need to change your time?"),
+    p(
+      `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only) at least 24 hours ahead.`,
+    ),
+    p(esc(POLICY), true),
+    p(`See you soon,<br>Dionna`),
+  ].join("");
+
+  const text = [
+    `Hi ${first}, thank you for booking.`,
+    d.testMode ? "TEST MODE: paid with a Square test card." : "",
+    "",
+    `Session: ${sessionName(d.session)}`,
+    d.child ? `For: ${d.child.name}` : "",
+    `When: ${whenOf(d)} (Arizona time)`,
+    `Length: ${d.session.lengthLabel}`,
+    `Where: ${whereHtml(d).replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&")}`,
+    `${paidLabel}: ${money(d.paid)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`,
+    atVisit > 0 ? `At your visit: ${money(atVisit)}` : "",
+    "",
+    d.session.note ? `Before you come: ${d.session.note}` : "",
+    `Need to change your time? Text Dionna at ${CONTACT.phoneDisplay} at least 24 hours ahead.`,
+    POLICY,
+    "",
+    "See you soon,",
+    "Dionna",
+  ]
+    .filter((line, i, all) => line !== "" || all[i - 1] !== "")
+    .join("\n");
+
+  return {
+    to: d.email,
+    subject: `${d.testMode ? "[Test] " : ""}You're booked: ${d.session.group}, ${formatDay(d.day)} at ${formatTime(d.time)}`,
+    html: layout(
+      `You're booked, ${first}.`,
+      body,
+      "Adeva4Wellness &middot; Central Phoenix. Wellness support, not medical care. Results are based on each individual.",
+    ),
+    text,
+    replyTo: CONTACT.email,
+  };
+}
+
+const yesNo = (v: boolean) => (v ? "Yes" : "No");
+
+/** The alert to Dionna, with everything she needs before the visit. */
+export function ownerEmail(d: BookingEmailData, to: string): Email {
+  const f = d.intake;
+  const list: Row[] = [
+    ["Session", esc(sessionName(d.session))],
+    ["When", esc(whenOf(d))],
+    ["Where", d.location === "zoom" ? "Zoom" : "Studio"],
+    ["Client", esc(d.name)],
+    [
+      "Contact",
+      `<a href="mailto:${esc(d.email)}" style="color:${C.green}">${esc(d.email)}</a><br>${esc(d.phone)}`,
+    ],
+    ...(d.child
+      ? ([["Child", `${esc(d.child.name)}, born ${esc(d.child.dob)}`]] as Row[])
+      : []),
+    ["First visit", yesNo(d.firstVisit)],
+    [
+      d.paid >= d.price ? "Paid in full" : "Deposit paid",
+      `${money(d.paid)} of ${money(d.price)}${d.testMode ? " (test card)" : ""}`,
+    ],
+    ["Square payment", esc(d.paymentId)],
+  ];
+
+  const health: string[] = [];
+  if (f) {
+    const flags = [
+      ...f.conditions,
+      ...(f.otherCondition.trim() ? [f.otherCondition.trim()] : []),
+    ];
+    const diagnoses = [
+      ...f.diagnoses,
+      ...(f.otherDiagnosis.trim() ? [f.otherDiagnosis.trim()] : []),
+    ];
+    const goals = f.goals.map((g) => g.trim()).filter(Boolean);
+    health.push(
+      h2("Intake form"),
+      rows([
+        [d.child ? "Parent's date of birth" : "Date of birth", esc(f.dob)],
+        ...(f.occupation.trim()
+          ? ([["Occupation", esc(f.occupation.trim())]] as Row[])
+          : []),
+        ...(f.address.trim()
+          ? ([["Home address", esc(f.address.trim())]] as Row[])
+          : []),
+        ["Goals", goals.map(esc).join("<br>")],
+        [
+          "Health checklist",
+          flags.length
+            ? `<strong style="color:${C.brown}">${flags.map(esc).join("<br>")}</strong>`
+            : "Nothing checked",
+        ],
+        ["Also listed", diagnoses.length ? diagnoses.map(esc).join("<br>") : "Nothing"],
+        ["Emergency contact", `${esc(f.emName)}, ${esc(f.emPhone)}`],
+        ["Photos or words shared", f.photo === "yes" ? "Yes, first name or initials" : "No"],
+        ["Signed as", esc(f.signature)],
+      ]),
+    );
+  }
+
+  const zoomTodo =
+    d.location === "zoom" && !process.env.ZOOM_LINK?.trim()
+      ? p(`<strong>To do:</strong> send them your Zoom link.`)
+      : "";
+
+  const body = [
+    testLine(d),
+    rows(list),
+    zoomTodo,
+    ...health,
+    d.notes.trim() ? h2("Their note") + p(esc(d.notes.trim())) : "",
+    p(
+      `<a href="${esc(d.origin)}/admin/bookings/${esc(d.id)}" style="color:${C.green}">Open the booking in your admin</a>`,
+    ),
+  ].join("");
+
+  const text = [
+    d.testMode ? "TEST MODE: paid with a Square test card." : "",
+    `${sessionName(d.session)}`,
+    `${whenOf(d)} · ${d.location === "zoom" ? "Zoom" : "Studio"}`,
+    `${d.name} · ${d.email} · ${d.phone}`,
+    d.child ? `Child: ${d.child.name}, born ${d.child.dob}` : "",
+    `First visit: ${yesNo(d.firstVisit)}`,
+    `Paid: ${money(d.paid)} of ${money(d.price)}`,
+    f ? "Their intake form is in the HTML version of this email and in the admin." : "",
+    d.notes.trim() ? `Their note: ${d.notes.trim()}` : "",
+    `${d.origin}/admin/bookings/${d.id}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return {
+    to,
+    subject: `${d.testMode ? "[Test] " : ""}New booking: ${d.name}, ${formatDay(d.day)} at ${formatTime(d.time)}`,
+    html: layout(
+      `New booking: ${d.name}`,
+      body,
+      "Sent by your website when someone books and pays.",
+    ),
+    text,
+    replyTo: d.email,
+  };
+}

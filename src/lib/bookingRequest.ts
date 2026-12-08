@@ -1,0 +1,123 @@
+import {
+  STOP_CONDITIONS,
+  ZOOM_PAID_IN_FULL,
+  sessionById,
+  type Session,
+  type SessionId,
+} from "@/lib/bookingConfig";
+
+/** What the booking page sends when someone pays, shared by the page and
+ *  the server so the two can't drift apart. The server checks every field
+ *  again and works out the price itself. */
+
+export type IntakeForm = {
+  dob: string;
+  address: string;
+  occupation: string;
+  goals: string[];
+  conditions: string[];
+  otherCondition: string;
+  diagnoses: string[];
+  otherDiagnosis: string;
+  emName: string;
+  emPhone: string;
+  waiver: boolean;
+  photo: "yes" | "no" | "";
+  signature: string;
+};
+
+export type BookingRequest = {
+  /** Square's one-time card token. */
+  token: string;
+  sessionId: SessionId;
+  location: "studio" | "zoom";
+  who: "me" | "child" | null;
+  firstVisit: boolean | null;
+  hadFirst: boolean;
+  day: string;
+  time: number;
+  contact: { name: string; email: string; phone: string };
+  child: { name: string; dob: string; stayInRoom: boolean } | null;
+  /** First visits only. */
+  intake: IntakeForm | null;
+  notes: string;
+  agree: boolean;
+};
+
+/** Zoom sessions are paid in full; everything else takes a deposit. */
+export function dueToday(session: Session, location: "studio" | "zoom") {
+  const zoom = Boolean(session.zoom && location === "zoom");
+  return zoom && ZOOM_PAID_IN_FULL ? session.price : session.deposit;
+}
+
+export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+export const digits = (v: string) => v.replace(/\D/g, "");
+
+/** Checks a request the way the booking page does. Returns the session
+ *  and who it's for, or a message to show. */
+export function checkRequest(
+  r: BookingRequest,
+):
+  | { ok: true; session: Session; forChild: boolean; isFirst: boolean }
+  | { ok: false; error: string } {
+  const session = sessionById(r.sessionId);
+  if (!session) return { ok: false, error: "Please choose a session." };
+  if (r.location === "zoom" && !session.zoom) {
+    return { ok: false, error: "That session is in the studio only." };
+  }
+
+  const forChild = session.childOnly ? true : r.who === "child";
+  if (!session.childOnly && r.who !== "me" && r.who !== "child") {
+    return { ok: false, error: "Please say who the session is for." };
+  }
+  if (session.returningOnly ? !r.hadFirst : r.firstVisit === null) {
+    return { ok: false, error: "Please answer the questions in step 1." };
+  }
+  const isFirst = session.returningOnly ? false : Boolean(r.firstVisit);
+
+  const c = r.contact;
+  if (
+    c.name.trim().length < 2 ||
+    !isEmail(c.email.trim()) ||
+    digits(c.phone).length < 10
+  ) {
+    return { ok: false, error: "Please check your name, email and phone." };
+  }
+  if (
+    forChild &&
+    !(r.child && r.child.name.trim() && r.child.dob && r.child.stayInRoom)
+  ) {
+    return { ok: false, error: "Please fill in your child's details." };
+  }
+
+  if (isFirst) {
+    const f = r.intake;
+    if (
+      !f ||
+      !f.dob ||
+      !f.goals[0]?.trim() ||
+      !f.emName.trim() ||
+      digits(f.emPhone).length < 10 ||
+      !f.waiver ||
+      !f.photo ||
+      f.signature.trim().length < 2
+    ) {
+      return { ok: false, error: "Please finish the intake and consent form." };
+    }
+    if (
+      session.biomagnetic &&
+      f.conditions.some((x) => STOP_CONDITIONS.includes(x))
+    ) {
+      return {
+        ok: false,
+        error:
+          "Biomagnetic sessions aren't suitable with an implanted device or during pregnancy. Please text Dionna first.",
+      };
+    }
+  }
+
+  if (!r.agree) {
+    return { ok: false, error: "Please agree to the deposit policy." };
+  }
+  return { ok: true, session, forChild, isFirst };
+}

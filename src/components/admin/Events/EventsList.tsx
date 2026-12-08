@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import type { AdminEvent } from "@/lib/admin/data";
 import { eventPath } from "@/lib/events";
 import { IconExternal, IconPlus } from "../icons";
 import { useAdmin } from "../store";
@@ -10,12 +11,34 @@ import { PageHead } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Events.module.css";
 
-export default function EventsList() {
-  const { events, clients, now } = useAdmin();
-  const [open, setOpen] = useState<string | null>(null);
+const MODE: Record<AdminEvent["mode"], string> = {
+  link: "Links to the host",
+  text: "People text you",
+  tickets: "Sells tickets here",
+};
 
-  const upcoming = events.filter((e) => new Date(e.end).getTime() > now);
-  const past = events.filter((e) => new Date(e.end).getTime() <= now);
+export default function EventsList() {
+  const admin = useAdmin();
+  const { events, clients, now, loadError } = admin;
+  const [open, setOpen] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const isUpcoming = (e: AdminEvent) => new Date(e.end).getTime() > now;
+  // Like the Events page: samples show only while there's nothing real.
+  const anyReal = events.some((e) => !e.sample && !e.draft && isUpcoming(e));
+  const shown = events
+    .filter((e) => !(e.sample && anyReal))
+    .sort((a, z) => +new Date(a.start) - +new Date(z.start));
+  const upcoming = shown.filter(isUpcoming);
+  const past = shown.filter((e) => !isUpcoming(e));
+
+  const act = async (id: string, run: () => Promise<void>) => {
+    setBusy(id);
+    await run();
+    setBusy(null);
+    setConfirming(null);
+  };
 
   return (
     <div>
@@ -29,6 +52,7 @@ export default function EventsList() {
       </PageHead>
 
       <div className={styles.list}>
+        {loadError && <p className={ui.empty}>{loadError}</p>}
         {upcoming.length === 0 && (
           <p className={ui.empty}>No upcoming events. Add the next one.</p>
         )}
@@ -50,9 +74,7 @@ export default function EventsList() {
                 <div className={styles.tags}>
                   <span className={ui.pill}>{e.kindName}</span>
                   <span className={`${ui.pill} ${ui.confirmed}`}>
-                    {e.mode === "link"
-                      ? "Links to the host"
-                      : "Sells tickets here"}
+                    {MODE[e.mode]}
                   </span>
                   {e.draft && (
                     <span className={`${ui.pill} ${ui.warn}`}>Draft</span>
@@ -85,10 +107,14 @@ export default function EventsList() {
                       />
                     </div>
                   </div>
-                ) : (
+                ) : e.mode === "link" ? (
                   <p className={styles.host}>
                     {e.ticketNote ?? "Tickets are sold on the host's page."}{" "}
                     Sign-ups aren&apos;t counted here.
+                  </p>
+                ) : (
+                  <p className={styles.host}>
+                    People text you at your business number to save a spot.
                   </p>
                 )}
 
@@ -100,6 +126,53 @@ export default function EventsList() {
                     >
                       <IconExternal /> View page
                     </Link>
+                  )}
+                  {e.saved && (
+                    <>
+                      <Link
+                        href={`/admin/events/${encodeURIComponent(e.id)}`}
+                        className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                      >
+                        Change
+                      </Link>
+                      <button
+                        type='button'
+                        className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                        disabled={busy === e.id}
+                        onClick={() =>
+                          act(e.id, () => admin.publishEvent(e.id, Boolean(e.draft)))
+                        }
+                      >
+                        {e.draft ? "Publish" : "Take off the site"}
+                      </button>
+                      {confirming === e.id ? (
+                        <>
+                          <button
+                            type='button'
+                            className={`${ui.btn} ${ui.small}`}
+                            disabled={busy === e.id}
+                            onClick={() => act(e.id, () => admin.deleteEvent(e.id))}
+                          >
+                            Yes, delete it
+                          </button>
+                          <button
+                            type='button'
+                            className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                            onClick={() => setConfirming(null)}
+                          >
+                            Keep it
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type='button'
+                          className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                          onClick={() => setConfirming(e.id)}
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </>
                   )}
                   {e.mode === "tickets" && (e.sold ?? 0) > 0 && (
                     <button

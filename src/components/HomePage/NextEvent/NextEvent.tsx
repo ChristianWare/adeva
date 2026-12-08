@@ -1,22 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import Button from "@/components/shared/Button/Button";
-import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
-import { eventDate, eventPath, eventTime, nextEvent } from "@/lib/events";
-import EventCarousel from "./EventCarousel";
+import Arrow from "@/components/shared/icons/Arrow/Arrow";
+import { eventPath, toListed } from "@/lib/events";
+import { EVENTS_TAG, siteEvents } from "@/lib/eventsData";
 import styles from "./NextEvent.module.css";
+
+/** How many upcoming events the home page shows. The rest are on the
+ *  Events page. */
+const SHOWN = 4;
 
 export default async function NextEvent() {
   "use cache";
-  // Re-checked every hour, so a finished event drops off on its own.
+  // Re-checked every hour, so a finished event drops off on its own, and
+  // at once when an event is published or changed in the admin.
+  cacheTag(EVENTS_TAG);
   cacheLife("hours");
-  const event = nextEvent();
+  const now = new Date();
+  const upcoming = (await siteEvents()).filter((e) => new Date(e.end) > now);
+  const shown = upcoming.slice(0, SHOWN).map(toListed);
+  const more = upcoming.length - shown.length;
 
   return (
-    <section className={styles.section}>
-      {/* <LayoutWrapper> */}
+    <section>
       <div className={styles.panel}>
         <Image
           src='/images/events/events-bg.jpg'
@@ -29,46 +37,54 @@ export default async function NextEvent() {
 
         <header className={styles.header}>
           <SectionHeading text='Events' variant='light' />
-          <h2 className={styles.heading}>Upcoming event</h2>
+          <h2 className={styles.heading}>
+            {shown.length > 1 ? "Upcoming events" : "Upcoming event"}
+          </h2>
           <p className={styles.lead}>
             Gather, move and reset together. Group fascia classes and workshops
             across the Valley, every month.
           </p>
-          <div className={styles.btnContainer}>
-            <Button
-              href='/events'
-              text='See all events'
-              variant='cream'
-              arrow={true}
-            />
-          </div>
         </header>
 
-        {event ? (
-          <article className={styles.card}>
-            <div className={styles.info}>
-              <span className={styles.date}>{eventDate(event)}</span>
-              <h3 className={`h5 ${styles.title}`}>{event.title}</h3>
-              <p className={styles.where}>{event.venue}</p>
-              <p className={styles.meta}>
-                {eventTime(event)} · {event.price}
-              </p>
-              <p className={styles.summary}>{event.summary}</p>
-              <div className={styles.actions}>
-                <Button
-                  // href={event.href ?? "/events"}
-                  href='events/full-body-fascia-workshop-2026-12-06'
-                  text='More details'
-                  variant='dark'
-                />
-                {/* Shown on phones only. */}
-                {/* <Link href={eventPath(event)} className={styles.details}>
-                  View details →
-                </Link> */}
-              </div>
-            </div>
-            <EventCarousel photos={event.photos} />
-          </article>
+        {shown.length > 0 ? (
+          <ul
+            className={`${styles.cards} ${styles[`count${shown.length}`]}`}
+            aria-label='Upcoming events'
+          >
+            {shown.map((e) => (
+              <li key={e.id} className={styles.cardItem}>
+                <Link href={eventPath(e)} className={styles.eventCard}>
+                  <span className={styles.media}>
+                    <Image
+                      src={e.photos[0].src}
+                      alt=''
+                      fill
+                      sizes='(max-width: 568px) 80vw, (max-width: 1068px) 45vw, 25vw'
+                      className={styles.photo}
+                    />
+                    <span className={styles.date}>{e.date}</span>
+                  </span>
+                  <span className={styles.body}>
+                    <span className={styles.kind}>{e.kindName}</span>
+                    <span className={styles.title}>{e.title}</span>
+                    <span className={styles.meta}>
+                      {e.time}
+                      <br />
+                      {e.venue}
+                    </span>
+                    <span className={styles.foot}>
+                      <span className={styles.price}>
+                        {e.price || "Details soon"}
+                      </span>
+                      <span className={styles.circle} aria-hidden='true'>
+                        <Arrow className={styles.arrow} />
+                      </span>
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         ) : (
           <div className={`${styles.card} ${styles.empty}`}>
             <p className={styles.summary}>
@@ -83,16 +99,16 @@ export default async function NextEvent() {
             />
           </div>
         )}
-        <div className={styles.btnContainerii}>
+
+        <div className={styles.btnContainer}>
           <Button
             href='/events'
-            text='See all events'
+            text={more > 0 ? `See all ${upcoming.length} events` : "See all events"}
             variant='cream'
             arrow={true}
           />
         </div>
       </div>
-      {/* </LayoutWrapper> */}
     </section>
   );
 }

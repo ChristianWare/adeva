@@ -21,12 +21,17 @@ import {
   type TimeOff,
 } from "@/lib/admin/data";
 import type { AdminUser } from "@/lib/admin/auth";
+import type { EventInput } from "@/lib/eventInput";
 import { sessionById } from "@/lib/bookingConfig";
 import { todayAZ } from "@/lib/bookingTimes";
 import styles from "./store.module.css";
 
-/** The admin preview's working copy of the sample data. Changes are kept
- *  in memory only, so a refresh puts everything back. */
+/** The admin's working data. Bookings made on the website and events
+ *  added here are real and come from the database; the rest is sample
+ *  data. Changes to bookings are kept in memory only for now, so a
+ *  refresh puts them back. */
+
+type Saved = { ok: true; id: string } | { ok: false; error: string };
 type Store = {
   user: AdminUser;
   /** Health details are for the owner only. */
@@ -37,6 +42,10 @@ type Store = {
   clients: Client[];
   timeOff: TimeOff[];
   events: AdminEvent[];
+  /** The real bookings and events have loaded (or failed to). */
+  ready: boolean;
+  /** Why the real bookings or events couldn't be loaded. */
+  loadError: string | null;
   client: (id: string) => Client | undefined;
   setStatus: (id: string, status: BookingStatus) => void;
   payBalance: (id: string, method: PayMethod) => void;
@@ -49,7 +58,9 @@ type Store = {
   addClient: (c: Omit<Client, "id">) => string;
   addTimeOff: (t: Omit<TimeOff, "id">) => void;
   removeTimeOff: (id: string) => void;
-  addEvent: (e: AdminEvent) => void;
+  saveEvent: (input: EventInput, id?: string) => Promise<Saved>;
+  publishEvent: (id: string, published: boolean) => Promise<void>;
+  deleteEvent: (id: string) => Promise<void>;
   toast: (message: string) => void;
 };
 
@@ -73,9 +84,33 @@ export function AdminStore({
   const [clients, setClients] = useState<Client[]>(CLIENTS);
   const [timeOff, setTimeOff] = useState<TimeOff[]>(TIME_OFF);
   const [events, setEvents] = useState<AdminEvent[]>(adminEvents);
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const seq = useRef(1000);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // The real bookings and events, added in front of the sample data.
+  useEffect(() => {
+    let live = true;
+    loadLive().then((got) => {
+      if (!live) return;
+      if (got.bookings) {
+        const { bookings: real, clients: people } = got.bookings;
+        setBookings((list) => [...real, ...list.filter((b) => !b.online)]);
+        setClients((list) => [...people, ...list.filter((c) => !c.online)]);
+      }
+      if (got.events) {
+        const saved = got.events;
+        setEvents((list) => [...saved, ...list.filter((e) => !e.saved)]);
+      }
+      setLoadError(got.error);
+      setReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // Keep "now" fresh so today's list and reminders stay right.
   useEffect(() => {
@@ -108,6 +143,8 @@ export function AdminStore({
     clients,
     timeOff,
     events,
+    ready,
+    loadError,
     client: (id) => clients.find((c) => c.id === id),
     setStatus: (id, status) => {
       patch(id, (b) => ({
@@ -182,9 +219,62 @@ export function AdminStore({
       setTimeOff((list) => list.filter((t) => t.id !== id));
       toast("Time off removed");
     },
-    addEvent: (e) => {
-      setEvents((list) => [e, ...list]);
-      toast("Event saved as a draft");
+    saveEvent: async (input, id) => {
+      const res = await fetch(
+        id ? `/api/admin/events/${encodeURIComponent(id)}` : "/api/admin/events",
+        {
+          method: id ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        },
+      ).catch(() => null);
+      const data = (await res?.json().catch(() => null)) as {
+        event?: AdminEvent;
+        error?: string;
+      } | null;
+      if (!res?.ok || !data?.event) {
+        return {
+          ok: false,
+          error: data?.error ?? "Couldn't save. Check your connection.",
+        };
+      }
+      const saved = data.event;
+      setEvents((list) =>
+        id
+          ? list.map((e) => (e.id === id ? saved : e))
+          : [saved, ...list],
+      );
+      toast(saved.draft ? "Saved as a draft" : "Published");
+      return { ok: true, id: saved.id };
+    },
+    publishEvent: async (id, published) => {
+      const res = await fetch(`/api/admin/events/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ published }),
+      }).catch(() => null);
+      const data = (await res?.json().catch(() => null)) as {
+        event?: AdminEvent;
+        error?: string;
+      } | null;
+      if (!res?.ok || !data?.event) {
+        toast(data?.error ?? "Couldn't change it. Try again.");
+        return;
+      }
+      const saved = data.event;
+      setEvents((list) => list.map((e) => (e.id === id ? saved : e)));
+      toast(published ? "Published" : "Taken off the site");
+    },
+    deleteEvent: async (id) => {
+      const res = await fetch(`/api/admin/events/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }).catch(() => null);
+      if (!res?.ok) {
+        toast("Couldn't delete it. Try again.");
+        return;
+      }
+      setEvents((list) => list.filter((e) => e.id !== id));
+      toast("Event deleted");
     },
     toast,
   };
@@ -197,4 +287,34 @@ export function AdminStore({
       </div>
     </Ctx.Provider>
   );
+}
+
+type Live = {
+  bookings: { bookings: AdminBooking[]; clients: Client[] } | null;
+  events: AdminEvent[] | null;
+  error: string | null;
+};
+
+/** Reads the website's bookings and the saved events. */
+async function loadLive(): Promise<Live> {
+  const read = async <T,>(url: string): Promise<T | null> => {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      return res.ok ? ((await res.json()) as T) : null;
+    } catch {
+      return null;
+    }
+  };
+  const [bookings, events] = await Promise.all([
+    read<{ bookings: AdminBooking[]; clients: Client[] }>("/api/admin/bookings"),
+    read<{ events: AdminEvent[] }>("/api/admin/events"),
+  ]);
+  return {
+    bookings,
+    events: events?.events ?? null,
+    error:
+      bookings && events
+        ? null
+        : "Couldn't load the website's bookings and events. Refresh to try again.",
+  };
 }

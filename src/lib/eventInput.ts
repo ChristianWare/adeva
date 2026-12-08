@@ -1,0 +1,144 @@
+import { EVENT_KINDS, type EventKind } from "@/lib/events";
+import { isEventPhoto } from "@/lib/eventPhotos";
+
+/** The admin's event form, as it's sent to the server. Shared, so the
+ *  form and the server check it the same way. */
+export type EventInput = {
+  title: string;
+  kind: EventKind;
+  /** YYYY-MM-DD, Arizona time. */
+  day: string;
+  /** HH:MM, 24-hour. */
+  from: string;
+  to: string;
+  venue: string;
+  address: string;
+  /** Dollars as typed, e.g. "35". Empty: "Details coming soon". */
+  price: string;
+  summary: string;
+  /** Paragraphs, a blank line between each. */
+  about: string;
+  /** One per line. */
+  experience: string;
+  /** link: a host sells the tickets · text: people text Dionna to join. */
+  mode: "link" | "text";
+  href: string;
+  ticketNote: string;
+  /** From EVENT_PHOTOS, the first is the cover. */
+  photos: string[];
+  published: boolean;
+};
+
+export const BLANK_EVENT: EventInput = {
+  title: "",
+  kind: "class",
+  day: "",
+  from: "10:00",
+  to: "11:00",
+  venue: "",
+  address: "",
+  price: "",
+  summary: "",
+  about: "",
+  experience: "",
+  mode: "text",
+  href: "",
+  ticketNote: "",
+  photos: [],
+  published: false,
+};
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const str = (v: unknown, max: number) =>
+  typeof v === "string" ? v.trim().slice(0, max) : "";
+
+/** "35", "$35" or "35.00" become "$35". Anything else is kept as typed,
+ *  e.g. "Free" or "$25 to $40". */
+export function priceLabel(price: string) {
+  const p = price.trim();
+  if (!p) return "";
+  const n = p.replace(/^\$/, "");
+  if (/^\d+(\.\d{1,2})?$/.test(n)) {
+    const v = Number(n);
+    return `$${Number.isInteger(v) ? v : v.toFixed(2)}`;
+  }
+  return p;
+}
+
+export const paragraphs = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .map((x) => x.replace(/\s*\n\s*/g, " ").trim())
+    .filter(Boolean);
+
+export const lines = (text: string) =>
+  text
+    .split("\n")
+    .map((x) => x.replace(/^[-•*]\s*/, "").trim())
+    .filter(Boolean);
+
+/** Tidies and checks the form. Returns a message to show when something
+ *  needs fixing. */
+export function checkEvent(
+  body: unknown,
+): { ok: true; event: EventInput } | { ok: false; error: string } {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const kind = EVENT_KINDS.some((k) => k.key === b.kind)
+    ? (b.kind as EventKind)
+    : "class";
+  const photos = Array.isArray(b.photos)
+    ? [...new Set(b.photos.filter((p): p is string => typeof p === "string"))]
+        .filter(isEventPhoto)
+        .slice(0, 5)
+    : [];
+
+  const event: EventInput = {
+    title: str(b.title, 120),
+    kind,
+    day: str(b.day, 10),
+    from: str(b.from, 5),
+    to: str(b.to, 5),
+    venue: str(b.venue, 160),
+    address: str(b.address, 240),
+    price: str(b.price, 40),
+    summary: str(b.summary, 600),
+    about: str(b.about, 4000),
+    experience: str(b.experience, 2000),
+    mode: b.mode === "link" ? "link" : "text",
+    href: str(b.href, 500),
+    ticketNote: str(b.ticketNote, 200),
+    photos,
+    published: b.published === true,
+  };
+
+  if (!event.title) return { ok: false, error: "Add a title." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(event.day)) {
+    return { ok: false, error: "Pick a date." };
+  }
+  if (!TIME.test(event.from) || !TIME.test(event.to)) {
+    return { ok: false, error: "Add a start and end time." };
+  }
+  if (event.to <= event.from) {
+    return { ok: false, error: "The end time has to be after the start." };
+  }
+  if (!event.venue) return { ok: false, error: "Add the place." };
+  if (event.published && !event.summary) {
+    return { ok: false, error: "Add a short description before publishing." };
+  }
+  if (event.mode === "link") {
+    let url: URL | null = null;
+    try {
+      url = new URL(event.href);
+    } catch {
+      url = null;
+    }
+    if (!url || (url.protocol !== "https:" && url.protocol !== "http:")) {
+      return {
+        ok: false,
+        error: "Add the host's ticket page, starting with https://",
+      };
+    }
+  }
+  return { ok: true, event };
+}

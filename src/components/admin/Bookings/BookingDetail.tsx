@@ -40,13 +40,15 @@ export default function BookingDetail({ id }: { id: string }) {
     return (
       <div>
         <PageHead
-          title='Booking not found'
+          title={admin.ready ? "Booking not found" : "Loading…"}
           back={{ href: "/admin/bookings", text: "Bookings" }}
         />
-        <p className={ui.empty}>
-          This booking isn&apos;t in the preview any more. Bookings added during
-          a visit are cleared when the page is refreshed.
-        </p>
+        {admin.ready && (
+          <p className={ui.empty}>
+            This booking isn&apos;t here any more. Sample bookings added during
+            a visit are cleared when the page is refreshed.
+          </p>
+        )}
       </div>
     );
   }
@@ -112,19 +114,39 @@ export default function BookingDetail({ id }: { id: string }) {
                     : "In the studio. The full address goes out in the confirmation."}
                 </dd>
               </div>
-              {cl?.child && b.sessionId === "babies" && (
+              {b.child ? (
                 <div>
                   <dt>For</dt>
                   <dd>
-                    {cl.child.name}, {ageOf(cl.child.dob, today)}.{" "}
-                    {cl.name.split(" ")[0]} stays in the room.
+                    {b.child.name}, {ageOf(b.child.dob, today)}.{" "}
+                    {cl?.name.split(" ")[0]} stays in the room.
                   </dd>
                 </div>
+              ) : (
+                cl?.child &&
+                b.sessionId === "babies" && (
+                  <div>
+                    <dt>For</dt>
+                    <dd>
+                      {cl.child.name}, {ageOf(cl.child.dob, today)}.{" "}
+                      {cl.name.split(" ")[0]} stays in the room.
+                    </dd>
+                  </div>
+                )
               )}
               <div>
                 <dt>Booked</dt>
                 <dd>
                   {shortDate(b.bookedOn, true)} · {b.source}
+                  {b.testMode ? " · Square test card" : ""}
+                  {b.receiptUrl && (
+                    <>
+                      {" · "}
+                      <a href={b.receiptUrl} target='_blank' rel='noopener noreferrer'>
+                        Receipt
+                      </a>
+                    </>
+                  )}
                 </dd>
               </div>
               {b.cancelledOn && (

@@ -1,5 +1,5 @@
-import NewEvent from "@/components/admin/Events/NewEvent";
+import EventForm from "@/components/admin/Events/EventForm";
 
 export default function Page() {
-  return <NewEvent />;
+  return <EventForm />;
 }

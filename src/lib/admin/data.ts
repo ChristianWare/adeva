@@ -4,7 +4,7 @@ import {
   TZ_OFFSET,
   type SessionId,
 } from "@/lib/bookingConfig";
-import { pad, todayAZ, weekday } from "@/lib/bookingTimes";
+import { BUFFER, pad, todayAZ, weekday } from "@/lib/bookingTimes";
 import { EVENTS, toListed, type ListedEvent } from "@/lib/events";
 import { ALL_EVENTS } from "@/lib/sampleEvents";
 
@@ -38,6 +38,8 @@ export type Client = {
   child?: { name: string; dob: string };
   /** Had a first session before this system existed. */
   priorFirstSession?: boolean;
+  /** Booked through the website and saved: not sample data. */
+  online?: boolean;
 };
 
 export type Note = { on: string; text: string };
@@ -64,6 +66,13 @@ export type AdminBooking = {
   clientNote?: string;
   notes: Note[];
   cancelledOn?: string;
+  /** Booked through the website and saved: not sample data. */
+  online?: boolean;
+  /** Paid with a Square test card. */
+  testMode?: boolean;
+  /** Who the session is for, when it's a child (online bookings). */
+  child?: { name: string; dob: string };
+  receiptUrl?: string;
 };
 
 export type TimeOff = { id: string; from: string; to: string; label: string };
@@ -762,7 +771,7 @@ export function addDays(day: string, n: number) {
 }
 
 /** Minutes kept clear between sessions. */
-export const BUFFER = 15;
+export { BUFFER };
 
 export const isOff = (day: string, timeOff: TimeOff[]) =>
   timeOff.some((t) => day >= t.from && day <= t.to);
@@ -849,11 +858,14 @@ export function paymentsFrom(bookings: AdminBooking[]): Payment[] {
 /* ---------- Events ---------- */
 
 export type AdminEvent = ListedEvent & {
-  /** link: a host sells the tickets · tickets: sold here through Square. */
-  mode: "link" | "tickets";
+  /** link: a host sells the tickets · text: people text Dionna to join ·
+   *  tickets: sold here through Square (sample events only, for now). */
+  mode: "link" | "text" | "tickets";
   spots?: number;
   sold?: number;
   draft?: boolean;
+  /** Added in the admin and saved, so it can be changed or deleted. */
+  saved?: boolean;
 };
 
 /** The site's events with sample sign-up numbers for the ones that would

@@ -1,9 +1,9 @@
 import type { SiteEvent } from "@/lib/events";
 
-/** Sample events so the Events pages can be seen full, until Dionna adds
- *  real ones from her dashboard. Each is marked "Sample", has no ticket
- *  link, isn't indexed by Google and never shows on the home page. Delete
- *  this file (and its imports) once real events are in. */
+/** Sample events so the Events page isn't empty. They're listed only
+ *  while there are no real upcoming events (lib/eventsData.ts), each is
+ *  marked "Sample", has no ticket link, isn't indexed by Google and never
+ *  shows on the home page. */
 const tba = "Location to be announced";
 
 const SAMPLE_NOTE =

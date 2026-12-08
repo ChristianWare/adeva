@@ -1,0 +1,170 @@
+import "server-only";
+import type { Event as EventRow, Prisma } from "@prisma/client";
+import { cacheLife, cacheTag } from "next/cache";
+import { db, dbConfigured } from "@/lib/db";
+import {
+  lines,
+  paragraphs,
+  priceLabel,
+  type EventInput,
+} from "@/lib/eventInput";
+import { DEFAULT_EVENT_PHOTO, EVENT_PHOTOS } from "@/lib/eventPhotos";
+import { EVENTS, type EventKind, type EventPhoto, type SiteEvent } from "@/lib/events";
+import { SAMPLE_EVENTS } from "@/lib/sampleEvents";
+
+/** Events for the public pages: the ones added in the admin and
+ *  published, plus any still written into lib/events.ts. Cached and
+ *  tagged "events", so publishing or changing one updates the pages. */
+
+export const EVENTS_TAG = "events";
+
+/** "2027-01-10T10:00:00-07:00": how the pages expect a time. */
+function azIso(d: Date) {
+  return `${new Date(d.getTime() - 7 * 3_600_000).toISOString().slice(0, 16)}:00-07:00`;
+}
+
+const photosOf = (v: Prisma.JsonValue): EventPhoto[] => {
+  const list = Array.isArray(v) ? v : [];
+  const out = list
+    .map((p) =>
+      p && typeof p === "object" && !Array.isArray(p)
+        ? EVENT_PHOTOS.find((x) => x.src === (p as { src?: string }).src)
+        : undefined,
+    )
+    .filter((p): p is EventPhoto => Boolean(p));
+  return out.length ? out : [DEFAULT_EVENT_PHOTO];
+};
+
+export function rowToSite(row: EventRow): SiteEvent {
+  return {
+    id: row.id,
+    title: row.title,
+    kind: row.kind as EventKind,
+    start: azIso(row.start),
+    end: azIso(row.end),
+    venue: row.venue,
+    address: row.address,
+    price: row.price,
+    summary: row.summary,
+    href: row.href ?? undefined,
+    ticketNote: row.ticketNote ?? undefined,
+    photos: photosOf(row.photos),
+    about: row.about.length ? row.about : undefined,
+    experience: row.experience.length ? row.experience : undefined,
+  };
+}
+
+/** The form's fields as a database row. */
+export function inputToRow(e: EventInput) {
+  return {
+    title: e.title,
+    kind: e.kind,
+    start: new Date(`${e.day}T${e.from}:00-07:00`),
+    end: new Date(`${e.day}T${e.to}:00-07:00`),
+    venue: e.venue,
+    address: e.address,
+    price: priceLabel(e.price),
+    summary: e.summary,
+    about: paragraphs(e.about),
+    experience: lines(e.experience),
+    href: e.mode === "link" ? e.href : null,
+    ticketNote: e.ticketNote || null,
+    photos: e.photos.map((src) => EVENT_PHOTOS.find((p) => p.src === src)!),
+    published: e.published,
+  };
+}
+
+/** A page address from the title and date, e.g. self-amor-2027-01-10,
+ *  with a number on the end if it's taken. */
+export async function newEventId(title: string, day: string) {
+  const base =
+    `${title}`
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "event";
+  const stem = `${base}-${day}`;
+  const taken = new Set(
+    [
+      ...EVENTS.map((e) => e.id),
+      ...SAMPLE_EVENTS.map((e) => e.id),
+      ...(
+        await db.event.findMany({
+          where: { id: { startsWith: stem } },
+          select: { id: true },
+        })
+      ).map((e) => e.id),
+    ],
+  );
+  if (!taken.has(stem)) return stem;
+  for (let n = 2; ; n++) if (!taken.has(`${stem}-${n}`)) return `${stem}-${n}`;
+}
+
+const byStart = (a: SiteEvent, b: SiteEvent) =>
+  +new Date(a.start) - +new Date(b.start);
+
+/** Reads the published events from the database. Not cached itself:
+ *  the cached functions below call it. */
+async function readEvents(where: Prisma.EventWhereInput = {}) {
+  if (!dbConfigured()) return [];
+  try {
+    const rows = await db.event.findMany({
+      where: { published: true, ...where },
+      orderBy: { start: "asc" },
+    });
+    return rows.map(rowToSite);
+  } catch (error) {
+    console.error("[events] couldn't read events", error);
+    return [];
+  }
+}
+
+/** Every real event, soonest first: published ones from the admin and
+ *  the ones in lib/events.ts. If the database can't be reached, the
+ *  site still shows the ones in code. */
+export async function siteEvents(): Promise<SiteEvent[]> {
+  "use cache";
+  cacheTag(EVENTS_TAG);
+  cacheLife("hours");
+  return [...EVENTS, ...(await readEvents())].sort(byStart);
+}
+
+/** What the Events page lists: real upcoming events, or the samples
+ *  while there are none yet. */
+export async function listedEvents(now = new Date()) {
+  const upcoming = (await siteEvents()).filter((e) => new Date(e.end) > now);
+  if (upcoming.length) return upcoming;
+  return SAMPLE_EVENTS.filter((e) => new Date(e.end) > now).sort(byStart);
+}
+
+/** One event by its page address, sample ones included. Cached per
+ *  address, and read fresh from the database the first time, so an
+ *  event's page works the moment it's published. */
+export async function findEvent(id: string): Promise<SiteEvent | null> {
+  "use cache";
+  cacheTag(EVENTS_TAG);
+  cacheLife("hours");
+  return (
+    EVENTS.find((e) => e.id === id) ??
+    (await readEvents({ id }))[0] ??
+    SAMPLE_EVENTS.find((e) => e.id === id) ??
+    null
+  );
+}
+
+/** Up to three other upcoming events for an event's page, read fresh in
+ *  the same way. */
+export async function otherEvents(id: string): Promise<SiteEvent[]> {
+  "use cache";
+  cacheTag(EVENTS_TAG);
+  cacheLife("hours");
+  const now = new Date();
+  const real = [...EVENTS, ...(await readEvents())]
+    .filter((e) => new Date(e.end) > now)
+    .sort(byStart);
+  const list = real.length
+    ? real
+    : SAMPLE_EVENTS.filter((e) => new Date(e.end) > now).sort(byStart);
+  return list.filter((e) => e.id !== id).slice(0, 3);
+}

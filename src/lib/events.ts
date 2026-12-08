@@ -1,5 +1,6 @@
-/** Upcoming events, soonest first. Until the events builder exists, add
- *  new ones here; past ones drop off the home page on their own. */
+/** Events written into the site. New ones are added in the admin
+ *  (Events > Add event) and saved in the database; see lib/eventsData.ts.
+ *  Past ones drop off the home page on their own. */
 export type EventPhoto = { src: string; alt: string };
 
 /** What kind of event it is: the filters on the Events page. */
@@ -30,8 +31,8 @@ export type SiteEvent = {
    *  out on sample events. */
   href?: string;
   photos: EventPhoto[];
-  /** A placeholder until events come from the dashboard: marked "Sample"
-   *  on the Events page and never shown on the home page. */
+  /** A placeholder: marked "Sample" on the Events page, shown only while
+   *  there are no real upcoming events, and never on the home page. */
   sample?: boolean;
   /** The event's own page. */
   about?: string[];
@@ -99,11 +100,6 @@ export const EVENTS: SiteEvent[] = [
     ],
   },
 ];
-
-/** The next event that hasn't ended yet, if any. */
-export function nextEvent(now = new Date()): SiteEvent | undefined {
-  return EVENTS.find((e) => new Date(e.end) > now);
-}
 
 const TZ = "America/Phoenix";
 

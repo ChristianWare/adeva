@@ -473,44 +473,44 @@
   color: var(--secondary3);
 }
 
-.wallets {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+/* Square's card field sits in this box; Square draws inside it. */
+.squareCard {
+  min-height: 5.6rem;
 }
 
-.wallet {
-  display: grid;
-  place-items: center;
-  height: 4.8rem;
-  border-radius: 1.2rem;
-  background-color: var(--black);
-  font-family: var(--InterTight600), system-ui, sans-serif;
-  font-size: 16px;
-  color: var(--gray3);
-  opacity: 0.85;
-}
-
-.or {
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
+.cardLoading {
   font-size: 13px;
   color: var(--gray1);
 }
 
-.or::before,
-.or::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background-color: var(--secondary4);
+.cardOff {
+  padding: 1.6rem 2rem;
+  border-radius: 1.2rem;
+  background-color: var(--primary2);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--secondary3);
 }
 
-.cardBox {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.2rem;
+/* A declined card or a taken time, above the Pay button. */
+.payError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 1.4rem 1.8rem;
+  border-radius: 1.2rem;
+  background-color: #f6e4dc;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #9b3b2a;
+}
+
+.receipt {
+  font-size: 14px;
+  color: var(--primary1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .secure {
@@ -939,14 +939,6 @@
   .fields,
   .checkGrid {
     grid-template-columns: 1fr;
-  }
-
-  .cardBox {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cardBox .field:last-child {
-    grid-column: 1 / -1;
   }
 
   .reviewRow {

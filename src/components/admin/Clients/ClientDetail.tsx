@@ -26,13 +26,15 @@ export default function ClientDetail({ id }: { id: string }) {
     return (
       <div>
         <PageHead
-          title='Client not found'
+          title={admin.ready ? "Client not found" : "Loading…"}
           back={{ href: "/admin/clients", text: "Clients" }}
         />
-        <p className={ui.empty}>
-          This client isn&apos;t in the preview any more. Clients added during a
-          visit are cleared when the page is refreshed.
-        </p>
+        {admin.ready && (
+          <p className={ui.empty}>
+            This client isn&apos;t here any more. Sample clients added during a
+            visit are cleared when the page is refreshed.
+          </p>
+        )}
       </div>
     );
   }

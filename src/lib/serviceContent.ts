@@ -415,10 +415,11 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
 
   "babies-children": {
     overview:
-      "Dionna sees babies and children from 4 weeks old. Sessions are gentle and go at your child's pace, and a parent or guardian stays in the room the whole time.",
+      "Dionna sees babies and children from 4 weeks old, and works with autistic children and adults too. Sessions are gentle and go at each person's pace, and a parent or guardian stays in the room the whole time for anyone under 18.",
     fit: {
       good: [
         "Have a little one 4 weeks or older",
+        "Are booking for an autistic child or adult",
         "Can stay in the room for the whole session",
         "Want a gentle session at your child's pace",
       ],
@@ -465,6 +466,10 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
       {
         q: "Do I stay in the room?",
         a: "Yes. A parent or guardian stays in the room the whole time for anyone under 18.",
+      },
+      {
+        q: "Do you work with autistic children and adults?",
+        a: "Yes. Dionna works with autistic children and adults. Sessions go at each person's pace and can be kept to a length that feels manageable for them, and a parent or guardian stays in the room for anyone under 18. If you'd like to talk it through first, text Dionna before you book.",
       },
       {
         q: "Is there a form to sign?",

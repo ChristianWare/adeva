@@ -4,6 +4,7 @@ import { useState } from "react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import { HOURS } from "@/lib/bookingConfig";
 import {
+  type Busy,
   dayKey,
   formatDay,
   formatTime,
@@ -21,6 +22,8 @@ type Props = {
   time: number | null;
   onDay: (day: string) => void;
   onTime: (minutes: number) => void;
+  /** Times already booked, so they show as taken. */
+  busy?: Busy[];
 };
 
 /** A month calendar showing only days with open times, then the open
@@ -31,6 +34,7 @@ export default function BookCalendar({
   time,
   onDay,
   onTime,
+  busy = [],
 }: Props) {
   const today = todayAZ();
   const [ty, tm] = today.split("-").map(Number);
@@ -66,7 +70,7 @@ export default function BookCalendar({
     { month: "long", year: "numeric", timeZone: "UTC" },
   );
 
-  const slots = day ? slotsFor(day, length) : [];
+  const slots = day ? slotsFor(day, length, undefined, busy) : [];
 
   return (
     <div className={styles.wrap}>
@@ -106,7 +110,7 @@ export default function BookCalendar({
           {cells.map((c, i) => {
             if (!c) return <span key={`e${i}`} aria-hidden='true' />;
             const past = c < today;
-            const open = !past && hasOpenSlot(c, length);
+            const open = !past && hasOpenSlot(c, length, undefined, busy);
             const selected = c === day;
             return (
               <button

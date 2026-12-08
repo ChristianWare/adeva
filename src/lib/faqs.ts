@@ -22,6 +22,10 @@ export const FAQS = [
     a: "You pay a deposit by card when you book, and the rest at your visit by card, cash, Zelle or HSA/FSA card. You can reschedule up to 24 hours ahead and keep your deposit; inside 24 hours, deposits and payments aren't refunded.",
   },
   {
+    q: "Do you work with autistic children and adults?",
+    a: "Yes. Dionna works with autistic children and adults. Sessions go at each person's pace and can be kept to a length that feels manageable for them, and a parent or guardian stays in the room for anyone under 18. If you'd like to talk it through first, text Dionna before you book.",
+  },
+  {
     q: "Does this replace my doctor?",
     a: "No. These are wellness practices that work alongside your medical care, not in place of it. Keep working with your doctor, and don't change any medication or treatment without talking to them first.",
   },
@@ -52,7 +56,7 @@ export const SERVICE_FAQS = [
   },
   {
     q: "Can my child come?",
-    a: "Yes, from 4 weeks old, with a parent or guardian in the room the whole time.",
+    a: "Yes, from 4 weeks old, with a parent or guardian in the room the whole time. Dionna also works with autistic children and adults, at their pace.",
   },
   {
     q: "Is there a cancellation fee?",

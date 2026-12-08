@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useLenis } from "lenis/react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import BookCalendar from "@/components/BookPage/BookCalendar/BookCalendar";
@@ -15,12 +22,23 @@ import {
   sessionById,
   type SessionId,
 } from "@/lib/bookingConfig";
-import { formatDay, formatTime, pad } from "@/lib/bookingTimes";
+import type { BookingRequest } from "@/lib/bookingRequest";
+import { formatDay, formatTime, pad, type Busy } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
+import SquareCard, { type CardHandle } from "./SquareCard";
 import styles from "./BookWizard.module.css";
 
-/** A preview of the booking tool: every step works, but nothing is saved,
- *  nobody is emailed and no card is charged. */
+/** The booking tool. The last step charges the deposit (or a Zoom
+ *  session in full) through Square, then the booking is saved and the
+ *  confirmation emails go out. */
+
+type Booked = {
+  id: string;
+  paid: number;
+  receiptUrl: string | null;
+  testMode: boolean;
+  emailed: boolean;
+};
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -32,6 +50,18 @@ const STEPS: { n: Step; label: string }[] = [
 ];
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+/** Times already booked. Null if they couldn't be loaded: the server
+ *  checks again when paying. */
+async function fetchBusy(): Promise<Busy[] | null> {
+  try {
+    const res = await fetch("/api/book/busy", { cache: "no-store" });
+    if (!res.ok) return null;
+    return ((await res.json()) as { busy: Busy[] }).busy;
+  } catch {
+    return null;
+  }
+}
 const noop = () => () => {};
 
 export default function BookWizard({
@@ -92,8 +122,35 @@ export default function BookWizard({
   const [diagnoses, setDiagnoses] = useState<string[]>([]);
 
   // Step 4
-  const [card, setCard] = useState({ number: "", exp: "", cvc: "", zip: "" });
   const [agree, setAgree] = useState(false);
+  const cardHandle = useRef<CardHandle | null>(null);
+  const [cardReady, setCardReady] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState<{
+    text: string;
+    taken?: boolean;
+  } | null>(null);
+  const [booked, setBooked] = useState<Booked | null>(null);
+
+  // Times already booked, so the calendar shows them as taken.
+  const [busy, setBusy] = useState<Busy[]>([]);
+  const reloadBusy = () =>
+    fetchBusy().then((list) => {
+      if (list) setBusy(list);
+    });
+  useEffect(() => {
+    let live = true;
+    fetchBusy().then((list) => {
+      if (live && list) setBusy(list);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const onCardReady = useCallback((handle: CardHandle | null) => {
+    cardHandle.current = handle;
+    setCardReady(Boolean(handle));
+  }, []);
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) =>
     setF((prev) => ({ ...prev, [k]: v }));
@@ -140,12 +197,7 @@ export default function BookWizard({
       f.signature.trim().length > 1,
     );
   const ok3 = Boolean(okContact && okChild && okIntake && !stopped);
-  const ok4 =
-    card.number.replace(/\D/g, "").length >= 15 &&
-    card.exp.replace(/\D/g, "").length === 4 &&
-    card.cvc.replace(/\D/g, "").length >= 3 &&
-    card.zip.replace(/\D/g, "").length === 5 &&
-    agree;
+  const ok4 = cardReady && agree;
   const okFor: Record<Step, boolean> = { 1: ok1, 2: ok2, 3: ok3, 4: ok4 };
 
   // Back to the top of the tool, through the smooth scroller when it's on.
@@ -161,14 +213,102 @@ export default function BookWizard({
     setTried(false);
     toTop();
   };
+  /** Gets a card token from Square, then books and pays in one call. */
+  const pay = async () => {
+    if (!session || !day || time === null || !cardHandle.current) return;
+    setPaying(true);
+    setPayError(null);
+    const [givenName, ...rest] = f.name.trim().split(/\s+/);
+    const tokenized = await cardHandle.current.tokenize({
+      amount: dueToday.toFixed(2),
+      currencyCode: "USD",
+      intent: "CHARGE",
+      customerInitiated: true,
+      sellerKeyedIn: false,
+      billingContact: {
+        givenName,
+        familyName: rest.join(" "),
+        email: f.email.trim(),
+        phone: f.phone.trim(),
+      },
+    });
+    if ("error" in tokenized) {
+      setPayError({ text: tokenized.error });
+      setPaying(false);
+      return;
+    }
+
+    const request: BookingRequest = {
+      token: tokenized.token,
+      sessionId: session.id,
+      location: isZoom ? "zoom" : "studio",
+      who: session.childOnly ? "child" : who,
+      firstVisit: session.returningOnly ? false : firstVisit,
+      hadFirst,
+      day,
+      time,
+      contact: { name: f.name, email: f.email, phone: f.phone },
+      child: forChild
+        ? { name: f.childName, dob: f.childDob, stayInRoom: f.stayInRoom }
+        : null,
+      intake: isFirst
+        ? {
+            dob: f.dob,
+            address: f.address,
+            occupation: f.occupation,
+            goals: [f.goal1, f.goal2, f.goal3],
+            conditions,
+            otherCondition: f.otherCondition,
+            diagnoses,
+            otherDiagnosis: f.otherDiagnosis,
+            emName: f.emName,
+            emPhone: f.emPhone,
+            waiver: f.waiver,
+            photo: f.photo,
+            signature: f.signature,
+          }
+        : null,
+      notes: f.notes,
+      agree,
+    };
+
+    try {
+      const res = await fetch("/api/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      });
+      const data = (await res.json().catch(() => ({}))) as Partial<Booked> & {
+        error?: string;
+        taken?: boolean;
+      };
+      if (!res.ok || !data.id) {
+        setPayError({
+          text: data.error ?? "Something went wrong. Please try again.",
+          taken: data.taken,
+        });
+        if (data.taken) reloadBusy();
+        setPaying(false);
+        return;
+      }
+      setBooked(data as Booked);
+      setDone(true);
+      toTop();
+    } catch {
+      setPayError({
+        text: "We couldn't reach the site. Please check your connection and try again.",
+      });
+      setPaying(false);
+    }
+  };
+
   const next = () => {
     if (!okFor[step]) {
       setTried(true);
       return;
     }
     if (step === 4) {
-      setDone(true);
-      toTop();
+      if (!paying) pay();
       return;
     }
     go((step + 1) as Step);
@@ -190,7 +330,10 @@ export default function BookWizard({
     { label: "Session", ok: ok1 },
     { label: "Date & time", ok: ok2 },
     { label: isFirst ? "Details & intake form" : "Your details", ok: ok3 },
-    { label: "Deposit", ok: done },
+    {
+      label: isZoom && ZOOM_PAID_IN_FULL ? "Payment" : "Deposit",
+      ok: done,
+    },
   ];
 
   const groups = useMemo(
@@ -210,7 +353,7 @@ export default function BookWizard({
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Adeva4Wellness//Booking preview//EN",
+      "PRODID:-//Adeva4Wellness//Booking//EN",
       "BEGIN:VEVENT",
       `DTSTART;TZID=America/Phoenix:${start}`,
       `DTEND;TZID=America/Phoenix:${end}`,
@@ -311,14 +454,16 @@ export default function BookWizard({
   );
 
   /* ---------- Confirmation ---------- */
-  if (done && session) {
+  if (done && session && booked) {
     return (
       <section className={styles.section}>
         <div ref={topRef} className={styles.anchor} />
         <div className={styles.inner}>
           <div className={styles.doneCard}>
             <span className={styles.doneIcon} aria-hidden='true' />
-            <p className={styles.preview}>Preview · nothing was booked</p>
+            {booked.testMode && (
+              <p className={styles.preview}>Test mode · paid with a test card</p>
+            )}
             <h2 className={`h3 ${styles.doneTitle}`}>
               You&apos;re booked, {f.name.trim().split(" ")[0]}.
             </h2>
@@ -330,18 +475,39 @@ export default function BookWizard({
 
             <ol className={styles.nextList}>
               <li>
-                <strong>Check your email.</strong>{" "}
-                {isZoom
-                  ? "Your confirmation has your Zoom link."
-                  : "Your confirmation has the full studio address and parking directions."}
+                {booked.emailed ? (
+                  <>
+                    <strong>Check your email.</strong> Your confirmation went
+                    to {f.email.trim()}
+                    {isZoom
+                      ? "."
+                      : ", with the full studio address."}
+                  </>
+                ) : (
+                  <>
+                    <strong>Your booking is saved.</strong> Your confirmation
+                    email didn&apos;t go out, so text Dionna at{" "}
+                    {CONTACT.phoneDisplay} for the{" "}
+                    {isZoom ? "Zoom link" : "studio address"}.
+                  </>
+                )}
               </li>
               <li>
-                <strong>Reminders</strong> come 3 days, 1 day and 1 hour before
-                your visit.
+                <strong>Paid today:</strong> {money(booked.paid)}.{" "}
+                {booked.receiptUrl && (
+                  <a
+                    href={booked.receiptUrl}
+                    className={styles.receipt}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    See your receipt
+                  </a>
+                )}
               </li>
               <li>
-                <strong>Need to change it?</strong> Use the link in your email
-                to reschedule up to 24 hours ahead, or to cancel.
+                <strong>Need to change it?</strong> Text Dionna at{" "}
+                {CONTACT.phoneDisplay} at least 24 hours ahead.
               </li>
               {atVisit > 0 && (
                 <li>
@@ -559,6 +725,7 @@ export default function BookWizard({
                       setTime(null);
                     }}
                     onTime={setTime}
+                    busy={busy}
                   />
                 ) : (
                   <div className={styles.loading} />
@@ -922,75 +1089,10 @@ export default function BookWizard({
 
                 <div className={styles.block}>
                   <p className={styles.blockTitle}>Payment</p>
-                  <p className={styles.preview}>Preview · no card is charged</p>
-                  <div className={styles.wallets}>
-                    <span className={styles.wallet}>Apple Pay</span>
-                    <span className={styles.wallet}>Google Pay</span>
-                  </div>
-                  <p className={styles.or}>or pay with card</p>
-                  <div className={styles.cardBox}>
-                    <Field
-                      label='Card number'
-                      value={card.number}
-                      onChange={(v) =>
-                        setCard((c) => ({
-                          ...c,
-                          number: v
-                            .replace(/\D/g, "")
-                            .slice(0, 16)
-                            .replace(/(\d{4})(?=\d)/g, "$1 "),
-                        }))
-                      }
-                      inputMode='numeric'
-                      autoComplete='cc-number'
-                      placeholder='1234 5678 9012 3456'
-                      wide
-                    />
-                    <Field
-                      label='Expiry'
-                      value={card.exp}
-                      onChange={(v) => {
-                        const d = v.replace(/\D/g, "").slice(0, 4);
-                        setCard((c) => ({
-                          ...c,
-                          exp:
-                            d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d,
-                        }));
-                      }}
-                      inputMode='numeric'
-                      autoComplete='cc-exp'
-                      placeholder='MM/YY'
-                    />
-                    <Field
-                      label='CVC'
-                      value={card.cvc}
-                      onChange={(v) =>
-                        setCard((c) => ({
-                          ...c,
-                          cvc: v.replace(/\D/g, "").slice(0, 4),
-                        }))
-                      }
-                      inputMode='numeric'
-                      autoComplete='cc-csc'
-                      placeholder='123'
-                    />
-                    <Field
-                      label='ZIP'
-                      value={card.zip}
-                      onChange={(v) =>
-                        setCard((c) => ({
-                          ...c,
-                          zip: v.replace(/\D/g, "").slice(0, 5),
-                        }))
-                      }
-                      inputMode='numeric'
-                      autoComplete='postal-code'
-                      placeholder='85012'
-                    />
-                  </div>
+                  <SquareCard onReady={onCardReady} />
                   <p className={styles.secure}>
-                    Payments go through Square. HSA and FSA cards work like any
-                    card.
+                    Payments go through Square, and your card number never
+                    touches this site. HSA and FSA cards work like any card.
                   </p>
                 </div>
 
@@ -1031,14 +1133,37 @@ export default function BookWizard({
                 type='button'
                 className={styles.primaryBtn}
                 onClick={next}
-                disabled={step === 3 && stopped}
+                disabled={(step === 3 && stopped) || paying}
+                aria-busy={paying}
               >
-                {step === 4 ? `Pay ${money(dueToday)} and book` : "Continue"}
+                {step === 4
+                  ? paying
+                    ? "Booking…"
+                    : `Pay ${money(dueToday)} and book`
+                  : "Continue"}
                 <span className={styles.btnCircle} aria-hidden='true'>
                   <Arrow className={styles.btnArrow} />
                 </span>
               </button>
             </div>
+            {step === 4 && payError && (
+              <div className={styles.payError} role='alert'>
+                <p>{payError.text}</p>
+                {payError.taken && (
+                  <button
+                    type='button'
+                    className={styles.edit}
+                    onClick={() => {
+                      setTime(null);
+                      setPayError(null);
+                      go(2);
+                    }}
+                  >
+                    Pick another time
+                  </button>
+                )}
+              </div>
+            )}
             {tried && !okFor[step] && (
               <p className={styles.error} role='alert'>
                 {step === 1 &&
@@ -1047,7 +1172,9 @@ export default function BookWizard({
                 {step === 3 &&
                   "Please fill in the fields that aren't marked optional, and agree to the consent."}
                 {step === 4 &&
-                  "Please fill in your card details and agree to the policy."}
+                  (cardReady
+                    ? "Please agree to the deposit policy."
+                    : "The card form isn't ready yet.")}
               </p>
             )}
           </div>

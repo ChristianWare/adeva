@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import EventHero from "@/components/EventPage/EventHero/EventHero";
 import EventDetails from "@/components/EventPage/EventDetails/EventDetails";
 import MoreEvents from "@/components/EventPage/MoreEvents/MoreEvents";
-import { EVENTS, toListed, type ListedEvent } from "@/lib/events";
-import { ALL_EVENTS } from "@/lib/sampleEvents";
+import { toListed } from "@/lib/events";
+import { findEvent, otherEvents, siteEvents } from "@/lib/eventsData";
+import { SAMPLE_EVENTS } from "@/lib/sampleEvents";
 
 type Props = { params: Promise<{ slug: string }> };
 
-const find = (slug: string) => ALL_EVENTS(EVENTS).find((e) => e.id === slug);
-
-/** Every event gets its own page, built ahead of time. */
-export function generateStaticParams() {
-  return ALL_EVENTS(EVENTS).map((e) => ({ slug: e.id }));
+/** Event pages known when the site is built are made ahead of time; one
+ *  published later is made on its first visit. */
+export async function generateStaticParams() {
+  const all = [...(await siteEvents()), ...SAMPLE_EVENTS];
+  return all.map((e) => ({ slug: e.id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const e = find((await params).slug);
+  const e = await findEvent((await params).slug);
   if (!e) return {};
   return {
     title: `${e.title} | Events | Adeva4Wellness`,
@@ -27,23 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** Up to three other upcoming events, soonest first. Re-checked every
- *  hour, so finished events drop off on their own. */
-async function otherEvents(id: string): Promise<ListedEvent[]> {
-  "use cache";
-  cacheLife("hours");
-  const now = new Date();
-  return ALL_EVENTS(EVENTS)
-    .filter((e) => e.id !== id && new Date(e.end) > now)
-    .slice(0, 3)
-    .map(toListed);
-}
-
 export default async function EventPage({ params }: Props) {
-  const raw = find((await params).slug);
+  const raw = await findEvent((await params).slug);
   if (!raw) notFound();
   const e = toListed(raw);
-  const more = await otherEvents(e.id);
+  const more = (await otherEvents(e.id)).map(toListed);
 
   return (
     <main>

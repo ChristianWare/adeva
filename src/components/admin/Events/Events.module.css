@@ -188,3 +188,59 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The event form */
+.tall {
+  min-height: 14rem;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.6rem, 1fr));
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+}
+
+.photoPick {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  overflow: hidden;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.2s ease;
+}
+
+.photoPick img {
+  object-fit: cover;
+}
+
+.photoPick:focus-visible {
+  outline-color: var(--secondary3);
+}
+
+.photoOn {
+  outline-color: var(--pineGreen);
+}
+
+.photoNum {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.6rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 99rem;
+  background-color: var(--pineGreen);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  color: var(--gray3);
+}
+
+.formError {
+  margin-top: 1.6rem;
+  padding: 1.2rem 1.6rem;
+  border-radius: 1.2rem;
+  background-color: #f6e4dc;
+  font-size: 14px;
+  color: #9b3b2a;
+}

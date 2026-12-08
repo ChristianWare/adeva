@@ -144,8 +144,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
           <p className={styles.preview}>
             <span className={styles.previewTag}>Preview</span>
-            Bookings, clients and payments here are sample data and reset when
-            you refresh. Signing in and the Square connection are real.
+            Bookings made on your website, events and the Square connection
+            are real. Everything else is sample data, and changes to bookings
+            reset when you refresh for now.
           </p>
 
           {children}
