@@ -13,6 +13,7 @@ import { formatDay, formatTime, weekday } from "@/lib/bookingTimes";
 import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
+import DateField from "../DateField/DateField";
 
 type Deposit = "link" | "paid" | "skip";
 
@@ -199,18 +200,16 @@ export default function NewBooking() {
                   </select>
                 </Field>
               )}
-              <Field label='Date' hint={dayHint}>
-                <input
-                  type='date'
-                  className={ui.input}
-                  min={addDays(today, 0)}
-                  value={day}
-                  onChange={(e) => {
-                    setDay(e.target.value);
-                    setTime("");
-                  }}
-                />
-              </Field>
+              <DateField
+                label='Date'
+                hint={dayHint}
+                min={addDays(today, 0)}
+                value={day}
+                onChange={(d) => {
+                  setDay(d);
+                  setTime("");
+                }}
+              />
               <Field
                 label='Time'
                 hint='You can book inside the 24-hour notice; clients can’t.'

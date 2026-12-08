@@ -8,6 +8,7 @@ import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Setup.module.css";
+import DateField from "../DateField/DateField";
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const TIMES = Array.from({ length: 29 }, (_, i) => 7 * 60 + i * 30);
@@ -177,24 +178,19 @@ export default function Hours() {
           )}
 
           <div className={ui.fields} style={{ marginTop: "2.4rem" }}>
-            <Field label='From'>
-              <input
-                type='date'
-                className={ui.input}
-                min={today}
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
-              />
-            </Field>
-            <Field label='To (optional)'>
-              <input
-                type='date'
-                className={ui.input}
-                min={from || today}
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-              />
-            </Field>
+            <DateField
+              label='From'
+              min={today}
+              value={from}
+              onChange={setFrom}
+            />
+            <DateField
+              label='To (optional)'
+              min={from || today}
+              value={to}
+              onChange={setTo}
+              optional
+            />
             <Field label='What for (only you see this)' wide>
               <input
                 className={ui.input}

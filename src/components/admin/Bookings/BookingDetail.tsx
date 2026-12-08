@@ -23,6 +23,7 @@ import { IconCheck, IconFile } from "../icons";
 import { useAdmin } from "../store";
 import { Card, Field, Flags, Locked, PageHead, StatusPill } from "../ui";
 import ui from "../ui.module.css";
+import DateField from "../DateField/DateField";
 
 export default function BookingDetail({ id }: { id: string }) {
   const admin = useAdmin();
@@ -242,18 +243,15 @@ export default function BookingDetail({ id }: { id: string }) {
               <div className={ui.noteItem}>
                 <small>Move to a new time</small>
                 <div className={ui.fields} style={{ marginTop: "1rem" }}>
-                  <Field label='New date'>
-                    <input
-                      type='date'
-                      className={ui.input}
-                      min={addDays(today, 1)}
-                      value={moveDay}
-                      onChange={(e) => {
-                        setMoveDay(e.target.value);
-                        setMoveTime("");
-                      }}
-                    />
-                  </Field>
+                  <DateField
+                    label='New date'
+                    min={addDays(today, 1)}
+                    value={moveDay}
+                    onChange={(d) => {
+                      setMoveDay(d);
+                      setMoveTime("");
+                    }}
+                  />
                   <Field
                     label='New time'
                     hint={

@@ -4,12 +4,14 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BLANK_EVENT, checkEvent, type EventInput } from "@/lib/eventInput";
+import { todayAZ } from "@/lib/bookingTimes";
 import { EVENT_PHOTOS } from "@/lib/eventPhotos";
 import { EVENT_KINDS, type EventKind } from "@/lib/events";
 import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Events.module.css";
+import DateField from "../DateField/DateField";
 
 /** Add an event, or change one added here before. Saved as a draft or
  *  published: published events show on the home page (the next four) and
@@ -62,6 +64,8 @@ export default function EventForm({
   };
 
   const editing = Boolean(id);
+  // New events start today or later; a past event keeps its own date.
+  const today = todayAZ();
   const wasLive = Boolean(initial?.published);
 
   return (
@@ -97,14 +101,12 @@ export default function EventForm({
                   ))}
                 </select>
               </Field>
-              <Field label='Date'>
-                <input
-                  type='date'
-                  className={ui.input}
-                  value={f.day}
-                  onChange={(e) => set("day", e.target.value)}
-                />
-              </Field>
+              <DateField
+                label='Date'
+                value={f.day}
+                onChange={(day) => set("day", day)}
+                min={initial?.day && initial.day < today ? initial.day : today}
+              />
               <Field label='Starts'>
                 <input
                   type='time'

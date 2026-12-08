@@ -1,0 +1,80 @@
+/* The field and its pop-up calendar. The calendar itself uses the booking
+   page's styles (BookCalendar.module.css); this file only places it. */
+.wrap {
+  position: relative;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger svg {
+  flex-shrink: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  color: var(--secondary3);
+}
+
+.triggerOn {
+  border-color: var(--primary1);
+  background-color: var(--white);
+  box-shadow: 0 0 0 3px rgba(152, 106, 62, 0.15);
+}
+
+.placeholder {
+  color: var(--gray1);
+}
+
+.pop {
+  position: absolute;
+  top: calc(100% + 0.8rem);
+  left: 0;
+  z-index: 30;
+  width: min(36rem, calc(100vw - 4rem));
+}
+
+.pop .calendar {
+  padding: 2rem;
+  box-shadow: 0 2rem 5rem rgba(15, 15, 17, 0.16);
+}
+
+.pop .month {
+  font-size: 2.2rem;
+}
+
+/* Every pickable day is open here, so the booking page's dot under open
+   days would only add noise. */
+.pop .day::after {
+  display: none;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.4rem;
+}
+
+.foot:empty {
+  display: none;
+}
+
+.link {
+  border: none;
+  background: none;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--primary1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--primary1);
+  outline-offset: 2px;
+}
