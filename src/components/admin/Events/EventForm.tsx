@@ -11,6 +11,7 @@ import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Events.module.css";
+import AddressField from "../AddressField/AddressField";
 import DateField from "../DateField/DateField";
 import TimeField from "../TimeField/TimeField";
 
@@ -138,13 +139,22 @@ export default function EventForm({
                   placeholder='Balencia Wellness Studio, Scottsdale'
                 />
               </Field>
-              <Field label='Address (optional)'>
-                <input
-                  className={ui.input}
-                  value={f.address}
-                  onChange={(e) => set("address", e.target.value)}
-                />
-              </Field>
+              <AddressField
+                label='Address (optional)'
+                value={f.address}
+                onChange={(address) => set("address", address)}
+                onPick={(place) => {
+                  // Fill in the place too, if it's still empty and Google
+                  // knows the business's name.
+                  if (!f.venue.trim() && place.name) {
+                    set(
+                      "venue",
+                      place.city ? `${place.name}, ${place.city}` : place.name,
+                    );
+                  }
+                }}
+                placeholder='Start typing an address or a studio'
+              />
               <Field
                 label='Short description'
                 hint='One or two sentences. It shows on the event cards.'
