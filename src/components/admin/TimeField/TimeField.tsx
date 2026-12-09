@@ -47,6 +47,7 @@ export default function TimeField({
   onChange,
   after,
   placeholder = "Pick a time",
+  invalid,
 }: {
   label: string;
   hint?: string;
@@ -55,6 +56,8 @@ export default function TimeField({
   /** Only times after this one ("HH:MM") are offered, e.g. for an end time. */
   after?: string;
   placeholder?: string;
+  /** Marks the field red: it needs filling in. */
+  invalid?: boolean;
 }) {
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
@@ -144,6 +147,7 @@ export default function TimeField({
         className={`${ui.input} ${styles.trigger} ${open ? styles.triggerOn : ""}`}
         aria-haspopup='dialog'
         aria-expanded={open}
+        aria-invalid={invalid || undefined}
         aria-labelledby={`${id}-label ${id}-value`}
         onClick={() => (open ? close(false) : show())}
       >

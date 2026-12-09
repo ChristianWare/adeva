@@ -682,6 +682,13 @@ a.row:hover .rowName {
   box-shadow: 0 0 0 3px rgba(152, 106, 62, 0.15);
 }
 
+/* A field that needs filling in. */
+.input[aria-invalid="true"],
+.input[aria-invalid="true"]:focus {
+  border-color: #c2412d;
+  box-shadow: 0 0 0 3px rgba(194, 65, 45, 0.14);
+}
+
 select.input {
   appearance: none;
   padding-right: 4rem;

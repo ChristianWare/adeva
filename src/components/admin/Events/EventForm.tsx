@@ -1,8 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { BLANK_EVENT, checkEvent, type EventInput } from "@/lib/eventInput";
+import { useRef, useState } from "react";
+import {
+  BLANK_EVENT,
+  checkEvent,
+  type EventField,
+  type EventInput,
+} from "@/lib/eventInput";
 import { locate, placesKey } from "@/lib/googlePlaces";
 import { todayAZ } from "@/lib/bookingTimes";
 import { EVENT_KINDS, type EventKind } from "@/lib/events";
@@ -31,10 +36,36 @@ export default function EventForm({
   const [f, setF] = useState<EventInput>(initial ?? BLANK_EVENT);
   const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Fields marked red after a save that needed them. Each clears as it's
+  // changed.
+  const [bad, setBad] = useState<ReadonlySet<EventField>>(new Set());
+  const root = useRef<HTMLDivElement>(null);
+  const red = (k: EventField) => bad.has(k) || undefined;
+
+  const unmark = (...keys: EventField[]) =>
+    setBad((prev) => {
+      if (!keys.some((k) => prev.has(k))) return prev;
+      const next = new Set(prev);
+      for (const k of keys) next.delete(k);
+      return next;
+    });
 
   const set = <K extends keyof EventInput>(k: K, v: EventInput[K]) => {
     setF((prev) => ({ ...prev, [k]: v }));
     setError(null);
+    // A new start can move the end, so it clears both.
+    unmark(k, ...(k === "from" ? (["to"] as EventField[]) : []));
+  };
+
+  /** Marks fields red and brings the first one into view. */
+  const mark = (fields: EventField[]) => {
+    setBad(new Set(fields));
+    window.requestAnimationFrame(() => {
+      const first = root.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      if (!first) return;
+      first.scrollIntoView({ behavior: "smooth", block: "center" });
+      first.focus({ preventScroll: true });
+    });
   };
 
   const save = async (publish: boolean) => {
@@ -42,9 +73,11 @@ export default function EventForm({
     const checked = checkEvent(input);
     if (!checked.ok) {
       setError(checked.error);
+      mark(checked.fields);
       return;
     }
     setError(null);
+    setBad(new Set());
     setSaving(publish ? "publish" : "draft");
 
     // An address typed by hand: find it on the map before saving. If
@@ -57,6 +90,7 @@ export default function EventForm({
           setError(
             "Google Maps couldn't find that address. Pick it from the suggestions, or check the spelling.",
           );
+          mark(["address"]);
           return;
         }
         input = { ...input, lat: spot.lat, lng: spot.lng };
@@ -80,7 +114,7 @@ export default function EventForm({
   const wasLive = Boolean(initial?.published);
 
   return (
-    <div>
+    <div ref={root}>
       <PageHead
         title={editing ? "Change event" : "Add an event"}
         sub='Published events go on the home page (the next four) and the Events page.'
@@ -95,6 +129,7 @@ export default function EventForm({
                 <input
                   className={ui.input}
                   value={f.title}
+                  aria-invalid={red("title")}
                   onChange={(e) => set("title", e.target.value)}
                   placeholder='Self Amor'
                 />
@@ -116,11 +151,13 @@ export default function EventForm({
                 label='Date'
                 value={f.day}
                 onChange={(day) => set("day", day)}
+                invalid={bad.has("day")}
                 min={initial?.day && initial.day < today ? initial.day : today}
               />
               <TimeField
                 label='Starts'
                 value={f.from}
+                invalid={bad.has("from")}
                 onChange={(t) => {
                   set("from", t);
                   // Keep the end after the start: an hour later if not.
@@ -138,12 +175,14 @@ export default function EventForm({
                 label='Ends'
                 value={f.to}
                 after={f.from}
+                invalid={bad.has("to")}
                 onChange={(t) => set("to", t)}
               />
               <Field label='Place'>
                 <input
                   className={ui.input}
                   value={f.venue}
+                  aria-invalid={red("venue")}
                   onChange={(e) => set("venue", e.target.value)}
                   placeholder='Balencia Wellness Studio, Scottsdale'
                 />
@@ -152,10 +191,12 @@ export default function EventForm({
                 label='Address'
                 hint='Pick it from the suggestions so the event page can show it on a map.'
                 value={f.address}
+                invalid={bad.has("address")}
                 onChange={(address) => {
                   // Typing changes the address, so the old map spot goes.
                   setF((prev) => ({ ...prev, address, lat: null, lng: null }));
                   setError(null);
+                  unmark("address");
                 }}
                 onPick={(place) => {
                   setF((prev) => ({ ...prev, lat: place.lat, lng: place.lng }));
@@ -178,6 +219,7 @@ export default function EventForm({
                 <textarea
                   className={ui.input}
                   value={f.summary}
+                  aria-invalid={red("summary")}
                   onChange={(e) => set("summary", e.target.value)}
                 />
               </Field>
@@ -244,7 +286,10 @@ export default function EventForm({
                     type='radio'
                     name='mode'
                     checked={f.mode === key}
-                    onChange={() => set("mode", key)}
+                    onChange={() => {
+                      set("mode", key);
+                      unmark("spots", "price", "href");
+                    }}
                   />
                   <span className={styles.modeTitle}>{t}</span>
                   <span className={styles.modeNote}>{n}</span>
@@ -259,6 +304,7 @@ export default function EventForm({
                     type='url'
                     className={ui.input}
                     value={f.href}
+                    aria-invalid={red("href")}
                     onChange={(e) => set("href", e.target.value)}
                     placeholder='https://'
                   />
@@ -273,6 +319,7 @@ export default function EventForm({
                     className={ui.input}
                     inputMode='numeric'
                     value={f.spots}
+                    aria-invalid={red("spots")}
                     onChange={(e) =>
                       set("spots", e.target.value.replace(/\D/g, "").slice(0, 3))
                     }
@@ -292,6 +339,7 @@ export default function EventForm({
                   <input
                     className={ui.input}
                     value={f.price}
+                    aria-invalid={red("price")}
                     onChange={(e) => set("price", e.target.value)}
                   />
                 </span>

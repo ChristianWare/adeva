@@ -97,11 +97,17 @@ export const lines = (text: string) =>
     .map((x) => x.replace(/^[-•*]\s*/, "").trim())
     .filter(Boolean);
 
-/** Tidies and checks the form. Returns a message to show when something
- *  needs fixing. */
+/** A field of the event form. */
+export type EventField = keyof EventInput;
+
+/** Tidies and checks the form. When something needs fixing, error is the
+ *  first thing to fix and fields lists every field that needs it, so the
+ *  form can mark them all. */
 export function checkEvent(
   body: unknown,
-): { ok: true; event: EventInput } | { ok: false; error: string } {
+):
+  | { ok: true; event: EventInput }
+  | { ok: false; error: string; fields: EventField[] } {
   const b = (body ?? {}) as Record<string, unknown>;
   const kind = EVENT_KINDS.some((k) => k.key === b.kind)
     ? (b.kind as EventKind)
@@ -140,36 +146,33 @@ export function checkEvent(
     published: b.published === true,
   };
 
-  if (!event.title) return { ok: false, error: "Add a title." };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(event.day)) {
-    return { ok: false, error: "Pick a date." };
+  const problems: [EventField, string][] = [];
+  const need = (field: EventField, error: string) => problems.push([field, error]);
+
+  if (!event.title) need("title", "Add a title.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(event.day)) need("day", "Pick a date.");
+  if (!TIME.test(event.from)) need("from", "Add a start time.");
+  if (!TIME.test(event.to)) need("to", "Add an end time.");
+  else if (TIME.test(event.from) && event.to <= event.from) {
+    need("to", "The end time has to be after the start.");
   }
-  if (!TIME.test(event.from) || !TIME.test(event.to)) {
-    return { ok: false, error: "Add a start and end time." };
-  }
-  if (event.to <= event.from) {
-    return { ok: false, error: "The end time has to be after the start." };
-  }
-  if (!event.venue) return { ok: false, error: "Add the place." };
+  if (!event.venue) need("venue", "Add the place.");
   if (!event.address) {
-    return {
-      ok: false,
-      error: "Add the address. The event page shows it on a map.",
-    };
+    need("address", "Add the address. The event page shows it on a map.");
   }
   if (event.published && !event.summary) {
-    return { ok: false, error: "Add a short description before publishing." };
+    need("summary", "Add a short description before publishing.");
   }
   if (event.mode === "tickets") {
     const spots = Number(event.spots);
-    if (!Number.isInteger(spots) || spots < 1 || spots > 500) {
-      return { ok: false, error: "Add how many spots there are (1 to 500)." };
+    if (!event.spots || !Number.isInteger(spots) || spots < 1 || spots > 500) {
+      need("spots", "Add how many spots there are (1 to 500).");
     }
     if (priceCents(event.price) === null) {
-      return {
-        ok: false,
-        error: "Add the ticket price as a number, e.g. 35, or leave it empty for a free event.",
-      };
+      need(
+        "price",
+        "Add the ticket price as a number, e.g. 35, or leave it empty for a free event.",
+      );
     }
   }
   if (event.mode === "link") {
@@ -180,11 +183,18 @@ export function checkEvent(
       url = null;
     }
     if (!url || (url.protocol !== "https:" && url.protocol !== "http:")) {
-      return {
-        ok: false,
-        error: "Add the host's ticket page, starting with https://",
-      };
+      need("href", "Add the host's ticket page, starting with https://");
     }
+  }
+  if (problems.length > 0) {
+    return {
+      ok: false,
+      error:
+        problems.length === 1
+          ? problems[0][1]
+          : `Fill in the ${problems.length} fields marked in red. First: ${problems[0][1]}`,
+      fields: problems.map(([field]) => field),
+    };
   }
   return { ok: true, event };
 }

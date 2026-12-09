@@ -19,7 +19,8 @@ import styles from "./Events.module.css";
 /** An event's photos: upload your own (drag them in, or press Upload),
  *  or pick from the site's photos. Up to 5 in all; the first is the
  *  cover. The chosen ones sit in their own row, where dragging them
- *  (press and hold first on a phone) or the arrow keys change the order.
+ *  (press and hold first on a phone) or the arrow keys change the order,
+ *  and the red ✕ on each takes it off.
  *  Uploads go straight from the browser to Cloudinary. */
 
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
@@ -110,10 +111,7 @@ export default function PhotoPicker({
   current.current = photos;
   const [drag, setDrag] = useState<Drag | null>(null);
   // The chosen photos on screen, to find the one under the pointer.
-  const tiles = useRef(new Map<string, HTMLButtonElement>());
-  // A drag ends with a click on the photo; this keeps that click from
-  // taking the photo off.
-  const dragged = useRef(false);
+  const tiles = useRef(new Map<string, HTMLDivElement>());
 
   const busy = jobs.some((j) => !j.error);
   const room = MAX_PHOTOS - photos.length - jobs.filter((j) => !j.error).length;
@@ -188,8 +186,9 @@ export default function PhotoPicker({
 
   /** Starts watching a press on a chosen photo. With a mouse, moving it a
    *  few pixels starts the drag; with a finger, holding it still does. */
-  const press = (e: ReactPointerEvent<HTMLButtonElement>, src: string) => {
-    if (e.button !== 0) return;
+  const press = (e: ReactPointerEvent<HTMLDivElement>, src: string) => {
+    // The ✕ takes the photo off; it never starts a drag.
+    if (e.button !== 0 || (e.target as HTMLElement).closest("[data-remove]")) return;
     const el = e.currentTarget;
     const start = { x: e.clientX, y: e.clientY };
     const touch = e.pointerType !== "mouse";
@@ -197,7 +196,6 @@ export default function PhotoPicker({
 
     const begin = (x: number, y: number) => {
       active = true;
-      dragged.current = true;
       const r = el.getBoundingClientRect();
       setDrag({ src, x, y, w: r.width, h: r.height, dx: start.x - r.left, dy: start.y - r.top });
       if (touch) navigator.vibrate?.(10);
@@ -238,8 +236,6 @@ export default function PhotoPicker({
       window.removeEventListener("pointercancel", end);
       window.removeEventListener("touchmove", noScroll);
       setDrag(null);
-      // Let the click that ends the drag see it first.
-      if (active) window.setTimeout(() => (dragged.current = false), 0);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", end);
@@ -248,7 +244,13 @@ export default function PhotoPicker({
   };
 
   /** Arrow keys move the focused photo one place. */
-  const nudge = (e: KeyboardEvent<HTMLButtonElement>, src: string) => {
+  const nudge = (e: KeyboardEvent<HTMLDivElement>, src: string) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      toggle(src);
+      return;
+    }
     const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
     if (!step) return;
     e.preventDefault();
@@ -268,33 +270,41 @@ export default function PhotoPicker({
     EVENT_PHOTOS.find((p) => p.src === src)?.alt ??
     `Your photo ${uploads.indexOf(src) + 1}`;
 
-  /** A chosen photo: drag it to change the order, tap it to take it off. */
+  /** A chosen photo: drag it to change the order, or press its ✕ to
+   *  take it off. */
   const chosen = (src: string, at: number) => (
-    <button
+    <div
       key={src}
       ref={(el) => {
         if (el) tiles.current.set(src, el);
         else tiles.current.delete(src);
       }}
-      type='button'
+      role='listitem'
+      tabIndex={0}
       className={`${styles.photoPick} ${styles.photoOn} ${styles.photoMove} ${
         drag?.src === src ? styles.photoHeld : ""
       }`}
-      aria-pressed
       aria-label={`${altOf(src)}, ${at === 0 ? "cover" : `photo ${at + 1}`} of ${photos.length}`}
       aria-describedby='photo-order-help'
       onPointerDown={(e) => press(e, src)}
       onKeyDown={(e) => nudge(e, src)}
       onContextMenu={(e) => e.preventDefault()}
-      onClick={() => {
-        if (dragged.current) return;
-        toggle(src);
-      }}
     >
       <Image src={src} alt='' fill sizes='120px' draggable={false} />
       <span className={styles.photoNum}>{at === 0 ? "Cover" : at + 1}</span>
       {isUploadedPhoto(src) && <span className={styles.photoMine}>Yours</span>}
-    </button>
+      <button
+        type='button'
+        className={styles.photoRemove}
+        data-remove
+        aria-label={`Take off ${altOf(src)}`}
+        onClick={() => toggle(src)}
+      >
+        <svg viewBox='0 0 12 12' aria-hidden>
+          <path d='M3 3l6 6M9 3l-6 6' />
+        </svg>
+      </button>
+    </div>
   );
 
   /** A photo that isn't chosen yet: tap it to add it. */
@@ -395,10 +405,10 @@ export default function PhotoPicker({
         <>
           <p className={`${ui.label} ${styles.photoHead}`}>Event photos</p>
           <p className={ui.hint} id='photo-order-help'>
-            Drag to change the order (on a phone, press and hold first). Tap
-            one to take it off.
+            Drag to change the order (on a phone, press and hold first). The
+            red ✕ takes a photo off.
           </p>
-          <div className={styles.photoGrid} role='group' aria-label='Event photos'>
+          <div className={styles.photoGrid} role='list' aria-label='Event photos'>
             {photos.map((src, at) => chosen(src, at))}
           </div>
         </>

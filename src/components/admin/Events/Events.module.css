@@ -374,3 +374,48 @@
 .photoGhost img {
   object-fit: cover;
 }
+
+/* The red ✕ that takes a chosen photo off. */
+.photoRemove {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background-color: #c2412d;
+  box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* A bigger area to tap than the circle itself. */
+.photoRemove::before {
+  content: "";
+  position: absolute;
+  inset: -0.8rem;
+}
+
+.photoRemove:hover {
+  background-color: #a3321f;
+  transform: scale(1.08);
+}
+
+.photoRemove:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 1px;
+}
+
+.photoRemove svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}

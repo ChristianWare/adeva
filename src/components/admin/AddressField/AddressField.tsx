@@ -21,6 +21,7 @@ export default function AddressField({
   onChange,
   onPick,
   placeholder,
+  invalid,
 }: {
   label: string;
   hint?: string;
@@ -29,6 +30,8 @@ export default function AddressField({
   /** Called with the details of a picked suggestion. */
   onPick?: (place: PickedPlace) => void;
   placeholder?: string;
+  /** Marks the field red: it needs filling in. */
+  invalid?: boolean;
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -112,6 +115,7 @@ export default function AddressField({
       <input
         id={`${id}-input`}
         className={ui.input}
+        aria-invalid={invalid || undefined}
         value={value}
         placeholder={placeholder}
         autoComplete='off'

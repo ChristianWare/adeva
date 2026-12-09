@@ -58,6 +58,7 @@ export default function DateField({
   optional,
   placeholder = "Pick a date",
   wide,
+  invalid,
 }: {
   label: string;
   hint?: string;
@@ -68,6 +69,8 @@ export default function DateField({
   /** Shows a Clear button. */
   optional?: boolean;
   placeholder?: string;
+  /** Marks the field red: it needs filling in. */
+  invalid?: boolean;
   wide?: boolean;
 }) {
   const id = useId();
@@ -176,6 +179,7 @@ export default function DateField({
         className={`${ui.input} ${styles.trigger} ${open ? styles.triggerOn : ""}`}
         aria-haspopup='dialog'
         aria-expanded={open}
+        aria-invalid={invalid || undefined}
         aria-labelledby={`${id}-label ${id}-value`}
         onClick={() => (open ? close(false) : show())}
       >
