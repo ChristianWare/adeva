@@ -12,6 +12,7 @@ import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Events.module.css";
 import DateField from "../DateField/DateField";
+import TimeField from "../TimeField/TimeField";
 
 /** Add an event, or change one added here before. Saved as a draft or
  *  published: published events show on the home page (the next four) and
@@ -107,22 +108,28 @@ export default function EventForm({
                 onChange={(day) => set("day", day)}
                 min={initial?.day && initial.day < today ? initial.day : today}
               />
-              <Field label='Starts'>
-                <input
-                  type='time'
-                  className={ui.input}
-                  value={f.from}
-                  onChange={(e) => set("from", e.target.value)}
-                />
-              </Field>
-              <Field label='Ends'>
-                <input
-                  type='time'
-                  className={ui.input}
-                  value={f.to}
-                  onChange={(e) => set("to", e.target.value)}
-                />
-              </Field>
+              <TimeField
+                label='Starts'
+                value={f.from}
+                onChange={(t) => {
+                  set("from", t);
+                  // Keep the end after the start: an hour later if not.
+                  if (f.to <= t) {
+                    const [h, m] = t.split(":").map(Number);
+                    const end = Math.min(h * 60 + m + 60, 23 * 60 + 45);
+                    set(
+                      "to",
+                      `${String(Math.floor(end / 60)).padStart(2, "0")}:${String(end % 60).padStart(2, "0")}`,
+                    );
+                  }
+                }}
+              />
+              <TimeField
+                label='Ends'
+                value={f.to}
+                after={f.from}
+                onChange={(t) => set("to", t)}
+              />
               <Field label='Place'>
                 <input
                   className={ui.input}

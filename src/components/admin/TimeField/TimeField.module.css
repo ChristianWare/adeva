@@ -1,0 +1,39 @@
+/* The time list inside the pop-up. The buttons use the booking page's
+   time styles (BookCalendar.module.css); this file only lays them out. */
+p.title {
+  font-size: 2rem;
+}
+
+.list {
+  max-height: 30rem;
+  margin: 1.4rem -0.6rem 0 0;
+  padding-right: 0.6rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.part + .part {
+  margin-top: 1.6rem;
+}
+
+.partName {
+  margin-bottom: 0.8rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+.list .slots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0;
+}
+
+.list .slot {
+  padding: 1rem 0.4rem;
+  font-size: 13px;
+  white-space: nowrap;
+}
