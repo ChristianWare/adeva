@@ -11,6 +11,7 @@ import Together from "@/components/shared/icons/Together/Together";
 import { CONTACT } from "@/lib/contact";
 import type { ListedEvent } from "@/lib/events";
 import styles from "./EventDetails.module.css";
+import TicketButton from "./TicketButton";
 
 /** The event's details on the left; the ticket card and host card on the
  *  right, staying on screen while the details scroll. */
@@ -103,9 +104,18 @@ export default function EventDetails({ event: e }: { event: ListedEvent }) {
                   {e.price || "Details coming soon"}
                 </p>
                 <p className={styles.priceNote}>
-                  {e.sample ? "Sample event" : (e.ticketNote ?? "Per person")}
+                  {e.sample
+                    ? "Sample event"
+                    : (e.ticketNote ??
+                      (e.tickets
+                        ? e.tickets.priceCents
+                          ? "Per ticket"
+                          : "Free · save your spot"
+                        : "Per person"))}
                 </p>
-                {e.href ? (
+                {e.tickets ? (
+                  <TicketButton event={e} />
+                ) : e.href ? (
                   <Button
                     href={e.href}
                     text='Get tickets'

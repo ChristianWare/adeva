@@ -4,12 +4,14 @@ import type { AdminEvent } from "@/lib/admin/data";
 import { toListed } from "@/lib/events";
 import { rowToSite } from "@/lib/eventsData";
 
-/** A saved event as the admin's Events page shows it. */
-export function toAdminEvent(row: EventRow): AdminEvent {
+/** A saved event as the admin's Events page shows it. `sold` is how many
+ *  tickets have been bought, for events that sell them here. */
+export function toAdminEvent(row: EventRow, sold = 0): AdminEvent {
   return {
     ...toListed(rowToSite(row)),
-    mode: row.href ? "link" : "text",
+    mode: row.sellTickets ? "tickets" : row.href ? "link" : "text",
     draft: !row.published,
     saved: true,
+    ...(row.sellTickets && row.spots ? { spots: row.spots, sold } : {}),
   };
 }

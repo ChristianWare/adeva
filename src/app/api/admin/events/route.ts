@@ -6,6 +6,7 @@ import { db, dbConfigured } from "@/lib/db";
 import { checkEvent } from "@/lib/eventInput";
 import { EVENTS_TAG, inputToRow, newEventId } from "@/lib/eventsData";
 import { toAdminEvent } from "@/lib/adminEvents";
+import { soldByEvent } from "@/lib/ticketOrders";
 
 /** Events added in the admin: list them, or add one. Publishing one puts
  *  it on the home page and the Events page straight away. */
@@ -18,8 +19,11 @@ export async function GET() {
     const me = await currentAdmin();
     if (!me) return fail(401, "Not signed in.");
     if (!dbConfigured()) return json({ events: [] });
-    const rows = await db.event.findMany({ orderBy: { start: "asc" } });
-    return json({ events: rows.map(toAdminEvent) });
+    const [rows, sold] = await Promise.all([
+      db.event.findMany({ orderBy: { start: "asc" } }),
+      soldByEvent(),
+    ]);
+    return json({ events: rows.map((r) => toAdminEvent(r, sold.get(r.id))) });
   } catch (error) {
     console.error("[admin events]", error);
     return fail(503, DB_DOWN);

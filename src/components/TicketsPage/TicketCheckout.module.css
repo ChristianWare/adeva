@@ -1,0 +1,58 @@
+/* The ticket count, in the booking page's style. */
+.stepper {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 0.6rem;
+  border: 1px solid rgba(99, 59, 44, 0.2);
+  border-radius: 99rem;
+  background-color: var(--gray3);
+}
+
+.stepBtn {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--primary3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--secondary3);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.stepBtn:hover:not(:disabled) {
+  background-color: var(--secondary4);
+}
+
+.stepBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stepBtn:focus-visible {
+  outline: 2px solid var(--primary1);
+  outline-offset: 2px;
+}
+
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 9rem;
+  justify-content: center;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.4rem;
+  color: var(--secondary3);
+}
+
+.countLabel {
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--gray1);
+}

@@ -32,14 +32,14 @@ export type BookingEmailData = {
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const C = {
+export const C = {
   page: "#f3eade",
   card: "#fefdf9",
   text: "#0f0f11",
@@ -49,10 +49,10 @@ const C = {
   line: "#eee6dd",
 };
 
-type Row = [label: string, value: string];
+export type Row = [label: string, value: string];
 
 /** Label and value rows. Values are HTML already escaped by the caller. */
-function rows(list: Row[]) {
+export function rows(list: Row[]) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:8px 0 4px">${list
     .map(
       ([label, value]) =>
@@ -61,13 +61,13 @@ function rows(list: Row[]) {
     .join("")}</table>`;
 }
 
-const h2 = (text: string) =>
+export const h2 = (text: string) =>
   `<h2 style="margin:28px 0 6px;font-family:Georgia,serif;font-weight:normal;font-size:19px;color:${C.brown}">${esc(text)}</h2>`;
 
-const p = (html: string, muted = false) =>
+export const p = (html: string, muted = false) =>
   `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:${muted ? C.muted : C.text}">${html}</p>`;
 
-function layout(title: string, body: string, footer: string) {
+export function layout(title: string, body: string, footer: string) {
   return `<!doctype html><html><body style="margin:0;padding:0;background:${C.page}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page};padding:32px 12px">
 <tr><td align="center">

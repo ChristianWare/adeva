@@ -23,8 +23,10 @@ const monthLabel = (ym: string) =>
   });
 
 export default function Payments() {
-  const { bookings, client, today } = useAdmin();
-  const all = paymentsFrom(bookings);
+  const { bookings, client, today, ticketPayments } = useAdmin();
+  const all = [...paymentsFrom(bookings), ...ticketPayments].sort((a, z) =>
+    z.on.localeCompare(a.on),
+  );
   const months = [...new Set(all.map((p) => p.on.slice(0, 7)))]
     .sort()
     .reverse();
@@ -75,7 +77,9 @@ export default function Payments() {
           <div className={ui.tile}>
             <span className={ui.tileLabel}>Online</span>
             <span className={ui.tileValue}>{money(online)}</span>
-            <span className={ui.tileNote}>deposits and Zoom sessions</span>
+            <span className={ui.tileNote}>
+              deposits, Zoom sessions and tickets
+            </span>
           </div>
           <div className={ui.tile}>
             <span className={ui.tileLabel}>At the visit</span>
@@ -105,6 +109,22 @@ export default function Payments() {
                   <span className={ui.num}>Amount</span>
                 </div>
                 {list.map((p) => {
+                  if (p.ticket) {
+                    return (
+                      <div key={p.id} className={`${ui.tr} ${styles.cols}`}>
+                        <span>{shortDate(p.on)}</span>
+                        <Link href='/admin/events'>{p.ticket.name}</Link>
+                        <span className={styles.what}>
+                          Tickets
+                          <small>
+                            {p.ticket.quantity} × {p.ticket.title}
+                          </small>
+                        </span>
+                        <span>Card · Square</span>
+                        <span className={ui.num}>{money(p.amount)}</span>
+                      </div>
+                    );
+                  }
                   const b = bookingOf(p.bookingId);
                   return (
                     <div key={p.id} className={`${ui.tr} ${styles.cols}`}>

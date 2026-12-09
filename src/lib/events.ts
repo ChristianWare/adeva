@@ -39,6 +39,8 @@ export type SiteEvent = {
   experience?: string[];
   /** Under the price, e.g. who sells the tickets. */
   ticketNote?: string;
+  /** Tickets sold on this site through Square. */
+  tickets?: { priceCents: number; spots: number };
 };
 
 /** An event with its date and time written out, for the pages. */

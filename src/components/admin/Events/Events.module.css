@@ -244,3 +244,13 @@
   font-size: 14px;
   color: #9b3b2a;
 }
+
+/* Selling tickets here is the main option, so it takes the full row. */
+.modes > :first-child {
+  grid-column: 1 / -1;
+}
+
+.attendeeMeta {
+  font-size: 12px;
+  color: var(--gray1);
+}

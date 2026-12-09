@@ -6,6 +6,7 @@ import { db, dbConfigured } from "@/lib/db";
 import { checkEvent } from "@/lib/eventInput";
 import { EVENTS_TAG, inputToRow } from "@/lib/eventsData";
 import { toAdminEvent } from "@/lib/adminEvents";
+import { soldByEvent } from "@/lib/ticketOrders";
 
 /** Change, publish, unpublish or delete one event added in the admin. */
 
@@ -51,7 +52,8 @@ export async function PATCH(request: Request, { params }: Ctx) {
 
     const row = await db.event.update({ where: { id }, data });
     revalidateTag(EVENTS_TAG, { expire: 0 });
-    return json({ event: toAdminEvent(row) });
+    const sold = (await soldByEvent()).get(id);
+    return json({ event: toAdminEvent(row, sold) });
   } catch (error) {
     console.error("[admin events change]", error);
     return fail(503, DB_DOWN);
@@ -64,6 +66,13 @@ export async function DELETE(request: Request, { params }: Ctx) {
     const refused = await allowed(request);
     if (refused) return refused;
     const { id } = await params;
+    const orders = await db.ticketOrder.count({ where: { eventId: id } });
+    if (orders > 0) {
+      return fail(
+        409,
+        "People have tickets for this event, so it can't be deleted. Take it off the site instead.",
+      );
+    }
     await db.event.delete({ where: { id } }).catch(() => null);
     revalidateTag(EVENTS_TAG, { expire: 0 });
     return json({ ok: true });

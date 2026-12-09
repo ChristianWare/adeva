@@ -302,3 +302,22 @@
     padding: 2.4rem 2rem;
   }
 }
+
+/* Selling tickets here: spots left under the button, or Sold out. */
+.spotsLeft {
+  margin-top: 1rem;
+  font-size: 13px;
+  text-align: center;
+  color: var(--gray1);
+}
+
+.soldOut {
+  margin-top: 2rem;
+  padding: 1.4rem;
+  border-radius: 99rem;
+  background-color: var(--secondary4);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  text-align: center;
+  color: var(--secondary3);
+}

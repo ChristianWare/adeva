@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { AdminEvent } from "@/lib/admin/data";
+import type { Attendee } from "@/lib/ticketOrders";
 import { eventPath } from "@/lib/events";
 import { IconExternal, IconPlus } from "../icons";
 import { useAdmin } from "../store";
@@ -23,6 +24,27 @@ export default function EventsList() {
   const [open, setOpen] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // Real attendee lists, loaded when opened.
+  const [people, setPeople] = useState<Record<string, Attendee[] | "error">>(
+    {},
+  );
+
+  const toggleAttendees = async (e: AdminEvent) => {
+    if (open === e.id) {
+      setOpen(null);
+      return;
+    }
+    setOpen(e.id);
+    if (!e.saved) return;
+    const res = await fetch(
+      `/api/admin/events/${encodeURIComponent(e.id)}/attendees`,
+      { cache: "no-store" },
+    ).catch(() => null);
+    const data = (await res?.json().catch(() => null)) as {
+      attendees?: Attendee[];
+    } | null;
+    setPeople((p) => ({ ...p, [e.id]: data?.attendees ?? "error" }));
+  };
 
   const isUpcoming = (e: AdminEvent) => new Date(e.end).getTime() > now;
   // Like the Events page: samples show only while there's nothing real.
@@ -179,14 +201,49 @@ export default function EventsList() {
                       type='button'
                       className={`${ui.btn} ${ui.ghost} ${ui.small}`}
                       aria-expanded={open === e.id}
-                      onClick={() => setOpen(open === e.id ? null : e.id)}
+                      onClick={() => toggleAttendees(e)}
                     >
                       {open === e.id ? "Hide attendees" : "See attendees"}
                     </button>
                   )}
                 </div>
 
-                {open === e.id && (
+                {open === e.id && e.saved && (
+                  <ol className={styles.attendees}>
+                    {people[e.id] === undefined && (
+                      <li>
+                        <span className={ui.muted}>Loading…</span>
+                      </li>
+                    )}
+                    {people[e.id] === "error" && (
+                      <li>
+                        <span className={ui.muted}>
+                          Couldn&apos;t load the list. Try again.
+                        </span>
+                      </li>
+                    )}
+                    {Array.isArray(people[e.id]) &&
+                      (people[e.id] as Attendee[]).map((a) => (
+                        <li key={a.id}>
+                          <span>
+                            {a.name}
+                            {a.quantity > 1 ? ` × ${a.quantity}` : ""}
+                            <br />
+                            <span className={styles.attendeeMeta}>
+                              {a.phone}
+                            </span>
+                          </span>
+                          <span>{a.email}</span>
+                          <span className={`${ui.pill} ${ui.completed}`}>
+                            {a.paid === "Free" ? "Free" : `Paid ${a.paid}`}
+                            {a.testMode ? " · test" : ""}
+                          </span>
+                        </li>
+                      ))}
+                  </ol>
+                )}
+
+                {open === e.id && !e.saved && (
                   <ol className={styles.attendees}>
                     {clients.slice(0, e.sold).map((c) => (
                       <li key={c.id}>

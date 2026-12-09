@@ -17,11 +17,16 @@ function toInput(e: AdminEvent): EventInput {
     to: e.end.slice(11, 16),
     venue: e.venue,
     address: e.address,
-    price: e.price.replace(/^\$/, ""),
+    price: e.tickets
+      ? e.tickets.priceCents
+        ? (e.tickets.priceCents / 100).toFixed(e.tickets.priceCents % 100 ? 2 : 0)
+        : ""
+      : e.price.replace(/^\$/, ""),
     summary: e.summary,
     about: (e.about ?? []).join("\n\n"),
     experience: (e.experience ?? []).join("\n"),
-    mode: e.href ? "link" : "text",
+    mode: e.mode === "tickets" ? "tickets" : e.href ? "link" : "text",
+    spots: e.tickets ? String(e.tickets.spots) : "20",
     href: e.href ?? "",
     ticketNote: e.ticketNote ?? "",
     photos: e.photos.map((p) => p.src),

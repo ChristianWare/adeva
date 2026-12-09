@@ -736,7 +736,11 @@ export function owed(bk: AdminBooking) {
 export const flagsOf = (cl: Client | undefined) =>
   cl ? [...cl.conditions, ...cl.alsoListed] : [];
 
-export const money = (dollars: number) => `$${dollars.toLocaleString("en-US")}`;
+export const money = (dollars: number) =>
+  `$${dollars.toLocaleString("en-US", {
+    minimumFractionDigits: Number.isInteger(dollars) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 export const initials = (name: string) =>
   name
@@ -815,10 +819,12 @@ export type Payment = {
   bookingId: string;
   clientId: string;
   on: string;
-  kind: "Deposit" | "Balance" | "Paid in full";
+  kind: "Deposit" | "Balance" | "Paid in full" | "Tickets";
   method: PayMethod;
   amount: number;
   online: boolean;
+  /** Event tickets bought on the site (no booking or client). */
+  ticket?: { eventId: string; title: string; name: string; quantity: number };
 };
 
 /** Every payment, read off the bookings: deposits online, balances at

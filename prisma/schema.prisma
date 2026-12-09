@@ -148,8 +148,41 @@ model Event {
   /// [{ src, alt }] from the site's own photos. The first is the cover.
   photos     Json     @default("[]")
   published  Boolean  @default(false)
+  /// Tickets sold on the site through Square. Price in cents (0 is a
+  /// free event: people save a spot without a card), and how many spots.
+  sellTickets Boolean       @default(false)
+  priceCents  Int?
+  spots       Int?
+  orders      TicketOrder[]
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
   @@index([start])
+}
+
+/// Tickets bought (or free spots saved) for an event. Held for a few
+/// minutes while the card is charged ("holding"), then "paid".
+model TicketOrder {
+  id              String    @id @default(cuid())
+  eventId         String
+  event           Event     @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  name            String
+  /// Always lowercase.
+  email           String
+  phone           String
+  quantity        Int
+  /// What was paid in all, in cents. 0 for a free event.
+  amountCents     Int
+  /// "holding", "paid" or "cancelled"
+  status          String    @default("holding")
+  holdUntil       DateTime?
+  /// "sandbox" or "production"
+  environment     String
+  squarePaymentId String?   @unique
+  receiptUrl      String?
+  emailedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([eventId])
 }

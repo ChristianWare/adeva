@@ -20,8 +20,11 @@ export type EventInput = {
   about: string;
   /** One per line. */
   experience: string;
-  /** link: a host sells the tickets · text: people text Dionna to join. */
-  mode: "link" | "text";
+  /** link: a host sells the tickets · text: people text Dionna to join ·
+   *  tickets: sold here through Square. */
+  mode: "link" | "text" | "tickets";
+  /** How many tickets there are, as typed. Selling tickets only. */
+  spots: string;
   href: string;
   ticketNote: string;
   /** From EVENT_PHOTOS, the first is the cover. */
@@ -42,6 +45,7 @@ export const BLANK_EVENT: EventInput = {
   about: "",
   experience: "",
   mode: "text",
+  spots: "20",
   href: "",
   ticketNote: "",
   photos: [],
@@ -64,6 +68,15 @@ export function priceLabel(price: string) {
     return `$${Number.isInteger(v) ? v : v.toFixed(2)}`;
   }
   return p;
+}
+
+/** A ticket price in cents: "35", "$35.50" or "" / "Free" (0). Null when
+ *  it isn't a price. */
+export function priceCents(price: string): number | null {
+  const p = price.trim().replace(/^\$/, "");
+  if (!p || /^free$/i.test(p)) return 0;
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(p)) return null;
+  return Math.round(Number(p) * 100);
 }
 
 export const paragraphs = (text: string) =>
@@ -105,7 +118,8 @@ export function checkEvent(
     summary: str(b.summary, 600),
     about: str(b.about, 4000),
     experience: str(b.experience, 2000),
-    mode: b.mode === "link" ? "link" : "text",
+    mode: b.mode === "link" || b.mode === "tickets" ? b.mode : "text",
+    spots: str(b.spots, 6),
     href: str(b.href, 500),
     ticketNote: str(b.ticketNote, 200),
     photos,
@@ -125,6 +139,18 @@ export function checkEvent(
   if (!event.venue) return { ok: false, error: "Add the place." };
   if (event.published && !event.summary) {
     return { ok: false, error: "Add a short description before publishing." };
+  }
+  if (event.mode === "tickets") {
+    const spots = Number(event.spots);
+    if (!Number.isInteger(spots) || spots < 1 || spots > 500) {
+      return { ok: false, error: "Add how many spots there are (1 to 500)." };
+    }
+    if (priceCents(event.price) === null) {
+      return {
+        ok: false,
+        error: "Add the ticket price as a number, e.g. 35, or leave it empty for a free event.",
+      };
+    }
   }
   if (event.mode === "link") {
     let url: URL | null = null;

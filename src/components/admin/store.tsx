@@ -17,6 +17,7 @@ import {
   type AdminEvent,
   type BookingStatus,
   type Client,
+  type Payment,
   type PayMethod,
   type TimeOff,
 } from "@/lib/admin/data";
@@ -42,6 +43,8 @@ type Store = {
   clients: Client[];
   timeOff: TimeOff[];
   events: AdminEvent[];
+  /** Tickets bought on the site, as payments. */
+  ticketPayments: Payment[];
   /** The real bookings and events have loaded (or failed to). */
   ready: boolean;
   /** Why the real bookings or events couldn't be loaded. */
@@ -84,6 +87,7 @@ export function AdminStore({
   const [clients, setClients] = useState<Client[]>(CLIENTS);
   const [timeOff, setTimeOff] = useState<TimeOff[]>(TIME_OFF);
   const [events, setEvents] = useState<AdminEvent[]>(adminEvents);
+  const [ticketPayments, setTicketPayments] = useState<Payment[]>([]);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -104,6 +108,7 @@ export function AdminStore({
         const saved = got.events;
         setEvents((list) => [...saved, ...list.filter((e) => !e.saved)]);
       }
+      setTicketPayments(got.tickets);
       setLoadError(got.error);
       setReady(true);
     });
@@ -143,6 +148,7 @@ export function AdminStore({
     clients,
     timeOff,
     events,
+    ticketPayments,
     ready,
     loadError,
     client: (id) => clients.find((c) => c.id === id),
@@ -270,7 +276,10 @@ export function AdminStore({
         method: "DELETE",
       }).catch(() => null);
       if (!res?.ok) {
-        toast("Couldn't delete it. Try again.");
+        const data = (await res?.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        toast(data?.error ?? "Couldn't delete it. Try again.");
         return;
       }
       setEvents((list) => list.filter((e) => e.id !== id));
@@ -292,6 +301,7 @@ export function AdminStore({
 type Live = {
   bookings: { bookings: AdminBooking[]; clients: Client[] } | null;
   events: AdminEvent[] | null;
+  tickets: Payment[];
   error: string | null;
 };
 
@@ -305,13 +315,15 @@ async function loadLive(): Promise<Live> {
       return null;
     }
   };
-  const [bookings, events] = await Promise.all([
+  const [bookings, events, tickets] = await Promise.all([
     read<{ bookings: AdminBooking[]; clients: Client[] }>("/api/admin/bookings"),
     read<{ events: AdminEvent[] }>("/api/admin/events"),
+    read<{ payments: Payment[] }>("/api/admin/tickets"),
   ]);
   return {
     bookings,
     events: events?.events ?? null,
+    tickets: tickets?.payments ?? [],
     error:
       bookings && events
         ? null

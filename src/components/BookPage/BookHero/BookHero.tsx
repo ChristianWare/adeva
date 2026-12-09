@@ -23,9 +23,6 @@ export default function BookHero() {
           />
           <div className={styles.row}>
             <div>
-              <p className={styles.preview}>
-                Preview · nothing is booked or charged yet
-              </p>
               <h1 className={`h2 ${styles.heading}`}>Book a session</h1>
               <p className={styles.lead}>
                 Four quick steps: your session, a time, your details, then a

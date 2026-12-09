@@ -1,0 +1,155 @@
+import "server-only";
+import type { ListedEvent } from "@/lib/events";
+import { CONTACT } from "@/lib/contact";
+import { TICKET_POLICY, centsLabel } from "@/lib/tickets";
+import { C, esc, h2, layout, p, rows, type Row } from "./booking";
+import type { Email } from "./send";
+
+/** The two emails sent when someone buys tickets (or saves a free spot):
+ *  their confirmation, and the alert to Dionna. */
+
+export type TicketEmailData = {
+  id: string;
+  event: ListedEvent;
+  quantity: number;
+  unitCents: number;
+  totalCents: number;
+  name: string;
+  email: string;
+  phone: string;
+  receiptUrl: string | null;
+  paymentId: string | null;
+  testMode: boolean;
+  /** Spots taken after this order, out of `spots`. */
+  sold: number;
+  spots: number;
+  origin: string;
+};
+
+const tickets = (n: number) => `${n} ${n === 1 ? "ticket" : "tickets"}`;
+const spotsWord = (n: number) => `${n} ${n === 1 ? "spot" : "spots"}`;
+
+const testLine = (d: TicketEmailData) =>
+  d.testMode
+    ? p(
+        `<strong>Test mode.</strong> Paid with a Square test card. No real money moved.`,
+        true,
+      )
+    : "";
+
+export function ticketEmail(d: TicketEmailData): Email {
+  const e = d.event;
+  const first = d.name.trim().split(/\s+/)[0];
+  const free = d.totalCents === 0;
+  const what = free ? spotsWord(d.quantity) : tickets(d.quantity);
+  const where = [e.venue, e.address].filter(Boolean).join("<br>");
+
+  const list: Row[] = [
+    ["Event", esc(e.title)],
+    ["When", `${esc(e.longDate)}, ${esc(e.time)} <span style="color:${C.muted}">(Arizona time)</span>`],
+    ["Where", where ? where.split("<br>").map(esc).join("<br>") : "Details coming soon"],
+    [free ? "Spots" : "Tickets", esc(what)],
+    free
+      ? ["Price", "Free"]
+      : [
+          "Paid",
+          `${centsLabel(d.totalCents)}${d.receiptUrl ? ` &middot; <a href="${esc(d.receiptUrl)}" style="color:${C.green}">Receipt</a>` : ""}`,
+        ],
+  ];
+
+  const body = [
+    p(
+      `Hi ${esc(first)}, you're in! ${free ? "Your spot is saved." : "Here are your tickets."} Show this email at the door if you're asked.`,
+    ),
+    testLine(d),
+    rows(list),
+    h2("Questions?"),
+    p(
+      `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only).`,
+    ),
+    free ? "" : p(esc(TICKET_POLICY), true),
+    p(`See you there,<br>Dionna`),
+  ].join("");
+
+  const text = [
+    `Hi ${first}, you're in!`,
+    d.testMode ? "TEST MODE: paid with a Square test card." : "",
+    "",
+    `Event: ${e.title}`,
+    `When: ${e.longDate}, ${e.time} (Arizona time)`,
+    `Where: ${[e.venue, e.address].filter(Boolean).join(", ") || "Details coming soon"}`,
+    `${free ? "Spots" : "Tickets"}: ${what}`,
+    free ? "Price: Free" : `Paid: ${centsLabel(d.totalCents)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`,
+    "",
+    `Questions? Text Dionna at ${CONTACT.phoneDisplay}.`,
+    free ? "" : TICKET_POLICY,
+    "",
+    "See you there,",
+    "Dionna",
+  ]
+    .filter((line, i, all) => line !== "" || all[i - 1] !== "")
+    .join("\n");
+
+  return {
+    to: d.email,
+    subject: `${d.testMode ? "[Test] " : ""}You're in: ${e.title}, ${e.date}`,
+    html: layout(
+      `You're in, ${first}.`,
+      body,
+      "Adeva4Wellness &middot; Central Phoenix. Wellness support, not medical care. Results are based on each individual.",
+    ),
+    text,
+    replyTo: CONTACT.email,
+  };
+}
+
+export function ownerTicketEmail(d: TicketEmailData, to: string): Email {
+  const e = d.event;
+  const free = d.totalCents === 0;
+  const list: Row[] = [
+    ["Event", esc(e.title)],
+    ["When", `${esc(e.longDate)}, ${esc(e.time)}`],
+    ["Who", esc(d.name)],
+    [
+      "Contact",
+      `<a href="mailto:${esc(d.email)}" style="color:${C.green}">${esc(d.email)}</a><br>${esc(d.phone)}`,
+    ],
+    [free ? "Spots" : "Tickets", String(d.quantity)],
+    [
+      "Paid",
+      free
+        ? "Free"
+        : `${centsLabel(d.totalCents)}${d.testMode ? " (test card)" : ""}`,
+    ],
+    ...(d.paymentId ? ([["Square payment", esc(d.paymentId)]] as Row[]) : []),
+    ["Spots taken", `${d.sold} of ${d.spots}`],
+  ];
+  const body = [
+    testLine(d),
+    rows(list),
+    p(
+      `<a href="${esc(d.origin)}/admin/events" style="color:${C.green}">See everyone coming in your admin</a>`,
+    ),
+  ].join("");
+  const text = [
+    d.testMode ? "TEST MODE: paid with a Square test card." : "",
+    `${e.title} · ${e.longDate}, ${e.time}`,
+    `${d.name} · ${d.email} · ${d.phone}`,
+    `${free ? "Spots" : "Tickets"}: ${d.quantity} · ${free ? "Free" : centsLabel(d.totalCents)}`,
+    `Spots taken: ${d.sold} of ${d.spots}`,
+    `${d.origin}/admin/events`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  return {
+    to,
+    subject: `${d.testMode ? "[Test] " : ""}${free ? "New sign-up" : "Tickets sold"}: ${d.quantity} for ${e.title}`,
+    html: layout(
+      `${free ? "New sign-up" : "Tickets sold"}: ${e.title}`,
+      body,
+      "Sent by your website when someone gets tickets.",
+    ),
+    text,
+    replyTo: d.email,
+  };
+}

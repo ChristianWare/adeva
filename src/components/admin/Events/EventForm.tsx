@@ -230,6 +230,11 @@ export default function EventForm({
               {(
                 [
                   [
+                    "tickets",
+                    "Sell tickets here",
+                    "People pay on your site through Square. You see who's coming.",
+                  ],
+                  [
                     "text",
                     "People text you",
                     "The page shows the price and a button to text you to save a spot.",
@@ -239,7 +244,7 @@ export default function EventForm({
                     "Link to the host",
                     "A studio or partner sells the tickets on their own page.",
                   ],
-                ] as ["text" | "link", string, string][]
+                ] as [EventInput["mode"], string, string][]
               ).map(([key, t, n]) => (
                 <label
                   key={key}
@@ -256,9 +261,6 @@ export default function EventForm({
                 </label>
               ))}
             </div>
-            <p className={ui.hint} style={{ marginTop: "1rem" }}>
-              Selling tickets here through Square comes later.
-            </p>
 
             <div className={ui.fields} style={{ marginTop: "2rem" }}>
               {f.mode === "link" && (
@@ -272,7 +274,29 @@ export default function EventForm({
                   />
                 </Field>
               )}
-              <Field label='Price (optional)' hint='e.g. 35, or Free.'>
+              {f.mode === "tickets" && (
+                <Field
+                  label='Spots'
+                  hint='How many tickets there are. The page shows Sold out after that.'
+                >
+                  <input
+                    className={ui.input}
+                    inputMode='numeric'
+                    value={f.spots}
+                    onChange={(e) =>
+                      set("spots", e.target.value.replace(/\D/g, "").slice(0, 3))
+                    }
+                  />
+                </Field>
+              )}
+              <Field
+                label={f.mode === "tickets" ? "Ticket price" : "Price (optional)"}
+                hint={
+                  f.mode === "tickets"
+                    ? "Per ticket, e.g. 35. Leave empty for a free event: people save a spot without a card."
+                    : "e.g. 35, or Free."
+                }
+              >
                 <span className={ui.prefix}>
                   <span>$</span>
                   <input

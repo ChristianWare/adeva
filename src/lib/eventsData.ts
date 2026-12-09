@@ -5,9 +5,11 @@ import { db, dbConfigured } from "@/lib/db";
 import {
   lines,
   paragraphs,
+  priceCents,
   priceLabel,
   type EventInput,
 } from "@/lib/eventInput";
+import { centsLabel } from "@/lib/tickets";
 import { DEFAULT_EVENT_PHOTO, EVENT_PHOTOS } from "@/lib/eventPhotos";
 import { EVENTS, type EventKind, type EventPhoto, type SiteEvent } from "@/lib/events";
 import { SAMPLE_EVENTS } from "@/lib/sampleEvents";
@@ -49,6 +51,10 @@ export function rowToSite(row: EventRow): SiteEvent {
     href: row.href ?? undefined,
     ticketNote: row.ticketNote ?? undefined,
     photos: photosOf(row.photos),
+    tickets:
+      row.sellTickets && row.spots
+        ? { priceCents: row.priceCents ?? 0, spots: row.spots }
+        : undefined,
     about: row.about.length ? row.about : undefined,
     experience: row.experience.length ? row.experience : undefined,
   };
@@ -56,6 +62,8 @@ export function rowToSite(row: EventRow): SiteEvent {
 
 /** The form's fields as a database row. */
 export function inputToRow(e: EventInput) {
+  const selling = e.mode === "tickets";
+  const cents = selling ? (priceCents(e.price) ?? 0) : null;
   return {
     title: e.title,
     kind: e.kind,
@@ -63,11 +71,14 @@ export function inputToRow(e: EventInput) {
     end: new Date(`${e.day}T${e.to}:00-07:00`),
     venue: e.venue,
     address: e.address,
-    price: priceLabel(e.price),
+    price: cents !== null ? centsLabel(cents) : priceLabel(e.price),
     summary: e.summary,
     about: paragraphs(e.about),
     experience: lines(e.experience),
     href: e.mode === "link" ? e.href : null,
+    sellTickets: selling,
+    priceCents: cents,
+    spots: selling ? Number(e.spots) : null,
     ticketNote: e.ticketNote || null,
     photos: e.photos.map((src) => EVENT_PHOTOS.find((p) => p.src === src)!),
     published: e.published,
