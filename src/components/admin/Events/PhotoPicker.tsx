@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type DragEvent } from "react";
+import {
+  useRef,
+  useState,
+  type DragEvent,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import {
   EVENT_PHOTOS,
   MAX_PHOTOS,
@@ -12,7 +18,9 @@ import styles from "./Events.module.css";
 
 /** An event's photos: upload your own (drag them in, or press Upload),
  *  or pick from the site's photos. Up to 5 in all; the first is the
- *  cover. Uploads go straight from the browser to Cloudinary. */
+ *  cover. The chosen ones sit in their own row, where dragging them
+ *  (press and hold first on a phone) or the arrow keys change the order.
+ *  Uploads go straight from the browser to Cloudinary. */
 
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 const MAX_MB = 10;
@@ -27,6 +35,21 @@ type Ticket = {
 };
 
 type Job = { id: number; name: string; progress: number; error?: string };
+
+/** The photo being dragged: where the pointer is, and where on the
+ *  photo it was picked up. */
+type Drag = { src: string; x: number; y: number; w: number; h: number; dx: number; dy: number };
+
+/** How long a finger rests on a photo before it can be dragged, so the
+ *  page still scrolls when someone swipes across the photos. */
+const HOLD_MS = 300;
+
+/** A copy of list with item moved to index to. */
+const moveTo = (list: string[], item: string, to: number) => {
+  const next = list.filter((x) => x !== item);
+  next.splice(to, 0, item);
+  return next;
+};
 
 /** Cloudinary's link to the photo, sized for the web: at most 2400px wide,
  *  in the best format and quality for each browser. */
@@ -85,6 +108,12 @@ export default function PhotoPicker({
   // The latest photos, for uploads that finish after other changes.
   const current = useRef(photos);
   current.current = photos;
+  const [drag, setDrag] = useState<Drag | null>(null);
+  // The chosen photos on screen, to find the one under the pointer.
+  const tiles = useRef(new Map<string, HTMLButtonElement>());
+  // A drag ends with a click on the photo; this keeps that click from
+  // taking the photo off.
+  const dragged = useRef(false);
 
   const busy = jobs.some((j) => !j.error);
   const room = MAX_PHOTOS - photos.length - jobs.filter((j) => !j.error).length;
@@ -152,31 +181,139 @@ export default function PhotoPicker({
     );
   };
 
+  const reorder = (next: string[]) => {
+    current.current = next;
+    onChange(next);
+  };
+
+  /** Starts watching a press on a chosen photo. With a mouse, moving it a
+   *  few pixels starts the drag; with a finger, holding it still does. */
+  const press = (e: ReactPointerEvent<HTMLButtonElement>, src: string) => {
+    if (e.button !== 0) return;
+    const el = e.currentTarget;
+    const start = { x: e.clientX, y: e.clientY };
+    const touch = e.pointerType !== "mouse";
+    let active = false;
+
+    const begin = (x: number, y: number) => {
+      active = true;
+      dragged.current = true;
+      const r = el.getBoundingClientRect();
+      setDrag({ src, x, y, w: r.width, h: r.height, dx: start.x - r.left, dy: start.y - r.top });
+      if (touch) navigator.vibrate?.(10);
+    };
+    const hold = touch ? window.setTimeout(() => begin(start.x, start.y), HOLD_MS) : 0;
+
+    const move = (ev: PointerEvent) => {
+      if (!active) {
+        const far = Math.hypot(ev.clientX - start.x, ev.clientY - start.y);
+        // A finger moving before the hold is scrolling the page.
+        if (touch) {
+          if (far > 8) end();
+          return;
+        }
+        if (far < 5) return;
+        begin(ev.clientX, ev.clientY);
+      }
+      setDrag((d) => d && { ...d, x: ev.clientX, y: ev.clientY });
+      for (const [other, tile] of tiles.current) {
+        if (other === src) continue;
+        const r = tile.getBoundingClientRect();
+        const over =
+          ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+        if (!over) continue;
+        const to = current.current.indexOf(other);
+        if (to >= 0) reorder(moveTo(current.current, src, to));
+        break;
+      }
+    };
+    // Once a photo is held, the finger moves it instead of the page.
+    const noScroll = (ev: TouchEvent) => {
+      if (active) ev.preventDefault();
+    };
+    const end = () => {
+      window.clearTimeout(hold);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      window.removeEventListener("touchmove", noScroll);
+      setDrag(null);
+      // Let the click that ends the drag see it first.
+      if (active) window.setTimeout(() => (dragged.current = false), 0);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    window.addEventListener("touchmove", noScroll, { passive: false });
+  };
+
+  /** Arrow keys move the focused photo one place. */
+  const nudge = (e: KeyboardEvent<HTMLButtonElement>, src: string) => {
+    const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const at = photos.indexOf(src);
+    const to = at + step;
+    if (to < 0 || to >= photos.length) return;
+    reorder(moveTo(photos, src, to));
+  };
+
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setOver(false);
     add([...e.dataTransfer.files]);
   };
 
-  const tile = (src: string, alt: string, mine: boolean) => {
-    const at = photos.indexOf(src);
-    return (
-      <button
-        key={src}
-        type='button'
-        className={`${styles.photoPick} ${at >= 0 ? styles.photoOn : ""}`}
-        aria-pressed={at >= 0}
-        aria-label={alt}
-        onClick={() => toggle(src)}
-      >
-        <Image src={src} alt='' fill sizes='120px' />
-        {at >= 0 && (
-          <span className={styles.photoNum}>{at === 0 ? "Cover" : at + 1}</span>
-        )}
-        {mine && <span className={styles.photoMine}>Yours</span>}
-      </button>
-    );
-  };
+  const altOf = (src: string) =>
+    EVENT_PHOTOS.find((p) => p.src === src)?.alt ??
+    `Your photo ${uploads.indexOf(src) + 1}`;
+
+  /** A chosen photo: drag it to change the order, tap it to take it off. */
+  const chosen = (src: string, at: number) => (
+    <button
+      key={src}
+      ref={(el) => {
+        if (el) tiles.current.set(src, el);
+        else tiles.current.delete(src);
+      }}
+      type='button'
+      className={`${styles.photoPick} ${styles.photoOn} ${styles.photoMove} ${
+        drag?.src === src ? styles.photoHeld : ""
+      }`}
+      aria-pressed
+      aria-label={`${altOf(src)}, ${at === 0 ? "cover" : `photo ${at + 1}`} of ${photos.length}`}
+      aria-describedby='photo-order-help'
+      onPointerDown={(e) => press(e, src)}
+      onKeyDown={(e) => nudge(e, src)}
+      onContextMenu={(e) => e.preventDefault()}
+      onClick={() => {
+        if (dragged.current) return;
+        toggle(src);
+      }}
+    >
+      <Image src={src} alt='' fill sizes='120px' draggable={false} />
+      <span className={styles.photoNum}>{at === 0 ? "Cover" : at + 1}</span>
+      {isUploadedPhoto(src) && <span className={styles.photoMine}>Yours</span>}
+    </button>
+  );
+
+  /** A photo that isn't chosen yet: tap it to add it. */
+  const pick = (src: string, alt: string, mine: boolean) => (
+    <button
+      key={src}
+      type='button'
+      className={styles.photoPick}
+      aria-pressed={false}
+      aria-label={alt}
+      onClick={() => toggle(src)}
+    >
+      <Image src={src} alt='' fill sizes='120px' />
+      {mine && <span className={styles.photoMine}>Yours</span>}
+    </button>
+  );
+
+  const otherUploads = uploads.filter((u) => !photos.includes(u));
+  const otherSite = EVENT_PHOTOS.filter((p) => !photos.includes(p.src));
 
   return (
     <div>
@@ -254,19 +391,46 @@ export default function PhotoPicker({
         </p>
       )}
 
-      {uploads.length > 0 && (
+      {photos.length > 0 && (
         <>
-          <p className={`${ui.label} ${styles.photoHead}`}>Your photos</p>
-          <div className={styles.photoGrid} role='group' aria-label='Your photos'>
-            {uploads.map((src, i) => tile(src, `Your photo ${i + 1}`, true))}
+          <p className={`${ui.label} ${styles.photoHead}`}>Event photos</p>
+          <p className={ui.hint} id='photo-order-help'>
+            Drag to change the order (on a phone, press and hold first). Tap
+            one to take it off.
+          </p>
+          <div className={styles.photoGrid} role='group' aria-label='Event photos'>
+            {photos.map((src, at) => chosen(src, at))}
           </div>
         </>
       )}
 
-      <p className={`${ui.label} ${styles.photoHead}`}>Site photos</p>
-      <div className={styles.photoGrid} role='group' aria-label='Site photos'>
-        {EVENT_PHOTOS.map((p) => tile(p.src, p.alt, false))}
-      </div>
+      {otherUploads.length > 0 && (
+        <>
+          <p className={`${ui.label} ${styles.photoHead}`}>Your photos</p>
+          <div className={styles.photoGrid} role='group' aria-label='Your photos'>
+            {otherUploads.map((src) => pick(src, altOf(src), true))}
+          </div>
+        </>
+      )}
+
+      {otherSite.length > 0 && (
+        <>
+          <p className={`${ui.label} ${styles.photoHead}`}>Site photos</p>
+          <div className={styles.photoGrid} role='group' aria-label='Site photos'>
+            {otherSite.map((p) => pick(p.src, p.alt, false))}
+          </div>
+        </>
+      )}
+
+      {drag && (
+        <div
+          className={styles.photoGhost}
+          style={{ left: drag.x - drag.dx, top: drag.y - drag.dy, width: drag.w, height: drag.h }}
+          aria-hidden
+        >
+          <Image src={drag.src} alt='' fill sizes='120px' draggable={false} />
+        </div>
+      )}
     </div>
   );
 }
