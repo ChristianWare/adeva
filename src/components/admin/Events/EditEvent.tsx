@@ -17,6 +17,8 @@ function toInput(e: AdminEvent): EventInput {
     to: e.end.slice(11, 16),
     venue: e.venue,
     address: e.address,
+    lat: e.location?.lat ?? null,
+    lng: e.location?.lng ?? null,
     price: e.tickets
       ? e.tickets.priceCents
         ? (e.tickets.priceCents / 100).toFixed(e.tickets.priceCents % 100 ? 2 : 0)

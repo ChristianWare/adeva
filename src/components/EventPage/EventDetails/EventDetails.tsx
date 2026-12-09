@@ -12,6 +12,7 @@ import { CONTACT } from "@/lib/contact";
 import type { ListedEvent } from "@/lib/events";
 import styles from "./EventDetails.module.css";
 import TicketButton from "./TicketButton";
+import VenueMap from "./VenueMap";
 
 /** The event's details on the left; the ticket card and host card on the
  *  right, staying on screen while the details scroll. */
@@ -85,15 +86,36 @@ export default function EventDetails({ event: e }: { event: ListedEvent }) {
                 <br />
                 {e.address}
               </p>
-              <div className={styles.venuePhoto}>
-                <Image
-                  src={venuePhoto.src}
-                  alt={venuePhoto.alt}
-                  fill
-                  sizes='(max-width: 968px) 100vw, 60vw'
-                  className={styles.image}
+              {e.location ? (
+                <VenueMap
+                  lat={e.location.lat}
+                  lng={e.location.lng}
+                  label={e.venue}
+                  photo={venuePhoto}
                 />
-              </div>
+              ) : (
+                <div className={styles.venuePhoto}>
+                  <Image
+                    src={venuePhoto.src}
+                    alt={venuePhoto.alt}
+                    fill
+                    sizes='(max-width: 968px) 100vw, 60vw'
+                    className={styles.image}
+                  />
+                </div>
+              )}
+              {e.address && !e.sample && (
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                    [e.venue, e.address].filter(Boolean).join(", "),
+                  )}`}
+                  className={styles.directions}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                >
+                  Get directions →
+                </a>
+              )}
             </div>
           </div>
 

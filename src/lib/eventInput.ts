@@ -1,5 +1,5 @@
 import { EVENT_KINDS, type EventKind } from "@/lib/events";
-import { isEventPhoto } from "@/lib/eventPhotos";
+import { MAX_PHOTOS, isEventPhoto, isUploadedPhoto } from "@/lib/eventPhotos";
 
 /** The admin's event form, as it's sent to the server. Shared, so the
  *  form and the server check it the same way. */
@@ -12,7 +12,11 @@ export type EventInput = {
   from: string;
   to: string;
   venue: string;
+  /** Required: the event page shows it on a map. */
   address: string;
+  /** Where the address is, from Google. Null if it couldn't be found. */
+  lat: number | null;
+  lng: number | null;
   /** Dollars as typed, e.g. "35". Empty: "Details coming soon". */
   price: string;
   summary: string;
@@ -27,7 +31,7 @@ export type EventInput = {
   spots: string;
   href: string;
   ticketNote: string;
-  /** From EVENT_PHOTOS, the first is the cover. */
+  /** From EVENT_PHOTOS or uploaded, the first is the cover. */
   photos: string[];
   published: boolean;
 };
@@ -40,6 +44,8 @@ export const BLANK_EVENT: EventInput = {
   to: "11:00",
   venue: "",
   address: "",
+  lat: null,
+  lng: null,
   price: "",
   summary: "",
   about: "",
@@ -102,9 +108,15 @@ export function checkEvent(
     : "class";
   const photos = Array.isArray(b.photos)
     ? [...new Set(b.photos.filter((p): p is string => typeof p === "string"))]
-        .filter(isEventPhoto)
-        .slice(0, 5)
+        .filter((p) => isEventPhoto(p) || isUploadedPhoto(p))
+        .slice(0, MAX_PHOTOS)
     : [];
+  const coord = (v: unknown, max: number) =>
+    typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max
+      ? v
+      : null;
+  const lat = coord(b.lat, 90);
+  const lng = coord(b.lng, 180);
 
   const event: EventInput = {
     title: str(b.title, 120),
@@ -114,6 +126,8 @@ export function checkEvent(
     to: str(b.to, 5),
     venue: str(b.venue, 160),
     address: str(b.address, 240),
+    lat: lat !== null && lng !== null ? lat : null,
+    lng: lat !== null && lng !== null ? lng : null,
     price: str(b.price, 40),
     summary: str(b.summary, 600),
     about: str(b.about, 4000),
@@ -137,6 +151,12 @@ export function checkEvent(
     return { ok: false, error: "The end time has to be after the start." };
   }
   if (!event.venue) return { ok: false, error: "Add the place." };
+  if (!event.address) {
+    return {
+      ok: false,
+      error: "Add the address. The event page shows it on a map.",
+    };
+  }
   if (event.published && !event.summary) {
     return { ok: false, error: "Add a short description before publishing." };
   }

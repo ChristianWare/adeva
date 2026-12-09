@@ -135,6 +135,9 @@ model Event {
   end        DateTime
   venue      String
   address    String   @default("")
+  /// Where the address is on the map, for the event page's map.
+  lat        Float?
+  lng        Float?
   /// As shown, e.g. "$35". Empty: "Details coming soon".
   price      String   @default("")
   summary    String

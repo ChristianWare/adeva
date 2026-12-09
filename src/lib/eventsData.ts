@@ -10,7 +10,11 @@ import {
   type EventInput,
 } from "@/lib/eventInput";
 import { centsLabel } from "@/lib/tickets";
-import { DEFAULT_EVENT_PHOTO, EVENT_PHOTOS } from "@/lib/eventPhotos";
+import {
+  DEFAULT_EVENT_PHOTO,
+  EVENT_PHOTOS,
+  isUploadedPhoto,
+} from "@/lib/eventPhotos";
 import { EVENTS, type EventKind, type EventPhoto, type SiteEvent } from "@/lib/events";
 import { SAMPLE_EVENTS } from "@/lib/sampleEvents";
 
@@ -28,11 +32,13 @@ function azIso(d: Date) {
 const photosOf = (v: Prisma.JsonValue): EventPhoto[] => {
   const list = Array.isArray(v) ? v : [];
   const out = list
-    .map((p) =>
-      p && typeof p === "object" && !Array.isArray(p)
-        ? EVENT_PHOTOS.find((x) => x.src === (p as { src?: string }).src)
-        : undefined,
-    )
+    .map((p) => {
+      if (!p || typeof p !== "object" || Array.isArray(p)) return undefined;
+      const { src, alt } = p as { src?: string; alt?: string };
+      if (!src) return undefined;
+      if (isUploadedPhoto(src)) return { src, alt: alt ?? "" };
+      return EVENT_PHOTOS.find((x) => x.src === src);
+    })
     .filter((p): p is EventPhoto => Boolean(p));
   return out.length ? out : [DEFAULT_EVENT_PHOTO];
 };
@@ -46,6 +52,9 @@ export function rowToSite(row: EventRow): SiteEvent {
     end: azIso(row.end),
     venue: row.venue,
     address: row.address,
+    ...(row.lat !== null && row.lng !== null
+      ? { location: { lat: row.lat, lng: row.lng } }
+      : {}),
     price: row.price,
     summary: row.summary,
     href: row.href ?? undefined,
@@ -71,6 +80,8 @@ export function inputToRow(e: EventInput) {
     end: new Date(`${e.day}T${e.to}:00-07:00`),
     venue: e.venue,
     address: e.address,
+    lat: e.lat,
+    lng: e.lng,
     price: cents !== null ? centsLabel(cents) : priceLabel(e.price),
     summary: e.summary,
     about: paragraphs(e.about),
@@ -80,7 +91,15 @@ export function inputToRow(e: EventInput) {
     priceCents: cents,
     spots: selling ? Number(e.spots) : null,
     ticketNote: e.ticketNote || null,
-    photos: e.photos.map((src) => EVENT_PHOTOS.find((p) => p.src === src)!),
+    photos: e.photos
+      .map(
+        (src) =>
+          EVENT_PHOTOS.find((p) => p.src === src) ??
+          (isUploadedPhoto(src, process.env.CLOUDINARY_CLOUD_NAME)
+            ? { src, alt: `Photo from ${e.title}` }
+            : null),
+      )
+      .filter((p): p is EventPhoto => Boolean(p)),
     published: e.published,
   };
 }

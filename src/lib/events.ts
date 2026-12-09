@@ -25,6 +25,8 @@ export type SiteEvent = {
   end: string;
   venue: string;
   address: string;
+  /** Where the venue is, for the map on the event's page. */
+  location?: { lat: number; lng: number };
   price: string;
   summary: string;
   /** Where people get tickets: the host's page, or our own later. Left

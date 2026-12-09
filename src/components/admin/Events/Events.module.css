@@ -254,3 +254,91 @@
   font-size: 12px;
   color: var(--gray1);
 }
+
+/* Photo uploads */
+.dropOver {
+  border-color: var(--pineGreen);
+  background-color: var(--secondary4);
+}
+
+.drop {
+  margin-top: 1.4rem;
+  cursor: default;
+}
+
+.drop > span {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2rem;
+}
+
+.photoHead {
+  display: block;
+  margin-top: 2rem;
+}
+
+.photoMine {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 99rem;
+  background-color: rgba(254, 253, 249, 0.92);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  color: var(--secondary3);
+}
+
+.jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 1.2rem;
+  list-style: none;
+}
+
+.jobs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14rem;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 13px;
+  color: var(--secondary3);
+}
+
+.jobs li > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jobError {
+  color: #9b3b2a !important;
+}
+
+.jobError {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+}
+
+.jobClear {
+  border: none;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bar {
+  display: block;
+  height: 0.6rem;
+  border-radius: 99rem;
+  background-color: var(--secondary4);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background-color: var(--pineGreen);
+  transition: width 0.2s ease;
+}

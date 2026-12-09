@@ -1,11 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BLANK_EVENT, checkEvent, type EventInput } from "@/lib/eventInput";
+import { locate, placesKey } from "@/lib/googlePlaces";
 import { todayAZ } from "@/lib/bookingTimes";
-import { EVENT_PHOTOS } from "@/lib/eventPhotos";
 import { EVENT_KINDS, type EventKind } from "@/lib/events";
 import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
@@ -13,6 +12,7 @@ import ui from "../ui.module.css";
 import styles from "./Events.module.css";
 import AddressField from "../AddressField/AddressField";
 import DateField from "../DateField/DateField";
+import PhotoPicker from "./PhotoPicker";
 import TimeField from "../TimeField/TimeField";
 
 /** Add an event, or change one added here before. Saved as a draft or
@@ -37,18 +37,8 @@ export default function EventForm({
     setError(null);
   };
 
-  const togglePhoto = (src: string) =>
-    setF((prev) => ({
-      ...prev,
-      photos: prev.photos.includes(src)
-        ? prev.photos.filter((p) => p !== src)
-        : prev.photos.length < 5
-          ? [...prev.photos, src]
-          : prev.photos,
-    }));
-
   const save = async (publish: boolean) => {
-    const input = { ...f, published: publish };
+    let input = { ...f, published: publish };
     const checked = checkEvent(input);
     if (!checked.ok) {
       setError(checked.error);
@@ -56,7 +46,26 @@ export default function EventForm({
     }
     setError(null);
     setSaving(publish ? "publish" : "draft");
-    const result = await admin.saveEvent(checked.event, id);
+
+    // An address typed by hand: find it on the map before saving. If
+    // Google can't be reached, save anyway and the page shows a photo.
+    if (input.lat === null && placesKey()) {
+      try {
+        const spot = await locate(input.address);
+        if (!spot) {
+          setSaving(null);
+          setError(
+            "Google Maps couldn't find that address. Pick it from the suggestions, or check the spelling.",
+          );
+          return;
+        }
+        input = { ...input, lat: spot.lat, lng: spot.lng };
+        setF((prev) => ({ ...prev, lat: spot.lat, lng: spot.lng }));
+      } catch (error) {
+        console.warn("[address lookup]", error);
+      }
+    }
+    const result = await admin.saveEvent({ ...checked.event, lat: input.lat, lng: input.lng }, id);
     setSaving(null);
     if (!result.ok) {
       setError(result.error);
@@ -140,10 +149,16 @@ export default function EventForm({
                 />
               </Field>
               <AddressField
-                label='Address (optional)'
+                label='Address'
+                hint='Pick it from the suggestions so the event page can show it on a map.'
                 value={f.address}
-                onChange={(address) => set("address", address)}
+                onChange={(address) => {
+                  // Typing changes the address, so the old map spot goes.
+                  setF((prev) => ({ ...prev, address, lat: null, lng: null }));
+                  setError(null);
+                }}
                 onPick={(place) => {
+                  setF((prev) => ({ ...prev, lat: place.lat, lng: place.lng }));
                   // Fill in the place too, if it's still empty and Google
                   // knows the business's name.
                   if (!f.venue.trim() && place.name) {
@@ -192,35 +207,10 @@ export default function EventForm({
           </Card>
 
           <Card title='Photos'>
-            <p className={ui.muted}>
-              Pick up to 5 from the site&apos;s photos. The first one you pick
-              is the cover. {f.photos.length === 0 && "None picked: the first one is used."}
-            </p>
-            <div className={styles.photoGrid} role='group' aria-label='Photos'>
-              {EVENT_PHOTOS.map((p) => {
-                const at = f.photos.indexOf(p.src);
-                return (
-                  <button
-                    key={p.src}
-                    type='button'
-                    className={`${styles.photoPick} ${at >= 0 ? styles.photoOn : ""}`}
-                    aria-pressed={at >= 0}
-                    aria-label={p.alt}
-                    onClick={() => togglePhoto(p.src)}
-                  >
-                    <Image src={p.src} alt='' fill sizes='120px' />
-                    {at >= 0 && (
-                      <span className={styles.photoNum}>
-                        {at === 0 ? "Cover" : at + 1}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <p className={ui.hint} style={{ marginTop: "1.2rem" }}>
-              Uploading your own photos comes later.
-            </p>
+            <PhotoPicker
+              photos={f.photos}
+              onChange={(photos) => set("photos", photos)}
+            />
           </Card>
         </div>
 

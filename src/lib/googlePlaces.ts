@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-/** Address search with Google's Places API (New), for the admin.
+/** Google Maps for the site: address search with Places API (New) in the
+ *  admin, and the map on event pages.
  *
  *  Needs NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY: a browser key limited to
  *  this site's addresses, with "Maps JavaScript API" and "Places API
@@ -16,10 +17,10 @@ export const placesKey = () =>
 const PHOENIX = { lat: 33.4484, lng: -112.074 };
 const BIAS_RADIUS_METERS = 50_000;
 
-let loading: Promise<any> | null = null;
+let loading: Promise<void> | null = null;
 
-/** Loads Google's script once per page, then its Places classes. */
-export function placesLibrary(): Promise<any> {
+/** Loads Google's script once per page. */
+function loadMaps(): Promise<void> {
   if (loading) return loading;
   loading = new Promise<void>((resolve, reject) => {
     const w = window as any;
@@ -33,14 +34,41 @@ export function placesLibrary(): Promise<any> {
     script.async = true;
     script.onerror = () => reject(new Error("Google Maps didn't load"));
     document.head.appendChild(script);
-  })
-    .then(() => (window as any).google.maps.importLibrary("places"))
-    .catch((error) => {
-      // Let a later try start over.
-      loading = null;
-      throw error;
-    });
+  }).catch((error) => {
+    // Let a later try start over.
+    loading = null;
+    throw error;
+  });
   return loading;
+}
+
+/** One of Google's libraries ("places", "maps"), loading the script first. */
+export async function mapsLibrary(name: "places" | "maps"): Promise<any> {
+  await loadMaps();
+  return (window as any).google.maps.importLibrary(name);
+}
+
+export const placesLibrary = () => mapsLibrary("places");
+
+/** Finds where an address typed by hand is. Null if Google doesn't know
+ *  it; throws if Google can't be reached. */
+export async function locate(
+  text: string,
+): Promise<{ lat: number; lng: number; address: string } | null> {
+  const { Place } = await placesLibrary();
+  const { places } = await Place.searchByText({
+    textQuery: text,
+    fields: ["location", "formattedAddress"],
+    locationBias: { center: PHOENIX, radius: BIAS_RADIUS_METERS },
+    maxResultCount: 1,
+  });
+  const place = places?.[0];
+  if (!place?.location) return null;
+  return {
+    lat: place.location.lat(),
+    lng: place.location.lng(),
+    address: (place.formattedAddress ?? text).replace(/, USA$/, ""),
+  };
 }
 
 export type Suggestion = {
@@ -58,6 +86,9 @@ export type PickedPlace = {
   name: string | null;
   /** The city, e.g. "Scottsdale". */
   city: string | null;
+  /** Where it is, for the map. */
+  lat: number | null;
+  lng: number | null;
 };
 
 /** One search session: suggestions as the person types, then the details
@@ -88,7 +119,13 @@ export class PlacesSession {
   async pick(s: Suggestion): Promise<PickedPlace> {
     const place = s.prediction.toPlace();
     await place.fetchFields({
-      fields: ["formattedAddress", "displayName", "addressComponents", "types"],
+      fields: [
+        "formattedAddress",
+        "displayName",
+        "addressComponents",
+        "types",
+        "location",
+      ],
     });
     // Looking up the details ends the session.
     this.token = null;
@@ -106,6 +143,8 @@ export class PlacesSession {
       address: address.replace(/, USA$/, ""),
       name: !isAddress && place.displayName ? place.displayName : null,
       city,
+      lat: place.location ? place.location.lat() : null,
+      lng: place.location ? place.location.lng() : null,
     };
   }
 }

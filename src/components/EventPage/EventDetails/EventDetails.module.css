@@ -321,3 +321,75 @@
   text-align: center;
   color: var(--secondary3);
 }
+
+/* The venue map: the photo shows until the map is ready. */
+.map {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.mapOn {
+  opacity: 1;
+}
+
+.pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* A rounded label with a point, sitting just above the spot. */
+.pinLabel {
+  position: absolute;
+  bottom: 1rem;
+  left: 0;
+  max-width: 24rem;
+  padding: 0.9rem 1.4rem;
+  border-radius: 99rem;
+  background-color: var(--pineGreen);
+  box-shadow: 0 0.8rem 2rem rgba(15, 15, 17, 0.25);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--gray3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+}
+
+.pinLabel::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.7rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  background-color: var(--pineGreen);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.pin::after {
+  content: "";
+  position: absolute;
+  left: -0.7rem;
+  top: -0.7rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 3px solid var(--gray3);
+  border-radius: 50%;
+  background-color: var(--pineGreen);
+  box-shadow: 0 0.2rem 0.6rem rgba(15, 15, 17, 0.3);
+}
+
+.directions {
+  display: inline-block;
+  margin-top: 1.4rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--secondary3);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

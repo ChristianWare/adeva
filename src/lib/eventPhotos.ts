@@ -29,6 +29,19 @@ export const EVENT_PHOTOS: EventPhoto[] = [
   },
 ];
 
+/** Photos uploaded from the admin: Cloudinary images in the adeva/events
+ *  folder. The server also checks the account is the site's own. */
+const UPLOADED =
+  /^https:\/\/res\.cloudinary\.com\/([a-z0-9_-]+)\/image\/upload\/[^?#\s]*adeva\/events\/[^?#\s]+$/i;
+
+export const isUploadedPhoto = (src: string, cloud?: string) => {
+  const m = UPLOADED.exec(src);
+  return Boolean(m && (!cloud || m[1] === cloud));
+};
+
+/** How many photos an event can have (picked and uploaded together). */
+export const MAX_PHOTOS = 5;
+
 /** Used when an event has no photos picked. */
 export const DEFAULT_EVENT_PHOTO = EVENT_PHOTOS[0];
 
