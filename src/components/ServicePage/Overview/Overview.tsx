@@ -5,6 +5,7 @@ import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import { CONTACT } from "@/lib/contact";
 import type { ServiceContent } from "@/lib/serviceContent";
 import PageToc, { type TocItem } from "./PageToc";
+import About from "./About";
 import styles from "./Overview.module.css";
 
 type Props = {
@@ -12,13 +13,14 @@ type Props = {
   content: ServiceContent;
   toc: TocItem[];
   /** Section numbers, e.g. "01". */
-  numbers: { overview: string; goodFor?: string };
+  numbers: { overview: string; about?: string; goodFor?: string };
   /** "Results are based on each individual", for the session pages. */
   showNote: boolean;
 };
 
-/** "On this page" on the left; the overview, the "Good for" cards and the
- *  two fit boxes on the right. */
+/** "On this page" on the left; the overview, Dionna's longer write-up
+ *  where a service has one, the "Good for" cards and the two fit boxes on
+ *  the right. */
 export default function Overview({
   id,
   content: c,
@@ -51,6 +53,13 @@ export default function Overview({
                 </p>
               )}
             </div>
+
+            {c.about && numbers.about && (
+              <div id='about' className={styles.block}>
+                <SectionHeading text={`(${numbers.about}) ${c.about.label}`} />
+                <About about={c.about} />
+              </div>
+            )}
 
             {c.goodFor && numbers.goodFor && (
               <div className={styles.block}>

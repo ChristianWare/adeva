@@ -52,6 +52,7 @@ export default async function ServicePageRoute({ params }: Props) {
   const next = () => pad(++n);
   const numbers = {
     overview: next(),
+    about: c.about ? next() : undefined,
     goodFor: c.goodFor ? next() : undefined,
     steps: c.steps ? next() : undefined,
     options: c.options ? next() : undefined,
@@ -61,6 +62,7 @@ export default async function ServicePageRoute({ params }: Props) {
   };
   const toc = [
     { id: "overview", label: "Overview" },
+    c.about && { id: "about", label: c.about.label },
     c.steps && { id: "your-session", label: "Your session" },
     c.options && { id: "sessions", label: "Sessions" },
     c.prep && { id: "before-you-come", label: "Before you come" },

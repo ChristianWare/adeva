@@ -10,8 +10,31 @@ import { MOM_TESTIMONIAL, type Testimonial } from "@/lib/testimonials";
 
 type Link = { text: string; href: string };
 
+/** One part of a longer write-up in Dionna's own words. */
+export type AboutSection = {
+  heading: string;
+  /** A short line under the heading. */
+  lead?: string;
+  paragraphs?: string[];
+  /** The line that introduces the list. */
+  listIntro?: string;
+  list?: string[];
+  /** Paragraphs after the list. */
+  after?: string[];
+  /** Lines set in bold. */
+  strong?: string[];
+};
+
 export type ServiceContent = {
   overview: string;
+  /** A longer write-up from Dionna, under the overview. The closing part
+   *  ends with a button and her disclaimer. */
+  about?: {
+    /** In "On this page" and above the section. */
+    label: string;
+    sections: AboutSection[];
+    closing: AboutSection & { cta: Link; disclaimer: string };
+  };
   /** "Good for" cards. */
   goodFor?: { title: string; text: string }[];
   /** The two boxes under the cards. The second is "Not suitable if you…"
@@ -91,6 +114,90 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
   biomagnetic: {
     overview:
       "Biomagnetic Adjustment Therapy uses the north polarity of therapeutic-grade magnets to support your body's natural balance, down to the cellular level. You rest on the table, fully clothed, while Dionna places the magnets.",
+    // Dionna's own write-up, as she sent it (headings in the site's
+    // sentence case).
+    about: {
+      label: "About Biomagnetic",
+      sections: [
+        {
+          heading: "Reignite your body's natural electricity",
+          lead: "Reconnect. Recharge. Restore balance.",
+          paragraphs: [
+            "Your body is naturally electric. Every cell relies on electrical and chemical signals to communicate, regenerate, and perform its vital functions.",
+            "In today's fast-paced world, chronic stress, environmental stressors, and disconnection from nature can leave you feeling depleted, overwhelmed, and out of balance.",
+            "Through Biomagnetic Therapy and holistic energy-balancing techniques, our sessions are designed to support your body's natural processes and promote overall well-being.",
+          ],
+          listIntro: "Your sessions focus on:",
+          list: [
+            "Exploring potential sources of physical and energetic imbalance.",
+            "Utilizing therapeutic magnets and negative ion energy as complementary wellness practices.",
+            "Supporting relaxation, restoration, and natural vitality.",
+            "Promoting energetic balance and a sense of grounding.",
+            "Encouraging healthy energetic hygiene and reducing feelings of overwhelm.",
+            "Reconnecting your body with its natural rhythms.",
+          ],
+          after: [
+            "Give your body the opportunity to rest, recharge, and reconnect.",
+          ],
+        },
+        {
+          heading: "True wellness begins from within",
+          lead: "Reignite your energy. Restore balance. Rediscover vitality.",
+          paragraphs: [
+            "Your body is an extraordinary network of electrical, chemical, and biological activity. Every cell depends on energy to communicate, function, regenerate, and maintain balance.",
+            "At the foundation of cellular energy production is a natural biological process known as electron transfer, which plays an essential role in producing ATP—the energy currency that fuels your body's vital functions.",
+            "Chronic stress, emotional tension, environmental stressors, and the demands of everyday life can leave your body feeling depleted and out of balance.",
+            "Biomagnetic Adjustment is a holistic wellness modality that focuses on supporting your body's energetic balance through the intentional application of magnetic fields, creating an environment that encourages relaxation, restoration, and overall well-being.",
+          ],
+        },
+        {
+          heading: "Restore your body's energetic balance",
+          paragraphs: [
+            "Our approach recognizes the important relationship between electricity, magnetism, and the body's natural biological processes.",
+          ],
+          listIntro:
+            "Through the strategic placement of magnets, Biomagnetic Adjustment sessions are designed to:",
+          list: [
+            "Address areas of perceived energetic imbalance.",
+            "Encourage relaxation and the release of accumulated tension.",
+            "Support your body's natural restorative processes.",
+            "Promote energetic balance and grounding.",
+            "Encourage renewed vitality and overall well-being.",
+            "Complement your existing health and wellness routine.",
+          ],
+        },
+        {
+          heading: "Your body is unique—your wellness journey should be, too",
+          paragraphs: [
+            "No two bodies are alike. Your experiences, environment, emotions, and lifestyle all contribute to your individual wellness needs.",
+            "Rather than taking a one-size-fits-all approach, each Biomagnetic Adjustment session is personalized to honor your body's unique needs.",
+            "Nutrition, supplements, exercise, and rest are all important foundations of health. Our modality takes a complementary approach by also focusing on your energetic well-being.",
+          ],
+        },
+        {
+          heading: "The power of biomagnetics",
+          paragraphs: [
+            "The human body naturally generates electrical activity, and the relationship between electricity and magnetism is an established principle of physics.",
+            "The use of magnets in traditional wellness practices dates back centuries. Our approach incorporates the intentional application of the North Pole side of therapeutic magnets as part of our specialized Biomagnetic Adjustment technique.",
+            "Each session is performed in person, allowing for a personalized, hands-on approach to your energetic wellness. We do not offer remote biomagnetic adjustments.",
+          ],
+        },
+      ],
+      closing: {
+        heading: "Reconnect with your body's natural vitality",
+        paragraphs: [
+          "Give your body the opportunity to rest, recharge, and restore a sense of balance from within.",
+        ],
+        strong: [
+          "Your body is remarkable. Honor its uniqueness, nurture its energy, and make your well-being a priority.",
+          "Rediscover your energy. Restore your balance. Reclaim your vitality.",
+          "Schedule your Biomagnetic Adjustment session today.",
+        ],
+        cta: BOOK,
+        disclaimer:
+          "Biomagnetic Adjustment is a complementary wellness modality and is not intended to diagnose, treat, cure, or prevent disease or replace professional medical care. Results are based on each individual.",
+      },
+    },
     goodFor: [
       {
         title: "Inflammation",

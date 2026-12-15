@@ -228,6 +228,95 @@
   text-underline-offset: 0.2em;
 }
 
+/* Dionna's longer write-up */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 4.8rem;
+  width: 100%;
+}
+
+.aboutPart {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.6rem;
+}
+
+.aboutHeading {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 3rem;
+  line-height: 1.15;
+  color: var(--secondary3);
+  hyphens: none;
+}
+
+.aboutLead {
+  margin-top: -0.4rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--pineGreen);
+}
+
+.aboutText {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+.aboutList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  padding: 2.4rem;
+  border: 1px solid var(--secondary4);
+  border-radius: 1.6rem;
+  background-color: var(--gray3);
+  list-style: none;
+}
+
+.aboutList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+.aboutList .check {
+  flex-shrink: 0;
+  margin: 0.15rem 0 0;
+}
+
+.aboutStrong {
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--secondary3);
+  hyphens: none;
+}
+
+/* The closing card, with the button and the disclaimer. */
+.aboutClosing {
+  padding: 3.2rem;
+  border-radius: 1.6rem;
+  background-color: var(--secondary4);
+}
+
+.aboutDisclaimer {
+  margin-top: 0.8rem;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--gray1);
+  hyphens: none;
+}
+
 @media screen and (max-width: 968px) {
   .section {
     padding: 8rem 0;
@@ -252,6 +341,10 @@
 
   .overview {
     font-size: 2.2rem;
+  }
+
+  .aboutHeading {
+    font-size: 2.6rem;
   }
 }
 
@@ -281,6 +374,11 @@
   }
 
   .fitBox {
+    padding: 2.4rem 2rem;
+  }
+
+  .aboutList,
+  .aboutClosing {
     padding: 2.4rem 2rem;
   }
 }

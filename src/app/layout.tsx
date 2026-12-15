@@ -37,6 +37,13 @@ const GeneralSans = localFont({
 });
 
 export const metadata: Metadata = {
+  // Link previews need full addresses for their pictures.
+  metadataBase: new URL("https://adeva4wellness.com"),
+  openGraph: {
+    siteName: "Adeva4Wellness",
+    type: "website",
+    locale: "en_US",
+  },
   title: "Biomagnetic Therapy & Fascia Maneuvers in Phoenix | Adeva4Wellness",
   description:
     "Gentle, non-invasive Biomagnetic Adjustment Therapy, fascia maneuvers and emotional release with Dionna in Central Phoenix. Book a session or join an event.",
