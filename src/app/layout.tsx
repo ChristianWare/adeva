@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import localFont from "next/font/local";
+import { siteUrl } from "@/lib/siteUrl";
 
 import Footer from "@/components/shared/Footer/Footer";
 import PageTransition from "@/components/shared/PageTransition/PageTransition";
@@ -37,8 +38,9 @@ const GeneralSans = localFont({
 });
 
 export const metadata: Metadata = {
-  // Link previews need full addresses for their pictures.
-  metadataBase: new URL("https://adeva4wellness.com"),
+  // Link previews need full addresses for their pictures: whichever
+  // address the site is running at (see lib/siteUrl.ts).
+  metadataBase: siteUrl(),
   openGraph: {
     siteName: "Adeva4Wellness",
     type: "website",
