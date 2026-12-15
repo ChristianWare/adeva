@@ -47,7 +47,7 @@ const SERVICES = [
     text: "Gentle sessions for little ones from 4 weeks old, with a parent in the room the whole time.",
     href: serviceHref("babies-children"),
     details: [
-      ["Ages", "4 weeks and up"],
+      ["Ages", "4 weeks - 12 years old"],
       ["Parents", "A parent or guardian stays in the room for anyone under 18"],
     ],
   },

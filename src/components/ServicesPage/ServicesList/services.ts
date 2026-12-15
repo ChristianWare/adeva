@@ -126,7 +126,7 @@ export const SERVICES: ServiceItem[] = [
     card: {
       title: "Good to know",
       rows: [
-        "Ages 4 weeks and up",
+        "Ages 4 weeks - 12 years old",
         "A parent stays in the room",
         "In the studio",
       ],
