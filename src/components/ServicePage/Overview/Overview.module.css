@@ -163,7 +163,7 @@
 
 .cardTitle {
   font-family: var(--InterTight700), serif;
-  font-size: 2rem;
+  font-size: 1.6rem;
   line-height: 1.15;
   color: var(--secondary3);
 }
