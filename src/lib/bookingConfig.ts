@@ -84,9 +84,8 @@ export const SESSIONS: Session[] = [
     id: "babies",
     group: "Babies & Children",
     name: "Session for your child",
-    // PLACEHOLDER: length and price to confirm with Dionna.
-    length: 45,
-    lengthLabel: "45 minutes",
+    length: 60,
+    lengthLabel: "1 hour",
     price: 125,
     deposit: 75,
     biomagnetic: true,

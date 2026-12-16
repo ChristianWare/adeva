@@ -2,7 +2,7 @@
  *  Google as FAQ data. */
 export const FAQS = [
   {
-    q: "Does biomagnetic therapy hurt?",
+    q: "Does Biomagnetic Adjustment Therapy hurt?",
     a: "No. It's gentle and non-invasive. You lie fully clothed on the table while the magnets rest on your body, and most people find it deeply relaxing.",
   },
   {

@@ -59,6 +59,7 @@ const DETAILS: Record<string, PageDetails> = {
     highlight: { label: "Sessions from", value: "4 weeks old" },
     facts: [
       { label: "Ages", value: "4 weeks - 12 years old" },
+      { label: "Session", value: "1 hour" },
       { label: "In the room", value: "A parent or guardian" },
       { label: "Where", value: "Studio" },
       { label: "Consent form", value: "When booking" },

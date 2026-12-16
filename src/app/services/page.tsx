@@ -10,7 +10,7 @@ import ServicesList from "@/components/ServicesPage/ServicesList/ServicesList";
 
 export const metadata: Metadata = {
   title:
-    "Services | Biomagnetic Therapy, Fascia & Emotional Release in Phoenix",
+    "Services | Biomagnetic Adjustment Therapy, Fascia & Emotional Release in Phoenix",
   description:
     "Biomagnetic Adjustment Therapy, fascia maneuvers, emotional trauma release and gentle sessions for babies and children with Dionna in Central Phoenix. Studio and Zoom sessions.",
 };

@@ -9,7 +9,7 @@ import styles from "./ServiceCards.module.css";
 
 const CARDS = [
   {
-    title: "Biomagnetic Therapy",
+    title: "Biomagnetic Adjustment Therapy",
     tags: "Magnets · Balance · Root cause",
     href: serviceHref("biomagnetic"),
     image: "/images/magnets.png",

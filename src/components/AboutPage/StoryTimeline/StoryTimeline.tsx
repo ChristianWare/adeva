@@ -16,7 +16,7 @@ const CHAPTERS = [
   {
     title: "Finding it",
     label: "A different way",
-    text: "That search led me to Biomagnetic therapy and fascia work. For the first time in a long time, I felt someone was looking at my whole body, not just my symptoms.",
+    text: "That search led me to Biomagnetic Adjustment Therapy and fascia work. For the first time in a long time, I felt someone was looking at my whole body, not just my symptoms.",
   },
   {
     title: "Living with MS",

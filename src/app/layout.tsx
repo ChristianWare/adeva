@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
   },
-  title: "Biomagnetic Therapy & Fascia Maneuvers in Phoenix | Adeva4Wellness",
+  title: "Biomagnetic Adjustment Therapy & Fascia Maneuvers in Phoenix | Adeva4Wellness",
   description:
     "Gentle, non-invasive Biomagnetic Adjustment Therapy, fascia maneuvers and emotional release with Dionna in Central Phoenix. Book a session or join an event.",
 };

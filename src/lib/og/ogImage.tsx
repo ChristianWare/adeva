@@ -29,6 +29,8 @@ const BACKGROUNDS: Record<string, () => URL> = {
   "/images/oils.jpg": () => new URL("./backgrounds/oils.jpg", import.meta.url),
   "/images/stones.jpg": () => new URL("./backgrounds/stones.jpg", import.meta.url),
   "/images/d14.jpg": () => new URL("./backgrounds/d14.jpg", import.meta.url),
+  "/images/biomagnetic-session.jpg": () =>
+    new URL("./backgrounds/biomagnetic-session.jpg", import.meta.url),
   "/images/breath.jpg": () => new URL("./backgrounds/breath.jpg", import.meta.url),
   "/images/other2.jpg": () => new URL("./backgrounds/other2.jpg", import.meta.url),
   "/images/kids-magnets.jpg": () =>

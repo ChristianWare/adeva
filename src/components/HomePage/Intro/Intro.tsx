@@ -7,7 +7,7 @@ import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import Lotus from "@/components/shared/icons/Lotus/Lotus";
 
 const FEATURES = [
-  { label: "Biomagnetic Therapy", Icon: Magnet },
+  { label: "Biomagnetic Adjustment Therapy", Icon: Magnet },
   { label: "Fascia Maneuvers", Icon: Breath },
   { label: "Emotional Release", Icon: Droplet },
 ];

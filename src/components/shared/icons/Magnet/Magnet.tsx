@@ -1,6 +1,6 @@
 import { SVGProps } from "react";
 
-/** Line icon: a horseshoe magnet (Biomagnetic Therapy). */
+/** Line icon: a horseshoe magnet (Biomagnetic Adjustment Therapy). */
 export default function Magnet(props: SVGProps<SVGSVGElement>) {
   return (
     <svg

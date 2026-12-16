@@ -38,9 +38,9 @@ export const SERVICES: ServiceItem[] = [
       "Rest on the table, fully clothed, while the magnets are placed",
       "Go over what's supporting your body and what's working against it",
     ],
-    image: "/images/d14.jpg",
-    alt: "Dionna misting the session table beside a body chart",
-    focus: "75%",
+    image: "/images/biomagnetic-session.jpg",
+    alt: "Dionna placing magnets on a client resting on the session table",
+    focus: "60%",
     card: {
       title: "Session details",
       rows: [
@@ -127,6 +127,7 @@ export const SERVICES: ServiceItem[] = [
       title: "Good to know",
       rows: [
         "Ages 4 weeks - 12 years old",
+        "Sessions, 1 hour",
         "A parent stays in the room",
         "In the studio",
       ],
