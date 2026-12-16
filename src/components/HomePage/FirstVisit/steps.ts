@@ -32,9 +32,11 @@ export const STEPS = [
       "About 2 hours for a first session",
       "Compatibility testing of your items",
     ],
-    image: "/images/d2.jpg",
-    alt: "Dionna sitting on the session table in her studio",
-    focus: "40%",
+    image: "/images/oils-table.jpg",
+    alt: "Amber essential oil bottles, rosemary and a mortar and pestle on a table",
+    focus: "100%",
+    // The bottles sit low in this photo, so the card goes up top.
+    cardAt: "top",
     card: {
       title: "Bring with you",
       rows: ["Foods and drinks", "Supplements", "Body products"],

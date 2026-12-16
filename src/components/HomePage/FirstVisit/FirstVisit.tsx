@@ -44,7 +44,14 @@ export default function FirstVisit() {
                       style={{ objectPosition: `center ${s.focus}` }}
                     />
                     <span className={styles.grid} aria-hidden='true' />
-                    <div className={styles.card} aria-hidden='true'>
+                    <div
+                      className={`${styles.card} ${
+                        "cardAt" in s && s.cardAt === "top"
+                          ? styles.cardHigh
+                          : ""
+                      }`}
+                      aria-hidden='true'
+                    >
                       <div className={styles.cardTop}>
                         <span className={styles.cardTitle}>{s.card.title}</span>
                         <span className={styles.cardCount}>

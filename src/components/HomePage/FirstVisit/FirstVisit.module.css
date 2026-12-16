@@ -161,6 +161,12 @@
   box-shadow: 0 1.2rem 3rem rgba(15, 15, 17, 0.12);
 }
 
+/* For a photo whose subject sits low: the card goes near the top. */
+.cardHigh {
+  top: 14%;
+  bottom: auto;
+}
+
 .cardTop {
   display: flex;
   align-items: baseline;
@@ -393,5 +399,12 @@
     justify-content: center;
     text-align: center;
     width: 100%;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .cardHigh {
+    top: 8%;
+    bottom: auto;
   }
 }

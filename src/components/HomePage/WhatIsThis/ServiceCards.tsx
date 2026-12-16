@@ -12,9 +12,9 @@ const CARDS = [
     title: "Biomagnetic Adjustment Therapy",
     tags: "Magnets · Balance · Root cause",
     href: serviceHref("biomagnetic"),
-    image: "/images/magnets.png",
-    focus: "45%",
-    alt: "Pads placed along a woman's neck and shoulders",
+    image: "/images/kids-magnets.jpg",
+    focus: "50%",
+    alt: "Dionna placing small magnets on a smiling boy lying on the session table",
     about:
       "You rest comfortably on the table while therapeutic-grade magnets are placed on your body. The practice uses their north polarity to support your body's natural balance, down to the cellular level. Clients come looking for support with inflammation, pain, stress, and the balance of their hormones and emotions, and to find the root of what they're feeling. Many also use it to stay well.",
   },

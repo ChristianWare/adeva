@@ -178,7 +178,7 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
           heading: "The power of biomagnetics",
           paragraphs: [
             "The human body naturally generates electrical activity, and the relationship between electricity and magnetism is an established principle of physics.",
-            "The use of magnets in traditional wellness practices dates back centuries. Our approach incorporates the intentional application of the North Pole side of therapeutic magnets as part of our specialized Biomagnetic Adjustment Therapy technique.",
+            "The use of magnets in traditional wellness practices dates back centuries. Our approach incorporates the intentional application of the north polarity side of therapeutic magnets as part of our specialized Biomagnetic Adjustment Therapy technique.",
             "Each session is performed in person, allowing for a personalized, hands-on approach to your energetic wellness. We do not offer remote biomagnetic adjustments.",
           ],
         },
