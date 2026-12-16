@@ -38,7 +38,7 @@ export const SERVICES: ServiceItem[] = [
       "Rest on the table, fully clothed, while the magnets are placed",
       "Go over what's supporting your body and what's working against it",
     ],
-    image: "/images/biomagnetic-session.jpg",
+    image: "/images/kids-forehead.jpg",
     alt: "Dionna placing magnets on a client resting on the session table",
     focus: "60%",
     card: {

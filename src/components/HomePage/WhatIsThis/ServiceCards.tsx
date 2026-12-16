@@ -12,7 +12,7 @@ const CARDS = [
     title: "Biomagnetic Adjustment Therapy",
     tags: "Magnets · Balance · Root cause",
     href: serviceHref("biomagnetic"),
-    image: "/images/kids-magnets.jpg",
+    image: "/images/biomagnetic-session.jpg",
     focus: "50%",
     alt: "Dionna placing small magnets on a smiling boy lying on the session table",
     about:
