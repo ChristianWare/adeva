@@ -127,4 +127,22 @@
     letter-spacing: 0;
     text-transform: none;
   }
+
+  /* Two side by side (Fascia Maneuvers, Emotional Release), with
+     Biomagnetic Adjustment Therapy centred on its own line below. */
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 15rem));
+    gap: 2.8rem 2rem;
+  }
+
+  .feature {
+    width: 100%;
+  }
+
+  .feature:first-child {
+    order: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 15rem;
+  }
 }
