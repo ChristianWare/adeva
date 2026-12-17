@@ -244,6 +244,80 @@
   justify-content: center;
 }
 
+/* Above 568px the carousel wrapper steps aside and the grid shows as
+   before; the arrows and dots are for phones only. */
+.carousel {
+  display: contents;
+}
+
+.controls {
+  display: none;
+}
+
+.navButton {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  background-color: var(--primary3);
+  color: var(--secondary3);
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.navButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.navButton:focus-visible,
+.dot:focus-visible {
+  outline: 2px solid var(--gray3);
+  outline-offset: 3px;
+}
+
+.chevron {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.chevronNext {
+  transform: scaleX(-1);
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Small dots with a bigger tap area around each. */
+.dot {
+  position: relative;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 99rem;
+  background-color: rgba(254, 253, 249, 0.4);
+  cursor: pointer;
+  transition:
+    width 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.dot::before {
+  content: "";
+  position: absolute;
+  inset: -1rem -0.4rem;
+}
+
+.dotActive {
+  width: 2.2rem;
+  background-color: var(--gray3);
+}
+
 @media screen and (max-width: 1068px) {
   .cards,
   .count3 {
@@ -277,19 +351,28 @@
     opacity: 0.7;
   }
 
+  /* The carousel: the current card in the middle with room either side
+     for the next and last to peek in. EventCarousel shrinks and fades
+     the side cards as they move. */
+  .carousel {
+    display: flex;
+    flex-direction: column;
+    gap: 2.4rem;
+  }
+
   .cards,
   .count1,
   .count2,
   .count3 {
     display: flex;
-    gap: 1.2rem;
+    gap: 0.8rem;
     width: calc(100% + 40px);
     max-width: none;
     margin: 0 -20px;
-    padding: 0 20px 0.4rem;
+    padding: 1rem 14vw 2rem;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scroll-padding: 0 20px;
     scrollbar-width: none;
   }
 
@@ -298,12 +381,17 @@
   }
 
   .cardItem {
-    flex: 0 0 80%;
-    scroll-snap-align: start;
+    flex: 0 0 72vw;
+    scroll-snap-align: center;
+    transform-origin: center;
+    will-change: transform;
   }
 
-  .count1 .cardItem {
-    flex-basis: 100%;
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6rem;
   }
 
   .title {
@@ -328,7 +416,8 @@
   .eventCard,
   .photo,
   .circle,
-  .arrow {
+  .arrow,
+  .dot {
     transition: none;
   }
 }

@@ -6,6 +6,7 @@ import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import { eventPath, toListed } from "@/lib/events";
 import { EVENTS_TAG, siteEvents } from "@/lib/eventsData";
+import EventCarousel from "./EventCarousel";
 import styles from "./NextEvent.module.css";
 
 /** How many upcoming events the home page shows. The rest are on the
@@ -47,44 +48,47 @@ export default async function NextEvent() {
         </header>
 
         {shown.length > 0 ? (
-          <ul
-            className={`${styles.cards} ${styles[`count${shown.length}`]}`}
-            aria-label='Upcoming events'
-          >
-            {shown.map((e) => (
-              <li key={e.id} className={styles.cardItem}>
-                <Link href={eventPath(e)} className={styles.eventCard}>
-                  <span className={styles.media}>
-                    <Image
-                      src={e.photos[0].src}
-                      alt=''
-                      fill
-                      sizes='(max-width: 568px) 80vw, (max-width: 1068px) 45vw, 25vw'
-                      className={styles.photo}
-                    />
-                    <span className={styles.date}>{e.date}</span>
-                  </span>
-                  <span className={styles.body}>
-                    <span className={styles.kind}>{e.kindName}</span>
-                    <span className={styles.title}>{e.title}</span>
-                    <span className={styles.meta}>
-                      {e.time}
-                      <br />
-                      {e.venue}
+          <EventCarousel count={shown.length}>
+            <ul
+              className={`${styles.cards} ${styles[`count${shown.length}`]}`}
+              aria-label='Upcoming events'
+              data-track=''
+            >
+              {shown.map((e) => (
+                <li key={e.id} className={styles.cardItem} data-slide=''>
+                  <Link href={eventPath(e)} className={styles.eventCard}>
+                    <span className={styles.media}>
+                      <Image
+                        src={e.photos[0].src}
+                        alt=''
+                        fill
+                        sizes='(max-width: 568px) 80vw, (max-width: 1068px) 45vw, 25vw'
+                        className={styles.photo}
+                      />
+                      <span className={styles.date}>{e.date}</span>
                     </span>
-                    <span className={styles.foot}>
-                      <span className={styles.price}>
-                        {e.price || "Details soon"}
+                    <span className={styles.body}>
+                      <span className={styles.kind}>{e.kindName}</span>
+                      <span className={styles.title}>{e.title}</span>
+                      <span className={styles.meta}>
+                        {e.time}
+                        <br />
+                        {e.venue}
                       </span>
-                      <span className={styles.circle} aria-hidden='true'>
-                        <Arrow className={styles.arrow} />
+                      <span className={styles.foot}>
+                        <span className={styles.price}>
+                          {e.price || "Details soon"}
+                        </span>
+                        <span className={styles.circle} aria-hidden='true'>
+                          <Arrow className={styles.arrow} />
+                        </span>
                       </span>
                     </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </EventCarousel>
         ) : (
           <div className={`${styles.card} ${styles.empty}`}>
             <p className={styles.summary}>
