@@ -54,6 +54,10 @@ export type AdminBooking = {
   location: "studio" | "zoom";
   status: BookingStatus;
   bookedOn: string;
+  /** When it was booked, exactly (saved bookings). */
+  bookedAt?: string;
+  /** Their first visit with Dionna (saved bookings). */
+  firstVisit?: boolean;
   source: "Online" | "Added by Dionna";
   /** Paid online through Square when booking, or taken in person when
    *  Dionna added the booking (then depositMethod says how). */
@@ -85,6 +89,8 @@ export type AdminBooking = {
   /** Who the session is for, when it's a child (online bookings). */
   child?: { name: string; dob: string };
   receiptUrl?: string;
+  /** Our own receipt page for this booking (saved bookings). */
+  receiptPath?: string;
 };
 
 export type TimeOff = { id: string; from: string; to: string; label: string };
@@ -743,6 +749,16 @@ export function owed(bk: AdminBooking) {
   if (bk.balance) return 0;
   return priceOf(bk) - bk.depositPaid;
 }
+
+/** Done, or over and not marked otherwise: sessions count as done on
+ *  their own once they end (the morning job then marks them done). */
+export const isDone = (bk: AdminBooking, now: number) =>
+  bk.status === "completed" ||
+  (bk.status === "confirmed" && atMs(bk.day, endOf(bk)) < now);
+
+/** What's left to collect for a session that's over. */
+export const dueNow = (bk: AdminBooking, now: number) =>
+  isDone(bk, now) ? owed(bk) : 0;
 
 /** Everything a client checked or listed on the health form. */
 export const flagsOf = (cl: Client | undefined) =>

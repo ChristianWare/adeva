@@ -1,0 +1,95 @@
+/* The Today page's "New since you last signed in": a card for each new
+   booking or event sign-up. On phones they scroll sideways. */
+
+.newRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr));
+  gap: 1.2rem;
+}
+
+.newCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.6rem 1.8rem 1.8rem;
+  border-radius: 1.6rem;
+  background-color: var(--primary2);
+  color: var(--secondary3);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.newCard:hover {
+  background-color: var(--primary3);
+  box-shadow: inset 0 0 0 1px rgba(99, 59, 44, 0.16);
+}
+
+.newCard:focus-visible {
+  outline: 2px solid var(--primary1);
+  outline-offset: 3px;
+}
+
+.newKind {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary1);
+}
+
+.newKind svg {
+  font-size: 14px;
+}
+
+.newAt {
+  margin-left: auto;
+  font-family: var(--InterTight), system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gray1);
+}
+
+.newName {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.newWhat {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--gray1);
+}
+
+.newTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 568px) {
+  .newRow {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    margin: 0 -2rem;
+    padding: 0 2rem 0.4rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 2rem;
+    scrollbar-width: none;
+  }
+
+  .newRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .newCard {
+    scroll-snap-align: start;
+  }
+}

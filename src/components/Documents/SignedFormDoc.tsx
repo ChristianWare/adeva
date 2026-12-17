@@ -1,0 +1,195 @@
+import { shortDate } from "@/lib/admin/data";
+import { CONTACT } from "@/lib/contact";
+import { PHOTO_QUESTION } from "@/lib/consent";
+import type { SignedForm } from "@/lib/documents";
+import Logo from "@/components/shared/Logo/Logo";
+import PrintBar from "./PrintBar";
+import styles from "./Doc.module.css";
+
+const AZ = "America/Phoenix";
+
+/** A client's signed intake and consent form, as they filled it in. */
+export default function SignedFormDoc({ f }: { f: SignedForm }) {
+  const i = f.intake;
+  const signed = new Date(f.signedAt);
+  const signedText = `${signed.toLocaleDateString("en-US", {
+    timeZone: AZ,
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  })} at ${signed
+    .toLocaleTimeString("en-US", {
+      timeZone: AZ,
+      hour: "numeric",
+      minute: "2-digit",
+    })
+    .toLowerCase()} (Arizona time)`;
+  const goals = i.goals.map((g) => g.trim()).filter(Boolean);
+  const flags = [
+    ...i.conditions,
+    ...(i.otherCondition?.trim() ? [i.otherCondition.trim()] : []),
+  ];
+  const diagnoses = [
+    ...i.diagnoses,
+    ...(i.otherDiagnosis?.trim() ? [i.otherDiagnosis.trim()] : []),
+  ];
+
+  return (
+    <main className={styles.page}>
+      <PrintBar note='Private: health details. Only you can open this.' />
+      <article className={styles.sheet}>
+        <header className={styles.top}>
+          <div>
+            <Logo className={styles.logo} />
+            <p className={styles.from}>
+              Adeva4Wellness LLC
+              <br />
+              Central Phoenix, AZ (85012) · {CONTACT.email}
+            </p>
+          </div>
+          <div>
+            <h1 className={styles.docTitle}>Intake &amp; consent</h1>
+            <p className={styles.meta}>
+              <strong>{f.name}</strong>
+              <br />
+              Signed {signedText}
+            </p>
+          </div>
+        </header>
+
+        <section className={styles.section}>
+          <p className={styles.label}>Client</p>
+          <dl className={styles.dl}>
+            <div>
+              <dt>Name</dt>
+              <dd>{f.name}</dd>
+            </div>
+            {f.child && (
+              <div>
+                <dt>Session for</dt>
+                <dd>
+                  {f.child.name}, born {shortDate(f.child.dob, true)}. Signed by{" "}
+                  {f.name} as parent or guardian.
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>{f.child ? "Parent's date of birth" : "Date of birth"}</dt>
+              <dd>{i.dob ? shortDate(i.dob, true) : "Not given"}</dd>
+            </div>
+            <div>
+              <dt>Phone</dt>
+              <dd>{f.phone}</dd>
+            </div>
+            {f.email && (
+              <div>
+                <dt>Email</dt>
+                <dd>{f.email}</dd>
+              </div>
+            )}
+            {i.address?.trim() && (
+              <div>
+                <dt>Home address</dt>
+                <dd>{i.address.trim()}</dd>
+              </div>
+            )}
+            {i.occupation?.trim() && (
+              <div>
+                <dt>Occupation</dt>
+                <dd>{i.occupation.trim()}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+
+        <section className={styles.section}>
+          <p className={styles.label}>Goals</p>
+          {goals.length ? (
+            <ol className={styles.list}>
+              {goals.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+            </ol>
+          ) : (
+            <p className={styles.muted}>None given.</p>
+          )}
+        </section>
+
+        <section className={styles.section}>
+          <p className={styles.label}>Health</p>
+          <dl className={styles.dl}>
+            <div>
+              <dt>Health checklist</dt>
+              <dd>{flags.length ? flags.join(", ") : "Nothing checked"}</dd>
+            </div>
+            <div>
+              <dt>Also listed</dt>
+              <dd>{diagnoses.length ? diagnoses.join(", ") : "Nothing"}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className={styles.section}>
+          <p className={styles.label}>Emergency contact</p>
+          <dl className={styles.dl}>
+            <div>
+              <dt>Name</dt>
+              <dd>
+                {i.emName}
+                {i.emRelation ? ` (${i.emRelation})` : ""}
+              </dd>
+            </div>
+            <div>
+              <dt>Phone</dt>
+              <dd>{i.emPhone}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className={styles.section}>
+          <p className={styles.label}>Consent</p>
+          <div className={styles.consent}>
+            {f.consent.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+          </div>
+          {f.consentFromToday && (
+            <p className={styles.muted} style={{ marginTop: "1rem" }}>
+              This form was signed before the wording was saved with each
+              signature, so the wording above is today&apos;s.
+            </p>
+          )}
+          <dl className={styles.dl} style={{ marginTop: "1.6rem" }}>
+            <div>
+              <dt>Agreed to the consent and waiver</dt>
+              <dd>{i.waiver ? "Yes" : "No"}</dd>
+            </div>
+            <div>
+              <dt>{PHOTO_QUESTION}</dt>
+              <dd>
+                {i.photo === "yes"
+                  ? "Yes, first name or initials only"
+                  : i.photo === "no"
+                    ? "No"
+                    : "Not answered"}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className={styles.section}>
+          <p className={styles.label}>Signature</p>
+          <p className={styles.signature}>{i.signature}</p>
+          <p className={styles.muted} style={{ marginTop: "0.8rem" }}>
+            Typed by {f.name} on the booking form, {signedText}.
+          </p>
+        </section>
+
+        <footer className={styles.foot}>
+          Kept by Adeva4Wellness LLC with the client&apos;s booking. Wellness
+          support, not medical care. Results are based on each individual.
+        </footer>
+      </article>
+    </main>
+  );
+}

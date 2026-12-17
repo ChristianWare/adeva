@@ -5,12 +5,16 @@ import { useState } from "react";
 import {
   PAY_METHODS,
   byWhen,
+  dueNow,
   money,
-  owed,
   paymentsFrom,
   sessionShort,
   shortDate,
+  type Payment,
 } from "@/lib/admin/data";
+import DataTable, { type Column } from "../DataTable/DataTable";
+import tbl from "../DataTable/DataTable.module.css";
+import { IconDownload } from "../icons";
 import { useAdmin } from "../store";
 import { Card, PageHead } from "../ui";
 import ui from "../ui.module.css";
@@ -23,7 +27,7 @@ const monthLabel = (ym: string) =>
   });
 
 export default function Payments() {
-  const { bookings, client, today, ticketPayments } = useAdmin();
+  const { bookings, client, today, now, ticketPayments } = useAdmin();
   const all = [...paymentsFrom(bookings), ...ticketPayments].sort((a, z) =>
     z.on.localeCompare(a.on),
   );
@@ -36,23 +40,104 @@ export default function Payments() {
   const total = list.reduce((s, p) => s + p.amount, 0);
   const online = list.filter((p) => p.online).reduce((s, p) => s + p.amount, 0);
   const atVisit = total - online;
-  const unpaid = bookings
-    .filter((b) => b.status === "completed" && owed(b) > 0)
-    .sort(byWhen);
-  const stillOwed = unpaid.reduce((s, b) => s + owed(b), 0);
+  const unpaid = bookings.filter((b) => dueNow(b, now) > 0).sort(byWhen);
+  const stillOwed = unpaid.reduce((s, b) => s + dueNow(b, now), 0);
   const byMethod = PAY_METHODS.map((m) => ({
     m,
     sum: list.filter((p) => p.method === m).reduce((s, p) => s + p.amount, 0),
   }));
 
   const bookingOf = (id: string) => bookings.find((b) => b.id === id);
+  const nameOf = (p: Payment) =>
+    p.ticket ? p.ticket.name : (client(p.clientId)?.name ?? "Client");
+
+  const columns: Column<Payment>[] = [
+    {
+      key: "date",
+      label: "Date",
+      width: "7rem",
+      phoneOrder: 3,
+      sort: (p) => p.on,
+      firstDir: "desc",
+      cell: (p) => shortDate(p.on),
+    },
+    {
+      key: "client",
+      label: "Client",
+      width: "minmax(0, 1.1fr)",
+      phoneOrder: 1,
+      sort: (p) => nameOf(p).toLowerCase(),
+      cell: (p) =>
+        p.ticket ? (
+          <Link href='/admin/events'>{p.ticket.name}</Link>
+        ) : (
+          <Link href={`/admin/bookings/${p.bookingId}`}>{nameOf(p)}</Link>
+        ),
+    },
+    {
+      key: "for",
+      label: "For",
+      width: "minmax(0, 1.5fr)",
+      phone: "main",
+      phoneOrder: 5,
+      sort: (p) => p.kind,
+      cell: (p) => {
+        const b = p.ticket ? undefined : bookingOf(p.bookingId);
+        return (
+          <span className={tbl.two}>
+            {p.kind}
+            <small>
+              {p.ticket
+                ? `${p.ticket.quantity} × ${p.ticket.title}`
+                : b && sessionShort(b.sessionId)}
+            </small>
+          </span>
+        );
+      },
+    },
+    {
+      key: "how",
+      label: "How",
+      width: "minmax(0, 1fr)",
+      phoneOrder: 4,
+      phoneEnd: true,
+      sort: (p) => p.method,
+      cell: (p) => `${p.method}${p.online ? " · Square" : ""}`,
+    },
+    {
+      key: "amount",
+      label: "Amount",
+      width: "7rem",
+      align: "right",
+      phoneOrder: 2,
+      phoneEnd: true,
+      sort: (p) => p.amount,
+      firstDir: "desc",
+      cell: (p) => money(p.amount),
+    },
+  ];
 
   return (
     <div>
       <PageHead
         title='Payments'
         sub='Deposits come in online through Square. Balances are marked paid at the visit.'
-      />
+      >
+        <a
+          href={`/api/admin/payments/export?period=${month}`}
+          className={`${ui.btn} ${ui.ghost}`}
+          download
+        >
+          <IconDownload /> {monthLabel(month).split(" ")[0]} (CSV)
+        </a>
+        <a
+          href={`/api/admin/payments/export?period=${month.slice(0, 4)}`}
+          className={ui.btn}
+          download
+        >
+          <IconDownload /> {month.slice(0, 4)} for my accountant
+        </a>
+      </PageHead>
 
       <div className={ui.stack}>
         <div className={ui.chips}>
@@ -90,62 +175,23 @@ export default function Payments() {
             <span className={ui.tileLabel}>Still owed</span>
             <span className={ui.tileValue}>{money(stillOwed)}</span>
             <span className={ui.tileNote}>
-              {unpaid.length} finished session{unpaid.length === 1 ? "" : "s"}
+              from {unpaid.length} past session{unpaid.length === 1 ? "" : "s"}
             </span>
           </div>
         </div>
 
         <div className={ui.cols}>
           <Card title={`Payments in ${monthLabel(month)}`}>
-            {list.length === 0 ? (
-              <p className={ui.empty}>No payments this month yet.</p>
-            ) : (
-              <div className={ui.table}>
-                <div className={`${ui.tr} ${ui.th} ${styles.cols}`}>
-                  <span>Date</span>
-                  <span>Client</span>
-                  <span>For</span>
-                  <span>How</span>
-                  <span className={ui.num}>Amount</span>
-                </div>
-                {list.map((p) => {
-                  if (p.ticket) {
-                    return (
-                      <div key={p.id} className={`${ui.tr} ${styles.cols}`}>
-                        <span>{shortDate(p.on)}</span>
-                        <Link href='/admin/events'>{p.ticket.name}</Link>
-                        <span className={styles.what}>
-                          Tickets
-                          <small>
-                            {p.ticket.quantity} × {p.ticket.title}
-                          </small>
-                        </span>
-                        <span>Card · Square</span>
-                        <span className={ui.num}>{money(p.amount)}</span>
-                      </div>
-                    );
-                  }
-                  const b = bookingOf(p.bookingId);
-                  return (
-                    <div key={p.id} className={`${ui.tr} ${styles.cols}`}>
-                      <span>{shortDate(p.on)}</span>
-                      <Link href={`/admin/bookings/${p.bookingId}`}>
-                        {client(p.clientId)?.name}
-                      </Link>
-                      <span className={styles.what}>
-                        {p.kind}
-                        <small>{b && sessionShort(b.sessionId)}</small>
-                      </span>
-                      <span>
-                        {p.method}
-                        {p.online ? " · Square" : ""}
-                      </span>
-                      <span className={ui.num}>{money(p.amount)}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            <DataTable
+              key={month}
+              label={`Payments in ${monthLabel(month)}`}
+              rows={list}
+              columns={columns}
+              rowKey={(p) => p.id}
+              sort={{ key: "date", dir: "desc" }}
+              empty='No payments this month yet.'
+              noun={["payment", "payments"]}
+            />
           </Card>
 
           <div className={ui.stack}>
@@ -157,7 +203,7 @@ export default function Payments() {
                   <div key={b.id} className={ui.todo}>
                     <span className={ui.todoText}>
                       <span className={ui.todoTitle}>
-                        {client(b.clientId)?.name} · {money(owed(b))}
+                        {client(b.clientId)?.name} · {money(dueNow(b, now))}
                       </span>
                       <span className={ui.todoNote}>
                         {shortDate(b.day)} · {sessionShort(b.sessionId)}

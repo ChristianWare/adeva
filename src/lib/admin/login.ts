@@ -78,9 +78,16 @@ export async function attemptLogin(
   if (throttle) {
     await db.loginThrottle.delete({ where: { key: username } });
   }
+  // What's new is counted from the sign-in before this one, unless they
+  // marked things as seen since then.
+  const before = user.lastLoginAt;
+  const newSince =
+    before && (!user.newSince || before > user.newSince)
+      ? before
+      : user.newSince;
   await db.adminUser.update({
     where: { id: user.id },
-    data: { lastLoginAt: now },
+    data: { lastLoginAt: now, newSince },
   });
   return { ok: true, user };
 }

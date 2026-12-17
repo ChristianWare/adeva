@@ -2,17 +2,28 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { atMs, byWhen, endOf, sessionShort } from "@/lib/admin/data";
-import { formatDay } from "@/lib/bookingTimes";
-import { IconPlus, IconSearch } from "../icons";
+import {
+  atMs,
+  endOf,
+  flagsOf,
+  money,
+  owed,
+  priceOf,
+  sessionShort,
+  type AdminBooking,
+} from "@/lib/admin/data";
+import { formatDay, formatTime } from "@/lib/bookingTimes";
+import DataTable, { type Column } from "../DataTable/DataTable";
+import tbl from "../DataTable/DataTable.module.css";
+import { IconFlag, IconPlus, IconSearch } from "../icons";
 import { useAdmin } from "../store";
-import { BookingRow, Card, PageHead } from "../ui";
+import { Card, PageHead, StatusPill, Where } from "../ui";
 import ui from "../ui.module.css";
 
 type Tab = "upcoming" | "past" | "cancelled" | "all";
 
 export default function BookingsList() {
-  const { bookings, client, now } = useAdmin();
+  const { bookings, client, now, canSeeHealth } = useAdmin();
   const [tab, setTab] = useState<Tab>("upcoming");
   const [q, setQ] = useState("");
 
@@ -27,18 +38,123 @@ export default function BookingsList() {
   };
 
   const needle = q.trim().toLowerCase();
-  const shown = sets[tab]
-    .filter((b) => {
-      if (!needle) return true;
-      const cl = client(b.clientId);
-      return `${cl?.name} ${cl?.child?.name ?? ""} ${sessionShort(b.sessionId)}`
-        .toLowerCase()
-        .includes(needle);
-    })
-    .sort(byWhen);
-  // Upcoming reads soonest first; everything else newest first.
-  if (tab !== "upcoming") shown.reverse();
-  const days = [...new Set(shown.map((b) => b.day))];
+  const shown = sets[tab].filter((b) => {
+    if (!needle) return true;
+    const cl = client(b.clientId);
+    return `${cl?.name} ${cl?.child?.name ?? ""} ${sessionShort(b.sessionId)}`
+      .toLowerCase()
+      .includes(needle);
+  });
+
+  const nameOf = (b: AdminBooking) => client(b.clientId)?.name ?? "Client";
+  const paidOf = (b: AdminBooking) =>
+    b.depositPaid + (b.balance ? priceOf(b) - b.depositPaid : 0);
+
+  const columns: Column<AdminBooking>[] = [
+    {
+      key: "date",
+      phoneOrder: 3,
+      label: "Date",
+      width: "9rem",
+      sort: (b) => `${b.day} ${String(b.start).padStart(4, "0")}`,
+      firstDir: "desc",
+      cell: (b) => formatDay(b.day),
+    },
+    {
+      key: "time",
+      phoneOrder: 4,
+      phoneEnd: true,
+      label: "Time",
+      width: "8rem",
+      sort: (b) => b.start,
+      cell: (b) => (
+        <span className={tbl.two}>
+          {formatTime(b.start)}
+          <small>to {formatTime(endOf(b))}</small>
+        </span>
+      ),
+    },
+    {
+      key: "client",
+      phoneOrder: 1,
+      label: "Client",
+      width: "minmax(0, 1.3fr)",
+      sort: (b) => nameOf(b).toLowerCase(),
+      cell: (b) => {
+        const cl = client(b.clientId);
+        const flags = flagsOf(cl);
+        return (
+          <span className={tbl.two}>
+            <Link href={`/admin/bookings/${b.id}`}>{nameOf(b)}</Link>
+            {(b.child || (cl?.child && b.sessionId === "babies")) && (
+              <small>For {(b.child ?? cl?.child)!.name.split(" ")[0]}</small>
+            )}
+            {flags.length > 0 && b.status === "confirmed" && (
+              <span className={`${ui.flag} ${tbl.flagLine}`}>
+                <IconFlag />
+                {canSeeHealth
+                  ? flags.length === 1
+                    ? flags[0]
+                    : `${flags.length} health notes`
+                  : "Health note"}
+              </span>
+            )}
+          </span>
+        );
+      },
+    },
+    {
+      key: "session",
+      phone: "main",
+      phoneOrder: 5,
+      label: "Session",
+      width: "minmax(0, 1.4fr)",
+      sort: (b) => sessionShort(b.sessionId),
+      cell: (b) => sessionShort(b.sessionId),
+    },
+    {
+      key: "where",
+      phoneOrder: 6,
+      label: "Where",
+      width: "7rem",
+      sort: (b) => b.location,
+      cell: (b) => <Where b={b} />,
+    },
+    {
+      key: "status",
+      phoneOrder: 2,
+      phoneEnd: true,
+      label: "Status",
+      width: "8.5rem",
+      sort: (b) => b.status,
+      cell: (b) => <StatusPill status={b.status} />,
+    },
+    {
+      key: "paid",
+      phoneOrder: 7,
+      phoneEnd: true,
+      label: "Paid",
+      width: "8rem",
+      align: "right",
+      sort: (b) => owed(b),
+      firstDir: "desc",
+      cell: (b) => {
+        const due = owed(b);
+        return (
+          <span className={`${tbl.two} ${tbl.end}`}>
+            {money(paidOf(b))}
+            <small className={due > 0 ? ui.owed : undefined}>
+              {due > 0
+                ? `${money(due)} due`
+                : b.status === "cancelled" || b.status === "no-show"
+                  ? "Nothing due"
+                  : "Paid in full"}
+            </small>
+          </span>
+        );
+      },
+    },
+  ];
 
   const TABS: { key: Tab; label: string }[] = [
     { key: "upcoming", label: "Upcoming" },
@@ -82,28 +198,19 @@ export default function BookingsList() {
       </div>
 
       <Card>
-        {days.length === 0 ? (
-          <p className={ui.empty}>No bookings match.</p>
-        ) : (
-          days.map((day) => {
-            const list = shown
-              .filter((b) => b.day === day)
-              .sort((a, z) => a.start - z.start);
-            return (
-              <div key={day} className={ui.dayGroup}>
-                <p className={ui.dayHead}>
-                  <b>{formatDay(day, true)}</b>
-                  {list.length} session{list.length === 1 ? "" : "s"}
-                </p>
-                <div className={ui.rows}>
-                  {list.map((b) => (
-                    <BookingRow key={b.id} b={b} />
-                  ))}
-                </div>
-              </div>
-            );
-          })
-        )}
+        <DataTable
+          key={tab}
+          label='Bookings'
+          rows={shown}
+          columns={columns}
+          rowKey={(b) => b.id}
+          rowHref={(b) => `/admin/bookings/${b.id}`}
+          // Upcoming reads soonest first; everything else newest first.
+          sort={{ key: "date", dir: tab === "upcoming" ? "asc" : "desc" }}
+          resetKey={needle}
+          empty='No bookings match.'
+          noun={["booking", "bookings"]}
+        />
       </Card>
     </div>
   );

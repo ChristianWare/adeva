@@ -1,0 +1,200 @@
+/* The admin's sortable, paged tables. Rows use ui.tr and ui.th; this adds
+   the columns (from --cols), the sort buttons, the pager and the phone
+   cards. */
+
+.wrap {
+  scroll-margin-top: 2rem;
+}
+
+.row {
+  grid-template-columns: var(--cols);
+}
+
+.head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.head:hover,
+.headOn {
+  color: var(--secondary3);
+}
+
+.arrow {
+  font-size: 11px;
+  opacity: 0.45;
+}
+
+.headOn .arrow {
+  opacity: 1;
+}
+
+.head:focus-visible,
+.page:focus-visible {
+  outline: 2px solid var(--primary1);
+  outline-offset: 3px;
+  border-radius: 0.4rem;
+}
+
+/* A row that opens something when clicked. */
+.link {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.link:hover {
+  background-color: rgba(238, 230, 221, 0.45);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin-top: 1.6rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--secondary4);
+}
+
+.count {
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.page {
+  display: grid;
+  place-items: center;
+  min-width: 3.4rem;
+  height: 3.4rem;
+  padding: 0 0.8rem;
+  border: none;
+  border-radius: 99rem;
+  background-color: transparent;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--secondary3);
+  cursor: pointer;
+}
+
+.page:hover:not(:disabled) {
+  background-color: var(--secondary4);
+}
+
+.page:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pageOn,
+.pageOn:hover:not(:disabled) {
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.gap {
+  padding: 0 0.4rem;
+  color: var(--gray1);
+}
+
+/* Shown on phones in place of the headings. */
+.phoneSort {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .phoneSort {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 1.6rem;
+    padding: 1.6rem 0;
+  }
+
+  .row > [role="cell"] {
+    order: var(--o, 0);
+  }
+
+  .main {
+    grid-column: 1 / -1;
+  }
+
+  .hide {
+    display: none;
+  }
+
+  .end {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .end .two {
+    align-items: flex-end;
+  }
+
+  /* Each value says what it is once the headings are hidden. */
+  .row [data-label]::before {
+    content: attr(data-label) ": ";
+    font-family: var(--InterTight600), system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--gray1);
+  }
+
+  .row [data-label] {
+    text-align: left;
+  }
+
+  .pager {
+    justify-content: center;
+  }
+}
+
+/* For cells: a main line with a smaller one under it. */
+.two {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: 0.3rem;
+}
+
+.num .two,
+.two.end {
+  align-items: flex-end;
+}
+
+.two small {
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--gray1);
+}
+
+.two .flagLine {
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 768px) {
+  .num:not(.end) .two.end {
+    align-items: flex-start;
+  }
+}

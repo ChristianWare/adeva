@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useState } from "react";
 import type { AdminEvent } from "@/lib/admin/data";
 import type { Attendee } from "@/lib/ticketOrders";
+import { shortDate } from "@/lib/admin/data";
 import { eventPath } from "@/lib/events";
+import DataTable, { type Column } from "../DataTable/DataTable";
+import tbl from "../DataTable/DataTable.module.css";
 import { IconExternal, IconPlus } from "../icons";
 import { useAdmin } from "../store";
 import { PageHead } from "../ui";
@@ -17,6 +20,67 @@ const MODE: Record<AdminEvent["mode"], string> = {
   text: "People text you",
   tickets: "Sells tickets here",
 };
+
+/** Who's coming to an event, as a sortable table. */
+const ATTENDEE_COLUMNS: Column<Attendee>[] = [
+  {
+    key: "name",
+    label: "Name",
+    width: "minmax(0, 1.2fr)",
+    phoneOrder: 1,
+    sort: (a) => a.name.toLowerCase(),
+    cell: (a) => a.name,
+  },
+  {
+    key: "contact",
+    label: "Contact",
+    width: "minmax(0, 1.5fr)",
+    phone: "main",
+    phoneOrder: 3,
+    sort: (a) => a.email,
+    cell: (a) => (
+      <span className={tbl.two}>
+        {a.email}
+        <small>{a.phone}</small>
+      </span>
+    ),
+  },
+  {
+    key: "spots",
+    label: "Spots",
+    width: "5rem",
+    align: "right",
+    phoneLabel: true,
+    phoneOrder: 4,
+    sort: (a) => a.quantity,
+    firstDir: "desc",
+    cell: (a) => a.quantity,
+  },
+  {
+    key: "paid",
+    label: "Paid",
+    width: "8rem",
+    phoneOrder: 2,
+    phoneEnd: true,
+    sort: (a) => a.paid,
+    cell: (a) => (
+      <span className={`${ui.pill} ${ui.completed}`}>
+        {a.paid === "Free" ? "Free" : a.paid}
+        {a.testMode ? " · test" : ""}
+      </span>
+    ),
+  },
+  {
+    key: "on",
+    label: "Signed up",
+    width: "7rem",
+    phoneLabel: true,
+    phoneOrder: 5,
+    phoneEnd: true,
+    sort: (a) => a.on,
+    cell: (a) => shortDate(a.on),
+  },
+];
 
 export default function EventsList() {
   const admin = useAdmin();
@@ -209,38 +273,27 @@ export default function EventsList() {
                 </div>
 
                 {open === e.id && e.saved && (
-                  <ol className={styles.attendees}>
+                  <div className={styles.attendeeTable}>
                     {people[e.id] === undefined && (
-                      <li>
-                        <span className={ui.muted}>Loading…</span>
-                      </li>
+                      <p className={ui.muted}>Loading…</p>
                     )}
                     {people[e.id] === "error" && (
-                      <li>
-                        <span className={ui.muted}>
-                          Couldn&apos;t load the list. Try again.
-                        </span>
-                      </li>
+                      <p className={ui.muted}>
+                        Couldn&apos;t load the list. Try again.
+                      </p>
                     )}
-                    {Array.isArray(people[e.id]) &&
-                      (people[e.id] as Attendee[]).map((a) => (
-                        <li key={a.id}>
-                          <span>
-                            {a.name}
-                            {a.quantity > 1 ? ` × ${a.quantity}` : ""}
-                            <br />
-                            <span className={styles.attendeeMeta}>
-                              {a.phone}
-                            </span>
-                          </span>
-                          <span>{a.email}</span>
-                          <span className={`${ui.pill} ${ui.completed}`}>
-                            {a.paid === "Free" ? "Free" : `Paid ${a.paid}`}
-                            {a.testMode ? " · test" : ""}
-                          </span>
-                        </li>
-                      ))}
-                  </ol>
+                    {Array.isArray(people[e.id]) && (
+                      <DataTable
+                        label={`Who's coming to ${e.title}`}
+                        rows={people[e.id] as Attendee[]}
+                        columns={ATTENDEE_COLUMNS}
+                        rowKey={(a) => a.id}
+                        sort={{ key: "on", dir: "asc" }}
+                        empty='Nobody has signed up yet.'
+                        noun={["sign-up", "sign-ups"]}
+                      />
+                    )}
+                  </div>
                 )}
 
                 {open === e.id && !e.saved && (

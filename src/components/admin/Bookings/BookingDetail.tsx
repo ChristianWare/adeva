@@ -288,20 +288,38 @@ export default function BookingDetail({ id }: { id: string }) {
                 </div>
               )}
               {b.status !== "confirmed" && !restoring && (
-                <button
-                  type='button'
-                  className={`${ui.btn} ${ui.ghost}`}
-                  disabled={busy}
-                  onClick={() =>
-                    b.status === "cancelled"
-                      ? open("restore")
-                      : run("session", () => admin.setStatus(b.id, "confirmed"))
-                  }
-                >
-                  {b.status === "completed"
-                    ? "Undo: not done yet"
-                    : "Restore booking"}
-                </button>
+                <div className={ui.btnRow}>
+                  {/* Sessions count as done on their own, so a no-show is
+                      marked afterwards. */}
+                  {b.status === "completed" && (
+                    <button
+                      type='button'
+                      className={`${ui.btn} ${ui.ghost}`}
+                      disabled={busy}
+                      onClick={() =>
+                        run("session", () => admin.setStatus(b.id, "no-show"))
+                      }
+                    >
+                      No-show
+                    </button>
+                  )}
+                  <button
+                    type='button'
+                    className={`${ui.btn} ${ui.ghost}`}
+                    disabled={busy}
+                    onClick={() =>
+                      b.status === "cancelled"
+                        ? open("restore")
+                        : run("session", () =>
+                            admin.setStatus(b.id, "confirmed"),
+                          )
+                    }
+                  >
+                    {b.status === "completed"
+                      ? "Undo: not done yet"
+                      : "Restore booking"}
+                  </button>
+                </div>
               )}
             </div>
             {!asking && !moving && !restoring && errorFor("session")}
@@ -491,12 +509,21 @@ export default function BookingDetail({ id }: { id: string }) {
                         : "Not signed yet"}
                     </span>
                   </span>
-                  {cl?.intakeSignedOn ? (
+                  {cl?.intakeSignedOn && cl.online ? (
+                    <a
+                      href={`/forms/${cl.id}`}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                    >
+                      <IconFile /> View form
+                    </a>
+                  ) : cl?.intakeSignedOn ? (
                     <button
                       type='button'
                       className={`${ui.btn} ${ui.ghost} ${ui.small}`}
                       onClick={() =>
-                        admin.toast("The signed PDF opens here once it's live")
+                        admin.toast("Sample clients don't have a signed form")
                       }
                     >
                       <IconFile /> View form
@@ -568,7 +595,22 @@ export default function BookingDetail({ id }: { id: string }) {
         </div>
 
         <div className={`${ui.stack} ${ui.flat}`}>
-          <Card title='Payment' order={2}>
+          <Card
+            title='Payment'
+            order={2}
+            action={
+              b.receiptPath && (b.depositPaid > 0 || b.balance) ? (
+                <a
+                  href={b.receiptPath}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className={ui.link}
+                >
+                  Receipt
+                </a>
+              ) : undefined
+            }
+          >
             <dl className={ui.dl}>
               <div>
                 <dt>Session price</dt>

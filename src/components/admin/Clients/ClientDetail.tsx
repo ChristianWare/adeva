@@ -4,22 +4,24 @@ import Link from "next/link";
 import {
   ageOf,
   byWhen,
+  dueNow,
+  isDone,
   money,
-  owed,
   priceOf,
   sessionShort,
   shortDate,
+  type AdminBooking,
 } from "@/lib/admin/data";
 import { formatTime } from "@/lib/bookingTimes";
+import DataTable, { type Column } from "../DataTable/DataTable";
 import { IconFile, IconPlus } from "../icons";
 import { useAdmin } from "../store";
 import { Card, Flags, Locked, PageHead, StatusPill } from "../ui";
 import ui from "../ui.module.css";
-import styles from "./Clients.module.css";
 
 export default function ClientDetail({ id }: { id: string }) {
   const admin = useAdmin();
-  const { bookings, today, canSeeHealth } = admin;
+  const { bookings, today, now, canSeeHealth } = admin;
   const c = admin.client(id);
 
   if (!c) {
@@ -40,17 +42,58 @@ export default function ClientDetail({ id }: { id: string }) {
   }
 
   const mine = bookings.filter((b) => b.clientId === c.id).sort(byWhen);
-  const done = mine.filter((b) => b.status === "completed");
+  const done = mine.filter((b) => isDone(b, now));
   const next = mine.find((b) => b.status === "confirmed" && b.day >= today);
   const paid = mine.reduce(
     (sum, b) =>
       sum + b.depositPaid + (b.balance ? priceOf(b) - b.depositPaid : 0),
     0,
   );
-  const due = mine.reduce(
-    (sum, b) => sum + (b.status === "completed" ? owed(b) : 0),
-    0,
-  );
+  const due = mine.reduce((sum, b) => sum + dueNow(b, now), 0);
+  const paidOn = (b: AdminBooking) =>
+    b.depositPaid + (b.balance ? priceOf(b) - b.depositPaid : 0);
+  const history: Column<AdminBooking>[] = [
+    {
+      key: "date",
+      label: "Date",
+      width: "9rem",
+      phoneOrder: 1,
+      sort: (b) => `${b.day} ${String(b.start).padStart(4, "0")}`,
+      firstDir: "desc",
+      cell: (b) => (
+        <Link href={`/admin/bookings/${b.id}`}>{shortDate(b.day, true)}</Link>
+      ),
+    },
+    {
+      key: "session",
+      label: "Session",
+      width: "minmax(0, 1.6fr)",
+      phone: "main",
+      phoneOrder: 3,
+      sort: (b) => sessionShort(b.sessionId),
+      cell: (b) => sessionShort(b.sessionId),
+    },
+    {
+      key: "status",
+      label: "Status",
+      width: "minmax(0, 0.8fr)",
+      phoneOrder: 2,
+      phoneEnd: true,
+      sort: (b) => b.status,
+      cell: (b) => <StatusPill status={b.status} />,
+    },
+    {
+      key: "paid",
+      label: "Paid",
+      width: "8rem",
+      align: "right",
+      phoneLabel: true,
+      phoneOrder: 4,
+      sort: (b) => paidOn(b),
+      firstDir: "desc",
+      cell: (b) => money(paidOn(b)),
+    },
+  ];
   const hadFirst =
     c.priorFirstSession || done.some((b) => b.sessionId === "bio-first");
 
@@ -90,42 +133,23 @@ export default function ClientDetail({ id }: { id: string }) {
           <div className={ui.tile}>
             <span className={ui.tileLabel}>Owes</span>
             <span className={ui.tileValue}>{money(due)}</span>
-            <span className={ui.tileNote}>from finished sessions</span>
+            <span className={ui.tileNote}>from sessions that are over</span>
           </div>
         </div>
 
         <div className={ui.cols}>
           <div className={ui.stack}>
             <Card title='Visit history'>
-              {mine.length === 0 ? (
-                <p className={ui.empty}>No bookings yet.</p>
-              ) : (
-                <div className={ui.table}>
-                  <div className={`${ui.tr} ${ui.th} ${styles.history}`}>
-                    <span>Date</span>
-                    <span>Session</span>
-                    <span>Status</span>
-                    <span className={ui.num}>Paid</span>
-                  </div>
-                  {[...mine].reverse().map((b) => (
-                    <div key={b.id} className={`${ui.tr} ${styles.history}`}>
-                      <Link href={`/admin/bookings/${b.id}`}>
-                        {shortDate(b.day)}
-                      </Link>
-                      <span>{sessionShort(b.sessionId)}</span>
-                      <span>
-                        <StatusPill status={b.status} />
-                      </span>
-                      <span className={ui.num} data-label='Paid'>
-                        {money(
-                          b.depositPaid +
-                            (b.balance ? priceOf(b) - b.depositPaid : 0),
-                        )}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <DataTable
+                label='Visit history'
+                rows={mine}
+                columns={history}
+                rowKey={(b) => b.id}
+                rowHref={(b) => `/admin/bookings/${b.id}`}
+                sort={{ key: "date", dir: "desc" }}
+                empty='No bookings yet.'
+                noun={["visit", "visits"]}
+              />
             </Card>
 
             <Card title='Health & goals'>
@@ -247,12 +271,21 @@ export default function ClientDetail({ id }: { id: string }) {
                         : "Not signed yet"}
                     </span>
                   </span>
-                  {c.intakeSignedOn ? (
+                  {c.intakeSignedOn && c.online ? (
+                    <a
+                      href={`/forms/${c.id}`}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                    >
+                      <IconFile /> View form
+                    </a>
+                  ) : c.intakeSignedOn ? (
                     <button
                       type='button'
                       className={`${ui.btn} ${ui.ghost} ${ui.small}`}
                       onClick={() =>
-                        admin.toast("The signed PDF opens here once it's live")
+                        admin.toast("Sample clients don't have a signed form")
                       }
                     >
                       <IconFile /> View form

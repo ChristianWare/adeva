@@ -5,6 +5,7 @@ import { sessionById } from "@/lib/bookingConfig";
 import { busyFor, todayAZ } from "@/lib/bookingTimes";
 import { asChild, takenWhere, toAdminBooking } from "@/lib/bookings";
 import { db } from "@/lib/db";
+import { receiptPath } from "@/lib/receiptKey";
 import {
   cancelledEmail,
   movedEmail,
@@ -128,7 +129,11 @@ export async function changeBooking(
         data = { status: "cancelled", cancelledAt: now };
         if (change.notify) email = cancelledEmail;
       } else if (to === "completed" || to === "no-show") {
-        if (row.status !== "confirmed") {
+        // A no-show can be marked after the session was counted as done.
+        const ok =
+          row.status === "confirmed" ||
+          (to === "no-show" && row.status === "completed");
+        if (!ok) {
           return bad("This booking has already changed. Refresh the page.");
         }
         data = { status: to };
@@ -243,6 +248,7 @@ export async function changeBooking(
         testMode: updated.environment === "sandbox",
         origin: opts.origin,
         message,
+        receipt: `${opts.origin}${receiptPath(row.id)}`,
       }),
     );
   }

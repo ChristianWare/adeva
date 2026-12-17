@@ -25,6 +25,8 @@ import {
   todayAZ,
   type Busy,
 } from "@/lib/bookingTimes";
+import { CONSENT, CONSENT_AGREE } from "@/lib/consent";
+import { receiptPath } from "@/lib/receiptKey";
 import { db } from "@/lib/db";
 import { clientEmail, ownerEmail, type BookingEmailData } from "@/lib/email/booking";
 import { sendEmail } from "@/lib/email/send";
@@ -167,6 +169,8 @@ export async function bookAndPay(
   const amount = dueToday(session, r.location);
   const child = forChild && r.child ? { name: r.child.name, dob: r.child.dob } : null;
   const intake: IntakeForm | null = isFirst ? r.intake : null;
+  // What the client agreed to, word for word, kept with their signature.
+  const consent = [...CONSENT, CONSENT_AGREE];
   const now = new Date();
 
   // 1. Hold the time. The lock makes two people paying for the same time
@@ -189,7 +193,7 @@ export async function bookAndPay(
         email: r.contact.email,
         phone: r.contact.phone,
         ...(intake && {
-          intake: { ...intake, signedAt: now.toISOString() },
+          intake: { ...intake, signedAt: now.toISOString(), consent },
           intakeSignedAt: now,
         }),
       },
@@ -197,7 +201,7 @@ export async function bookAndPay(
         name: r.contact.name,
         phone: r.contact.phone,
         ...(intake && {
-          intake: { ...intake, signedAt: now.toISOString() },
+          intake: { ...intake, signedAt: now.toISOString(), consent },
           intakeSignedAt: now,
         }),
       },
@@ -317,7 +321,11 @@ export async function bookAndPay(
 
 /* ---------- The admin ---------- */
 
-type StoredIntake = IntakeForm & { signedAt?: string };
+export type StoredIntake = IntakeForm & {
+  signedAt?: string;
+  /** The consent wording on screen when they signed. */
+  consent?: string[];
+};
 
 const asIntake = (v: Prisma.JsonValue | null): StoredIntake | null =>
   v && typeof v === "object" && !Array.isArray(v)
@@ -417,6 +425,8 @@ export function toAdminBooking(row: BookingRow): AdminBooking {
     location: row.location === "zoom" ? "zoom" : "studio",
     status: row.status as BookingStatus,
     bookedOn: todayAZ(row.createdAt),
+    bookedAt: row.createdAt.toISOString(),
+    firstVisit: row.firstVisit,
     source: row.environment === "admin" ? "Added by Dionna" : "Online",
     depositPaid: row.paid,
     depositMethod: asPayMethod(row.payMethod),
@@ -440,6 +450,7 @@ export function toAdminBooking(row: BookingRow): AdminBooking {
     testMode: row.environment === "sandbox",
     child: child?.name && child.dob ? { name: child.name, dob: child.dob } : undefined,
     receiptUrl: row.receiptUrl ?? undefined,
+    receiptPath: receiptPath(row.id),
     sent: {
       confirmation: row.emailedAt ? todayAZ(row.emailedAt) : undefined,
       soon: row.remindSoonAt ? todayAZ(row.remindSoonAt) : undefined,
@@ -671,6 +682,8 @@ export async function addAdminBooking(
       location,
       status: "confirmed",
       bookedOn: todayAZ(booking.createdAt),
+      bookedAt: booking.createdAt.toISOString(),
+      firstVisit,
       source: "Added by Dionna",
       depositPaid: paid,
       depositMethod: paid > 0 && r.payMethod ? r.payMethod : undefined,

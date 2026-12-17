@@ -3,10 +3,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  dueNow,
   endOf,
   flagsOf,
   money,
-  owed,
   sessionShort,
   type AdminBooking,
   type BookingStatus,
@@ -139,10 +139,10 @@ export function BookingRow({
   b: AdminBooking;
   showDay?: boolean;
 }) {
-  const { client, canSeeHealth } = useAdmin();
+  const { client, canSeeHealth, now } = useAdmin();
   const cl = client(b.clientId);
   const flags = flagsOf(cl);
-  const due = owed(b);
+  const due = dueNow(b, now);
   return (
     <Link href={`/admin/bookings/${b.id}`} className={ui.row}>
       <span className={ui.rowTime}>
@@ -175,9 +175,7 @@ export function BookingRow({
               : "Health note"}
           </span>
         )}
-        {due > 0 && b.status === "completed" && (
-          <span className={ui.owed}>{money(due)} owed</span>
-        )}
+        {due > 0 && <span className={ui.owed}>{money(due)} owed</span>}
       </span>
     </Link>
   );

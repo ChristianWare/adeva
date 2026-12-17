@@ -28,6 +28,7 @@ import AddressField from "@/components/admin/AddressField/AddressField";
 import LeaveGuard from "@/components/shared/LeaveGuard/LeaveGuard";
 import { RELATIONS, sameName, type BookingRequest } from "@/lib/bookingRequest";
 import { celebrate } from "@/lib/celebrate";
+import { CONSENT, CONSENT_AGREE, PHOTO_QUESTION } from "@/lib/consent";
 import { formatDay, formatTime, pad, type Busy } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
 import SquareCard, { type CardHandle } from "./SquareCard";
@@ -1158,22 +1159,9 @@ export default function BookWizard({
                         <div className={styles.block}>
                           <p className={styles.blockTitle}>Consent</p>
                           <div className={styles.waiver}>
-                            <p>
-                              Biomagnetic Adjustment Therapy, fascia maneuvers,
-                              emotional release work and herbal support are
-                              wellness practices, not medical care. Dionna does
-                              not diagnose any disease or condition, and
-                              sessions don&apos;t replace your doctor. Results
-                              are based on each individual and are not
-                              guaranteed.
-                            </p>
-                            <p>
-                              By signing, you confirm the health information
-                              above is true, you understand the risks described
-                              in the Informed Consent, Assumption of Risk and
-                              Liability Waiver, and you release Adeva4Wellness
-                              LLC as set out in that waiver.
-                            </p>
+                            {CONSENT.map((text) => (
+                              <p key={text}>{text}</p>
+                            ))}
                           </div>
                           <label
                             className={`${styles.check} ${miss(bad.waiver)}`}
@@ -1183,16 +1171,10 @@ export default function BookWizard({
                               checked={f.waiver}
                               onChange={(e) => set("waiver", e.target.checked)}
                             />
-                            <span>
-                              I&apos;ve read and agree to the consent and
-                              waiver.
-                            </span>
+                            <span>{CONSENT_AGREE}</span>
                           </label>
 
-                          <p className={styles.subLabel}>
-                            May Dionna share photos or words from your sessions
-                            (first name or initials only)?
-                          </p>
+                          <p className={styles.subLabel}>{PHOTO_QUESTION}</p>
                           <div className={`${styles.chips} ${miss(bad.photo)}`}>
                             {(["yes", "no"] as const).map((v) => (
                               <label

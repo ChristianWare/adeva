@@ -1,0 +1,303 @@
+/* Receipts and signed forms: a sheet of paper on the site's cream, that
+   prints on its own (no bar, no footer, no background). */
+
+.page {
+  min-height: 100vh;
+  padding: 4rem 2rem 8rem;
+  background-color: var(--primary3);
+  font-family: var(--InterTight), system-ui, sans-serif;
+  color: var(--secondary3);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem 2rem;
+  width: min(80rem, 100%);
+  margin: 0 auto 2rem;
+}
+
+.barNote {
+  font-size: 14px;
+  color: var(--gray1);
+}
+
+.print {
+  margin-left: auto;
+  padding: 1.2rem 2.2rem;
+  border: none;
+  border-radius: 99rem;
+  background-color: var(--pineGreen);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--secondary4);
+  cursor: pointer;
+}
+
+.print:hover {
+  background-color: #1a3322;
+}
+
+.print:focus-visible {
+  outline: 2px solid var(--primary1);
+  outline-offset: 3px;
+}
+
+.sheet {
+  width: min(80rem, 100%);
+  margin: 0 auto;
+  padding: 5.6rem 6rem;
+  border-radius: 1.6rem;
+  background-color: #ffffff;
+  box-shadow: 0 2rem 6rem rgba(99, 59, 44, 0.08);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2.4rem;
+  padding-bottom: 2.8rem;
+  border-bottom: 1px solid var(--secondary4);
+}
+
+.logo {
+  display: block;
+  height: 2.2rem;
+  width: auto;
+}
+
+.from {
+  margin-top: 1.4rem;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--gray1);
+}
+
+.docTitle {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 3.4rem;
+  font-weight: normal;
+  line-height: 1.1;
+  text-align: right;
+}
+
+.meta {
+  margin-top: 0.8rem;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: right;
+  color: var(--gray1);
+}
+
+.meta strong {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-weight: normal;
+  color: var(--secondary3);
+}
+
+.section {
+  margin-top: 3.2rem;
+}
+
+.label {
+  margin-bottom: 1rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+.text {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.muted {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--gray1);
+}
+
+/* Label and value rows. */
+.dl {
+  display: flex;
+  flex-direction: column;
+}
+
+.dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr);
+  gap: 1.6rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--secondary4);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dl > div:first-child {
+  border-top: none;
+}
+
+.dl dt {
+  color: var(--gray1);
+}
+
+/* The payments table on a receipt. */
+.lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.lines th {
+  padding: 0 0 1rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+.lines td {
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--secondary4);
+  vertical-align: top;
+}
+
+.lines .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: min(32rem, 100%);
+  margin: 2rem 0 0 auto;
+  font-size: 14px;
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.total {
+  padding-top: 1rem;
+  border-top: 1px solid var(--secondary3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 16px;
+}
+
+.tag {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.4rem 1.1rem;
+  border-radius: 99rem;
+  background-color: var(--secondary4);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+}
+
+.list {
+  padding-left: 2rem;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.consent p + p {
+  margin-top: 1rem;
+}
+
+.consent p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.signature {
+  margin-top: 0.4rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--secondary3);
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 28px;
+  font-style: italic;
+}
+
+.foot {
+  margin-top: 4.8rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--secondary4);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--gray1);
+}
+
+.gone {
+  width: min(56rem, 100%);
+  margin: 8rem auto 0;
+  text-align: center;
+}
+
+.gone h1 {
+  margin-bottom: 1.2rem;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 3.2rem;
+  font-weight: normal;
+}
+
+@media (max-width: 568px) {
+  .page {
+    padding: 2rem 1.2rem 6rem;
+  }
+
+  .sheet {
+    padding: 3.2rem 2.2rem;
+  }
+
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docTitle,
+  .meta {
+    text-align: left;
+  }
+
+  .dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+}
+
+@media print {
+  .page {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .bar {
+    display: none;
+  }
+
+  .sheet {
+    width: 100%;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .section,
+  .lines tr,
+  .dl > div {
+    break-inside: avoid;
+  }
+}

@@ -222,7 +222,10 @@ export function emailPreviews(origin: string): EmailPreview[] {
       group: "To clients",
       label: "Payment received",
       when: "When you mark the balance paid with “Email” on.",
-      email: paidEmail(change({ day: lastVisit }), "Card"),
+      email: paidEmail(
+        change({ day: lastVisit, receipt: `${origin}/admin/emails` }),
+        "Card",
+      ),
     },
     {
       key: "tickets",

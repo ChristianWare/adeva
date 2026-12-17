@@ -37,6 +37,8 @@ export type ChangeEmailData = {
   origin: string;
   /** Dionna's own words for this email, if she wrote any. */
   message: string;
+  /** The full address of this booking's receipt page. */
+  receipt?: string;
 };
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -305,6 +307,11 @@ export function paidEmail(d: ChangeEmailData, method: string): Email {
     testLine(d),
     note(d),
     rows(list),
+    d.receipt
+      ? p(
+          `<a href="${esc(d.receipt)}" style="color:${C.green}">View or print your receipt</a>`,
+        )
+      : "",
     h2("Your next visit"),
     p(
       `When you're ready, <a href="${esc(site)}/book" style="color:${C.green}">book online</a> or text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a>.`,
@@ -323,6 +330,7 @@ export function paidEmail(d: ChangeEmailData, method: string): Email {
       : "",
     `${d.paid > 0 ? "Paid at your visit" : "Paid"}: ${money(balance)} (${method})`,
     `Total paid: ${money(d.price)}`,
+    d.receipt ? `Your receipt: ${d.receipt}` : "",
     "",
     `Book your next visit: ${site}/book`,
     "",

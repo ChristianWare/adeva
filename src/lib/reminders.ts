@@ -24,7 +24,10 @@ import { sendEmail, type Email } from "@/lib/email/send";
  *    confirmation just told them the same. Booking 3 days or less ahead
  *    skips the 3-day reminder; booking the day before skips both.
  *  - If a day's run is missed, the next one catches up: the 3-day
- *    reminder still goes 2 days before, the thank-you 2 days after. */
+ *    reminder still goes 2 days before, the thank-you 2 days after.
+ *
+ *  The same run marks sessions from before today as done, so Dionna only
+ *  has to step in for a no-show. */
 
 export type ReminderSettings = {
   soon: boolean;
@@ -77,6 +80,8 @@ type Kind = {
 };
 
 export type ReminderRun = {
+  /** Past sessions marked as done. */
+  done: number;
   soon: number;
   tomorrow: number;
   thankYou: number;
@@ -119,7 +124,20 @@ export async function runReminders(
     },
   ];
 
-  const run: ReminderRun = { soon: 0, tomorrow: 0, thankYou: 0, failed: 0 };
+  // Sessions from before today count as done unless Dionna said
+  // otherwise (a no-show, or cancelled).
+  const marked = await db.booking.updateMany({
+    where: { status: "confirmed", day: { lt: today } },
+    data: { status: "completed" },
+  });
+
+  const run: ReminderRun = {
+    done: marked.count,
+    soon: 0,
+    tomorrow: 0,
+    thankYou: 0,
+    failed: 0,
+  };
 
   for (const k of kinds) {
     if (!settings[k.setting]) continue;

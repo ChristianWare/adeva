@@ -29,6 +29,10 @@ model AdminUser {
   /// Goes up when the password changes, which signs out older sessions.
   sessionVersion Int       @default(1)
   lastLoginAt    DateTime?
+  /// Today's "New since you last signed in" shows what came in after
+  /// this: the sign-in before the latest one, or when they last tapped
+  /// "Mark all as seen", whichever is later.
+  newSince       DateTime?
   /// When this person finished or skipped the admin's welcome tour.
   tourSeenAt     DateTime?
   /// Setup checklist steps this person ticked off by hand (step ids).

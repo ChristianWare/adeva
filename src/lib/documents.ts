@@ -1,0 +1,141 @@
+import "server-only";
+import { Prisma } from "@prisma/client";
+import { shortDate } from "@/lib/admin/data";
+import { sessionById } from "@/lib/bookingConfig";
+import { formatTime, todayAZ } from "@/lib/bookingTimes";
+import { asChild, type StoredIntake } from "@/lib/bookings";
+import { CONSENT, CONSENT_AGREE } from "@/lib/consent";
+import { db } from "@/lib/db";
+
+/** The papers the site makes: a receipt for each booking, and the signed
+ *  intake and consent form for each client. */
+
+/* ---------- Receipts ---------- */
+
+export type ReceiptLine = {
+  on: string;
+  label: string;
+  method: string;
+  amount: number;
+};
+
+export type Receipt = {
+  number: string;
+  issued: string;
+  client: { name: string; email: string };
+  session: string;
+  forChild: string | null;
+  when: string;
+  location: string;
+  status: string;
+  price: number;
+  payments: ReceiptLine[];
+  paid: number;
+  due: number;
+  testMode: boolean;
+};
+
+const AZ_DAY = (d: Date) => todayAZ(d);
+
+export async function loadReceipt(id: string): Promise<Receipt | null> {
+  const b = await db.booking.findUnique({
+    where: { id },
+    include: { client: true },
+  });
+  if (!b || b.status === "holding") return null;
+  const session = sessionById(b.sessionId);
+  if (!session) return null;
+
+  const payments: ReceiptLine[] = [];
+  if (b.paid > 0) {
+    payments.push({
+      on: AZ_DAY(b.createdAt),
+      label: b.paid >= b.price ? "Paid in full" : "Deposit",
+      method: b.payMethod ?? "Card (online, Square)",
+      amount: b.paid,
+    });
+  }
+  if (b.balancePaidAt && b.balanceMethod) {
+    payments.push({
+      on: AZ_DAY(b.balancePaidAt),
+      label: "Balance",
+      method: b.balanceMethod,
+      amount: b.price - b.paid,
+    });
+  }
+  const paid = payments.reduce((s, p) => s + p.amount, 0);
+  const cancelled = b.status === "cancelled" || b.status === "no-show";
+  const child = asChild(b.child);
+
+  return {
+    number: `A4W-${b.id.slice(-8).toUpperCase()}`,
+    issued: todayAZ(),
+    client: { name: b.client.name, email: b.client.email ?? "" },
+    session: `${session.group}: ${session.name}`,
+    forChild: child?.name ?? null,
+    when: `${shortDate(b.day, true)} at ${formatTime(b.start)}`,
+    location:
+      b.location === "zoom" ? "Online (Zoom)" : "Studio, Central Phoenix",
+    status:
+      b.status === "cancelled"
+        ? "Cancelled"
+        : b.status === "no-show"
+          ? "Missed"
+          : b.status === "completed"
+            ? "Done"
+            : "Booked",
+    price: b.price,
+    payments,
+    paid,
+    due: cancelled ? 0 : Math.max(0, b.price - paid),
+    testMode: b.environment === "sandbox",
+  };
+}
+
+/* ---------- Signed intake and consent ---------- */
+
+export type SignedForm = {
+  name: string;
+  email: string;
+  phone: string;
+  child: { name: string; dob: string } | null;
+  intake: StoredIntake;
+  signedAt: string;
+  consent: string[];
+  /** True when the form was signed before the wording was saved with
+   *  it: the wording shown is today's. */
+  consentFromToday: boolean;
+};
+
+export async function loadSignedForm(
+  clientId: string,
+): Promise<SignedForm | null> {
+  const c = await db.client.findUnique({ where: { id: clientId } });
+  if (!c?.intake || typeof c.intake !== "object" || Array.isArray(c.intake)) {
+    return null;
+  }
+  const intake = c.intake as unknown as StoredIntake;
+  // A child's details are on the booking the form was signed with.
+  const first = await db.booking.findFirst({
+    where: { clientId, child: { not: Prisma.DbNull } },
+    orderBy: { createdAt: "asc" },
+    select: { child: true },
+  });
+  const child = asChild(first?.child ?? null);
+  return {
+    name: c.name,
+    email: c.email ?? "",
+    phone: c.phone,
+    child:
+      child?.name && child.dob ? { name: child.name, dob: child.dob } : null,
+    intake,
+    signedAt:
+      intake.signedAt ??
+      c.intakeSignedAt?.toISOString() ??
+      c.createdAt.toISOString(),
+    consent: intake.consent?.length
+      ? intake.consent
+      : [...CONSENT, CONSENT_AGREE],
+    consentFromToday: !intake.consent?.length,
+  };
+}

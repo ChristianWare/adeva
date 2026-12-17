@@ -18,12 +18,12 @@ export const TOUR: TourStep[] = [
   {
     target: "/admin",
     title: "Today",
-    text: "Your day at a glance: today's sessions, the week ahead, and anything that needs you.",
+    text: "Your day at a glance: what's new since you last signed in (bookings and event sign-ups), today's sessions, the week ahead, and anything that needs you.",
   },
   {
     target: "/admin/bookings",
     title: "Bookings",
-    text: "Every session in one list. Open one to see the client, their forms, the payment and your private notes.",
+    text: "Every session in one table. Tap a column heading to sort it, and use the page numbers at the bottom. Open a booking to see the client, their forms, the payment, a printable receipt and your private notes.",
   },
   {
     target: "/admin/calendar",
@@ -33,7 +33,7 @@ export const TOUR: TourStep[] = [
   {
     target: "/admin/clients",
     title: "Clients",
-    text: "Everyone who has booked, with their visits, forms and what they've paid.",
+    text: "Everyone who has booked, with their visit history and what they've paid. View form opens their signed intake and consent form to print or save.",
   },
   {
     target: "/admin/events",
@@ -43,7 +43,7 @@ export const TOUR: TourStep[] = [
   {
     target: "/admin/payments",
     title: "Payments",
-    text: "Deposits paid online, balances paid at the visit, and anything still owed.",
+    text: "Deposits paid online, balances paid at the visit, and anything still owed. Download a month, or the whole year for your accountant, as a spreadsheet.",
   },
   {
     target: "/admin/sessions",
@@ -74,8 +74,10 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     path: "/admin",
     title: "Today",
     tips: [
-      "Today's sessions are at the top, then the rest of the week.",
-      "Things that need you, like a form to review or a balance owed, are listed so nothing slips.",
+      "New since you last signed in shows the bookings and event sign-ups that came in while you were away. Mark all as seen clears it.",
+      "Today's sessions come next, then the rest of the week.",
+      "Sessions count as done on their own once they're over. If someone didn't come, open the booking and tap No-show.",
+      "Needs attention lists what's left for you: balances to collect, health notes to review and unsigned forms.",
       "Use Add booking for a session someone booked by text or phone.",
       "Use Block time to keep a day or a few hours from being booked.",
     ],
@@ -86,7 +88,9 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     tips: [
       "Open a booking to see the client, the session, the payment and their forms.",
       "Bookings made on your website arrive here on their own, with the deposit already paid.",
-      "Inside a booking you can move it to a new time, mark it done, or record the balance paid at the visit.",
+      "Tap a column heading to sort by it, and tap it again to flip the order. Ten bookings show per page.",
+      "Inside a booking you can move it to a new time, mark a no-show, or record the balance paid at the visit.",
+      "Receipt (on the booking's Payment card) opens a printable receipt with every payment, cash and Zelle included.",
       "Private notes are only for you. Clients never see them.",
     ],
   },
@@ -103,8 +107,9 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     path: "/admin/clients",
     title: "Clients",
     tips: [
-      "Everyone who has booked is listed, newest first.",
+      "Everyone who has booked is listed. Tap a column heading to sort, by name, last visit or number of visits.",
       "Open a client to see their contact details, visit history, health and goals, and signed forms.",
+      "View form opens their signed intake and consent form, to print or save as a PDF.",
       "Use Add a client for someone who booked by text or phone.",
     ],
   },
@@ -115,6 +120,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Create an event with a title, date, place, photos and tickets.",
       "An event stays a draft until you publish it. Then it shows on your website and people can buy tickets.",
       "Tickets bought on the site show under Payments.",
+      "See attendees lists who's coming. Tap a heading to sort the list.",
     ],
   },
   {
@@ -123,7 +129,8 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     tips: [
       "Online is what clients paid when they booked: deposits and event tickets.",
       "At the visit is what you recorded in person: card, cash or Zelle.",
-      "Still owed lists the balances you haven't collected yet.",
+      "Still owed lists the balances you haven't collected from sessions that are over.",
+      "The download buttons save a month, or the whole year for your accountant, as a spreadsheet (CSV). It includes cash and Zelle, which Square doesn't know about.",
     ],
   },
   {

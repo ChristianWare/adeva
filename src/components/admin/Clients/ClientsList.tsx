@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { byWhen, flagsOf, shortDate } from "@/lib/admin/data";
+import {
+  byWhen,
+  flagsOf,
+  isDone,
+  shortDate,
+  type AdminBooking,
+  type Client,
+} from "@/lib/admin/data";
+import DataTable, { type Column } from "../DataTable/DataTable";
 import { IconFlag, IconPlus, IconSearch } from "../icons";
 import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
@@ -11,7 +19,7 @@ import styles from "./Clients.module.css";
 
 export default function ClientsList() {
   const admin = useAdmin();
-  const { clients, bookings, today } = admin;
+  const { clients, bookings, today, now } = admin;
   const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
@@ -26,13 +34,85 @@ export default function ClientsList() {
         .toLowerCase()
         .includes(needle),
     )
-    .sort((a, z) => a.name.localeCompare(z.name))
     .map((c) => {
       const mine = bookings.filter((b) => b.clientId === c.id).sort(byWhen);
-      const done = mine.filter((b) => b.status === "completed");
-      const next = mine.find((b) => b.status === "confirmed" && b.day >= today);
+      const done = mine.filter((b) => isDone(b, now));
+      const next = mine.find(
+        (b) => b.status === "confirmed" && b.day >= today && !isDone(b, now),
+      );
       return { c, visits: done.length, last: done.at(-1), next };
     });
+
+  type Row = {
+    c: Client;
+    visits: number;
+    last?: AdminBooking;
+    next?: AdminBooking;
+  };
+  const columns: Column<Row>[] = [
+    {
+      key: "client",
+      label: "Client",
+      width: "minmax(0, 1.5fr)",
+      phone: "main",
+      sort: ({ c }) => c.name.toLowerCase(),
+      cell: ({ c }) => (
+        <span className={styles.name}>
+          <Link href={`/admin/clients/${c.id}`}>{c.name}</Link>
+          {c.child && <small>Parent of {c.child.name}</small>}
+          {flagsOf(c).length > 0 && (
+            <span className={ui.flag}>
+              <IconFlag /> Health note
+            </span>
+          )}
+          {!c.intakeSignedOn && (
+            <span className={`${ui.pill} ${ui.warn}`}>Form not signed</span>
+          )}
+        </span>
+      ),
+    },
+    {
+      key: "contact",
+      label: "Contact",
+      width: "minmax(0, 1.4fr)",
+      phone: "main",
+      sort: ({ c }) => c.phone,
+      cell: ({ c }) => (
+        <span className={styles.contact}>
+          {c.phone}
+          <small>{c.email}</small>
+        </span>
+      ),
+    },
+    {
+      key: "last",
+      label: "Last visit",
+      width: "minmax(0, 0.8fr)",
+      phoneLabel: true,
+      sort: ({ last }) => last?.day ?? "",
+      firstDir: "desc",
+      cell: ({ last }) => (last ? shortDate(last.day) : "None yet"),
+    },
+    {
+      key: "next",
+      label: "Next visit",
+      width: "minmax(0, 0.8fr)",
+      phoneLabel: true,
+      // Not booked sorts last.
+      sort: ({ next }) => next?.day ?? "9999",
+      cell: ({ next }) => (next ? shortDate(next.day) : "Not booked"),
+    },
+    {
+      key: "visits",
+      label: "Visits",
+      width: "6rem",
+      align: "right",
+      phoneLabel: true,
+      sort: ({ visits }) => visits,
+      firstDir: "desc",
+      cell: ({ visits }) => visits,
+    },
+  ];
 
   const save = () => {
     if (!name.trim() || !phone.trim()) return;
@@ -150,47 +230,17 @@ export default function ClientsList() {
         </div>
 
         <Card>
-          <div className={ui.table}>
-            <div className={`${ui.tr} ${ui.th} ${styles.cols}`}>
-              <span>Client</span>
-              <span>Contact</span>
-              <span>Last visit</span>
-              <span>Next visit</span>
-              <span className={ui.num}>Visits</span>
-            </div>
-            {rows.length === 0 && <p className={ui.empty}>No clients match.</p>}
-            {rows.map(({ c, visits, last, next }) => (
-              <div key={c.id} className={`${ui.tr} ${styles.cols}`}>
-                <span className={styles.name}>
-                  <Link href={`/admin/clients/${c.id}`}>{c.name}</Link>
-                  {c.child && <small>Parent of {c.child.name}</small>}
-                  {flagsOf(c).length > 0 && (
-                    <span className={ui.flag}>
-                      <IconFlag /> Health note
-                    </span>
-                  )}
-                  {!c.intakeSignedOn && (
-                    <span className={`${ui.pill} ${ui.warn}`}>
-                      Form not signed
-                    </span>
-                  )}
-                </span>
-                <span className={styles.contact}>
-                  {c.phone}
-                  <small>{c.email}</small>
-                </span>
-                <span data-label='Last visit'>
-                  {last ? shortDate(last.day) : "None yet"}
-                </span>
-                <span data-label='Next visit'>
-                  {next ? shortDate(next.day) : "Not booked"}
-                </span>
-                <span className={ui.num} data-label='Visits'>
-                  {visits}
-                </span>
-              </div>
-            ))}
-          </div>
+          <DataTable
+            label='Clients'
+            rows={rows}
+            columns={columns}
+            rowKey={({ c }) => c.id}
+            rowHref={({ c }) => `/admin/clients/${c.id}`}
+            sort={{ key: "client", dir: "asc" }}
+            resetKey={needle}
+            empty='No clients match.'
+            noun={["client", "clients"]}
+          />
         </Card>
       </div>
     </div>

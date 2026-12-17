@@ -5,10 +5,9 @@ import {
   addDays,
   atMs,
   byWhen,
-  endOf,
+  dueNow,
   flagsOf,
   money,
-  owed,
   paymentsFrom,
   sessionShort,
   shortDate,
@@ -19,6 +18,7 @@ import SetupChecklist from "../Guide/SetupChecklist";
 import { useAdmin } from "../store";
 import { BookingRow, Card, PageHead } from "../ui";
 import ui from "../ui.module.css";
+import NewSince from "./NewSince";
 
 type Todo = {
   key: string;
@@ -26,7 +26,13 @@ type Todo = {
   note: string;
   href: string;
   action?: { text: string; run: () => void };
+  /** The button's words when it opens the booking. */
+  open?: string;
 };
+
+/** How many balances to collect are listed before the rest fold into
+ *  one line. */
+const OWING_SHOWN = 5;
 
 function greeting(now: number) {
   const h = Number(
@@ -49,7 +55,6 @@ export default function Today() {
     client,
     events,
     canSeeHealth,
-    setStatus,
     markReviewed,
   } = useAdmin();
 
@@ -61,31 +66,28 @@ export default function Today() {
     .sort(byWhen);
   const aheadDays = [...new Set(ahead.map((b) => b.day))];
 
-  // Things for Dionna to act on.
+  // Things for Dionna to act on. Sessions count as done on their own once
+  // they're over, so only what needs her shows here.
   const todos: Todo[] = [];
+  // Balances are listed most recent first, a few at a time; the rest are
+  // one line that opens Payments.
+  const owing: { todo: Todo; amount: number }[] = [];
   for (const b of [...bookings].sort(byWhen)) {
     const cl = client(b.clientId);
     const name = cl?.name ?? "Client";
     const href = `/admin/bookings/${b.id}`;
     const when = `${formatDay(b.day)} · ${sessionShort(b.sessionId)}`;
-    if (b.status === "confirmed" && atMs(b.day, endOf(b)) < now) {
-      todos.push({
-        key: `${b.id}-done`,
-        title: `Did ${name}'s session happen?`,
-        note: when,
-        href,
-        action: {
-          text: "Mark as done",
-          run: () => setStatus(b.id, "completed"),
+    const due = dueNow(b, now);
+    if (due > 0) {
+      owing.push({
+        amount: due,
+        todo: {
+          key: `${b.id}-owed`,
+          title: `Collect ${money(due)} from ${name}`,
+          note: `Balance from ${when}`,
+          href,
+          open: "Record payment",
         },
-      });
-    }
-    if (b.status === "completed" && owed(b) > 0) {
-      todos.push({
-        key: `${b.id}-owed`,
-        title: `${name} owes ${money(owed(b))}`,
-        note: `Balance from ${when}`,
-        href,
       });
     }
     if (b.status !== "confirmed" || atMs(b.day, b.start) < now) continue;
@@ -122,6 +124,21 @@ export default function Today() {
     }
   }
 
+  owing.reverse();
+  const shownOwing = owing.slice(0, OWING_SHOWN).map((o) => o.todo);
+  const moreOwing = owing.slice(OWING_SHOWN);
+  if (moreOwing.length > 0) {
+    const sum = moreOwing.reduce((s, o) => s + o.amount, 0);
+    shownOwing.push({
+      key: "owed-more",
+      title: `${moreOwing.length} more balance${moreOwing.length === 1 ? "" : "s"} to collect · ${money(sum)}`,
+      note: "From older sessions. See them all under Payments > Still owed.",
+      href: "/admin/payments",
+      open: "Open Payments",
+    });
+  }
+  todos.unshift(...shownOwing);
+
   // This month's numbers.
   const month = today.slice(0, 7);
   const monthName = new Date(`${month}-15T12:00:00-07:00`).toLocaleDateString(
@@ -131,9 +148,7 @@ export default function Today() {
   const collected = paymentsFrom(bookings)
     .filter((p) => p.on.startsWith(month))
     .reduce((sum, p) => sum + p.amount, 0);
-  const stillOwed = bookings
-    .filter((b) => b.status === "completed")
-    .reduce((sum, b) => sum + owed(b), 0);
+  const stillOwed = bookings.reduce((sum, b) => sum + dueNow(b, now), 0);
   const thisWeek = live.filter(
     (b) => b.day >= today && b.day <= addDays(today, 6),
   ).length;
@@ -181,7 +196,7 @@ export default function Today() {
           <div className={ui.tile}>
             <span className={ui.tileLabel}>Still owed</span>
             <span className={ui.tileValue}>{money(stillOwed)}</span>
-            <span className={ui.tileNote}>from finished sessions</span>
+            <span className={ui.tileNote}>from sessions that are over</span>
           </div>
           <div className={ui.tile}>
             <span className={ui.tileLabel}>New clients</span>
@@ -189,6 +204,8 @@ export default function Today() {
             <span className={ui.tileNote}>so far in {monthName}</span>
           </div>
         </div>
+
+        <NewSince />
 
         <div className={ui.cols}>
           <div className={`${ui.stack} ${ui.flat}`}>
@@ -278,7 +295,7 @@ export default function Today() {
                             href={t.href}
                             className={`${ui.btn} ${ui.ghost} ${ui.small}`}
                           >
-                            Open
+                            {t.open ?? "Open"}
                           </Link>
                         )}
                       </div>
