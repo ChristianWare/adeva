@@ -57,7 +57,7 @@ export function BookButton({ className = "" }: { className?: string }) {
     <Button
       href={BOOK.href}
       text={BOOK.label}
-      variant='light'
+      variant='green'
       className={className}
     />
   );
@@ -180,7 +180,7 @@ export default function Nav({ tone = "page" }: NavProps) {
         <Button
           href={BOOK.href}
           text={BOOK.label}
-          variant='dark'
+          variant='green'
           className={styles.menuBook}
         />
         <div className={styles.menuContact}>

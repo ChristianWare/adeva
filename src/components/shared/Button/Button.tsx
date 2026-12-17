@@ -2,14 +2,15 @@ import Link from "next/link";
 import Arrow from "../icons/Arrow/Arrow";
 import styles from "./Button.module.css";
 
-type Variant = "dark" | "light" | "cream" | "outline" | "link";
+type Variant = "dark" | "light" | "cream" | "outline" | "green" | "link";
 
 type Props = {
   href: string;
   text: string;
   /** dark: near-black pill · light: beige pill (nav) · cream: for dark
    *  backgrounds like the hero photo · outline: beige pill with a thin
-   *  border · link: underlined text, no pill. */
+   *  border · green: pine green pill with tan text · link: underlined
+   *  text, no pill. */
   variant?: Variant;
   /** Set false for a plain pill with no round arrow at the end. */
   arrow?: boolean;

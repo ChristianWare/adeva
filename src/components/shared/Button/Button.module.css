@@ -80,6 +80,18 @@
   --bg: var(--primary3);
 }
 
+/* Pine green with tan text and a tan circle (the nav's Book a Session). */
+.green {
+  --bg: var(--pineGreen);
+  --fg: var(--secondary4);
+  --circleBg: var(--secondary4);
+  --circleFg: var(--pineGreen);
+}
+
+.green:hover {
+  --bg: #1a3322;
+}
+
 /* No round arrow: even padding all round. */
 .noArrow {
   padding: 1.2rem 2rem;
