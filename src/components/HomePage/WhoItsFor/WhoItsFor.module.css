@@ -428,3 +428,22 @@
     margin-bottom: 2rem;
   }
 }
+
+/* Phones: every card is as tall as the tallest one, so the stack lines
+   up neatly however long each card's text is. */
+@media screen and (max-width: 568px) {
+  .rows {
+    display: grid;
+    grid-auto-rows: 1fr;
+    row-gap: 1.6rem;
+  }
+
+  .rowItem {
+    display: flex;
+    margin-bottom: 0;
+  }
+
+  .row {
+    flex: 1;
+  }
+}
