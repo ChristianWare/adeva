@@ -40,11 +40,11 @@
   margin-bottom: 1rem;
 }
 
-/* One rounded row per service: title on the left, text and button on the
-   right, and the + in the corner. */
+/* Every row is as tall as the tallest card, so the cards line up exactly
+   when they stack. */
 .list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-auto-rows: 1fr;
   gap: 1.2rem;
   list-style: none;
 }
@@ -254,19 +254,6 @@
     align-items: center;
     justify-content: center;
     margin-top: 5rem;
-  }
-}
-
-/* On short screens there's no room to stack, so it all scrolls as usual. */
-@media screen and (max-height: 640px) {
-  .header,
-  .row {
-    position: static;
-  }
-
-  .header {
-    margin-top: 0;
-    padding-top: 0;
   }
 }
 
