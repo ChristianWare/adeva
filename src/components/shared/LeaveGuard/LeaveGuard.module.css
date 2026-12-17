@@ -1,0 +1,187 @@
+/* The "Leave this page?" card. Two looks: "site" for the booking page
+   (lotus, serif title, the site's pills) and "admin" for Add a booking
+   (the admin's cards and buttons). */
+
+.wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(15, 26, 19, 0.55);
+  animation: fadeIn 0.25s ease both;
+}
+
+.card {
+  position: relative;
+  width: min(42rem, 100%);
+  padding: 3.2rem 2.8rem 2.8rem;
+  border-radius: 2.4rem;
+  background-color: var(--gray3);
+  box-shadow: 0 2.4rem 6rem rgba(15, 15, 17, 0.28);
+  font-family: var(--InterTight), system-ui, sans-serif;
+  text-align: center;
+  animation: cardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem) scale(0.97);
+  }
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 5.6rem;
+  height: 5.6rem;
+  margin-bottom: 1.6rem;
+  border-radius: 50%;
+  background-color: var(--secondary4);
+  color: var(--pineGreen);
+}
+
+.lotus {
+  width: 3rem;
+  height: auto;
+}
+
+.title {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.8rem;
+  font-weight: normal;
+  line-height: 1.2;
+  color: var(--secondary3);
+}
+
+.text {
+  margin-top: 1.2rem;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--gray1);
+  hyphens: manual;
+}
+
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2.8rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.3rem 2.4rem;
+  border: none;
+  border-radius: 99rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--primary1);
+  outline-offset: 3px;
+}
+
+.stay {
+  background-color: var(--pineGreen);
+  color: var(--secondary4);
+}
+
+.stay:hover {
+  background-color: #1a3322;
+}
+
+.leave {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(99, 59, 44, 0.3);
+  color: var(--secondary3);
+}
+
+.leave:hover {
+  box-shadow: inset 0 0 0 1px var(--secondary3);
+}
+
+/* ---------- The admin's look ---------- */
+.admin .card {
+  width: min(38rem, 100%);
+  padding: 2.4rem;
+  border-radius: 2rem;
+  text-align: left;
+}
+
+.admin .title {
+  font-size: 2.4rem;
+}
+
+.admin .text {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.admin .btns {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  gap: 0.8rem;
+  margin-top: 2.4rem;
+}
+
+.admin .btn {
+  padding: 1.2rem 2.2rem;
+  font-size: 14px;
+}
+
+.admin .stay {
+  color: var(--gray3);
+}
+
+.admin .stay:hover {
+  background-color: var(--pineGreen);
+  opacity: 0.85;
+}
+
+/* Phones: full-width buttons, the safe one on top. */
+@media (max-width: 568px) {
+  .card {
+    padding: 2.8rem 2rem 2rem;
+  }
+
+  .btns,
+  .admin .btns {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .card {
+    animation: none;
+  }
+}

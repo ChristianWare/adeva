@@ -25,6 +25,7 @@ import {
   type SessionId,
 } from "@/lib/bookingConfig";
 import AddressField from "@/components/admin/AddressField/AddressField";
+import LeaveGuard from "@/components/shared/LeaveGuard/LeaveGuard";
 import { sameName, type BookingRequest } from "@/lib/bookingRequest";
 import { celebrate } from "@/lib/celebrate";
 import { formatDay, formatTime, pad, type Busy } from "@/lib/bookingTimes";
@@ -155,6 +156,20 @@ export default function BookWizard({
     taken?: boolean;
   } | null>(null);
   const [booked, setBooked] = useState<Booked | null>(null);
+
+  // Anything picked or typed yet? Then leaving the page asks first.
+  const started =
+    step > 1 ||
+    sessionId !== (sessionById(initialSession)?.id ?? null) ||
+    location !== "studio" ||
+    who !== null ||
+    firstVisit !== null ||
+    hadFirst ||
+    day !== null ||
+    Object.values(f).some(Boolean) ||
+    conditions.length > 0 ||
+    diagnoses.length > 0 ||
+    agree;
 
   // Times already booked, so the calendar shows them as taken.
   const [busy, setBusy] = useState<Busy[]>([]);
@@ -560,6 +575,7 @@ export default function BookWizard({
   if (done && session && booked) {
     return (
       <section className={styles.section}>
+        <LeaveGuard when={false} />
         <div ref={topRef} className={styles.anchor} />
         <div className={styles.inner}>
           <div className={styles.doneCard}>
@@ -644,6 +660,7 @@ export default function BookWizard({
   /* ---------- Wizard ---------- */
   return (
     <section className={styles.section}>
+      <LeaveGuard when={started && !done} />
       <div ref={topRef} className={styles.anchor} />
       <div className={styles.inner}>
         <div className={styles.main}>

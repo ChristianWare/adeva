@@ -21,6 +21,9 @@ import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
+import LeaveGuard, {
+  releaseLeaveGuard,
+} from "@/components/shared/LeaveGuard/LeaveGuard";
 
 type Deposit = "paid" | "skip";
 
@@ -83,6 +86,17 @@ export default function NewBooking() {
           ? "That day is full."
           : `${formatDay(day, true)}: ${times.length} open time${times.length === 1 ? "" : "s"}.`;
 
+  // Anything filled in yet? Then leaving the page asks first.
+  const started =
+    who !== "new" ||
+    Boolean(name.trim() || email.trim() || phone || day || time) ||
+    Boolean(note.trim()) ||
+    hadFirst ||
+    sessionId !== "bio-first" ||
+    location !== "studio" ||
+    deposit !== "skip" ||
+    !notify;
+
   const ready =
     Boolean(day && time) &&
     (deposit !== "paid" || Boolean(method)) &&
@@ -118,11 +132,13 @@ export default function NewBooking() {
     admin.toast(
       result.emailed ? "Booking added · confirmation emailed" : "Booking added",
     );
+    await releaseLeaveGuard();
     router.push(`/admin/bookings/${result.id}`);
   };
 
   return (
     <div>
+      <LeaveGuard when={started} look='admin' fallback='/admin/bookings' />
       <PageHead
         title='Add a booking'
         sub='For bookings that come in by text, phone or in person.'

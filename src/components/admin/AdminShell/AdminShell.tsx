@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { confirmLeave } from "@/components/shared/LeaveGuard/LeaveGuard";
 import Logo from "@/components/shared/Logo/Logo";
 import type { AdminUser } from "@/lib/admin/auth";
 import { initials } from "@/lib/admin/data";
@@ -136,7 +137,11 @@ export default function AdminShell({ children }: { children: ReactNode }) {
               <Link href='/' className={styles.footLink}>
                 <IconExternal /> View site
               </Link>
-              <button type='button' className={styles.footLink} onClick={leave}>
+              <button
+                type='button'
+                className={styles.footLink}
+                onClick={() => confirmLeave(leave)}
+              >
                 <IconLogOut /> Sign out
               </button>
             </div>
@@ -239,7 +244,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                   <button
                     type='button'
                     className={styles.footLink}
-                    onClick={leave}
+                    onClick={() => confirmLeave(leave)}
                   >
                     <IconLogOut /> Sign out
                   </button>
