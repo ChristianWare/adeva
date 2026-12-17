@@ -1,0 +1,27 @@
+/* Words never break in the middle; the letters inside them fill in. */
+.word {
+  white-space: nowrap;
+}
+
+/* Faint until the page scrolls to it (the script sets each letter). */
+.char {
+  opacity: 0.18;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .char {
+    opacity: 1;
+  }
+}

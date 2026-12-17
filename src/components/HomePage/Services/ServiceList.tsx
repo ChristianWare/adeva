@@ -55,13 +55,16 @@ const SERVICES = [
 
 type Service = (typeof SERVICES)[number];
 
-function ServiceRow({ service }: { service: Service }) {
+function ServiceRow({ service, index }: { service: Service; index: number }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const { Icon } = service;
 
   return (
-    <li className={`${styles.row} ${open ? styles.open : ""}`}>
+    <li
+      className={`${styles.row} ${open ? styles.open : ""}`}
+      style={{ "--i": index } as React.CSSProperties}
+    >
       <h3 className={`h5 ${styles.title}`}>
         <Icon className={styles.icon} />
         {service.title}
@@ -107,8 +110,8 @@ function ServiceRow({ service }: { service: Service }) {
 export default function ServiceList() {
   return (
     <ul className={styles.list}>
-      {SERVICES.map((s) => (
-        <ServiceRow key={s.title} service={s} />
+      {SERVICES.map((s, i) => (
+        <ServiceRow key={s.title} service={s} index={i} />
       ))}
     </ul>
   );

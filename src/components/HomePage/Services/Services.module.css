@@ -8,12 +8,20 @@
   margin: 0 auto;
 }
 
+/* Stays at the top of the screen while the cards stack under it, in the
+   page colour so the cards slide behind it. The padding above is pulled
+   back with a matching negative margin, so the layout doesn't move. */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 3rem;
-  margin-bottom: 4rem;
+  margin-top: -3rem;
+  padding: 3rem 0 4rem;
+  background-color: var(--white);
 }
 
 .titleBlock {
@@ -41,7 +49,11 @@
   list-style: none;
 }
 
+/* Each card stops just under the header, a little lower than the one
+   before, so the cards stack with their top edges showing. */
 .row {
+  position: sticky;
+  top: calc(var(--headH, 16rem) + var(--i, 0) * 1.4rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 44rem) auto;
   align-items: start;
@@ -49,6 +61,8 @@
   padding: 4rem;
   border: 1px solid var(--secondary4);
   border-radius: 2rem;
+  background-color: var(--white);
+  box-shadow: 0 -1.2rem 3rem -2rem rgba(99, 59, 44, 0.35);
   transition:
     background-color 0.3s ease,
     border-color 0.3s ease;
@@ -243,6 +257,19 @@
   }
 }
 
+/* On short screens there's no room to stack, so it all scrolls as usual. */
+@media screen and (max-height: 640px) {
+  .header,
+  .row {
+    position: static;
+  }
+
+  .header {
+    margin-top: 0;
+    padding-top: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .more,
   .plus {
@@ -268,7 +295,8 @@
 
   .header {
     gap: 1.6rem;
-    margin-bottom: 2.4rem;
+    margin-bottom: 0;
+    padding-bottom: 2.4rem;
   }
 
   .row {
