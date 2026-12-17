@@ -369,6 +369,32 @@
   box-shadow: 0 0 0 3px rgba(152, 106, 62, 0.15);
 }
 
+/* Date of birth: month, day and year menus side by side. */
+.dateRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 0.8rem;
+}
+
+.select {
+  padding-right: 3.6rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23633b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.2rem center;
+  background-size: 1.4rem;
+  cursor: pointer;
+}
+
+/* The placeholder (Month, Day, Year) in the softer colour. */
+.select:invalid {
+  color: rgba(99, 59, 44, 0.55);
+}
+
+.select option {
+  color: var(--secondary3);
+}
+
 .textarea {
   min-height: 10rem;
   resize: vertical;

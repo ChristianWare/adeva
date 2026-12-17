@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -837,12 +838,12 @@ export default function BookWizard({
                         value={f.childName}
                         onChange={(v) => set("childName", v)}
                       />
-                      <Field
+                      <DateSelect
                         label='Date of birth'
-                        type='date'
                         value={f.childDob}
                         invalid={tried && bad.childDob}
                         onChange={(v) => set("childDob", v)}
+                        years={19}
                       />
                     </div>
                     <label
@@ -869,18 +870,16 @@ export default function BookWizard({
                       </p>
                       <div className={styles.fields}>
                         {!forChild && (
-                          <Field
+                          <DateSelect
                             label='Date of birth'
-                            type='date'
                             value={f.dob}
                             onChange={(v) => set("dob", v)}
                             invalid={tried && bad.dob}
                           />
                         )}
                         {forChild && (
-                          <Field
+                          <DateSelect
                             label='Your date of birth'
-                            type='date'
                             value={f.dob}
                             onChange={(v) => set("dob", v)}
                             invalid={tried && bad.dob}
@@ -1300,5 +1299,123 @@ function Field({
         />
       )}
     </label>
+  );
+}
+
+/* ---------- A date of birth, as month, day and year menus ---------- */
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const daysIn = (month: number, year: number) =>
+  new Date(year || 2000, month, 0).getDate();
+
+/** Three menus that add up to one YYYY-MM-DD value, the same format the
+ *  date box gave. The value is only passed up once all three are picked;
+ *  until then it's "", so the step still counts it as missing. `years` is
+ *  how many years back the Year menu goes, newest first. */
+function DateSelect({
+  label,
+  value,
+  onChange,
+  invalid,
+  years = 100,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  invalid?: boolean;
+  years?: number;
+}) {
+  const id = useId();
+  const [y0, m0, d0] = value ? value.split("-").map(Number) : [0, 0, 0];
+  const [parts, setParts] = useState({ m: m0, d: d0, y: y0 });
+  const thisYear = new Date().getFullYear();
+  const maxDay = daysIn(parts.m || 1, parts.y);
+
+  const pick = (key: "m" | "d" | "y", v: number) => {
+    const next = { ...parts, [key]: v };
+    // A day past the end of the new month (Feb 30) is cleared.
+    if (next.d > daysIn(next.m || 1, next.y)) next.d = 0;
+    setParts(next);
+    onChange(
+      next.m && next.d && next.y
+        ? `${next.y}-${pad(next.m)}-${pad(next.d)}`
+        : "",
+    );
+  };
+
+  const cls = `${styles.input} ${styles.select} ${invalid ? styles.inputMissing : ""}`;
+
+  return (
+    <div className={styles.field} role='group' aria-labelledby={id}>
+      <span id={id} className={styles.label}>
+        {label}
+      </span>
+      <div className={styles.dateRow}>
+        <select
+          className={cls}
+          value={parts.m || ""}
+          onChange={(e) => pick("m", Number(e.target.value))}
+          aria-label='Month'
+          aria-invalid={invalid || undefined}
+          required
+        >
+          <option value='' disabled>
+            Month
+          </option>
+          {MONTHS.map((name, i) => (
+            <option key={name} value={i + 1}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <select
+          className={cls}
+          value={parts.d || ""}
+          onChange={(e) => pick("d", Number(e.target.value))}
+          aria-label='Day'
+          aria-invalid={invalid || undefined}
+          required
+        >
+          <option value='' disabled>
+            Day
+          </option>
+          {Array.from({ length: maxDay }, (_, i) => (
+            <option key={i + 1} value={i + 1}>
+              {i + 1}
+            </option>
+          ))}
+        </select>
+        <select
+          className={cls}
+          value={parts.y || ""}
+          onChange={(e) => pick("y", Number(e.target.value))}
+          aria-label='Year'
+          aria-invalid={invalid || undefined}
+          required
+        >
+          <option value='' disabled>
+            Year
+          </option>
+          {Array.from({ length: years }, (_, i) => thisYear - i).map((yr) => (
+            <option key={yr} value={yr}>
+              {yr}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
   );
 }
