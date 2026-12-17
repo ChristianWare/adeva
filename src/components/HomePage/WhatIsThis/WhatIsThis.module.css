@@ -118,8 +118,10 @@
 }
 
 /* Phones: the header and cards hold still in the middle of the screen
-   while scrolling slides the cards sideways (PinnedRow sets the heights
-   and adds .pinned). The row only moves with the page, not by swiping. */
+   while scrolling slides the cards sideways (PinnedRow sets the heights,
+   moves the row and adds .pinned). The row is no longer its own scroller:
+   it slides with a transform, and the section trims what spills past the
+   screen edges. clip, unlike hidden, keeps the sticky part working. */
 .pin {
   position: relative;
 }
@@ -129,6 +131,13 @@
 }
 
 .pinned [data-track] {
-  overflow-x: hidden;
+  overflow: visible;
   scroll-snap-type: none;
+  will-change: transform;
+}
+
+@media screen and (max-width: 568px) {
+  .section {
+    overflow-x: clip;
+  }
 }
