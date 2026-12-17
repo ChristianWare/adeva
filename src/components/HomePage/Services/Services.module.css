@@ -9,9 +9,10 @@
 }
 
 /* Stays at the top of the screen while the cards stack under it, in the
-   page colour so the cards slide behind it. The padding above is pulled
-   back with a matching negative margin, so the layout doesn't move. */
+page colour so the cards slide behind it. The padding above is pulled
+back with a matching negative margin, so the layout doesn't move. */
 .header {
+  background-color: var(--white);
   position: sticky;
   top: 0;
   z-index: 2;
@@ -21,7 +22,6 @@
   gap: 3rem;
   margin-top: -3rem;
   padding: 3rem 0 4rem;
-  background-color: var(--white);
 }
 
 .titleBlock {
