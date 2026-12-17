@@ -13,7 +13,8 @@ import styles from "./AddressField.module.css";
 
 /** An address box that suggests real addresses and places from Google as
  *  you type. Picking one fills in the full address. Without a Google key,
- *  or if Google can't be reached, it's a plain text box. */
+ *  or if Google can't be reached, it's a plain text box. It wears the
+ *  admin's field styles unless `classes` gives others (the booking page). */
 export default function AddressField({
   label,
   hint,
@@ -22,6 +23,8 @@ export default function AddressField({
   onPick,
   placeholder,
   invalid,
+  classes,
+  autoComplete = "off",
 }: {
   label: string;
   hint?: string;
@@ -32,6 +35,12 @@ export default function AddressField({
   placeholder?: string;
   /** Marks the field red: it needs filling in. */
   invalid?: boolean;
+  /** Class names for the wrapper, label and box, in place of the admin's. */
+  classes?: { field?: string; label?: string; input?: string };
+  /** The browser's own autofill hint when Google isn't on (e.g.
+   *  "street-address"); with Google on it stays off so the two lists
+   *  don't cover each other. */
+  autoComplete?: string;
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -108,17 +117,17 @@ export default function AddressField({
   };
 
   return (
-    <div className={`${ui.field} ${pop.wrap}`}>
-      <label className={ui.label} htmlFor={`${id}-input`}>
+    <div className={`${classes?.field ?? ui.field} ${pop.wrap}`}>
+      <label className={classes?.label ?? ui.label} htmlFor={`${id}-input`}>
         {label}
       </label>
       <input
         id={`${id}-input`}
-        className={ui.input}
+        className={classes?.input ?? ui.input}
         aria-invalid={invalid || undefined}
         value={value}
         placeholder={placeholder}
-        autoComplete='off'
+        autoComplete={enabled ? "off" : autoComplete}
         role={enabled ? "combobox" : undefined}
         aria-autocomplete={enabled ? "list" : undefined}
         aria-expanded={enabled ? open : undefined}

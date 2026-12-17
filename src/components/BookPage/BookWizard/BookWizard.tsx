@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -23,7 +24,9 @@ import {
   sessionById,
   type SessionId,
 } from "@/lib/bookingConfig";
-import type { BookingRequest } from "@/lib/bookingRequest";
+import AddressField from "@/components/admin/AddressField/AddressField";
+import { sameName, type BookingRequest } from "@/lib/bookingRequest";
+import { celebrate } from "@/lib/celebrate";
 import { formatDay, formatTime, pad, type Busy } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
 import SquareCard, { type CardHandle } from "./SquareCard";
@@ -65,6 +68,22 @@ async function fetchBusy(): Promise<Busy[] | null> {
 }
 const noop = () => () => {};
 
+/** Phone numbers as they're typed: (602) 555-5555. A leading 1 (US
+ *  country code) is dropped, and anything past 10 digits is ignored. */
+function formatPhone(v: string) {
+  let d = v.replace(/\D/g, "");
+  if (d.length > 10 && d.startsWith("1")) d = d.slice(1);
+  d = d.slice(0, 10);
+  if (d.length === 0) return "";
+  if (d.length <= 3) return `(${d}`;
+  if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+}
+
+/** How each step slides in: from the right going forward, from the left
+ *  going back. */
+const SLIDE_MS = 450;
+
 export default function BookWizard({
   initialSession,
 }: {
@@ -80,6 +99,10 @@ export default function BookWizard({
   const lenis = useLenis();
 
   const [step, setStep] = useState<Step>(1);
+  // Which way the next step slides in (1 forward, -1 back).
+  const [dir, setDir] = useState<1 | -1>(1);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const lastHeight = useRef(0);
   const [done, setDone] = useState(false);
   const [tried, setTried] = useState(false);
 
@@ -195,7 +218,7 @@ export default function BookWizard({
       f.emPhone.replace(/\D/g, "").length >= 10 &&
       f.waiver &&
       f.photo &&
-      f.signature.trim().length > 1,
+      sameName(f.signature, f.name),
     );
   const ok3 = Boolean(okContact && okChild && okIntake && !stopped);
   const ok4 = cardReady && agree;
@@ -223,7 +246,7 @@ export default function BookWizard({
     emPhone: digits(f.emPhone) < 10,
     waiver: !f.waiver,
     photo: !f.photo,
-    signature: f.signature.trim().length <= 1,
+    signature: !sameName(f.signature, f.name),
     agree: !agree,
   };
 
@@ -236,10 +259,44 @@ export default function BookWizard({
   };
 
   const go = (s: Step) => {
+    setDir(s >= step ? 1 : -1);
     setStep(s);
     setTried(false);
     toTop();
   };
+  // Keeps track of how tall the step is, so a change of step can grow or
+  // shrink smoothly from the old height to the new one.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const watcher = new ResizeObserver(() => {
+      if (!stage.style.height) lastHeight.current = stage.offsetHeight;
+    });
+    watcher.observe(stage);
+    return () => watcher.disconnect();
+  }, [done]);
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const from = lastHeight.current;
+    if (!stage || !from) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = stage.scrollHeight;
+    if (Math.abs(to - from) < 2) return;
+    stage.style.height = `${from}px`;
+    stage.style.overflow = "hidden";
+    void stage.offsetHeight; // start from the old height
+    stage.style.transition = `height ${SLIDE_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+    stage.style.height = `${to}px`;
+    const settle = window.setTimeout(() => {
+      stage.style.height = "";
+      stage.style.overflow = "";
+      stage.style.transition = "";
+      lastHeight.current = stage.offsetHeight;
+    }, SLIDE_MS + 30);
+    return () => window.clearTimeout(settle);
+  }, [step]);
+
   /** Gets a card token from Square, then books and pays in one call. */
   const pay = async () => {
     if (!session || !day || time === null || !cardHandle.current) return;
@@ -321,6 +378,7 @@ export default function BookWizard({
       setBooked(data as Booked);
       setDone(true);
       toTop();
+      celebrate();
     } catch {
       setPayError({
         text: "We couldn't reach the site. Please check your connection and try again.",
@@ -610,578 +668,623 @@ export default function BookWizard({
           </ol>
 
           <div className={styles.pane}>
-            {/* ----- Step 1: session ----- */}
-            {step === 1 && (
-              <>
-                <h2 className={styles.paneTitle}>1. Choose your session</h2>
-                <p className={styles.paneLead}>
-                  Not sure? Most people start with a first Biomagnetic session.
-                </p>
-
-                <div className={`${styles.sessionPick} ${miss(bad.session)}`}>
-                  {Object.entries(groups).map(([group, list]) => (
-                    <fieldset key={group} className={styles.group}>
-                      <legend className={styles.groupTitle}>{group}</legend>
-                      <div className={styles.options}>
-                        {list.map((s) => (
-                          <label
-                            key={s.id}
-                            className={`${styles.option} ${sessionId === s.id ? styles.optionOn : ""}`}
-                          >
-                            <input
-                              type='radio'
-                              name='session'
-                              className={styles.radio}
-                              checked={sessionId === s.id}
-                              onChange={() => pickSession(s.id)}
-                            />
-                            <span className={styles.optionTop}>
-                              <span className={styles.optionName}>
-                                {s.name}
-                              </span>
-                              <span className={styles.optionPrice}>
-                                {money(s.price)}
-                              </span>
-                            </span>
-                            <span className={styles.optionMeta}>
-                              {s.lengthLabel} · {money(s.deposit)} deposit
-                            </span>
-                            {s.note && (
-                              <span className={styles.optionNote}>
-                                {s.note}
-                              </span>
-                            )}
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                  ))}
-                </div>
-
-                {session?.zoom && (
-                  <fieldset className={styles.group}>
-                    <legend className={styles.groupTitle}>Where?</legend>
-                    <div className={styles.chips}>
-                      {(["studio", "zoom"] as const).map((l) => (
-                        <label
-                          key={l}
-                          className={`${styles.chip} ${location === l ? styles.chipOn : ""}`}
-                        >
-                          <input
-                            type='radio'
-                            name='location'
-                            className={styles.radio}
-                            checked={location === l}
-                            onChange={() => setLocation(l)}
-                          />
-                          {l === "studio" ? "In the studio" : "On Zoom"}
-                        </label>
-                      ))}
-                    </div>
-                    {isZoom && ZOOM_PAID_IN_FULL && (
-                      <p className={styles.hint}>
-                        Zoom sessions are paid in full when you book.
-                        You&apos;ll need a quiet space with room to move.
-                      </p>
-                    )}
-                  </fieldset>
-                )}
-
-                {session && !session.childOnly && (
-                  <fieldset className={`${styles.group} ${miss(bad.who)}`}>
-                    <legend className={styles.groupTitle}>
-                      Who is this session for?
-                    </legend>
-                    <div className={styles.chips}>
-                      {(["me", "child"] as const).map((w) => (
-                        <label
-                          key={w}
-                          className={`${styles.chip} ${who === w ? styles.chipOn : ""}`}
-                        >
-                          <input
-                            type='radio'
-                            name='who'
-                            className={styles.radio}
-                            checked={who === w}
-                            onChange={() => setWho(w)}
-                          />
-                          {w === "me" ? "Me" : "My child"}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                )}
-
-                {session &&
-                  (session.returningOnly ? (
-                    <label className={`${styles.check} ${miss(bad.hadFirst)}`}>
-                      <input
-                        type='checkbox'
-                        checked={hadFirst}
-                        onChange={(e) => setHadFirst(e.target.checked)}
-                      />
-                      <span>
-                        I&apos;ve had a first Biomagnetic session with Dionna.
-                      </span>
-                    </label>
-                  ) : (
-                    <fieldset className={`${styles.group} ${miss(bad.first)}`}>
-                      <legend className={styles.groupTitle}>
-                        Is this {forChild ? "your child's" : "your"} first visit
-                        with Dionna?
-                      </legend>
-                      <div className={styles.chips}>
-                        {[true, false].map((v) => (
-                          <label
-                            key={String(v)}
-                            className={`${styles.chip} ${firstVisit === v ? styles.chipOn : ""}`}
-                          >
-                            <input
-                              type='radio'
-                              name='first'
-                              className={styles.radio}
-                              checked={firstVisit === v}
-                              onChange={() => setFirstVisit(v)}
-                            />
-                            {v ? "Yes, first visit" : "No, I've been before"}
-                          </label>
-                        ))}
-                      </div>
-                      {firstVisit && (
-                        <p className={styles.hint}>
-                          You&apos;ll fill out a short intake and consent form
-                          in step 3.
-                        </p>
-                      )}
-                    </fieldset>
-                  ))}
-              </>
-            )}
-
-            {/* ----- Step 2: date and time ----- */}
-            {step === 2 && session && (
-              <>
-                <h2 className={styles.paneTitle}>2. Pick a date and time</h2>
-                <p className={styles.paneLead}>
-                  Wednesday to Friday, 11am to 5pm, Arizona time. Booked at
-                  least 24 hours ahead.
-                </p>
-                <div className={miss(bad.when)}>
-                  {mounted ? (
-                    <BookCalendar
-                      length={session.length}
-                      day={day}
-                      time={time}
-                      onDay={(d) => {
-                        setDay(d);
-                        setTime(null);
-                      }}
-                      onTime={setTime}
-                      busy={busy}
-                    />
-                  ) : (
-                    <div className={styles.loading} />
-                  )}
-                </div>
-              </>
-            )}
-
-            {/* ----- Step 3: details and intake ----- */}
-            {step === 3 && session && (
-              <>
-                <h2 className={styles.paneTitle}>3. Your details</h2>
-                <p className={styles.paneLead}>
-                  {isFirst
-                    ? "Your contact details, then a short intake and consent form. You only fill this out once."
-                    : "So Dionna can confirm your visit and send reminders."}
-                </p>
-
-                <div className={styles.block}>
-                  <p className={styles.blockTitle}>
-                    {forChild ? "Parent or guardian" : "Contact"}
-                  </p>
-                  <div className={styles.fields}>
-                    <Field
-                      label='Full name'
-                      invalid={tried && bad.name}
-                      value={f.name}
-                      onChange={(v) => set("name", v)}
-                      autoComplete='name'
-                      wide
-                    />
-                    <Field
-                      label='Email'
-                      invalid={tried && bad.email}
-                      type='email'
-                      value={f.email}
-                      onChange={(v) => set("email", v)}
-                      autoComplete='email'
-                    />
-                    <Field
-                      label='Mobile phone'
-                      invalid={tried && bad.phone}
-                      type='tel'
-                      value={f.phone}
-                      onChange={(v) => set("phone", v)}
-                      autoComplete='tel'
-                    />
-                  </div>
-                </div>
-
-                {forChild && (
-                  <div className={styles.block}>
-                    <p className={styles.blockTitle}>Your child</p>
-                    <div className={styles.fields}>
-                      <Field
-                        label="Child's name"
-                        invalid={tried && bad.childName}
-                        value={f.childName}
-                        onChange={(v) => set("childName", v)}
-                      />
-                      <DateSelect
-                        label='Date of birth'
-                        value={f.childDob}
-                        invalid={tried && bad.childDob}
-                        onChange={(v) => set("childDob", v)}
-                        years={19}
-                      />
-                    </div>
-                    <label
-                      className={`${styles.check} ${miss(bad.stayInRoom)}`}
-                    >
-                      <input
-                        type='checkbox'
-                        checked={f.stayInRoom}
-                        onChange={(e) => set("stayInRoom", e.target.checked)}
-                      />
-                      <span>
-                        I&apos;m the parent or guardian, and I&apos;ll stay in
-                        the room for the whole session.
-                      </span>
-                    </label>
-                  </div>
-                )}
-
-                {isFirst && (
+            <div ref={stageRef} className={styles.stage}>
+              <div
+                key={step}
+                className={dir > 0 ? styles.fromRight : styles.fromLeft}
+              >
+                {/* ----- Step 1: session ----- */}
+                {step === 1 && (
                   <>
+                    <h2 className={styles.paneTitle}>1. Choose your session</h2>
+                    <p className={styles.paneLead}>
+                      Not sure? Most people start with a first Biomagnetic
+                      session.
+                    </p>
+
+                    <div
+                      className={`${styles.sessionPick} ${miss(bad.session)}`}
+                    >
+                      {Object.entries(groups).map(([group, list]) => (
+                        <fieldset key={group} className={styles.group}>
+                          <legend className={styles.groupTitle}>{group}</legend>
+                          <div className={styles.options}>
+                            {list.map((s) => (
+                              <label
+                                key={s.id}
+                                className={`${styles.option} ${sessionId === s.id ? styles.optionOn : ""}`}
+                              >
+                                <input
+                                  type='radio'
+                                  name='session'
+                                  className={styles.radio}
+                                  checked={sessionId === s.id}
+                                  onChange={() => pickSession(s.id)}
+                                />
+                                <span className={styles.optionTop}>
+                                  <span className={styles.optionName}>
+                                    {s.name}
+                                  </span>
+                                  <span className={styles.optionPrice}>
+                                    {money(s.price)}
+                                  </span>
+                                </span>
+                                <span className={styles.optionMeta}>
+                                  {s.lengthLabel} · {money(s.deposit)} deposit
+                                </span>
+                                {s.note && (
+                                  <span className={styles.optionNote}>
+                                    {s.note}
+                                  </span>
+                                )}
+                              </label>
+                            ))}
+                          </div>
+                        </fieldset>
+                      ))}
+                    </div>
+
+                    {session?.zoom && (
+                      <fieldset className={styles.group}>
+                        <legend className={styles.groupTitle}>Where?</legend>
+                        <div className={styles.chips}>
+                          {(["studio", "zoom"] as const).map((l) => (
+                            <label
+                              key={l}
+                              className={`${styles.chip} ${location === l ? styles.chipOn : ""}`}
+                            >
+                              <input
+                                type='radio'
+                                name='location'
+                                className={styles.radio}
+                                checked={location === l}
+                                onChange={() => setLocation(l)}
+                              />
+                              {l === "studio" ? "In the studio" : "On Zoom"}
+                            </label>
+                          ))}
+                        </div>
+                        {isZoom && ZOOM_PAID_IN_FULL && (
+                          <p className={styles.hint}>
+                            Zoom sessions are paid in full when you book.
+                            You&apos;ll need a quiet space with room to move.
+                          </p>
+                        )}
+                      </fieldset>
+                    )}
+
+                    {session && !session.childOnly && (
+                      <fieldset className={`${styles.group} ${miss(bad.who)}`}>
+                        <legend className={styles.groupTitle}>
+                          Who is this session for?
+                        </legend>
+                        <div className={styles.chips}>
+                          {(["me", "child"] as const).map((w) => (
+                            <label
+                              key={w}
+                              className={`${styles.chip} ${who === w ? styles.chipOn : ""}`}
+                            >
+                              <input
+                                type='radio'
+                                name='who'
+                                className={styles.radio}
+                                checked={who === w}
+                                onChange={() => setWho(w)}
+                              />
+                              {w === "me" ? "Me" : "My child"}
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    )}
+
+                    {session &&
+                      (session.returningOnly ? (
+                        <label
+                          className={`${styles.check} ${miss(bad.hadFirst)}`}
+                        >
+                          <input
+                            type='checkbox'
+                            checked={hadFirst}
+                            onChange={(e) => setHadFirst(e.target.checked)}
+                          />
+                          <span>
+                            I&apos;ve had a first Biomagnetic session with
+                            Dionna.
+                          </span>
+                        </label>
+                      ) : (
+                        <fieldset
+                          className={`${styles.group} ${miss(bad.first)}`}
+                        >
+                          <legend className={styles.groupTitle}>
+                            Is this {forChild ? "your child's" : "your"} first
+                            visit with Dionna?
+                          </legend>
+                          <div className={styles.chips}>
+                            {[true, false].map((v) => (
+                              <label
+                                key={String(v)}
+                                className={`${styles.chip} ${firstVisit === v ? styles.chipOn : ""}`}
+                              >
+                                <input
+                                  type='radio'
+                                  name='first'
+                                  className={styles.radio}
+                                  checked={firstVisit === v}
+                                  onChange={() => setFirstVisit(v)}
+                                />
+                                {v
+                                  ? "Yes, first visit"
+                                  : "No, I've been before"}
+                              </label>
+                            ))}
+                          </div>
+                          {firstVisit && (
+                            <p className={styles.hint}>
+                              You&apos;ll fill out a short intake and consent
+                              form in step 3.
+                            </p>
+                          )}
+                        </fieldset>
+                      ))}
+                  </>
+                )}
+
+                {/* ----- Step 2: date and time ----- */}
+                {step === 2 && session && (
+                  <>
+                    <h2 className={styles.paneTitle}>
+                      2. Pick a date and time
+                    </h2>
+                    <p className={styles.paneLead}>
+                      Wednesday to Friday, 11am to 5pm, Arizona time. Booked at
+                      least 24 hours ahead.
+                    </p>
+                    <div className={miss(bad.when)}>
+                      {mounted ? (
+                        <BookCalendar
+                          length={session.length}
+                          day={day}
+                          time={time}
+                          onDay={(d) => {
+                            setDay(d);
+                            setTime(null);
+                          }}
+                          onTime={setTime}
+                          busy={busy}
+                        />
+                      ) : (
+                        <div className={styles.loading} />
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {/* ----- Step 3: details and intake ----- */}
+                {step === 3 && session && (
+                  <>
+                    <h2 className={styles.paneTitle}>3. Your details</h2>
+                    <p className={styles.paneLead}>
+                      {isFirst
+                        ? "Your contact details, then a short intake and consent form. You only fill this out once."
+                        : "So Dionna can confirm your visit and send reminders."}
+                    </p>
+
                     <div className={styles.block}>
                       <p className={styles.blockTitle}>
-                        About {forChild ? "your child" : "you"}
+                        {forChild ? "Parent or guardian" : "Contact"}
                       </p>
                       <div className={styles.fields}>
-                        {!forChild && (
+                        <Field
+                          label='Full name'
+                          invalid={tried && bad.name}
+                          value={f.name}
+                          onChange={(v) => set("name", v)}
+                          autoComplete='name'
+                          wide
+                        />
+                        <Field
+                          label='Email'
+                          invalid={tried && bad.email}
+                          type='email'
+                          value={f.email}
+                          onChange={(v) => set("email", v)}
+                          autoComplete='email'
+                        />
+                        <Field
+                          label='Mobile phone'
+                          invalid={tried && bad.phone}
+                          type='tel'
+                          value={f.phone}
+                          onChange={(v) => set("phone", formatPhone(v))}
+                          autoComplete='tel'
+                          inputMode='tel'
+                          placeholder='(602) 555-5555'
+                        />
+                      </div>
+                    </div>
+
+                    {forChild && (
+                      <div className={styles.block}>
+                        <p className={styles.blockTitle}>Your child</p>
+                        <div className={styles.fields}>
+                          <Field
+                            label="Child's name"
+                            invalid={tried && bad.childName}
+                            value={f.childName}
+                            onChange={(v) => set("childName", v)}
+                          />
                           <DateSelect
                             label='Date of birth'
-                            value={f.dob}
-                            onChange={(v) => set("dob", v)}
-                            invalid={tried && bad.dob}
+                            value={f.childDob}
+                            invalid={tried && bad.childDob}
+                            onChange={(v) => set("childDob", v)}
+                            years={19}
                           />
-                        )}
-                        {forChild && (
-                          <DateSelect
-                            label='Your date of birth'
-                            value={f.dob}
-                            onChange={(v) => set("dob", v)}
-                            invalid={tried && bad.dob}
-                          />
-                        )}
-                        <Field
-                          label='Occupation (optional)'
-                          value={f.occupation}
-                          onChange={(v) => set("occupation", v)}
-                          optional
-                        />
-                        <Field
-                          label='Home address (optional)'
-                          value={f.address}
-                          onChange={(v) => set("address", v)}
-                          autoComplete='street-address'
-                          optional
-                          wide
-                        />
-                      </div>
-                    </div>
-
-                    <div className={styles.block}>
-                      <p className={styles.blockTitle}>
-                        What would you like to achieve?
-                      </p>
-                      <div className={styles.fields}>
-                        <Field
-                          label='Goal 1'
-                          invalid={tried && bad.goal1}
-                          value={f.goal1}
-                          onChange={(v) => set("goal1", v)}
-                          wide
-                        />
-                        <Field
-                          label='Goal 2 (optional)'
-                          value={f.goal2}
-                          onChange={(v) => set("goal2", v)}
-                          optional
-                          wide
-                        />
-                        <Field
-                          label='Goal 3 (optional)'
-                          value={f.goal3}
-                          onChange={(v) => set("goal3", v)}
-                          optional
-                          wide
-                        />
-                      </div>
-                    </div>
-
-                    <fieldset className={styles.block}>
-                      <legend className={styles.blockTitle}>
-                        Check any that apply{forChild ? " to your child" : ""}
-                      </legend>
-                      <div className={styles.checkGrid}>
-                        {[...STOP_CONDITIONS, ...OTHER_CONDITIONS].map((c) => (
-                          <label key={c} className={styles.check}>
-                            <input
-                              type='checkbox'
-                              checked={conditions.includes(c)}
-                              onChange={() =>
-                                setConditions((l) => toggle(l, c))
-                              }
-                            />
-                            <span>{c}</span>
-                          </label>
-                        ))}
-                      </div>
-                      <Field
-                        label='Other (optional)'
-                        value={f.otherCondition}
-                        onChange={(v) => set("otherCondition", v)}
-                        optional
-                        wide
-                      />
-
-                      {stopped && (
-                        <div className={styles.stop} role='alert'>
-                          <p className={styles.stopTitle}>
-                            Please text Dionna before booking
-                          </p>
-                          <p>
-                            Biomagnetic sessions aren&apos;t suitable with an
-                            implanted electronic medical device or during
-                            pregnancy. Dionna can talk through what might suit
-                            you instead.
-                          </p>
-                          <a href={CONTACT.sms} className={styles.stopLink}>
-                            Text {CONTACT.phoneDisplay} →
-                          </a>
                         </div>
-                      )}
-                    </fieldset>
+                        <label
+                          className={`${styles.check} ${miss(bad.stayInRoom)}`}
+                        >
+                          <input
+                            type='checkbox'
+                            checked={f.stayInRoom}
+                            onChange={(e) =>
+                              set("stayInRoom", e.target.checked)
+                            }
+                          />
+                          <span>
+                            I&apos;m the parent or guardian, and I&apos;ll stay
+                            in the room for the whole session.
+                          </span>
+                        </label>
+                      </div>
+                    )}
 
-                    <fieldset className={styles.block}>
-                      <legend className={styles.blockTitle}>
-                        Any other clinical diagnosis?
-                      </legend>
-                      <div className={styles.checkGrid}>
-                        {DIAGNOSES.map((c) => (
-                          <label key={c} className={styles.check}>
-                            <input
-                              type='checkbox'
-                              checked={diagnoses.includes(c)}
-                              onChange={() => setDiagnoses((l) => toggle(l, c))}
+                    {isFirst && (
+                      <>
+                        <div className={styles.block}>
+                          <p className={styles.blockTitle}>
+                            About {forChild ? "your child" : "you"}
+                          </p>
+                          <div className={styles.fields}>
+                            {!forChild && (
+                              <DateSelect
+                                label='Date of birth'
+                                value={f.dob}
+                                onChange={(v) => set("dob", v)}
+                                invalid={tried && bad.dob}
+                              />
+                            )}
+                            {forChild && (
+                              <DateSelect
+                                label='Your date of birth'
+                                value={f.dob}
+                                onChange={(v) => set("dob", v)}
+                                invalid={tried && bad.dob}
+                              />
+                            )}
+                            <Field
+                              label='Occupation (optional)'
+                              value={f.occupation}
+                              onChange={(v) => set("occupation", v)}
+                              optional
                             />
-                            <span>{c}</span>
-                          </label>
-                        ))}
-                      </div>
-                      <Field
-                        label='Other (optional)'
-                        value={f.otherDiagnosis}
-                        onChange={(v) => set("otherDiagnosis", v)}
-                        optional
-                        wide
-                      />
-                    </fieldset>
+                            <AddressField
+                              label='Home address (optional)'
+                              value={f.address}
+                              onChange={(v) => set("address", v)}
+                              autoComplete='street-address'
+                              placeholder='Start typing your address'
+                              classes={{
+                                field: `${styles.field} ${styles.wide}`,
+                                label: styles.label,
+                                input: styles.input,
+                              }}
+                            />
+                          </div>
+                        </div>
 
-                    <div className={styles.block}>
-                      <p className={styles.blockTitle}>Emergency contact</p>
-                      <div className={styles.fields}>
-                        <Field
-                          label='Name'
-                          value={f.emName}
-                          invalid={tried && bad.emName}
-                          onChange={(v) => set("emName", v)}
-                        />
-                        <Field
-                          label='Phone'
-                          type='tel'
-                          value={f.emPhone}
-                          invalid={tried && bad.emPhone}
-                          onChange={(v) => set("emPhone", v)}
-                        />
-                      </div>
-                    </div>
+                        <div className={styles.block}>
+                          <p className={styles.blockTitle}>
+                            What would you like to achieve?
+                          </p>
+                          <div className={styles.fields}>
+                            <Field
+                              label='Goal 1'
+                              invalid={tried && bad.goal1}
+                              value={f.goal1}
+                              onChange={(v) => set("goal1", v)}
+                              wide
+                            />
+                            <Field
+                              label='Goal 2 (optional)'
+                              value={f.goal2}
+                              onChange={(v) => set("goal2", v)}
+                              optional
+                              wide
+                            />
+                            <Field
+                              label='Goal 3 (optional)'
+                              value={f.goal3}
+                              onChange={(v) => set("goal3", v)}
+                              optional
+                              wide
+                            />
+                          </div>
+                        </div>
 
-                    <div className={styles.block}>
-                      <p className={styles.blockTitle}>Consent</p>
-                      <div className={styles.waiver}>
-                        <p>
-                          Biomagnetic Adjustment Therapy, fascia maneuvers,
-                          emotional release work and herbal support are wellness
-                          practices, not medical care. Dionna does not diagnose
-                          any disease or condition, and sessions don&apos;t
-                          replace your doctor. Results are based on each
-                          individual and are not guaranteed.
-                        </p>
-                        <p>
-                          By signing, you confirm the health information above
-                          is true, you understand the risks described in the
-                          Informed Consent, Assumption of Risk and Liability
-                          Waiver, and you release Adeva4Wellness LLC as set out
-                          in that waiver.
-                        </p>
-                      </div>
-                      <label className={`${styles.check} ${miss(bad.waiver)}`}>
-                        <input
-                          type='checkbox'
-                          checked={f.waiver}
-                          onChange={(e) => set("waiver", e.target.checked)}
-                        />
-                        <span>
-                          I&apos;ve read and agree to the consent and waiver.
-                        </span>
-                      </label>
+                        <fieldset className={styles.block}>
+                          <legend className={styles.blockTitle}>
+                            Check any that apply
+                            {forChild ? " to your child" : ""}
+                          </legend>
+                          <div className={styles.checkGrid}>
+                            {[...STOP_CONDITIONS, ...OTHER_CONDITIONS].map(
+                              (c) => (
+                                <label key={c} className={styles.check}>
+                                  <input
+                                    type='checkbox'
+                                    checked={conditions.includes(c)}
+                                    onChange={() =>
+                                      setConditions((l) => toggle(l, c))
+                                    }
+                                  />
+                                  <span>{c}</span>
+                                </label>
+                              ),
+                            )}
+                          </div>
+                          <Field
+                            label='Other (optional)'
+                            value={f.otherCondition}
+                            onChange={(v) => set("otherCondition", v)}
+                            optional
+                            wide
+                          />
 
-                      <p className={styles.subLabel}>
-                        May Dionna share photos or words from your sessions
-                        (first name or initials only)?
-                      </p>
-                      <div className={`${styles.chips} ${miss(bad.photo)}`}>
-                        {(["yes", "no"] as const).map((v) => (
+                          {stopped && (
+                            <div className={styles.stop} role='alert'>
+                              <p className={styles.stopTitle}>
+                                Please text Dionna before booking
+                              </p>
+                              <p>
+                                Biomagnetic sessions aren&apos;t suitable with
+                                an implanted electronic medical device or during
+                                pregnancy. Dionna can talk through what might
+                                suit you instead.
+                              </p>
+                              <a href={CONTACT.sms} className={styles.stopLink}>
+                                Text {CONTACT.phoneDisplay} →
+                              </a>
+                            </div>
+                          )}
+                        </fieldset>
+
+                        <fieldset className={styles.block}>
+                          <legend className={styles.blockTitle}>
+                            Any other clinical diagnosis?
+                          </legend>
+                          <div className={styles.checkGrid}>
+                            {DIAGNOSES.map((c) => (
+                              <label key={c} className={styles.check}>
+                                <input
+                                  type='checkbox'
+                                  checked={diagnoses.includes(c)}
+                                  onChange={() =>
+                                    setDiagnoses((l) => toggle(l, c))
+                                  }
+                                />
+                                <span>{c}</span>
+                              </label>
+                            ))}
+                          </div>
+                          <Field
+                            label='Other (optional)'
+                            value={f.otherDiagnosis}
+                            onChange={(v) => set("otherDiagnosis", v)}
+                            optional
+                            wide
+                          />
+                        </fieldset>
+
+                        <div className={styles.block}>
+                          <p className={styles.blockTitle}>Emergency contact</p>
+                          <div className={styles.fields}>
+                            <Field
+                              label='Name'
+                              value={f.emName}
+                              invalid={tried && bad.emName}
+                              onChange={(v) => set("emName", v)}
+                            />
+                            <Field
+                              label='Phone'
+                              type='tel'
+                              value={f.emPhone}
+                              invalid={tried && bad.emPhone}
+                              onChange={(v) => set("emPhone", formatPhone(v))}
+                              inputMode='tel'
+                              placeholder='(602) 555-5555'
+                            />
+                          </div>
+                        </div>
+
+                        <div className={styles.block}>
+                          <p className={styles.blockTitle}>Consent</p>
+                          <div className={styles.waiver}>
+                            <p>
+                              Biomagnetic Adjustment Therapy, fascia maneuvers,
+                              emotional release work and herbal support are
+                              wellness practices, not medical care. Dionna does
+                              not diagnose any disease or condition, and
+                              sessions don&apos;t replace your doctor. Results
+                              are based on each individual and are not
+                              guaranteed.
+                            </p>
+                            <p>
+                              By signing, you confirm the health information
+                              above is true, you understand the risks described
+                              in the Informed Consent, Assumption of Risk and
+                              Liability Waiver, and you release Adeva4Wellness
+                              LLC as set out in that waiver.
+                            </p>
+                          </div>
                           <label
-                            key={v}
-                            className={`${styles.chip} ${f.photo === v ? styles.chipOn : ""}`}
+                            className={`${styles.check} ${miss(bad.waiver)}`}
                           >
                             <input
-                              type='radio'
-                              name='photo'
-                              className={styles.radio}
-                              checked={f.photo === v}
-                              onChange={() => set("photo", v)}
+                              type='checkbox'
+                              checked={f.waiver}
+                              onChange={(e) => set("waiver", e.target.checked)}
                             />
-                            {v === "yes" ? "Yes" : "No"}
+                            <span>
+                              I&apos;ve read and agree to the consent and
+                              waiver.
+                            </span>
                           </label>
-                        ))}
-                      </div>
 
+                          <p className={styles.subLabel}>
+                            May Dionna share photos or words from your sessions
+                            (first name or initials only)?
+                          </p>
+                          <div className={`${styles.chips} ${miss(bad.photo)}`}>
+                            {(["yes", "no"] as const).map((v) => (
+                              <label
+                                key={v}
+                                className={`${styles.chip} ${f.photo === v ? styles.chipOn : ""}`}
+                              >
+                                <input
+                                  type='radio'
+                                  name='photo'
+                                  className={styles.radio}
+                                  checked={f.photo === v}
+                                  onChange={() => set("photo", v)}
+                                />
+                                {v === "yes" ? "Yes" : "No"}
+                              </label>
+                            ))}
+                          </div>
+
+                          <Field
+                            label={
+                              forChild
+                                ? "Type your full name to sign as parent or guardian"
+                                : "Type your full name to sign"
+                            }
+                            value={f.signature}
+                            onChange={(v) => set("signature", v)}
+                            invalid={tried && bad.signature}
+                            signature
+                            wide
+                          />
+                          {f.signature.trim() && bad.signature && (
+                            <p className={styles.signHint}>
+                              {f.name.trim()
+                                ? `Please type your full name exactly as above: ${f.name.trim()}`
+                                : "Please fill in your full name at the top first."}
+                            </p>
+                          )}
+                        </div>
+                      </>
+                    )}
+
+                    <div className={styles.block}>
                       <Field
-                        label={
-                          forChild
-                            ? "Type your full name to sign as parent or guardian"
-                            : "Type your full name to sign"
-                        }
-                        value={f.signature}
-                        onChange={(v) => set("signature", v)}
-                        invalid={tried && bad.signature}
-                        signature
+                        label='Anything Dionna should know? (optional)'
+                        value={f.notes}
+                        onChange={(v) => set("notes", v)}
+                        textarea
+                        optional
                         wide
                       />
                     </div>
                   </>
                 )}
 
-                <div className={styles.block}>
-                  <Field
-                    label='Anything Dionna should know? (optional)'
-                    value={f.notes}
-                    onChange={(v) => set("notes", v)}
-                    textarea
-                    optional
-                    wide
-                  />
-                </div>
-              </>
-            )}
+                {/* ----- Step 4: review and pay ----- */}
+                {step === 4 && session && (
+                  <>
+                    <h2 className={styles.paneTitle}>4. Review &amp; pay</h2>
+                    <p className={styles.paneLead}>
+                      {isZoom && ZOOM_PAID_IN_FULL
+                        ? `Pay ${money(dueToday)} today to book your Zoom session.`
+                        : `A ${money(dueToday)} deposit holds your spot and goes toward your session. You pay the rest at your visit.`}
+                    </p>
 
-            {/* ----- Step 4: review and pay ----- */}
-            {step === 4 && session && (
-              <>
-                <h2 className={styles.paneTitle}>4. Review &amp; pay</h2>
-                <p className={styles.paneLead}>
-                  {isZoom && ZOOM_PAID_IN_FULL
-                    ? `Pay ${money(dueToday)} today to book your Zoom session.`
-                    : `A ${money(dueToday)} deposit holds your spot and goes toward your session. You pay the rest at your visit.`}
-                </p>
+                    <div className={styles.review}>
+                      <div className={styles.reviewRow}>
+                        <span>Session</span>
+                        <span>
+                          {session.group} · {session.name}
+                        </span>
+                        <button
+                          type='button'
+                          className={styles.edit}
+                          onClick={() => go(1)}
+                        >
+                          Edit
+                        </button>
+                      </div>
+                      <div className={styles.reviewRow}>
+                        <span>When</span>
+                        <span>{when}</span>
+                        <button
+                          type='button'
+                          className={styles.edit}
+                          onClick={() => go(2)}
+                        >
+                          Edit
+                        </button>
+                      </div>
+                      <div className={styles.reviewRow}>
+                        <span>Name</span>
+                        <span>
+                          {f.name}
+                          {forChild && f.childName ? ` for ${f.childName}` : ""}
+                        </span>
+                        <button
+                          type='button'
+                          className={styles.edit}
+                          onClick={() => go(3)}
+                        >
+                          Edit
+                        </button>
+                      </div>
+                    </div>
 
-                <div className={styles.review}>
-                  <div className={styles.reviewRow}>
-                    <span>Session</span>
-                    <span>
-                      {session.group} · {session.name}
-                    </span>
-                    <button
-                      type='button'
-                      className={styles.edit}
-                      onClick={() => go(1)}
-                    >
-                      Edit
-                    </button>
-                  </div>
-                  <div className={styles.reviewRow}>
-                    <span>When</span>
-                    <span>{when}</span>
-                    <button
-                      type='button'
-                      className={styles.edit}
-                      onClick={() => go(2)}
-                    >
-                      Edit
-                    </button>
-                  </div>
-                  <div className={styles.reviewRow}>
-                    <span>Name</span>
-                    <span>
-                      {f.name}
-                      {forChild && f.childName ? ` for ${f.childName}` : ""}
-                    </span>
-                    <button
-                      type='button'
-                      className={styles.edit}
-                      onClick={() => go(3)}
-                    >
-                      Edit
-                    </button>
-                  </div>
-                </div>
+                    <div className={styles.block}>
+                      <p className={styles.blockTitle}>Payment</p>
+                      <SquareCard onReady={onCardReady} />
+                      <p className={styles.secure}>
+                        Payments go through Square, and your card number never
+                        touches this site. HSA and FSA cards work like any card.
+                      </p>
+                    </div>
 
-                <div className={styles.block}>
-                  <p className={styles.blockTitle}>Payment</p>
-                  <SquareCard onReady={onCardReady} />
-                  <p className={styles.secure}>
-                    Payments go through Square, and your card number never
-                    touches this site. HSA and FSA cards work like any card.
-                  </p>
-                </div>
-
-                <div className={styles.block}>
-                  <p className={styles.policy}>{POLICY}</p>
-                  <label className={`${styles.check} ${miss(bad.agree)}`}>
-                    <input
-                      type='checkbox'
-                      checked={agree}
-                      onChange={(e) => setAgree(e.target.checked)}
-                    />
-                    <span>
-                      I understand the deposit and cancellation policy.{" "}
-                      <Link
-                        href='/policies#rescheduling'
-                        className={styles.policyLink}
-                        target='_blank'
-                      >
-                        Read the full policies
-                      </Link>
-                    </span>
-                  </label>
-                </div>
-              </>
-            )}
+                    <div className={styles.block}>
+                      <p className={styles.policy}>{POLICY}</p>
+                      <label className={`${styles.check} ${miss(bad.agree)}`}>
+                        <input
+                          type='checkbox'
+                          checked={agree}
+                          onChange={(e) => setAgree(e.target.checked)}
+                        />
+                        <span>
+                          I understand the deposit and cancellation policy.{" "}
+                          <Link
+                            href='/policies#rescheduling'
+                            className={styles.policyLink}
+                            target='_blank'
+                          >
+                            Read the full policies
+                          </Link>
+                        </span>
+                      </label>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
 
             <div className={styles.nav}>
               {step > 1 && (
@@ -1234,7 +1337,7 @@ export default function BookWizard({
                   "Please choose a session and answer the questions above."}
                 {step === 2 && "Please pick a day and a time."}
                 {step === 3 &&
-                  "Please fill in the fields that aren't marked optional, and agree to the consent."}
+                  "Please fill in the fields that aren't marked optional, agree to the consent, and sign with your full name as above."}
                 {step === 4 &&
                   (cardReady
                     ? "Please agree to the deposit policy."
@@ -1274,7 +1377,7 @@ function Field({
   /** Still needed after a Continue: rings the box in pulsing red. */
   invalid?: boolean;
   autoComplete?: string;
-  inputMode?: "numeric" | "text";
+  inputMode?: "numeric" | "text" | "tel";
   placeholder?: string;
 }) {
   return (

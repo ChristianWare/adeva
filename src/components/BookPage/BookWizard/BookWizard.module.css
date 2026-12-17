@@ -97,6 +97,56 @@
   background-color: var(--gray3);
 }
 
+/* Holds the current step. Its height is eased by the wizard when the
+   step changes. */
+.stage {
+  position: relative;
+  /* Trims the sideways slide at the card's edge, with a little room for
+     the red "still needed" rings. */
+  margin: 0 -1.2rem;
+  padding: 0 1.2rem;
+  overflow-x: clip;
+}
+
+/* Each step slides in: from the right going forward, from the left going
+   back, while the card grows or shrinks to the new step's height. */
+.fromRight {
+  animation: slideFromRight 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fromLeft {
+  animation: slideFromLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(4rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-4rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fromRight,
+  .fromLeft {
+    animation: none;
+  }
+}
+
 .paneTitle {
   font-family: var(--HedvigLettersSerif), serif;
   font-size: 3.6rem;
@@ -404,6 +454,13 @@
   font-family: var(--HedvigLettersSerif), serif;
   font-size: 22px;
   font-style: italic;
+}
+
+/* Under the signature while it doesn't match the full name above. */
+.signHint {
+  margin-top: 0.8rem;
+  font-size: 13px;
+  color: #9b3b2a;
 }
 
 .subLabel {

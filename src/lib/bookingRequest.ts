@@ -52,6 +52,12 @@ export function dueToday(session: Session, location: "studio" | "zoom") {
 
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 export const digits = (v: string) => v.replace(/\D/g, "");
+/** True when two names match, ignoring capitals and extra spaces: the
+ *  typed signature has to be the same full name given above it. */
+export const sameName = (a: string, b: string) => {
+  const norm = (v: string) => v.trim().replace(/\s+/g, " ").toLowerCase();
+  return norm(a).length > 1 && norm(a) === norm(b);
+};
 
 /** Checks a request the way the booking page does. Returns the session
  *  and who it's for, or a message to show. */
@@ -99,10 +105,15 @@ export function checkRequest(
       !f.emName.trim() ||
       digits(f.emPhone).length < 10 ||
       !f.waiver ||
-      !f.photo ||
-      f.signature.trim().length < 2
+      !f.photo
     ) {
       return { ok: false, error: "Please finish the intake and consent form." };
+    }
+    if (!sameName(f.signature, c.name)) {
+      return {
+        ok: false,
+        error: "Please sign with the same full name you entered above.",
+      };
     }
     if (
       session.biomagnetic &&
