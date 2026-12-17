@@ -150,7 +150,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     tips: [
       "Square payments is how deposits reach your bank. Connect your own Square account here.",
       "Tell me when chooses which emails you get when someone books, cancels or reschedules.",
-      "Reminders to clients go out before each session on their own.",
+      "Reminders to clients go out by email every morning: 3 days before, the day before, and a thank-you the day after.",
       "Emails > See every email shows each email your website sends.",
     ],
   },

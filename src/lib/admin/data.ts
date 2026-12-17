@@ -73,6 +73,15 @@ export type AdminBooking = {
   online?: boolean;
   /** Paid with a Square test card. */
   testMode?: boolean;
+  /** The days (YYYY-MM-DD) each email went to the client, for saved
+   *  bookings: the confirmation, the 3-day and day-before reminders, and
+   *  the day-after thank-you. */
+  sent?: {
+    confirmation?: string;
+    soon?: string;
+    tomorrow?: string;
+    thankYou?: string;
+  };
   /** Who the session is for, when it's a child (online bookings). */
   child?: { name: string; dob: string };
   receiptUrl?: string;

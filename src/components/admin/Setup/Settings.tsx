@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { AdminUser } from "@/lib/admin/auth";
 import { POLICY } from "@/lib/bookingConfig";
 import { CONTACT } from "@/lib/contact";
+import type { ReminderSettings as Reminders } from "@/lib/reminders";
 import { useAdmin } from "../store";
 import { Card, Field, PageHead, Toggle } from "../ui";
 import ui from "../ui.module.css";
@@ -40,7 +41,9 @@ const CONNECTIONS = [
 
 export default function Settings() {
   const { toast, user } = useAdmin();
-  const [remind, setRemind] = useState({ d3: true, d1: true, h1: true });
+  // Which reminder emails go out: saved as soon as a switch is flipped.
+  const [remind, setRemind] = useState<Reminders | null>(null);
+  const [sending, setSending] = useState(false);
   const [tell, setTell] = useState({
     booked: true,
     moved: true,
@@ -49,6 +52,62 @@ export default function Settings() {
   const [policy, setPolicy] = useState(POLICY);
   // The real logins, from the database. Null until they load.
   const [logins, setLogins] = useState<AdminUser[] | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/admin/reminders", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { settings: Reminders } | null) => {
+        if (live && data) setRemind(data.settings);
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const flip = async (key: keyof Reminders, on: boolean) => {
+    if (!remind) return;
+    const before = remind;
+    setRemind({ ...remind, [key]: on });
+    const res = await fetch("/api/admin/reminders", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ [key]: on }),
+    }).catch(() => null);
+    if (res?.ok) {
+      toast(on ? "Reminder turned on" : "Reminder turned off");
+    } else {
+      setRemind(before);
+      toast("That couldn't be saved. Please try again.");
+    }
+  };
+
+  const sendNow = async () => {
+    if (sending) return;
+    setSending(true);
+    const res = await fetch("/api/admin/reminders", { method: "POST" }).catch(
+      () => null,
+    );
+    const data = (await res?.json().catch(() => null)) as {
+      soon?: number;
+      tomorrow?: number;
+      thankYou?: number;
+      failed?: number;
+      error?: string;
+    } | null;
+    setSending(false);
+    if (!res?.ok || !data) {
+      toast(data?.error ?? "The reminders couldn't be sent. Please try again.");
+      return;
+    }
+    const sent = (data.soon ?? 0) + (data.tomorrow ?? 0) + (data.thankYou ?? 0);
+    toast(
+      sent === 0 && !data.failed
+        ? "Nothing is due today"
+        : `${sent} sent${data.failed ? ` · ${data.failed} not sent` : ""}`,
+    );
+  };
 
   useEffect(() => {
     let live = true;
@@ -182,22 +241,49 @@ export default function Settings() {
           </Card>
 
           <Card title='Reminders to clients'>
-            <Toggle
-              title='3 days before'
-              checked={remind.d3}
-              onChange={(on) => setRemind({ ...remind, d3: on })}
-            />
-            <Toggle
-              title='1 day before'
-              checked={remind.d1}
-              onChange={(on) => setRemind({ ...remind, d1: on })}
-            />
-            <Toggle
-              title='1 hour before'
-              note='Zoom reminders include the link.'
-              checked={remind.h1}
-              onChange={(on) => setRemind({ ...remind, h1: on })}
-            />
+            <p className={ui.muted} style={{ marginBottom: "0.8rem" }}>
+              Sent by email on their own, every morning around 9am.
+            </p>
+            {remind ? (
+              <>
+                <Toggle
+                  title='3 days before'
+                  note='The time, how to prepare, and how to reschedule.'
+                  checked={remind.soon}
+                  onChange={(on) => flip("soon", on)}
+                />
+                <Toggle
+                  title='The day before'
+                  note='The time, the address and parking (or the Zoom link).'
+                  checked={remind.tomorrow}
+                  onChange={(on) => flip("tomorrow", on)}
+                />
+                <Toggle
+                  title='The day after'
+                  note='A thank-you, with a link to book again.'
+                  checked={remind.thankYou}
+                  onChange={(on) => flip("thankYou", on)}
+                />
+              </>
+            ) : (
+              <p className={ui.muted}>Loading…</p>
+            )}
+            <p className={ui.muted} style={{ marginTop: "1.2rem" }}>
+              A reminder 1 hour before comes with text messages, once
+              they&apos;re approved.
+            </p>
+            {user.role === "owner" && (
+              <div className={ui.formFoot}>
+                <button
+                  type='button'
+                  className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                  disabled={sending}
+                  onClick={sendNow}
+                >
+                  {sending ? "Sending…" : "Send today's now"}
+                </button>
+              </div>
+            )}
           </Card>
 
           <Card title='Tell me when'>

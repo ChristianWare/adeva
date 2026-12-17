@@ -440,6 +440,14 @@ export function toAdminBooking(row: BookingRow): AdminBooking {
     testMode: row.environment === "sandbox",
     child: child?.name && child.dob ? { name: child.name, dob: child.dob } : undefined,
     receiptUrl: row.receiptUrl ?? undefined,
+    sent: {
+      confirmation: row.emailedAt ? todayAZ(row.emailedAt) : undefined,
+      soon: row.remindSoonAt ? todayAZ(row.remindSoonAt) : undefined,
+      tomorrow: row.remindTomorrowAt
+        ? todayAZ(row.remindTomorrowAt)
+        : undefined,
+      thankYou: row.thankYouAt ? todayAZ(row.thankYouAt) : undefined,
+    },
   };
 }
 

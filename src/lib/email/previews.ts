@@ -11,6 +11,11 @@ import {
   restoredEmail,
   type ChangeEmailData,
 } from "./changes";
+import {
+  reminderSoonEmail,
+  reminderTomorrowEmail,
+  thankYouEmail,
+} from "./reminders";
 import type { Email } from "./send";
 import { ownerTicketEmail, ticketEmail, type TicketEmailData } from "./tickets";
 
@@ -157,6 +162,27 @@ export function emailPreviews(origin: string): EmailPreview[] {
           receiptUrl: null,
         }),
       ),
+    },
+    {
+      key: "remind-soon",
+      group: "To clients",
+      label: "Reminder: 3 days before",
+      when: "Every morning, for sessions 3 days away (Settings > Reminders).",
+      email: reminderSoonEmail(change()),
+    },
+    {
+      key: "remind-tomorrow",
+      group: "To clients",
+      label: "Reminder: the day before",
+      when: "Every morning, for tomorrow's sessions (Settings > Reminders).",
+      email: reminderTomorrowEmail(change()),
+    },
+    {
+      key: "thank-you",
+      group: "To clients",
+      label: "Thank you: the day after",
+      when: "The morning after a session, unless it was a no-show (Settings > Reminders).",
+      email: thankYouEmail(change({ day: lastVisit })),
     },
     {
       key: "moved",

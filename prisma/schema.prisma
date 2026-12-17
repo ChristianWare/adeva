@@ -137,6 +137,11 @@ model Booking {
   /// When Dionna cancelled it in the admin.
   cancelledAt     DateTime?
   emailedAt       DateTime?
+  /// When the reminders and the thank-you went out (see lib/reminders.ts).
+  /// Each is sent once at most.
+  remindSoonAt     DateTime?
+  remindTomorrowAt DateTime?
+  thankYouAt       DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -208,4 +213,12 @@ model TicketOrder {
   updatedAt       DateTime  @updatedAt
 
   @@index([eventId])
+}
+
+/// Dionna's settings that are saved, one row per setting. "reminders"
+/// holds which reminder emails are on (see lib/reminders.ts).
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
 }

@@ -32,6 +32,7 @@ import {
 } from "../ui";
 import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
+import ReminderRows from "./ReminderRows";
 
 export default function BookingDetail({ id }: { id: string }) {
   const admin = useAdmin();
@@ -723,20 +724,24 @@ export default function BookingDetail({ id }: { id: string }) {
           )}
 
           <Card title='Reminders' order={6}>
-            <dl className={ui.dl}>
-              {reminders.map((r) => (
-                <div key={r.label}>
-                  <dt>{r.label}</dt>
-                  <dd>
-                    {b.status === "cancelled" && r.at > now
-                      ? "Stopped"
-                      : r.at <= now
-                        ? "Email sent"
-                        : "Email scheduled"}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {b.online ? (
+              <ReminderRows b={b} hasEmail={canEmail} today={today} />
+            ) : (
+              <dl className={ui.dl}>
+                {reminders.map((r) => (
+                  <div key={r.label}>
+                    <dt>{r.label}</dt>
+                    <dd>
+                      {b.status === "cancelled" && r.at > now
+                        ? "Stopped"
+                        : r.at <= now
+                          ? "Email sent"
+                          : "Email scheduled"}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <p className={ui.muted} style={{ marginTop: "1.6rem" }}>
               Text reminders start once the business number is registered.
             </p>
