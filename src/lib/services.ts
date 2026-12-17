@@ -10,7 +10,7 @@ export type ServicePill = {
 
 export const SERVICE_PILLS: ServicePill[] = [
   {
-    label: "Biomagnetic Adjustment Therapy",
+    label: "Biomagnetic Therapy",
     href: serviceHref("biomagnetic"),
     thumb: "/images/services/biomagnetic.jpg",
   },
