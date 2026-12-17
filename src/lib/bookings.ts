@@ -12,6 +12,7 @@ import {
   digits,
   dueToday,
   isEmail,
+  isRelation,
   type BookingRequest,
   type IntakeForm,
 } from "@/lib/bookingRequest";
@@ -115,6 +116,7 @@ export function readRequest(body: unknown): BookingRequest | null {
           diagnoses: list(intake.diagnoses),
           otherDiagnosis: pick(intake.otherDiagnosis, 300),
           emName: pick(intake.emName, 120),
+          emRelation: isRelation(intake.emRelation) ? intake.emRelation : "",
           emPhone: pick(intake.emPhone, 40),
           waiver: intake.waiver === true,
           photo:
@@ -368,7 +370,11 @@ export async function adminBookings(canSeeHealth: boolean) {
             ]
           : [],
         emergency: intake?.emName
-          ? { name: intake.emName, phone: intake.emPhone }
+          ? {
+              name: intake.emName,
+              phone: intake.emPhone,
+              relation: intake.emRelation || undefined,
+            }
           : undefined,
         photoRelease: intake ? intake.photo === "yes" : undefined,
         intakeSignedOn: signed,

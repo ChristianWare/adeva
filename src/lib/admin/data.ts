@@ -31,7 +31,7 @@ export type Client = {
   conditions: string[];
   /** Anything else they listed. */
   alsoListed: string[];
-  emergency?: { name: string; phone: string };
+  emergency?: { name: string; phone: string; relation?: string };
   photoRelease?: boolean;
   /** The day the intake and consent form was signed. */
   intakeSignedOn?: string;

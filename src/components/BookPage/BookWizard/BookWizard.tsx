@@ -26,7 +26,7 @@ import {
 } from "@/lib/bookingConfig";
 import AddressField from "@/components/admin/AddressField/AddressField";
 import LeaveGuard from "@/components/shared/LeaveGuard/LeaveGuard";
-import { sameName, type BookingRequest } from "@/lib/bookingRequest";
+import { RELATIONS, sameName, type BookingRequest } from "@/lib/bookingRequest";
 import { celebrate } from "@/lib/celebrate";
 import { formatDay, formatTime, pad, type Busy } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
@@ -137,6 +137,7 @@ export default function BookWizard({
     otherCondition: "",
     otherDiagnosis: "",
     emName: "",
+    emRelation: "",
     emPhone: "",
     waiver: false,
     photo: "" as "" | "yes" | "no",
@@ -230,6 +231,7 @@ export default function BookWizard({
       f.dob &&
       f.goal1.trim() &&
       f.emName.trim() &&
+      f.emRelation &&
       f.emPhone.replace(/\D/g, "").length >= 10 &&
       f.waiver &&
       f.photo &&
@@ -258,6 +260,7 @@ export default function BookWizard({
     dob: !f.dob,
     goal1: !f.goal1.trim(),
     emName: !f.emName.trim(),
+    emRelation: !f.emRelation,
     emPhone: digits(f.emPhone) < 10,
     waiver: !f.waiver,
     photo: !f.photo,
@@ -361,6 +364,7 @@ export default function BookWizard({
             diagnoses,
             otherDiagnosis: f.otherDiagnosis,
             emName: f.emName,
+            emRelation: f.emRelation,
             emPhone: f.emPhone,
             waiver: f.waiver,
             photo: f.photo,
@@ -1107,13 +1111,38 @@ export default function BookWizard({
 
                         <div className={styles.block}>
                           <p className={styles.blockTitle}>Emergency contact</p>
-                          <div className={styles.fields}>
+                          <div
+                            className={`${styles.fields} ${styles.emFields}`}
+                          >
                             <Field
                               label='Name'
                               value={f.emName}
                               invalid={tried && bad.emName}
                               onChange={(v) => set("emName", v)}
                             />
+                            <label className={styles.field}>
+                              <span className={styles.label}>Relation</span>
+                              <select
+                                className={`${styles.input} ${styles.select} ${tried && bad.emRelation ? styles.inputMissing : ""}`}
+                                value={f.emRelation}
+                                onChange={(e) =>
+                                  set("emRelation", e.target.value)
+                                }
+                                aria-invalid={
+                                  (tried && bad.emRelation) || undefined
+                                }
+                                required
+                              >
+                                <option value='' disabled>
+                                  Choose one
+                                </option>
+                                {RELATIONS.map((r) => (
+                                  <option key={r} value={r}>
+                                    {r}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
                             <Field
                               label='Phone'
                               type='tel'

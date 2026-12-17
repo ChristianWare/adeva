@@ -165,7 +165,13 @@ export default function ClientDetail({ id }: { id: string }) {
                     <dt>Emergency contact</dt>
                     <dd>
                       {c.emergency
-                        ? `${c.emergency.name} · ${c.emergency.phone}`
+                        ? [
+                            c.emergency.name,
+                            c.emergency.relation,
+                            c.emergency.phone,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
                         : "Not given yet"}
                     </dd>
                   </div>

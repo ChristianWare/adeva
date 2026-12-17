@@ -10,6 +10,24 @@ import {
  *  the server so the two can't drift apart. The server checks every field
  *  again and works out the price itself. */
 
+/** How the emergency contact is related to the client: the choices in
+ *  the booking form's Relation menu. */
+export const RELATIONS = [
+  "Spouse or partner",
+  "Parent",
+  "Child",
+  "Sibling",
+  "Other relative",
+  "Friend",
+  "Caregiver",
+  "Other",
+] as const;
+
+export type Relation = (typeof RELATIONS)[number];
+
+export const isRelation = (v: unknown): v is Relation =>
+  typeof v === "string" && (RELATIONS as readonly string[]).includes(v);
+
 export type IntakeForm = {
   dob: string;
   address: string;
@@ -20,6 +38,8 @@ export type IntakeForm = {
   diagnoses: string[];
   otherDiagnosis: string;
   emName: string;
+  /** One of RELATIONS. Empty on forms signed before it was asked. */
+  emRelation: string;
   emPhone: string;
   waiver: boolean;
   photo: "yes" | "no" | "";
@@ -103,6 +123,7 @@ export function checkRequest(
       !f.dob ||
       !f.goals[0]?.trim() ||
       !f.emName.trim() ||
+      !isRelation(f.emRelation) ||
       digits(f.emPhone).length < 10 ||
       !f.waiver ||
       !f.photo

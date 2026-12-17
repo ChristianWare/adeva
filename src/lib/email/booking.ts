@@ -246,7 +246,10 @@ export function ownerEmail(d: BookingEmailData, to: string): Email {
             : "Nothing checked",
         ],
         ["Also listed", diagnoses.length ? diagnoses.map(esc).join("<br>") : "Nothing"],
-        ["Emergency contact", `${esc(f.emName)}, ${esc(f.emPhone)}`],
+        [
+          "Emergency contact",
+          `${esc(f.emName)}${f.emRelation ? ` (${esc(f.emRelation)})` : ""}, ${esc(f.emPhone)}`,
+        ],
         ["Photos or words shared", f.photo === "yes" ? "Yes, first name or initials" : "No"],
         ["Signed as", esc(f.signature)],
       ]),
