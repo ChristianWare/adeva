@@ -1,7 +1,7 @@
 // import Button from "@/components/shared/Button/Button";
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
-import PinnedRow from "./PinnedRow";
+import PinnedRow from "@/components/shared/PinnedRow/PinnedRow";
 import ServiceCards from "./ServiceCards";
 import styles from "./WhatIsThis.module.css";
 

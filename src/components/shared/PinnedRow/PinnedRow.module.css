@@ -1,0 +1,17 @@
+/* PinnedRow sets the heights, moves the row and adds .pinned on phones.
+   The row is no longer its own scroller there: it slides with a
+   transform instead. The extra .stick makes this win over a section's own
+   phone swipe-row styles, whichever file loads last. */
+.pin {
+  position: relative;
+}
+
+.pinned .stick {
+  position: sticky;
+}
+
+.pinned .stick [data-track] {
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
+}

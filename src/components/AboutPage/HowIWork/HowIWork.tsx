@@ -4,6 +4,7 @@ import Breath from "@/components/shared/icons/Breath/Breath";
 import Chat from "@/components/shared/icons/Chat/Chat";
 import Roots from "@/components/shared/icons/Roots/Roots";
 import Together from "@/components/shared/icons/Together/Together";
+import PinnedRow from "@/components/shared/PinnedRow/PinnedRow";
 import styles from "./HowIWork.module.css";
 
 type Card = {
@@ -71,56 +72,64 @@ const CARDS: Card[] = [
   },
 ];
 
-/** `swipe` turns the cards into a swipe row on phones (the home page). */
+/** On the home page (`swipe`), phones hold the header and cards in place
+ *  while scrolling slides the cards sideways. The About page lists them. */
+function Hold({ on, children }: { on: boolean; children: React.ReactNode }) {
+  return on ? <PinnedRow>{children}</PinnedRow> : <>{children}</>;
+}
+
+/** `swipe` turns the cards into a sideways row on phones (the home page). */
 export default function HowIWork({ swipe = false }: { swipe?: boolean }) {
   return (
     <section className={`${styles.section} ${swipe ? styles.swipe : ""}`}>
       <LayoutWrapper>
         <div className={styles.inner}>
-          <header className={styles.header}>
-            <SectionHeading text='My approach' />
-            <h2 className={styles.heading}>How I work</h2>
-          </header>
+          <Hold on={swipe}>
+            <header className={styles.header}>
+              <SectionHeading text='My approach' />
+              <h2 className={styles.heading}>How I work</h2>
+            </header>
 
-          <ul className={styles.cards}>
-            {CARDS.map(({ title, text, Icon, panel }, i) => (
-              <li key={title} className={styles.card}>
-                <div className={styles.top}>
-                  <span className={styles.number}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <Icon className={styles.icon} />
-                </div>
+            <ul className={styles.cards} data-track=''>
+              {CARDS.map(({ title, text, Icon, panel }, i) => (
+                <li key={title} className={styles.card}>
+                  <div className={styles.top}>
+                    <span className={styles.number}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <Icon className={styles.icon} />
+                  </div>
 
-                <div className={styles.copy}>
-                  <h3 className={styles.title}>{title}</h3>
-                  <p className={styles.text}>{text}</p>
-                </div>
+                  <div className={styles.copy}>
+                    <h3 className={styles.title}>{title}</h3>
+                    <p className={styles.text}>{text}</p>
+                  </div>
 
-                <div className={styles.panel}>
-                  {"rows" in panel ? (
-                    <dl className={styles.rows}>
-                      {panel.rows.map(([label, value]) => (
-                        <div key={label} className={styles.row}>
-                          <dt>{label}</dt>
-                          <dd>{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : (
-                    <ul className={styles.checks}>
-                      {panel.checks.map((c) => (
-                        <li key={c}>
-                          <span className={styles.tick} aria-hidden='true' />
-                          {c}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+                  <div className={styles.panel}>
+                    {"rows" in panel ? (
+                      <dl className={styles.rows}>
+                        {panel.rows.map(([label, value]) => (
+                          <div key={label} className={styles.row}>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <ul className={styles.checks}>
+                        {panel.checks.map((c) => (
+                          <li key={c}>
+                            <span className={styles.tick} aria-hidden='true' />
+                            {c}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Hold>
 
           <p className={styles.note}>Results are based on each individual.</p>
         </div>

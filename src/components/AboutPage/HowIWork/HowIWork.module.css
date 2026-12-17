@@ -230,7 +230,13 @@
     margin-bottom: 2.4rem;
   }
 
-  /* On the home page the four cards become a swipe row. */
+  /* On the home page the four cards become a sideways row, slid by
+     scrolling the page (PinnedRow). The section trims what spills past
+     the screen edges; clip, unlike hidden, keeps the sticky part working. */
+  .swipe {
+    overflow-x: clip;
+  }
+
   .swipe .cards {
     grid-template-columns: none;
     grid-auto-flow: column;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import styles from "./WhatIsThis.module.css";
+import styles from "./PinnedRow.module.css";
 
 /** How many pixels of page scroll move the cards one pixel sideways. */
 const PACE = 1.25;
@@ -11,12 +11,16 @@ const EASE = 0.22;
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
-/** On phones, holds the header and the card row in place, centred on the
- *  screen, while scrolling down slides the cards sideways. Once the last
- *  card is in view the page carries on scrolling down. The row moves with
- *  a GPU transform, eased a touch each frame, so it glides rather than
- *  stepping. Larger screens, and people who ask for less motion, get the
- *  normal layout. The row is the element inside marked data-track. */
+/** On phones, holds a section's header and card row in place, centred on
+ *  the screen, while scrolling down slides the cards sideways. Once the
+ *  last card is in view the page carries on scrolling down. The row moves
+ *  with a GPU transform, eased a touch each frame, so it glides rather
+ *  than stepping. Larger screens, and people who ask for less motion, get
+ *  the normal layout.
+ *
+ *  The row is the element inside marked data-track. The section around it
+ *  should have `overflow-x: clip` on phones, so the cards are trimmed at
+ *  the screen edges as they slide. */
 export default function PinnedRow({ children }: { children: ReactNode }) {
   const outer = useRef<HTMLDivElement>(null);
   const stick = useRef<HTMLDivElement>(null);
