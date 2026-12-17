@@ -13,6 +13,7 @@ import {
 } from "@/lib/admin/data";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
 import { IconChevron, IconFlag, IconLock, IconPin, IconVideo } from "./icons";
+import { PageHelpButton } from "./Guide/Guide";
 import { useAdmin } from "./store";
 import ui from "./ui.module.css";
 
@@ -36,7 +37,10 @@ export function PageHead({
       )}
       <div className={ui.head}>
         <div>
-          <h1 className={ui.title}>{title}</h1>
+          <div className={ui.titleRow}>
+            <h1 className={ui.title}>{title}</h1>
+            <PageHelpButton />
+          </div>
           {sub && <p className={ui.sub}>{sub}</p>}
         </div>
         {children && <div className={ui.actions}>{children}</div>}

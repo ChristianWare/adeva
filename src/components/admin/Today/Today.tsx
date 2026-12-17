@@ -15,6 +15,7 @@ import {
 } from "@/lib/admin/data";
 import { formatDay } from "@/lib/bookingTimes";
 import { IconCalendar, IconPlus, IconTicket } from "../icons";
+import SetupChecklist from "../Guide/SetupChecklist";
 import { useAdmin } from "../store";
 import { BookingRow, Card, PageHead } from "../ui";
 import ui from "../ui.module.css";
@@ -160,6 +161,10 @@ export default function Today() {
           <IconTicket /> Add event
         </Link>
       </PageHead>
+
+      <div className={ui.setupSlot}>
+        <SetupChecklist />
+      </div>
 
       <div className={ui.stack}>
         <div className={ui.tiles}>

@@ -7,6 +7,7 @@ import Logo from "@/components/shared/Logo/Logo";
 import type { AdminUser } from "@/lib/admin/auth";
 import { initials } from "@/lib/admin/data";
 import { AdminStore } from "../store";
+import { GuideProvider, HelpButton } from "../Guide/Guide";
 import { IconExternal, IconLogOut, IconMore, IconX } from "../icons";
 import { NAV, isActive } from "../nav";
 import { useAppPage } from "../useAppPage";
@@ -88,153 +89,166 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <AdminStore user={user}>
-      <div className={styles.shell}>
-        <aside className={styles.side}>
-          <Link href='/admin' className={styles.brand} aria-label='Admin home'>
-            <Logo className={styles.logo} fill='currentColor' />
-          </Link>
+      <GuideProvider owner={user.role === "owner"}>
+        <div className={styles.shell}>
+          <aside className={styles.side}>
+            <Link
+              href='/admin'
+              className={styles.brand}
+              aria-label='Admin home'
+            >
+              <Logo className={styles.logo} fill='currentColor' />
+            </Link>
 
-          <nav className={styles.nav} aria-label='Admin'>
-            {NAV.map((g) => (
-              <div key={g.label} className={styles.group}>
-                <p className={styles.groupLabel}>{g.label}</p>
-                {g.items.map((i) => (
+            <nav className={styles.nav} aria-label='Admin'>
+              {NAV.map((g) => (
+                <div key={g.label} className={styles.group}>
+                  <p className={styles.groupLabel}>{g.label}</p>
+                  {g.items.map((i) => (
+                    <Link
+                      key={i.href}
+                      href={i.href}
+                      className={`${styles.item} ${isActive(pathname, i.href) ? styles.itemOn : ""}`}
+                      aria-current={
+                        isActive(pathname, i.href) ? "page" : undefined
+                      }
+                      data-tour={i.href}
+                    >
+                      <span className={styles.itemIcon}>{i.icon}</span>
+                      {i.title}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </nav>
+
+            <div className={styles.foot}>
+              <div className={styles.who}>
+                <span className={styles.avatar}>{initials(user.name)}</span>
+                <span className={styles.whoText}>
+                  <span className={styles.whoName}>{user.name}</span>
+                  <span className={styles.whoRole}>
+                    {user.role === "owner" ? "Owner" : "Support"}
+                  </span>
+                </span>
+              </div>
+              <HelpButton className={styles.footLink} />
+              <Link href='/' className={styles.footLink}>
+                <IconExternal /> View site
+              </Link>
+              <button type='button' className={styles.footLink} onClick={leave}>
+                <IconLogOut /> Sign out
+              </button>
+            </div>
+          </aside>
+
+          <div className={styles.main}>
+            <header className={styles.top}>
+              <Link href='/admin' aria-label='Admin home'>
+                <Logo className={styles.topLogo} />
+              </Link>
+              <div className={styles.topEnd}>
+                <HelpButton className={styles.topHelp} label={false} />
+                <span className={styles.avatarDark}>{initials(user.name)}</span>
+              </div>
+            </header>
+
+            <p className={styles.preview}>
+              <span className={styles.previewTag}>Preview</span>
+              Bookings made on your website, events and the Square connection
+              are real. Everything else is sample data, and changes to bookings
+              reset when you refresh for now.
+            </p>
+
+            {children}
+          </div>
+
+          <nav className={styles.tabs} aria-label='Admin'>
+            {tabs.map((i) => (
+              <Link
+                key={i.href}
+                href={i.href}
+                className={`${styles.tab} ${isActive(pathname, i.href) ? styles.tabOn : ""}`}
+                aria-current={isActive(pathname, i.href) ? "page" : undefined}
+                data-tour={i.href}
+              >
+                {i.icon}
+                <span>{i.title}</span>
+              </Link>
+            ))}
+            <button
+              type='button'
+              className={`${styles.tab} ${restActive || more ? styles.tabOn : ""}`}
+              onClick={() => setMore(true)}
+              aria-haspopup='dialog'
+              data-tour='more'
+            >
+              <IconMore />
+              <span>More</span>
+            </button>
+          </nav>
+
+          {more && (
+            <div
+              className={styles.sheetWrap}
+              role='dialog'
+              aria-modal='true'
+              aria-label='More'
+            >
+              <button
+                type='button'
+                className={styles.scrim}
+                aria-label='Close'
+                onClick={() => setMore(false)}
+              />
+              <div className={styles.sheet}>
+                <div className={styles.sheetHead}>
+                  <div className={styles.who}>
+                    <span className={styles.avatar}>{initials(user.name)}</span>
+                    <span className={styles.whoText}>
+                      <span className={styles.whoName}>{user.name}</span>
+                      <span className={styles.whoRole}>
+                        {user.role === "owner" ? "Owner" : "Support"}
+                      </span>
+                    </span>
+                  </div>
+                  <button
+                    type='button'
+                    className={styles.sheetClose}
+                    aria-label='Close'
+                    onClick={() => setMore(false)}
+                  >
+                    <IconX />
+                  </button>
+                </div>
+                {rest.map((i) => (
                   <Link
                     key={i.href}
                     href={i.href}
                     className={`${styles.item} ${isActive(pathname, i.href) ? styles.itemOn : ""}`}
-                    aria-current={
-                      isActive(pathname, i.href) ? "page" : undefined
-                    }
+                    onClick={() => setMore(false)}
                   >
                     <span className={styles.itemIcon}>{i.icon}</span>
                     {i.title}
                   </Link>
                 ))}
-              </div>
-            ))}
-          </nav>
-
-          <div className={styles.foot}>
-            <div className={styles.who}>
-              <span className={styles.avatar}>{initials(user.name)}</span>
-              <span className={styles.whoText}>
-                <span className={styles.whoName}>{user.name}</span>
-                <span className={styles.whoRole}>
-                  {user.role === "owner" ? "Owner" : "Support"}
-                </span>
-              </span>
-            </div>
-            <Link href='/' className={styles.footLink}>
-              <IconExternal /> View site
-            </Link>
-            <button type='button' className={styles.footLink} onClick={leave}>
-              <IconLogOut /> Sign out
-            </button>
-          </div>
-        </aside>
-
-        <div className={styles.main}>
-          <header className={styles.top}>
-            <Link href='/admin' aria-label='Admin home'>
-              <Logo className={styles.topLogo} />
-            </Link>
-            <span className={styles.avatarDark}>{initials(user.name)}</span>
-          </header>
-
-          <p className={styles.preview}>
-            <span className={styles.previewTag}>Preview</span>
-            Bookings made on your website, events and the Square connection
-            are real. Everything else is sample data, and changes to bookings
-            reset when you refresh for now.
-          </p>
-
-          {children}
-        </div>
-
-        <nav className={styles.tabs} aria-label='Admin'>
-          {tabs.map((i) => (
-            <Link
-              key={i.href}
-              href={i.href}
-              className={`${styles.tab} ${isActive(pathname, i.href) ? styles.tabOn : ""}`}
-              aria-current={isActive(pathname, i.href) ? "page" : undefined}
-            >
-              {i.icon}
-              <span>{i.title}</span>
-            </Link>
-          ))}
-          <button
-            type='button'
-            className={`${styles.tab} ${restActive || more ? styles.tabOn : ""}`}
-            onClick={() => setMore(true)}
-            aria-haspopup='dialog'
-          >
-            <IconMore />
-            <span>More</span>
-          </button>
-        </nav>
-
-        {more && (
-          <div
-            className={styles.sheetWrap}
-            role='dialog'
-            aria-modal='true'
-            aria-label='More'
-          >
-            <button
-              type='button'
-              className={styles.scrim}
-              aria-label='Close'
-              onClick={() => setMore(false)}
-            />
-            <div className={styles.sheet}>
-              <div className={styles.sheetHead}>
-                <div className={styles.who}>
-                  <span className={styles.avatar}>{initials(user.name)}</span>
-                  <span className={styles.whoText}>
-                    <span className={styles.whoName}>{user.name}</span>
-                    <span className={styles.whoRole}>
-                      {user.role === "owner" ? "Owner" : "Support"}
-                    </span>
-                  </span>
+                <div className={styles.sheetFoot}>
+                  <Link href='/' className={styles.footLink}>
+                    <IconExternal /> View site
+                  </Link>
+                  <button
+                    type='button'
+                    className={styles.footLink}
+                    onClick={leave}
+                  >
+                    <IconLogOut /> Sign out
+                  </button>
                 </div>
-                <button
-                  type='button'
-                  className={styles.sheetClose}
-                  aria-label='Close'
-                  onClick={() => setMore(false)}
-                >
-                  <IconX />
-                </button>
-              </div>
-              {rest.map((i) => (
-                <Link
-                  key={i.href}
-                  href={i.href}
-                  className={`${styles.item} ${isActive(pathname, i.href) ? styles.itemOn : ""}`}
-                  onClick={() => setMore(false)}
-                >
-                  <span className={styles.itemIcon}>{i.icon}</span>
-                  {i.title}
-                </Link>
-              ))}
-              <div className={styles.sheetFoot}>
-                <Link href='/' className={styles.footLink}>
-                  <IconExternal /> View site
-                </Link>
-                <button
-                  type='button'
-                  className={styles.footLink}
-                  onClick={leave}
-                >
-                  <IconLogOut /> Sign out
-                </button>
               </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </GuideProvider>
     </AdminStore>
   );
 }

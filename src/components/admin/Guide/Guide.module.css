@@ -1,0 +1,383 @@
+/* The admin's help: the welcome tour, the Help panel, the "?" by each
+   page title and the setup checklist on Today. Same colours, type and
+   rounded shapes as the rest of the admin. */
+
+/* ---------- Tour ---------- */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+
+/* No highlighted item (the welcome card): the whole page dims. */
+.dim {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(15, 26, 19, 0.55);
+}
+
+/* With a highlighted item the dimming comes from .spot's shadow; this
+   just keeps clicks off the page. */
+.catcher {
+  position: absolute;
+  inset: 0;
+}
+
+.spot {
+  position: fixed;
+  border-radius: 1.4rem;
+  box-shadow:
+    0 0 0 2px var(--secondary1),
+    0 0 0 9999px rgba(15, 26, 19, 0.55);
+  pointer-events: none;
+  transition:
+    top 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card {
+  position: fixed;
+  width: min(36rem, calc(100vw - 2.4rem));
+  padding: 2.4rem;
+  border-radius: 2rem;
+  background-color: var(--gray3);
+  box-shadow: 0 2.4rem 6rem rgba(15, 15, 17, 0.28);
+  font-family: var(--InterTight), system-ui, sans-serif;
+  transition:
+    top 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: cardIn 0.3s ease both;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+}
+
+.count {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary1);
+}
+
+.cardTitle {
+  margin-top: 0.8rem;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.6rem;
+  line-height: 1.15;
+  color: var(--secondary3);
+}
+
+.cardText {
+  margin-top: 0.8rem;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--gray1);
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+
+.cardBtns {
+  display: flex;
+  gap: 0.8rem;
+  margin-left: auto;
+}
+
+.skip {
+  padding: 0.6rem 0;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--gray1);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+.small {
+  padding: 1rem 1.8rem;
+  font-size: 13px;
+}
+
+/* ---------- Help panel ---------- */
+.panelWrap {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background-color: rgba(15, 15, 17, 0.4);
+  cursor: pointer;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  width: min(44rem, 100%);
+  height: calc(100% - 4rem);
+  margin: 2rem;
+  padding: 2.8rem;
+  overflow-y: auto;
+  border-radius: 2rem;
+  background-color: var(--secondary4);
+  font-family: var(--InterTight), system-ui, sans-serif;
+  animation: panelIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateX(3rem);
+  }
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background-color: var(--gray3);
+  font-size: 18px;
+  color: var(--secondary3);
+  cursor: pointer;
+}
+
+.panelLabel {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary1);
+}
+
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  list-style: none;
+}
+
+.tips li {
+  display: flex;
+  gap: 1.2rem;
+  padding: 1.4rem 1.6rem;
+  border-radius: 1.4rem;
+  background-color: var(--gray3);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--secondary3);
+}
+
+.tipIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background-color: var(--primary2);
+  font-size: 13px;
+  color: var(--pineGreen);
+}
+
+.panelBox {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: auto;
+  padding: 2rem;
+  border-radius: 1.6rem;
+  background-color: var(--gray3);
+}
+
+.panelBoxTitle {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--secondary3);
+}
+
+/* The "?" beside a page title. */
+.pageHelp {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background-color: var(--gray3);
+  font-size: 18px;
+  color: var(--secondary3);
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.pageHelp:hover {
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.pageHelp:focus-visible,
+.close:focus-visible,
+.tick:focus-visible {
+  outline: 2px solid var(--pineGreen);
+  outline-offset: 2px;
+}
+
+/* ---------- Setup checklist ---------- */
+.progressText {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--primary1);
+}
+
+.progress {
+  height: 0.6rem;
+  margin-bottom: 1.6rem;
+  overflow: hidden;
+  border-radius: 99rem;
+  background-color: var(--secondary4);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--pineGreen);
+  transition: width 0.4s ease;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.stepRow {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--secondary4);
+}
+
+.stepRow:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.stepText {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepDone .stepText p:first-child {
+  text-decoration: line-through;
+  text-decoration-color: var(--secondary1);
+  color: var(--gray1);
+}
+
+.tick {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgba(99, 59, 44, 0.35);
+  background-color: transparent;
+  font-size: 15px;
+  color: var(--gray3);
+  cursor: pointer;
+}
+
+.tick[aria-pressed="true"] {
+  box-shadow: none;
+  background-color: var(--pineGreen);
+}
+
+.tick:disabled {
+  cursor: default;
+}
+
+@media (max-width: 1068px) {
+  /* The Help panel slides up from the bottom on a phone. */
+  .panelWrap {
+    align-items: flex-end;
+  }
+
+  .panel {
+    width: 100%;
+    height: auto;
+    max-height: 85vh;
+    margin: 0;
+    padding: 2.4rem 2rem 3.2rem;
+    border-radius: 2.4rem 2.4rem 0 0;
+    animation-name: sheetIn;
+  }
+
+  @keyframes sheetIn {
+    from {
+      opacity: 0;
+      transform: translateY(4rem);
+    }
+  }
+
+  .panelBox {
+    margin-top: 0.8rem;
+  }
+}
+
+@media (max-width: 568px) {
+  .stepRow {
+    flex-wrap: wrap;
+  }
+
+  .stepRow .small {
+    margin-left: 4rem;
+  }
+
+  .cardTitle {
+    font-size: 2.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot,
+  .card {
+    transition: none;
+    animation: none;
+  }
+
+  .panel {
+    animation: none;
+  }
+}

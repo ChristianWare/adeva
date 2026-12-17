@@ -11,6 +11,13 @@
   margin-bottom: 2.8rem;
 }
 
+/* The title, with the Help "?" beside it. */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
 .title {
   font-size: 4.4rem;
   line-height: 1.1;
@@ -41,6 +48,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
+}
+
+/* Today's setup checklist, above the rest (empty once it's done). */
+.setupSlot:not(:empty) {
+  margin-bottom: 2rem;
 }
 
 /* ---------- Layout ---------- */

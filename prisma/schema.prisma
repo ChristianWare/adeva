@@ -29,6 +29,10 @@ model AdminUser {
   /// Goes up when the password changes, which signs out older sessions.
   sessionVersion Int       @default(1)
   lastLoginAt    DateTime?
+  /// When this person finished or skipped the admin's welcome tour.
+  tourSeenAt     DateTime?
+  /// Setup checklist steps this person ticked off by hand (step ids).
+  setupDone      String[]  @default([])
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 }

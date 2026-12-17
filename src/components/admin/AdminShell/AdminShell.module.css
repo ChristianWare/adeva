@@ -204,6 +204,30 @@
   font-size: 17px;
 }
 
+/* The phone top bar's right side: Help, then the avatar. */
+.topEnd {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.topHelp {
+  display: grid;
+  place-items: center;
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 50%;
+  background-color: var(--gray3);
+  font-size: 19px;
+  color: var(--secondary3);
+  cursor: pointer;
+}
+
+.topHelp:focus-visible {
+  outline: 2px solid var(--pineGreen);
+  outline-offset: 2px;
+}
+
 /* ---------- Work area ---------- */
 .main {
   min-width: 0;

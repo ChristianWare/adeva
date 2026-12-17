@@ -1,0 +1,220 @@
+/** The words for the admin's help: the welcome tour, the tips behind the
+ *  "?" on each page, and the setup checklist on Today. Kept together so
+ *  they're easy to change. Safe to import anywhere. */
+
+export type TourStep = {
+  /** The nav link to point at (its href), "help" for the Help button, or
+   *  nothing for a card in the middle of the screen. */
+  target?: string;
+  title: string;
+  text: string;
+};
+
+export const TOUR: TourStep[] = [
+  {
+    title: "Welcome to your admin",
+    text: "A quick look around: it takes about a minute. You can skip at any time and watch it again from Help.",
+  },
+  {
+    target: "/admin",
+    title: "Today",
+    text: "Your day at a glance: today's sessions, the week ahead, and anything that needs you.",
+  },
+  {
+    target: "/admin/bookings",
+    title: "Bookings",
+    text: "Every session in one list. Open one to see the client, their forms, the payment and your private notes.",
+  },
+  {
+    target: "/admin/calendar",
+    title: "Calendar",
+    text: "Your sessions laid out by week, so you can see where you're busy at a glance.",
+  },
+  {
+    target: "/admin/clients",
+    title: "Clients",
+    text: "Everyone who has booked, with their visits, forms and what they've paid.",
+  },
+  {
+    target: "/admin/events",
+    title: "Events",
+    text: "Classes and workshops. Create one here and the website sells the tickets for you.",
+  },
+  {
+    target: "/admin/payments",
+    title: "Payments",
+    text: "Deposits paid online, balances paid at the visit, and anything still owed.",
+  },
+  {
+    target: "/admin/sessions",
+    title: "Sessions & prices",
+    text: "What clients can book: each session's length, price and deposit.",
+  },
+  {
+    target: "/admin/hours",
+    title: "Hours & time off",
+    text: "When clients can book you. Add a holiday, a trip or a few blocked hours here.",
+  },
+  {
+    target: "/admin/settings",
+    title: "Settings",
+    text: "Your Square connection, which is how deposits reach your bank, plus your business details and notifications.",
+  },
+  {
+    target: "help",
+    title: "Help is always here",
+    text: "Tap Help for tips about the page you're on, or to watch this tour again. The sample bookings and clients are only examples, so click around freely.",
+  },
+];
+
+/** The tips behind the "?" on each page. Matched by the longest path
+ *  that fits, so /admin/bookings/123 gets the Bookings tips. */
+export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
+  {
+    path: "/admin",
+    title: "Today",
+    tips: [
+      "Today's sessions are at the top, then the rest of the week.",
+      "Things that need you, like a form to review or a balance owed, are listed so nothing slips.",
+      "Use Add booking for a session someone booked by text or phone.",
+      "Use Block time to keep a day or a few hours from being booked.",
+    ],
+  },
+  {
+    path: "/admin/bookings",
+    title: "Bookings",
+    tips: [
+      "Open a booking to see the client, the session, the payment and their forms.",
+      "Bookings made on your website arrive here on their own, with the deposit already paid.",
+      "Inside a booking you can move it to a new time, mark it done, or record the balance paid at the visit.",
+      "Private notes are only for you. Clients never see them.",
+    ],
+  },
+  {
+    path: "/admin/calendar",
+    title: "Calendar",
+    tips: [
+      "Each session shows on its day and time.",
+      "Tap a session to open the booking.",
+      "Time off you've added shows here too, so you can see when you're away.",
+    ],
+  },
+  {
+    path: "/admin/clients",
+    title: "Clients",
+    tips: [
+      "Everyone who has booked is listed, newest first.",
+      "Open a client to see their contact details, visit history, health and goals, and signed forms.",
+      "Use Add a client for someone who booked by text or phone.",
+    ],
+  },
+  {
+    path: "/admin/events",
+    title: "Events",
+    tips: [
+      "Create an event with a title, date, place, photos and tickets.",
+      "An event stays a draft until you publish it. Then it shows on your website and people can buy tickets.",
+      "Tickets bought on the site show under Payments.",
+    ],
+  },
+  {
+    path: "/admin/payments",
+    title: "Payments",
+    tips: [
+      "Online is what clients paid when they booked: deposits and event tickets.",
+      "At the visit is what you recorded in person: card, cash or Zelle.",
+      "Still owed lists the balances you haven't collected yet.",
+    ],
+  },
+  {
+    path: "/admin/sessions",
+    title: "Sessions & prices",
+    tips: [
+      "Each session has a length, a price and a deposit.",
+      "Turn off Can be booked online to keep a session off your website for a while.",
+      "Zoom sessions are paid in full when booking.",
+    ],
+  },
+  {
+    path: "/admin/hours",
+    title: "Hours & time off",
+    tips: [
+      "Studio hours are the days and times clients can book you.",
+      "Add time off for holidays and trips: those days can't be booked.",
+      "Booking policy sets how much notice you need and how far ahead people can book.",
+    ],
+  },
+  {
+    path: "/admin/settings",
+    title: "Settings",
+    tips: [
+      "Square payments is how deposits reach your bank. Connect your own Square account here.",
+      "Tell me when chooses which emails you get when someone books, cancels or reschedules.",
+      "Reminders to clients go out before each session on their own.",
+    ],
+  },
+];
+
+export function helpFor(pathname: string) {
+  const fits = PAGE_HELP.filter(
+    (h) =>
+      pathname === h.path ||
+      (h.path !== "/admin" && pathname.startsWith(`${h.path}/`)),
+  );
+  fits.sort((a, b) => b.path.length - a.path.length);
+  return fits[0] ?? PAGE_HELP[0];
+}
+
+/** The setup checklist on Today. `auto` steps tick themselves off from
+ *  real data (never the sample data); the rest she ticks by hand. */
+export type SetupStepId = "square" | "hours" | "timeoff" | "event" | "booking";
+
+export const SETUP: {
+  id: SetupStepId;
+  title: string;
+  text: string;
+  href: string;
+  link: string;
+  auto?: boolean;
+}[] = [
+  {
+    id: "square",
+    title: "Connect your Square account",
+    text: "So deposits and ticket sales go straight to your bank.",
+    href: "/admin/settings",
+    link: "Open Settings",
+    auto: true,
+  },
+  {
+    id: "hours",
+    title: "Check your weekly hours",
+    text: "The days and times clients can book you.",
+    href: "/admin/hours",
+    link: "Open Hours",
+  },
+  {
+    id: "timeoff",
+    title: "Add any upcoming time off",
+    text: "Holidays or trips, so nobody books those days.",
+    href: "/admin/hours",
+    link: "Open Hours",
+  },
+  {
+    id: "event",
+    title: "Create your first event",
+    text: "A class or workshop, with tickets sold on your site.",
+    href: "/admin/events/new",
+    link: "Add event",
+    auto: true,
+  },
+  {
+    id: "booking",
+    title: "Make a test booking",
+    text: "Book a session on your website to see what clients see.",
+    href: "/book",
+    link: "Open booking page",
+    auto: true,
+  },
+];
+
+export const SETUP_IDS = SETUP.map((s) => s.id) as string[];
