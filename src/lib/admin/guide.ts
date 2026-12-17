@@ -151,6 +151,16 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Square payments is how deposits reach your bank. Connect your own Square account here.",
       "Tell me when chooses which emails you get when someone books, cancels or reschedules.",
       "Reminders to clients go out before each session on their own.",
+      "Emails > See every email shows each email your website sends.",
+    ],
+  },
+  {
+    path: "/admin/emails",
+    title: "Emails",
+    tips: [
+      "These are samples of every email your website sends. Real ones use the client's own details.",
+      "Email me a copy sends the one you're looking at to your inbox, so you can see it in your email app.",
+      "When you cancel, move or restore a booking, or mark it paid, you choose whether the client gets an email.",
     ],
   },
 ];

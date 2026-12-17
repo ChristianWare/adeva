@@ -27,10 +27,10 @@ import { sessionById } from "@/lib/bookingConfig";
 import { todayAZ } from "@/lib/bookingTimes";
 import styles from "./store.module.css";
 
-/** The admin's working data. Bookings made on the website and events
- *  added here are real and come from the database; the rest is sample
- *  data. Changes to bookings are kept in memory only for now, so a
- *  refresh puts them back. */
+/** The admin's working data. Bookings made on the website or added
+ *  here, and events added here, are real and come from the database;
+ *  changes to them are saved. The rest is sample data, and changes to it
+ *  are kept in memory only, so a refresh puts them back. */
 
 type Saved = { ok: true; id: string } | { ok: false; error: string };
 
@@ -50,6 +50,9 @@ export type NewBookingInput = {
 type Created =
   | { ok: true; id: string; emailed: boolean }
   | { ok: false; error: string };
+/** For the changes that can email the client. */
+export type NotifyOpts = { notify: boolean; message: string };
+export type Done = { ok: true } | { ok: false; error: string };
 type Store = {
   user: AdminUser;
   /** Health details are for the owner only. */
@@ -67,13 +70,26 @@ type Store = {
   /** Why the real bookings or events couldn't be loaded. */
   loadError: string | null;
   client: (id: string) => Client | undefined;
-  setStatus: (id: string, status: BookingStatus) => void;
-  payBalance: (id: string, method: PayMethod) => void;
+  setStatus: (
+    id: string,
+    status: BookingStatus,
+    opts?: NotifyOpts,
+  ) => Promise<Done>;
+  payBalance: (
+    id: string,
+    method: PayMethod,
+    opts?: NotifyOpts,
+  ) => Promise<Done>;
   payDeposit: (id: string) => void;
-  markReviewed: (id: string) => void;
+  markReviewed: (id: string) => Promise<Done>;
   markSigned: (clientId: string) => void;
-  addNote: (id: string, text: string) => void;
-  reschedule: (id: string, day: string, start: number) => void;
+  addNote: (id: string, text: string) => Promise<Done>;
+  reschedule: (
+    id: string,
+    day: string,
+    start: number,
+    opts?: NotifyOpts,
+  ) => Promise<Done>;
   addBooking: (b: Omit<AdminBooking, "id">) => string;
   /** Saves a booking added by hand and adds it (and a new client) to the
    *  lists. */
@@ -159,6 +175,51 @@ export function AdminStore({
     return `${prefix}${seq.current}`;
   };
 
+  const isSaved = (id: string) =>
+    Boolean(bookings.find((b) => b.id === id)?.online);
+
+  /** Saves a change to a real booking, then shows what was saved. With
+   *  `notify`, the toast says whether the client's email went out. */
+  const save = async (
+    id: string,
+    body: Record<string, unknown>,
+    done: string,
+  ): Promise<Done> => {
+    try {
+      const res = await fetch(`/api/admin/bookings/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        booking?: AdminBooking;
+        emailed?: boolean;
+        error?: string;
+      } | null;
+      if (!res.ok || !data?.booking) {
+        return {
+          ok: false,
+          error:
+            data?.error ?? "That change couldn't be saved. Please try again.",
+        };
+      }
+      const saved = data.booking;
+      patch(id, () => saved);
+      toast(
+        body.notify
+          ? `${done} · ${data.emailed ? "email sent" : "email not sent"}`
+          : done,
+      );
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        error:
+          "The admin couldn't reach the site. Check your connection and try again.",
+      };
+    }
+  };
+
   const store: Store = {
     user,
     canSeeHealth: user.role === "owner",
@@ -172,25 +233,34 @@ export function AdminStore({
     ready,
     loadError,
     client: (id) => clients.find((c) => c.id === id),
-    setStatus: (id, status) => {
-      patch(id, (b) => ({
-        ...b,
-        status,
-        ...(status === "cancelled" && { cancelledOn: today }),
-      }));
-      toast(
+    setStatus: async (id, status, opts) => {
+      const done =
         status === "completed"
           ? "Marked as done"
           : status === "no-show"
             ? "Marked as a no-show"
             : status === "cancelled"
               ? "Booking cancelled"
-              : "Booking restored",
-      );
+              : "Booking restored";
+      if (isSaved(id)) {
+        return save(id, { action: "status", status, ...opts }, done);
+      }
+      patch(id, (b) => ({
+        ...b,
+        status,
+        cancelledOn: status === "cancelled" ? today : undefined,
+      }));
+      toast(done);
+      return { ok: true };
     },
-    payBalance: (id, method) => {
+    payBalance: async (id, method, opts) => {
+      const done = `Balance marked paid · ${method}`;
+      if (isSaved(id)) {
+        return save(id, { action: "balance", method, ...opts }, done);
+      }
       patch(id, (b) => ({ ...b, balance: { method, on: today } }));
-      toast(`Balance marked paid · ${method}`);
+      toast(done);
+      return { ok: true };
     },
     payDeposit: (id) => {
       patch(id, (b) => {
@@ -203,9 +273,13 @@ export function AdminStore({
       });
       toast("Deposit marked paid");
     },
-    markReviewed: (id) => {
+    markReviewed: async (id) => {
+      if (isSaved(id)) {
+        return save(id, { action: "reviewed" }, "Marked as reviewed");
+      }
       patch(id, (b) => ({ ...b, flagsReviewed: true }));
       toast("Marked as reviewed");
+      return { ok: true };
     },
     markSigned: (clientId) => {
       setClients((list) =>
@@ -215,13 +289,23 @@ export function AdminStore({
       );
       toast("Form marked as signed");
     },
-    addNote: (id, text) => {
+    addNote: async (id, text) => {
+      if (isSaved(id)) return save(id, { action: "note", text }, "Note added");
       patch(id, (b) => ({ ...b, notes: [...b.notes, { on: today, text }] }));
       toast("Note added");
+      return { ok: true };
     },
-    reschedule: (id, day, start) => {
+    reschedule: async (id, day, start, opts) => {
+      if (isSaved(id)) {
+        return save(
+          id,
+          { action: "reschedule", day, time: start, ...opts },
+          "Booking moved",
+        );
+      }
       patch(id, (b) => ({ ...b, day, start, status: "confirmed" }));
       toast("Booking moved");
+      return { ok: true };
     },
     addBooking: (b) => {
       const id = nextId("n");

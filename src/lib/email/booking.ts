@@ -67,24 +67,49 @@ export const h2 = (text: string) =>
 export const p = (html: string, muted = false) =>
   `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:${muted ? C.muted : C.text}">${html}</p>`;
 
-export function layout(title: string, body: string, footer: string) {
+/** The footer on every email to a client. */
+export const CLIENT_FOOTER =
+  "Adeva4Wellness &middot; Central Phoenix. Wellness support, not medical care. Results are based on each individual.";
+
+/** Where Dionna's round photo (public/email/dionna.png) is served from.
+ *  Email apps fetch it from the web, so a link to this computer
+ *  (localhost) would never load: those use the live site instead. */
+export function emailPhoto(origin: string) {
+  const local = /\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:|\/|$)/.test(origin);
+  return `${local ? "https://adeva4wellness.com" : origin}/email/dionna.png`;
+}
+
+/** The card every email sits in. With `photo` (emails to clients), the
+ *  top is centred: Dionna's round photo, the name, then the title. The
+ *  ring and round crop are part of the picture itself, so it looks the
+ *  same in every email app (Outlook ignores rounded corners). */
+export function layout(
+  title: string,
+  body: string,
+  footer: string,
+  photo?: string,
+) {
+  const align = photo ? "center" : "left";
+  const top = photo
+    ? `<p style="margin:0 0 18px;text-align:center"><img src="${esc(photo)}" width="112" height="112" alt="Dionna" style="display:inline-block;width:112px;height:112px;border:0;outline:none;text-decoration:none"></p>`
+    : "";
   return `<!doctype html><html><body style="margin:0;padding:0;background:${C.page}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page};padding:32px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${C.card};border-radius:16px;padding:36px 32px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
 <tr><td>
-<p style="margin:0 0 22px;font-size:12px;letter-spacing:3px;color:${C.brown}">ADEVA&middot;4&middot;WELLNESS</p>
-<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:normal;font-size:26px;line-height:1.25;color:${C.text}">${esc(title)}</h1>
+${top}<p style="margin:0 0 22px;font-size:12px;letter-spacing:3px;color:${C.brown};text-align:${align}">ADEVA&middot;4&middot;WELLNESS</p>
+<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:normal;font-size:26px;line-height:1.25;color:${C.text};text-align:${align}">${esc(title)}</h1>
 ${body}
 </td></tr></table>
 <p style="max-width:520px;margin:18px auto 0;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:${C.muted}">${footer}</p>
 </td></tr></table></body></html>`;
 }
 
-const whenOf = (d: BookingEmailData) =>
+export const whenOf = (d: { day: string; time: number }) =>
   `${formatDay(d.day, true)} at ${formatTime(d.time)}`;
 
-const sessionName = (s: Session) => `${s.group}: ${s.name}`;
+export const sessionName = (s: Session) => `${s.group}: ${s.name}`;
 
 const testLine = (d: BookingEmailData) =>
   d.testMode
@@ -95,8 +120,8 @@ const testLine = (d: BookingEmailData) =>
     : "";
 
 /** Where the session is, as HTML. The studio address is only ever sent
- *  here, never shown on the site. */
-function whereHtml(d: BookingEmailData) {
+ *  in emails to the client, never shown on the site. */
+export function whereHtml(d: { location: "studio" | "zoom" }) {
   if (d.location === "zoom") {
     const link = process.env.ZOOM_LINK?.trim();
     return link
@@ -185,7 +210,8 @@ export function clientEmail(d: BookingEmailData): Email {
     html: layout(
       `You're booked, ${first}.`,
       body,
-      "Adeva4Wellness &middot; Central Phoenix. Wellness support, not medical care. Results are based on each individual.",
+      CLIENT_FOOTER,
+      emailPhoto(d.origin),
     ),
     text,
     replyTo: CONTACT.email,

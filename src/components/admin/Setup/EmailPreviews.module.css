@@ -1,0 +1,112 @@
+/* The Emails page: a list of every email on the left, the one picked on
+   the right. On phones the list becomes a menu. */
+
+.layout {
+  display: grid;
+  grid-template-columns: 24rem minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+}
+
+.list {
+  position: sticky;
+  top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2rem;
+  border-radius: 2rem;
+  background-color: var(--gray3);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.groupTitle {
+  margin-bottom: 0.4rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+.item {
+  padding: 1rem 1.4rem;
+  border: none;
+  border-radius: 1.2rem;
+  background: none;
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 14px;
+  text-align: left;
+  color: var(--secondary3);
+  cursor: pointer;
+}
+
+.item:hover {
+  background-color: var(--secondary4);
+}
+
+.itemOn,
+.itemOn:hover {
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.picker {
+  display: none;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem 2rem;
+  margin-bottom: 1.6rem;
+}
+
+.subject {
+  margin-bottom: 0.4rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--secondary3);
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 1.2rem;
+  background-color: #f3eade;
+}
+
+.text {
+  padding: 2rem;
+  border-radius: 1.2rem;
+  background-color: var(--secondary4);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--secondary3);
+}
+
+@media (max-width: 968px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .list {
+    display: none;
+  }
+
+  .picker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+}

@@ -1,0 +1,251 @@
+import "server-only";
+import type { AdminBooking } from "@/lib/admin/data";
+import { PAY_METHODS, type PayMethod } from "@/lib/admin/data";
+import { sessionById } from "@/lib/bookingConfig";
+import { busyFor, todayAZ } from "@/lib/bookingTimes";
+import { asChild, takenWhere, toAdminBooking } from "@/lib/bookings";
+import { db } from "@/lib/db";
+import {
+  cancelledEmail,
+  movedEmail,
+  paidEmail,
+  restoredEmail,
+  type ChangeEmailData,
+} from "@/lib/email/changes";
+import { sendEmail, type Email } from "@/lib/email/send";
+
+/** Changes Dionna makes to a saved booking in the admin. Each is saved
+ *  for real, and the ones the client should know about (moved,
+ *  cancelled, back on, paid up) can email them. */
+
+type Notify = { notify: boolean; message: string };
+
+export type BookingChange =
+  | ({
+      action: "status";
+      status: "completed" | "no-show" | "cancelled" | "confirmed";
+    } & Notify)
+  | ({ action: "reschedule"; day: string; time: number } & Notify)
+  | ({ action: "balance"; method: PayMethod } & Notify)
+  | { action: "reviewed" }
+  | { action: "note"; text: string };
+
+const text = (v: unknown, max: number) =>
+  typeof v === "string" ? v.trim().slice(0, max) : "";
+
+/** Tidies what the admin sent, without trusting any of it. */
+export function readChange(body: unknown): BookingChange | null {
+  if (!body || typeof body !== "object") return null;
+  const b = body as Record<string, unknown>;
+  const notify = { notify: b.notify === true, message: text(b.message, 1000) };
+  switch (b.action) {
+    case "status":
+      return b.status === "completed" ||
+        b.status === "no-show" ||
+        b.status === "cancelled" ||
+        b.status === "confirmed"
+        ? { action: "status", status: b.status, ...notify }
+        : null;
+    case "reschedule":
+      return typeof b.time === "number"
+        ? {
+            action: "reschedule",
+            day: text(b.day, 10),
+            time: b.time,
+            ...notify,
+          }
+        : null;
+    case "balance":
+      return PAY_METHODS.includes(b.method as PayMethod)
+        ? { action: "balance", method: b.method as PayMethod, ...notify }
+        : null;
+    case "reviewed":
+      return { action: "reviewed" };
+    case "note": {
+      const t = text(b.text, 2000);
+      return t ? { action: "note", text: t } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+export type ChangeResult =
+  | { ok: true; booking: AdminBooking; emailed: boolean }
+  | { ok: false; status: number; error: string };
+
+const bad = (error: string, status = 409) =>
+  ({ ok: false, status, error }) as const;
+
+/** Is the time free, leaving this booking itself out? Run inside the
+ *  booking lock. */
+async function free(
+  tx: Parameters<Parameters<typeof db.$transaction>[0]>[0],
+  id: string,
+  day: string,
+  start: number,
+  length: number,
+) {
+  await tx.$queryRawUnsafe("SELECT pg_advisory_xact_lock(4207)::text");
+  const sameDay = await tx.booking.findMany({
+    where: { day, id: { not: id }, ...takenWhere(new Date()) },
+    select: { day: true, start: true, length: true },
+  });
+  return !sameDay
+    .map((b) => busyFor(b.day, b.start, b.length))
+    .some((b) => start < b.end && start + length > b.start);
+}
+
+export async function changeBooking(
+  id: string,
+  change: BookingChange,
+  opts: { origin: string; owner: boolean },
+): Promise<ChangeResult> {
+  const row = await db.booking.findUnique({
+    where: { id },
+    include: { client: true },
+  });
+  if (!row || row.status === "holding") {
+    return bad("That booking couldn't be found.", 404);
+  }
+  const session = sessionById(row.sessionId);
+  if (!session) return bad("That booking's session no longer exists.", 404);
+
+  const now = new Date();
+  // What the client is emailed, once the change is saved.
+  let email: ((d: ChangeEmailData) => Email) | null = null;
+  let message = "";
+  let data: Parameters<typeof db.booking.update>[0]["data"];
+
+  switch (change.action) {
+    case "status": {
+      const to = change.status;
+      message = change.message;
+      if (to === "cancelled") {
+        if (row.status !== "confirmed") {
+          return bad("Only an upcoming booking can be cancelled.");
+        }
+        data = { status: "cancelled", cancelledAt: now };
+        if (change.notify) email = cancelledEmail;
+      } else if (to === "completed" || to === "no-show") {
+        if (row.status !== "confirmed") {
+          return bad("This booking has already changed. Refresh the page.");
+        }
+        data = { status: to };
+      } else {
+        // Back to confirmed: undoing "done" or "no-show", or restoring a
+        // cancelled booking (only if nobody has taken the time since).
+        if (row.status === "confirmed") {
+          return bad("This booking is already confirmed.");
+        }
+        if (row.status === "cancelled") {
+          const ok = await db.$transaction(async (tx) => {
+            if (!(await free(tx, row.id, row.day, row.start, row.length))) {
+              return false;
+            }
+            await tx.booking.update({
+              where: { id: row.id },
+              data: { status: "confirmed", cancelledAt: null },
+            });
+            return true;
+          });
+          if (!ok) {
+            return bad(
+              "That time has been booked since. Reschedule it instead.",
+            );
+          }
+          data = {};
+          if (change.notify) email = restoredEmail;
+        } else {
+          data = { status: "confirmed" };
+        }
+      }
+      break;
+    }
+
+    case "reschedule": {
+      if (row.status !== "confirmed") {
+        return bad("Only an upcoming booking can be moved.");
+      }
+      const { day, time } = change;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < todayAZ(now)) {
+        return bad("Please choose a date from today on.", 400);
+      }
+      if (!Number.isInteger(time) || time < 0 || time + row.length > 24 * 60) {
+        return bad("Please choose a time.", 400);
+      }
+      const ok = await db.$transaction(async (tx) => {
+        if (!(await free(tx, row.id, day, time, row.length))) return false;
+        await tx.booking.update({
+          where: { id: row.id },
+          data: { day, start: time },
+        });
+        return true;
+      });
+      if (!ok) {
+        return bad(
+          "Something else is booked at that time. Please choose another.",
+        );
+      }
+      data = {};
+      message = change.message;
+      if (change.notify) {
+        const from = { day: row.day, time: row.start };
+        email = (d) => movedEmail(d, from);
+      }
+      break;
+    }
+
+    case "balance": {
+      if (row.status !== "confirmed" && row.status !== "completed") {
+        return bad("This booking has been cancelled.");
+      }
+      if (row.balancePaidAt) return bad("The balance is already marked paid.");
+      if (row.paid >= row.price) return bad("Nothing is left to pay.");
+      data = { balanceMethod: change.method, balancePaidAt: now };
+      message = change.message;
+      if (change.notify) {
+        const method = change.method;
+        email = (d) => paidEmail(d, method);
+      }
+      break;
+    }
+
+    case "reviewed":
+      if (!opts.owner) return bad("Only the owner can do that.", 403);
+      data = { flagsReviewed: true };
+      break;
+
+    case "note": {
+      if (!opts.owner) return bad("Only the owner can do that.", 403);
+      const notes = Array.isArray(row.notes) ? row.notes : [];
+      data = { notes: [...notes, { on: todayAZ(now), text: change.text }] };
+      break;
+    }
+  }
+
+  const updated = await db.booking.update({ where: { id: row.id }, data });
+
+  let emailed = false;
+  if (email && row.client.email) {
+    const child = asChild(row.child);
+    emailed = await sendEmail(
+      email({
+        session,
+        day: updated.day,
+        time: updated.start,
+        location: updated.location === "zoom" ? "zoom" : "studio",
+        name: row.client.name,
+        email: row.client.email,
+        child: child?.name ? { name: child.name } : null,
+        price: updated.price,
+        paid: updated.paid,
+        testMode: updated.environment === "sandbox",
+        origin: opts.origin,
+        message,
+      }),
+    );
+  }
+
+  return { ok: true, booking: toAdminBooking(updated), emailed };
+}

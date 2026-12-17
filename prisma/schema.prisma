@@ -126,6 +126,16 @@ model Booking {
   note            String?
   /// Dionna's own note, for bookings she adds in the admin.
   adminNote       String?
+  /// Notes Dionna adds later in the admin: [{ on: "YYYY-MM-DD", text }].
+  notes           Json      @default("[]")
+  /// The rest of the price, collected at the visit: how, and when Dionna
+  /// marked it paid.
+  balanceMethod   String?
+  balancePaidAt   DateTime?
+  /// Dionna looked over the client's health flags for this session.
+  flagsReviewed   Boolean   @default(false)
+  /// When Dionna cancelled it in the admin.
+  cancelledAt     DateTime?
   emailedAt       DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt

@@ -1,9 +1,10 @@
 import "server-only";
-import type { Prisma } from "@prisma/client";
+import type { Booking as BookingRow, Prisma } from "@prisma/client";
 import type {
   AdminBooking,
   BookingStatus,
   Client,
+  Note,
   PayMethod,
 } from "@/lib/admin/data";
 import { sessionById, type SessionId } from "@/lib/bookingConfig";
@@ -40,7 +41,7 @@ const HOLD_MS = 5 * 60_000;
 /** Statuses that keep a time taken. Cancelled ones free it again. */
 const TAKEN = ["confirmed", "completed", "no-show"];
 
-const takenWhere = (now: Date): Prisma.BookingWhereInput => ({
+export const takenWhere = (now: Date): Prisma.BookingWhereInput => ({
   OR: [
     { status: { in: TAKEN } },
     { status: "holding", holdUntil: { gt: now } },
@@ -323,7 +324,7 @@ const asIntake = (v: Prisma.JsonValue | null): StoredIntake | null =>
     ? (v as unknown as StoredIntake)
     : null;
 
-const asChild = (v: Prisma.JsonValue | null) =>
+export const asChild = (v: Prisma.JsonValue | null) =>
   v && typeof v === "object" && !Array.isArray(v)
     ? (v as { name?: string; dob?: string })
     : null;
@@ -347,7 +348,6 @@ export async function adminBookings(canSeeHealth: boolean) {
     const session = sessionById(row.sessionId);
     if (!session) continue;
     const c = row.client;
-    const child = asChild(row.child);
 
     if (!clients.has(c.id)) {
       const intake = canSeeHealth ? asIntake(c.intake) : null;
@@ -382,32 +382,65 @@ export async function adminBookings(canSeeHealth: boolean) {
       });
     }
 
-    bookings.push({
-      id: row.id,
-      clientId: c.id,
-      sessionId: session.id,
-      day: row.day,
-      start: row.start,
-      location: row.location === "zoom" ? "zoom" : "studio",
-      status: row.status as BookingStatus,
-      bookedOn: todayAZ(row.createdAt),
-      source: row.environment === "admin" ? "Added by Dionna" : "Online",
-      depositPaid: row.paid,
-      depositMethod: PAY_METHODS.includes(row.payMethod as PayMethod)
-        ? (row.payMethod as PayMethod)
-        : undefined,
-      clientNote: row.note ?? undefined,
-      notes: row.adminNote
-        ? [{ on: todayAZ(row.createdAt), text: row.adminNote }]
-        : [],
-      online: true,
-      testMode: row.environment === "sandbox",
-      child: child?.name && child.dob ? { name: child.name, dob: child.dob } : undefined,
-      receiptUrl: row.receiptUrl ?? undefined,
-    });
+    bookings.push(toAdminBooking(row));
   }
 
   return { bookings, clients: [...clients.values()] };
+}
+
+const asPayMethod = (v: string | null) =>
+  PAY_METHODS.includes(v as PayMethod) ? (v as PayMethod) : undefined;
+
+/** Dionna's saved notes, skipping anything that isn't one. */
+function asNotes(v: unknown): Note[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((n) =>
+    n &&
+    typeof n === "object" &&
+    typeof (n as Note).on === "string" &&
+    typeof (n as Note).text === "string"
+      ? [{ on: (n as Note).on, text: (n as Note).text }]
+      : [],
+  );
+}
+
+/** A saved booking as the admin shows it. */
+export function toAdminBooking(row: BookingRow): AdminBooking {
+  const child = asChild(row.child);
+  const balanceMethod = asPayMethod(row.balanceMethod);
+  return {
+    id: row.id,
+    clientId: row.clientId,
+    sessionId: row.sessionId as SessionId,
+    day: row.day,
+    start: row.start,
+    location: row.location === "zoom" ? "zoom" : "studio",
+    status: row.status as BookingStatus,
+    bookedOn: todayAZ(row.createdAt),
+    source: row.environment === "admin" ? "Added by Dionna" : "Online",
+    depositPaid: row.paid,
+    depositMethod: asPayMethod(row.payMethod),
+    balance:
+      balanceMethod && row.balancePaidAt
+        ? { method: balanceMethod, on: todayAZ(row.balancePaidAt) }
+        : undefined,
+    flagsReviewed: row.flagsReviewed || undefined,
+    clientNote: row.note ?? undefined,
+    notes: [
+      ...(row.adminNote
+        ? [{ on: todayAZ(row.createdAt), text: row.adminNote }]
+        : []),
+      ...asNotes(row.notes),
+    ],
+    cancelledOn:
+      row.status === "cancelled" && row.cancelledAt
+        ? todayAZ(row.cancelledAt)
+        : undefined,
+    online: true,
+    testMode: row.environment === "sandbox",
+    child: child?.name && child.dob ? { name: child.name, dob: child.dob } : undefined,
+    receiptUrl: row.receiptUrl ?? undefined,
+  };
 }
 
 /* ---------- Bookings added in the admin ---------- */

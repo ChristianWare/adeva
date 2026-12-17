@@ -2,7 +2,17 @@ import "server-only";
 import type { ListedEvent } from "@/lib/events";
 import { CONTACT } from "@/lib/contact";
 import { TICKET_POLICY, centsLabel } from "@/lib/tickets";
-import { C, esc, h2, layout, p, rows, type Row } from "./booking";
+import {
+  C,
+  CLIENT_FOOTER,
+  emailPhoto,
+  esc,
+  h2,
+  layout,
+  p,
+  rows,
+  type Row,
+} from "./booking";
 import type { Email } from "./send";
 
 /** The two emails sent when someone buys tickets (or saves a free spot):
@@ -96,7 +106,8 @@ export function ticketEmail(d: TicketEmailData): Email {
     html: layout(
       `You're in, ${first}.`,
       body,
-      "Adeva4Wellness &middot; Central Phoenix. Wellness support, not medical care. Results are based on each individual.",
+      CLIENT_FOOTER,
+      emailPhoto(d.origin),
     ),
     text,
     replyTo: CONTACT.email,

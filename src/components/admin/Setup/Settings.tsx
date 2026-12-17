@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { AdminUser } from "@/lib/admin/auth";
 import { POLICY } from "@/lib/bookingConfig";
@@ -163,6 +164,21 @@ export default function Settings() {
                 <span className={styles.connNote}>{c.note}</span>
               </div>
             ))}
+          </Card>
+
+          <Card
+            title='Emails'
+            action={
+              <Link href='/admin/emails' className={ui.link}>
+                See every email
+              </Link>
+            }
+          >
+            <p className={ui.muted}>
+              See each email your clients get (and the ones you get), with
+              sample details, and send any of them to your inbox to check how it
+              looks.
+            </p>
           </Card>
 
           <Card title='Reminders to clients'>
