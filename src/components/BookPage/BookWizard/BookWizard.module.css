@@ -129,6 +129,15 @@
 }
 
 /* Session cards */
+/* The session choices, as one block for the "still needed" ring. */
+.sessionPick {
+  margin-bottom: 3.2rem;
+}
+
+.sessionPick > .group:last-child {
+  margin-bottom: 0;
+}
+
 .options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -611,6 +620,50 @@
 
 .backBtn:hover {
   border-color: var(--secondary3);
+}
+
+/* After a Continue that can't go on, each part still needed gets a
+   pulsing red ring until it's filled in. The ring sits just outside the
+   part, so nothing moves. */
+.missing {
+  position: relative;
+}
+
+.missing::after {
+  content: "";
+  position: absolute;
+  inset: -0.8rem;
+  border-radius: 1.6rem;
+  pointer-events: none;
+  animation: missingPulse 1.4s ease-in-out infinite;
+}
+
+/* Text boxes get the ring on the box itself. */
+.input.inputMissing {
+  border-color: #9b3b2a;
+  animation: missingPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes missingPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1.5px rgba(155, 59, 42, 0.9),
+      0 0 0 0 rgba(155, 59, 42, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1.5px rgba(155, 59, 42, 1),
+      0 0 0 6px rgba(155, 59, 42, 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .missing::after,
+  .input.inputMissing {
+    animation: none;
+    box-shadow: 0 0 0 1.5px #9b3b2a;
+  }
 }
 
 .error {

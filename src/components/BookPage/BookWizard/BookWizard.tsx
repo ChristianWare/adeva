@@ -200,6 +200,32 @@ export default function BookWizard({
   const ok4 = cardReady && agree;
   const okFor: Record<Step, boolean> = { 1: ok1, 2: ok2, 3: ok3, 4: ok4 };
 
+  // After a Continue that couldn't go on, each part still needed gets a
+  // pulsing red ring until it's filled in.
+  const miss = (bad: boolean) => (tried && bad ? styles.missing : "");
+  const digits = (v: string) => v.replace(/\D/g, "").length;
+  const bad = {
+    session: !session,
+    who: Boolean(session && !session.childOnly && !who),
+    first: Boolean(session && !session.returningOnly && firstVisit === null),
+    hadFirst: Boolean(session?.returningOnly && !hadFirst),
+    when: !ok2,
+    name: f.name.trim().length <= 1,
+    email: !/\S+@\S+\.\S+/.test(f.email),
+    phone: digits(f.phone) < 10,
+    childName: !f.childName.trim(),
+    childDob: !f.childDob,
+    stayInRoom: !f.stayInRoom,
+    dob: !f.dob,
+    goal1: !f.goal1.trim(),
+    emName: !f.emName.trim(),
+    emPhone: digits(f.emPhone) < 10,
+    waiver: !f.waiver,
+    photo: !f.photo,
+    signature: f.signature.trim().length <= 1,
+    agree: !agree,
+  };
+
   // Back to the top of the tool, through the smooth scroller when it's on.
   const toTop = () => {
     const el = topRef.current;
@@ -302,9 +328,27 @@ export default function BookWizard({
     }
   };
 
+  // Brings the first part still needed into view, once it's been ringed.
+  const showFirstMissing = () =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const el = topRef.current?.parentElement?.querySelector<HTMLElement>(
+          `.${styles.missing}, .${styles.inputMissing}`,
+        );
+        if (!el) return;
+        const offset = -Math.max(
+          120,
+          (window.innerHeight - el.offsetHeight) / 2,
+        );
+        if (lenis) lenis.scrollTo(el, { offset });
+        else el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }),
+    );
+
   const next = () => {
     if (!okFor[step]) {
       setTried(true);
+      showFirstMissing();
       return;
     }
     if (step === 4) {
@@ -573,39 +617,45 @@ export default function BookWizard({
                   Not sure? Most people start with a first Biomagnetic session.
                 </p>
 
-                {Object.entries(groups).map(([group, list]) => (
-                  <fieldset key={group} className={styles.group}>
-                    <legend className={styles.groupTitle}>{group}</legend>
-                    <div className={styles.options}>
-                      {list.map((s) => (
-                        <label
-                          key={s.id}
-                          className={`${styles.option} ${sessionId === s.id ? styles.optionOn : ""}`}
-                        >
-                          <input
-                            type='radio'
-                            name='session'
-                            className={styles.radio}
-                            checked={sessionId === s.id}
-                            onChange={() => pickSession(s.id)}
-                          />
-                          <span className={styles.optionTop}>
-                            <span className={styles.optionName}>{s.name}</span>
-                            <span className={styles.optionPrice}>
-                              {money(s.price)}
+                <div className={`${styles.sessionPick} ${miss(bad.session)}`}>
+                  {Object.entries(groups).map(([group, list]) => (
+                    <fieldset key={group} className={styles.group}>
+                      <legend className={styles.groupTitle}>{group}</legend>
+                      <div className={styles.options}>
+                        {list.map((s) => (
+                          <label
+                            key={s.id}
+                            className={`${styles.option} ${sessionId === s.id ? styles.optionOn : ""}`}
+                          >
+                            <input
+                              type='radio'
+                              name='session'
+                              className={styles.radio}
+                              checked={sessionId === s.id}
+                              onChange={() => pickSession(s.id)}
+                            />
+                            <span className={styles.optionTop}>
+                              <span className={styles.optionName}>
+                                {s.name}
+                              </span>
+                              <span className={styles.optionPrice}>
+                                {money(s.price)}
+                              </span>
                             </span>
-                          </span>
-                          <span className={styles.optionMeta}>
-                            {s.lengthLabel} · {money(s.deposit)} deposit
-                          </span>
-                          {s.note && (
-                            <span className={styles.optionNote}>{s.note}</span>
-                          )}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                ))}
+                            <span className={styles.optionMeta}>
+                              {s.lengthLabel} · {money(s.deposit)} deposit
+                            </span>
+                            {s.note && (
+                              <span className={styles.optionNote}>
+                                {s.note}
+                              </span>
+                            )}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ))}
+                </div>
 
                 {session?.zoom && (
                   <fieldset className={styles.group}>
@@ -637,7 +687,7 @@ export default function BookWizard({
                 )}
 
                 {session && !session.childOnly && (
-                  <fieldset className={styles.group}>
+                  <fieldset className={`${styles.group} ${miss(bad.who)}`}>
                     <legend className={styles.groupTitle}>
                       Who is this session for?
                     </legend>
@@ -663,7 +713,7 @@ export default function BookWizard({
 
                 {session &&
                   (session.returningOnly ? (
-                    <label className={styles.check}>
+                    <label className={`${styles.check} ${miss(bad.hadFirst)}`}>
                       <input
                         type='checkbox'
                         checked={hadFirst}
@@ -674,7 +724,7 @@ export default function BookWizard({
                       </span>
                     </label>
                   ) : (
-                    <fieldset className={styles.group}>
+                    <fieldset className={`${styles.group} ${miss(bad.first)}`}>
                       <legend className={styles.groupTitle}>
                         Is this {forChild ? "your child's" : "your"} first visit
                         with Dionna?
@@ -715,21 +765,23 @@ export default function BookWizard({
                   Wednesday to Friday, 11am to 5pm, Arizona time. Booked at
                   least 24 hours ahead.
                 </p>
-                {mounted ? (
-                  <BookCalendar
-                    length={session.length}
-                    day={day}
-                    time={time}
-                    onDay={(d) => {
-                      setDay(d);
-                      setTime(null);
-                    }}
-                    onTime={setTime}
-                    busy={busy}
-                  />
-                ) : (
-                  <div className={styles.loading} />
-                )}
+                <div className={miss(bad.when)}>
+                  {mounted ? (
+                    <BookCalendar
+                      length={session.length}
+                      day={day}
+                      time={time}
+                      onDay={(d) => {
+                        setDay(d);
+                        setTime(null);
+                      }}
+                      onTime={setTime}
+                      busy={busy}
+                    />
+                  ) : (
+                    <div className={styles.loading} />
+                  )}
+                </div>
               </>
             )}
 
@@ -750,6 +802,7 @@ export default function BookWizard({
                   <div className={styles.fields}>
                     <Field
                       label='Full name'
+                      invalid={tried && bad.name}
                       value={f.name}
                       onChange={(v) => set("name", v)}
                       autoComplete='name'
@@ -757,6 +810,7 @@ export default function BookWizard({
                     />
                     <Field
                       label='Email'
+                      invalid={tried && bad.email}
                       type='email'
                       value={f.email}
                       onChange={(v) => set("email", v)}
@@ -764,6 +818,7 @@ export default function BookWizard({
                     />
                     <Field
                       label='Mobile phone'
+                      invalid={tried && bad.phone}
                       type='tel'
                       value={f.phone}
                       onChange={(v) => set("phone", v)}
@@ -778,6 +833,7 @@ export default function BookWizard({
                     <div className={styles.fields}>
                       <Field
                         label="Child's name"
+                        invalid={tried && bad.childName}
                         value={f.childName}
                         onChange={(v) => set("childName", v)}
                       />
@@ -785,10 +841,13 @@ export default function BookWizard({
                         label='Date of birth'
                         type='date'
                         value={f.childDob}
+                        invalid={tried && bad.childDob}
                         onChange={(v) => set("childDob", v)}
                       />
                     </div>
-                    <label className={styles.check}>
+                    <label
+                      className={`${styles.check} ${miss(bad.stayInRoom)}`}
+                    >
                       <input
                         type='checkbox'
                         checked={f.stayInRoom}
@@ -815,6 +874,7 @@ export default function BookWizard({
                             type='date'
                             value={f.dob}
                             onChange={(v) => set("dob", v)}
+                            invalid={tried && bad.dob}
                           />
                         )}
                         {forChild && (
@@ -823,6 +883,7 @@ export default function BookWizard({
                             type='date'
                             value={f.dob}
                             onChange={(v) => set("dob", v)}
+                            invalid={tried && bad.dob}
                           />
                         )}
                         <Field
@@ -849,6 +910,7 @@ export default function BookWizard({
                       <div className={styles.fields}>
                         <Field
                           label='Goal 1'
+                          invalid={tried && bad.goal1}
                           value={f.goal1}
                           onChange={(v) => set("goal1", v)}
                           wide
@@ -945,12 +1007,14 @@ export default function BookWizard({
                         <Field
                           label='Name'
                           value={f.emName}
+                          invalid={tried && bad.emName}
                           onChange={(v) => set("emName", v)}
                         />
                         <Field
                           label='Phone'
                           type='tel'
                           value={f.emPhone}
+                          invalid={tried && bad.emPhone}
                           onChange={(v) => set("emPhone", v)}
                         />
                       </div>
@@ -975,7 +1039,7 @@ export default function BookWizard({
                           in that waiver.
                         </p>
                       </div>
-                      <label className={styles.check}>
+                      <label className={`${styles.check} ${miss(bad.waiver)}`}>
                         <input
                           type='checkbox'
                           checked={f.waiver}
@@ -990,7 +1054,7 @@ export default function BookWizard({
                         May Dionna share photos or words from your sessions
                         (first name or initials only)?
                       </p>
-                      <div className={styles.chips}>
+                      <div className={`${styles.chips} ${miss(bad.photo)}`}>
                         {(["yes", "no"] as const).map((v) => (
                           <label
                             key={v}
@@ -1016,6 +1080,7 @@ export default function BookWizard({
                         }
                         value={f.signature}
                         onChange={(v) => set("signature", v)}
+                        invalid={tried && bad.signature}
                         signature
                         wide
                       />
@@ -1098,7 +1163,7 @@ export default function BookWizard({
 
                 <div className={styles.block}>
                   <p className={styles.policy}>{POLICY}</p>
-                  <label className={styles.check}>
+                  <label className={`${styles.check} ${miss(bad.agree)}`}>
                     <input
                       type='checkbox'
                       checked={agree}
@@ -1196,6 +1261,7 @@ function Field({
   optional,
   textarea,
   signature,
+  invalid,
   ...rest
 }: {
   label: string;
@@ -1206,6 +1272,8 @@ function Field({
   optional?: boolean;
   textarea?: boolean;
   signature?: boolean;
+  /** Still needed after a Continue: rings the box in pulsing red. */
+  invalid?: boolean;
   autoComplete?: string;
   inputMode?: "numeric" | "text";
   placeholder?: string;
@@ -1222,10 +1290,11 @@ function Field({
         />
       ) : (
         <input
-          className={`${styles.input} ${signature ? styles.signature : ""}`}
+          className={`${styles.input} ${signature ? styles.signature : ""} ${invalid ? styles.inputMissing : ""}`}
           type={type}
           value={value}
           required={!optional}
+          aria-invalid={invalid || undefined}
           onChange={(e) => onChange(e.target.value)}
           {...rest}
         />
