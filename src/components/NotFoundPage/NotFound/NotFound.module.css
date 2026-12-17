@@ -1,0 +1,231 @@
+/* Same 2rem border and tan panel as the other page heroes. */
+.hero {
+  padding: 2rem;
+  background-color: var(--white);
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  min-height: calc(100vh - 4rem);
+  padding: 14rem 2rem 7rem;
+  border-radius: 2.4rem;
+  background-color: var(--secondary4);
+  /* A soft glow behind the 404. */
+  background-image: radial-gradient(
+    ellipse 55% 45% at 50% 58%,
+    var(--primary2) 0%,
+    rgba(248, 240, 230, 0) 70%
+  );
+  overflow: hidden;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 2.4rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 99rem;
+  background-color: var(--pineGreen);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray3);
+}
+
+.tagIcon {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--secondary1);
+}
+
+.heading {
+  font-size: 4.6rem;
+  line-height: 1.15;
+  color: var(--secondary3);
+  text-wrap: balance;
+}
+
+.sub {
+  margin-top: 1rem;
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--gray1);
+  text-wrap: balance;
+}
+
+/* The big 404. Everything is sized in em from this one font size, so the
+   lotus 0 always matches the 4s. */
+.code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.06em;
+  margin: 4rem 0 4.4rem;
+  font-size: clamp(14rem, 26vw, 32rem);
+  line-height: 1;
+}
+
+.digit {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 1em;
+  line-height: 0.8;
+  color: var(--secondary3);
+}
+
+/* The 0: a round cream disc holding the lotus, breathing slowly. */
+.zero {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 0.74em;
+  height: 0.74em;
+  margin: 0 0.04em;
+  border-radius: 50%;
+  background-color: var(--gray3);
+  box-shadow:
+    inset 0 0 0 0.012em var(--secondary1),
+    0 0.08em 0.2em -0.08em rgba(99, 59, 44, 0.35);
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.lotus {
+  width: 62%;
+  height: auto;
+  margin-top: 0.04em;
+  color: var(--pineGreen);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.2rem 2rem;
+  margin-top: 3.6rem;
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 15px;
+}
+
+.linksLabel {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary2);
+}
+
+.links ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2rem 2rem;
+  list-style: none;
+}
+
+.links a {
+  color: var(--secondary3);
+  text-decoration: underline;
+  text-decoration-color: var(--secondary1);
+  text-underline-offset: 0.3em;
+  transition: color 0.2s ease;
+}
+
+.links a:hover {
+  color: var(--pineGreen);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media screen and (max-width: 968px) {
+  .frame {
+    min-height: 0;
+    padding-top: 13rem;
+  }
+
+  .heading {
+    font-size: 3.6rem;
+  }
+}
+
+@media screen and (max-width: 568px) {
+  .frame {
+    padding: 11rem 1.6rem 5rem;
+    border-radius: 1.6rem;
+  }
+
+  .tag {
+    margin-bottom: 2rem;
+  }
+
+  .heading {
+    font-size: 28px;
+  }
+
+  .sub {
+    font-size: 16px;
+  }
+
+  .code {
+    margin: 3.2rem 0 3.6rem;
+    font-size: 30vw;
+  }
+
+  .buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .links {
+    flex-direction: column;
+    margin-top: 3.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zero {
+    animation: none;
+  }
+}
