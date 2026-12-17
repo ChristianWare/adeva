@@ -123,10 +123,15 @@ export function clientEmail(d: BookingEmailData): Email {
     ["When", `${esc(whenOf(d))} <span style="color:${C.muted}">(Arizona time)</span>`],
     ["Length", esc(d.session.lengthLabel)],
     ["Where", whereHtml(d)],
-    [
-      paidLabel,
-      `${money(d.paid)}${d.receiptUrl ? ` &middot; <a href="${esc(d.receiptUrl)}" style="color:${C.green}">Receipt</a>` : ""}`,
-    ],
+    // Nothing paid yet (a booking Dionna added): only what's due.
+    ...(d.paid > 0
+      ? ([
+          [
+            paidLabel,
+            `${money(d.paid)}${d.receiptUrl ? ` &middot; <a href="${esc(d.receiptUrl)}" style="color:${C.green}">Receipt</a>` : ""}`,
+          ],
+        ] as Row[])
+      : []),
     ...(atVisit > 0
       ? ([
           [
@@ -159,7 +164,9 @@ export function clientEmail(d: BookingEmailData): Email {
     `When: ${whenOf(d)} (Arizona time)`,
     `Length: ${d.session.lengthLabel}`,
     `Where: ${whereHtml(d).replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&")}`,
-    `${paidLabel}: ${money(d.paid)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`,
+    d.paid > 0
+      ? `${paidLabel}: ${money(d.paid)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`
+      : "",
     atVisit > 0 ? `At your visit: ${money(atVisit)}` : "",
     "",
     d.session.note ? `Before you come: ${d.session.note}` : "",

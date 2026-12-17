@@ -810,6 +810,24 @@ textarea.input {
   outline-offset: 2px;
 }
 
+/* A choice that isn't available yet. */
+.toggleOff {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Why a form couldn't be saved. */
+.formError {
+  margin-top: 1.6rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: 1.2rem;
+  background-color: rgba(155, 59, 42, 0.08);
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #9b3b2a;
+}
+
 .formFoot {
   display: flex;
   align-items: center;

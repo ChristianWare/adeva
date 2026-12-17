@@ -38,7 +38,8 @@ export default function SetupChecklist() {
   const auto: Partial<Record<SetupStepId, boolean>> = {
     square,
     event: events.some((e) => e.saved),
-    booking: bookings.some((b) => b.online),
+    // A website booking: ones added here don't count.
+    booking: bookings.some((b) => b.online && b.source === "Online"),
   };
   const steps = SETUP.map((s) => ({
     ...s,

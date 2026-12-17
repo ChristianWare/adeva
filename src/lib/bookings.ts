@@ -1,10 +1,17 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import type { AdminBooking, BookingStatus, Client } from "@/lib/admin/data";
+import type {
+  AdminBooking,
+  BookingStatus,
+  Client,
+  PayMethod,
+} from "@/lib/admin/data";
 import { sessionById, type SessionId } from "@/lib/bookingConfig";
 import {
   checkRequest,
+  digits,
   dueToday,
+  isEmail,
   type BookingRequest,
   type IntakeForm,
 } from "@/lib/bookingRequest";
@@ -320,6 +327,7 @@ const asChild = (v: Prisma.JsonValue | null) =>
     : null;
 
 const STATUSES: BookingStatus[] = ["confirmed", "completed", "cancelled", "no-show"];
+const PAY_METHODS: PayMethod[] = ["Card", "Cash", "Zelle", "HSA/FSA"];
 
 /** The saved online bookings and their clients, shaped like the admin's
  *  own data so every page shows them. Health details are left out unless
@@ -345,7 +353,7 @@ export async function adminBookings(canSeeHealth: boolean) {
       clients.set(c.id, {
         id: c.id,
         name: c.name,
-        email: c.email,
+        email: c.email ?? "",
         phone: c.phone,
         since: todayAZ(c.createdAt),
         dob: intake?.dob || undefined,
@@ -377,10 +385,15 @@ export async function adminBookings(canSeeHealth: boolean) {
       location: row.location === "zoom" ? "zoom" : "studio",
       status: row.status as BookingStatus,
       bookedOn: todayAZ(row.createdAt),
-      source: "Online",
+      source: row.environment === "admin" ? "Added by Dionna" : "Online",
       depositPaid: row.paid,
+      depositMethod: PAY_METHODS.includes(row.payMethod as PayMethod)
+        ? (row.payMethod as PayMethod)
+        : undefined,
       clientNote: row.note ?? undefined,
-      notes: [],
+      notes: row.adminNote
+        ? [{ on: todayAZ(row.createdAt), text: row.adminNote }]
+        : [],
       online: true,
       testMode: row.environment === "sandbox",
       child: child?.name && child.dob ? { name: child.name, dob: child.dob } : undefined,
@@ -389,4 +402,233 @@ export async function adminBookings(canSeeHealth: boolean) {
   }
 
   return { bookings, clients: [...clients.values()] };
+}
+
+/* ---------- Bookings added in the admin ---------- */
+
+export type AdminBookingInput = {
+  /** A saved client's id, or null for a new client. */
+  clientId: string | null;
+  newClient: {
+    name: string;
+    email: string;
+    phone: string;
+    hadFirst: boolean;
+  } | null;
+  sessionId: SessionId;
+  location: "studio" | "zoom";
+  day: string;
+  time: number;
+  /** "paid": taken in person (with how) · "none": all due at the visit. */
+  deposit: "paid" | "none";
+  payMethod: PayMethod | null;
+  note: string;
+  /** Email the client their confirmation. */
+  notify: boolean;
+};
+
+/** Tidies what the admin sent, without trusting any of it. */
+export function readAdminBooking(body: unknown): AdminBookingInput | null {
+  if (!body || typeof body !== "object") return null;
+  const b = body as Record<string, unknown>;
+  const n =
+    b.newClient && typeof b.newClient === "object"
+      ? (b.newClient as Record<string, unknown>)
+      : null;
+  return {
+    clientId: pick(b.clientId, 60) || null,
+    newClient: n
+      ? {
+          name: pick(n.name, 120),
+          email: pick(n.email, 200).toLowerCase(),
+          phone: pick(n.phone, 40),
+          hadFirst: n.hadFirst === true,
+        }
+      : null,
+    sessionId: pick(b.sessionId, 40) as SessionId,
+    location: b.location === "zoom" ? "zoom" : "studio",
+    day: pick(b.day, 10),
+    time: typeof b.time === "number" ? b.time : NaN,
+    deposit: b.deposit === "paid" ? "paid" : "none",
+    payMethod: PAY_METHODS.includes(b.payMethod as PayMethod)
+      ? (b.payMethod as PayMethod)
+      : null,
+    note: pick(b.note, 2000),
+    notify: b.notify !== false,
+  };
+}
+
+export type AdminBookResult =
+  | { ok: true; booking: AdminBooking; client: Client; emailed: boolean }
+  | { ok: false; status: number; error: string };
+
+/** Saves a booking Dionna takes by text, phone or in person. It holds the
+ *  time like an online booking (the website won't offer it), and can
+ *  email the client the same confirmation. No card is charged here. */
+export async function addAdminBooking(
+  r: AdminBookingInput,
+  origin: string,
+): Promise<AdminBookResult> {
+  const bad = (error: string, status = 400) =>
+    ({ ok: false, status, error }) as const;
+
+  const session = sessionById(r.sessionId);
+  if (!session) return bad("Please choose a session.");
+  const location = session.zoom && r.location === "zoom" ? "zoom" : "studio";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.day) || r.day < todayAZ(new Date())) {
+    return bad("Please choose a date from today on.");
+  }
+  if (
+    !Number.isInteger(r.time) ||
+    r.time < 0 ||
+    r.time + session.length > 24 * 60
+  ) {
+    return bad("Please choose a time.");
+  }
+  if (r.deposit === "paid" && !r.payMethod) {
+    return bad("Please say how the deposit was paid.");
+  }
+
+  const n = r.clientId ? null : r.newClient;
+  if (!r.clientId) {
+    if (!n || n.name.length < 2) return bad("Please add the client's name.");
+    if (digits(n.phone).length < 10)
+      return bad("Please add a 10-digit phone number.");
+    if (n.email && !isEmail(n.email))
+      return bad("That email doesn't look right.");
+  }
+
+  const amount = dueToday(session, location);
+  const paid = r.deposit === "paid" ? amount : 0;
+  const now = new Date();
+
+  const saved = await db.$transaction(async (tx) => {
+    // The same lock as online booking, so the two can't take one time.
+    await tx.$queryRawUnsafe("SELECT pg_advisory_xact_lock(4207)::text");
+    const sameDay = await tx.booking.findMany({
+      where: { day: r.day, ...takenWhere(now) },
+      select: { day: true, start: true, length: true },
+    });
+    const clash = sameDay
+      .map((b) => busyFor(b.day, b.start, b.length))
+      .some((b) => r.time < b.end && r.time + session.length > b.start);
+    if (clash) return "taken" as const;
+
+    let client;
+    if (r.clientId) {
+      client = await tx.client.findUnique({ where: { id: r.clientId } });
+      if (!client) return "no-client" as const;
+    } else if (n!.email) {
+      client = await tx.client.upsert({
+        where: { email: n!.email },
+        create: { name: n!.name, email: n!.email, phone: n!.phone },
+        update: { name: n!.name, phone: n!.phone },
+      });
+    } else {
+      client = await tx.client.create({
+        data: { name: n!.name, email: null, phone: n!.phone },
+      });
+    }
+
+    // A first visit unless the session is for returning clients, they
+    // said they've had one, or this client has been before.
+    const before = await tx.booking.count({
+      where: { clientId: client.id, status: { in: TAKEN } },
+    });
+    const firstVisit =
+      !session.returningOnly &&
+      !(n?.hadFirst ?? false) &&
+      before === 0 &&
+      !client.intakeSignedAt;
+
+    const booking = await tx.booking.create({
+      data: {
+        clientId: client.id,
+        sessionId: session.id,
+        day: r.day,
+        start: r.time,
+        length: session.length,
+        location,
+        status: "confirmed",
+        firstVisit,
+        price: session.price,
+        paid,
+        payMethod: paid > 0 ? r.payMethod : null,
+        environment: "admin",
+        adminNote: r.note || null,
+      },
+    });
+    return { booking, client, firstVisit };
+  });
+
+  if (saved === "taken") {
+    return bad(
+      "Something else is booked at that time. Please choose another.",
+      409,
+    );
+  }
+  if (saved === "no-client") return bad("That client couldn't be found.", 404);
+
+  const { booking, client, firstVisit } = saved;
+  let emailed = false;
+  if (r.notify && client.email) {
+    const data: BookingEmailData = {
+      id: booking.id,
+      session,
+      day: r.day,
+      time: r.time,
+      location,
+      name: client.name,
+      email: client.email,
+      phone: client.phone,
+      child: null,
+      firstVisit,
+      price: session.price,
+      paid,
+      receiptUrl: null,
+      paymentId: "",
+      testMode: false,
+      intake: null,
+      notes: "",
+      origin,
+    };
+    emailed = await sendEmail(clientEmail(data));
+    if (emailed) {
+      await db.booking
+        .update({ where: { id: booking.id }, data: { emailedAt: new Date() } })
+        .catch(() => null);
+    }
+  }
+
+  return {
+    ok: true,
+    emailed,
+    client: {
+      id: client.id,
+      name: client.name,
+      email: client.email ?? "",
+      phone: client.phone,
+      since: todayAZ(client.createdAt),
+      goals: [],
+      conditions: [],
+      alsoListed: [],
+      priorFirstSession: n?.hadFirst || undefined,
+      online: true,
+    },
+    booking: {
+      id: booking.id,
+      clientId: client.id,
+      sessionId: session.id,
+      day: r.day,
+      start: r.time,
+      location,
+      status: "confirmed",
+      bookedOn: todayAZ(booking.createdAt),
+      source: "Added by Dionna",
+      depositPaid: paid,
+      depositMethod: paid > 0 && r.payMethod ? r.payMethod : undefined,
+      notes: r.note ? [{ on: todayAZ(booking.createdAt), text: r.note }] : [],
+      online: true,
+    },
+  };
 }

@@ -155,10 +155,10 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
             <p className={styles.preview}>
               <span className={styles.previewTag}>Preview</span>
-              Bookings made on your website, events and the Square connection
-              are real. Everything else is sample data, and changes to bookings
-              reset when you refresh for now.
-            </p>
+            New bookings (from your website or added here), events and the
+            Square connection are real. Everything else is sample data, and
+            changes to existing bookings reset when you refresh for now.
+          </p>
 
             {children}
           </div>

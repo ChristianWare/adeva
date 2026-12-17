@@ -2,7 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { addDays, freeTimes, isOff, money } from "@/lib/admin/data";
+import {
+  PAY_METHODS,
+  addDays,
+  freeTimes,
+  isOff,
+  money,
+  type PayMethod,
+} from "@/lib/admin/data";
 import {
   HOURS,
   SESSIONS,
@@ -15,9 +22,25 @@ import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
 
-type Deposit = "link" | "paid" | "skip";
+type Deposit = "paid" | "skip";
 
-/** For bookings that come in by text or in person. */
+/** Phone numbers as they're typed: (602) 555-5555. */
+function formatPhone(v: string) {
+  let d = v.replace(/\D/g, "");
+  if (d.length > 10 && d.startsWith("1")) d = d.slice(1);
+  d = d.slice(0, 10);
+  if (d.length === 0) return "";
+  if (d.length <= 3) return `(${d}`;
+  if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+}
+
+const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+/** For bookings that come in by text, phone or in person. Saved for real:
+ *  the time is taken on the website too, and the client can be emailed
+ *  their confirmation. Only saved clients can be picked (the sample ones
+ *  are for show). */
 export default function NewBooking() {
   const admin = useAdmin();
   const { clients, bookings, timeOff, today } = admin;
@@ -32,8 +55,20 @@ export default function NewBooking() {
   const [location, setLocation] = useState<"studio" | "zoom">("studio");
   const [day, setDay] = useState("");
   const [time, setTime] = useState("");
-  const [deposit, setDeposit] = useState<Deposit>("link");
+  const [deposit, setDeposit] = useState<Deposit>("skip");
+  const [method, setMethod] = useState<PayMethod | "">("");
   const [note, setNote] = useState("");
+  const [notify, setNotify] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  // Clients saved in the database, newest booking first in the list.
+  const saved = clients
+    .filter((c) => c.online)
+    .sort((a, z) => a.name.localeCompare(z.name));
+  const picked = saved.find((c) => c.id === who);
+  const emailTo = who === "new" ? email.trim() : (picked?.email ?? "");
+  const canEmail = looksLikeEmail(emailTo);
 
   const s = sessionById(sessionId)!;
   const zoom = Boolean(s.zoom) && location === "zoom";
@@ -50,50 +85,47 @@ export default function NewBooking() {
 
   const ready =
     Boolean(day && time) &&
-    (who !== "new" || Boolean(name.trim() && phone.trim()));
+    (deposit !== "paid" || Boolean(method)) &&
+    (who !== "new" ||
+      (name.trim().length > 1 &&
+        phone.replace(/\D/g, "").length === 10 &&
+        (!email.trim() || looksLikeEmail(email.trim()))));
 
-  const save = () => {
-    if (!ready) return;
-    const clientId =
-      who === "new"
-        ? admin.addClient({
-            name: name.trim(),
-            email: email.trim() || "No email yet",
-            phone: phone.trim(),
-            since: today,
-            goals: [],
-            conditions: [],
-            alsoListed: [],
-            priorFirstSession: hadFirst,
-          })
-        : who;
-    const up = zoom ? s.price : s.deposit;
-    admin.addBooking({
-      clientId,
+  const save = async () => {
+    if (!ready || saving) return;
+    setSaving(true);
+    setError("");
+    const result = await admin.createBooking({
+      clientId: who === "new" ? null : who,
+      newClient:
+        who === "new"
+          ? { name: name.trim(), email: email.trim(), phone, hadFirst }
+          : null,
       sessionId,
-      day,
-      start: Number(time),
       location: zoom ? "zoom" : "studio",
-      status: "confirmed",
-      bookedOn: today,
-      source: "Added by Dionna",
-      depositPaid: deposit === "paid" ? up : 0,
-      depositLinkSent: deposit === "link",
-      notes: note.trim() ? [{ on: today, text: note.trim() }] : [],
+      day,
+      time: Number(time),
+      deposit: deposit === "paid" ? "paid" : "none",
+      payMethod: deposit === "paid" && method ? method : null,
+      note: note.trim(),
+      notify: notify && canEmail,
     });
+    setSaving(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
     admin.toast(
-      deposit === "link"
-        ? "Booking added · deposit link sent"
-        : "Booking added",
+      result.emailed ? "Booking added · confirmation emailed" : "Booking added",
     );
-    router.push("/admin/bookings");
+    router.push(`/admin/bookings/${result.id}`);
   };
 
   return (
     <div>
       <PageHead
         title='Add a booking'
-        sub='For bookings that come in by text or in person.'
+        sub='For bookings that come in by text, phone or in person.'
         back={{ href: "/admin/bookings", text: "Bookings" }}
       />
 
@@ -108,13 +140,11 @@ export default function NewBooking() {
                   onChange={(e) => setWho(e.target.value)}
                 >
                   <option value='new'>A new client</option>
-                  {[...clients]
-                    .sort((a, z) => a.name.localeCompare(z.name))
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
+                  {saved.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
                 </select>
               </Field>
               {who === "new" && (
@@ -131,14 +161,16 @@ export default function NewBooking() {
                     <input
                       className={ui.input}
                       type='tel'
+                      inputMode='tel'
+                      placeholder='(602) 555-5555'
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => setPhone(formatPhone(e.target.value))}
                       autoComplete='off'
                     />
                   </Field>
                   <Field
                     label='Email (optional)'
-                    hint='The deposit link and intake form go here.'
+                    hint='Their booking confirmation goes here.'
                     wide
                   >
                     <input
@@ -250,19 +282,14 @@ export default function NewBooking() {
               {(
                 [
                   [
-                    "link",
-                    "Send a payment link",
-                    "By email. The time is held for them.",
+                    "skip",
+                    "No deposit this time",
+                    "The full price is due at the visit.",
                   ],
                   [
                     "paid",
                     "Already paid",
-                    "You took it by card, cash or Zelle.",
-                  ],
-                  [
-                    "skip",
-                    "No deposit this time",
-                    "The full price is due at the visit.",
+                    "You took it by card, cash, Zelle or HSA/FSA.",
                   ],
                 ] as [Deposit, string, string][]
               ).map(([key, title, sub]) => (
@@ -280,15 +307,66 @@ export default function NewBooking() {
                   <span className={ui.switch} aria-hidden='true' />
                 </label>
               ))}
+              {deposit === "paid" && (
+                <Field label='Paid by'>
+                  <select
+                    className={ui.input}
+                    value={method}
+                    onChange={(e) => setMethod(e.target.value as PayMethod)}
+                  >
+                    <option value=''>Choose how</option>
+                    {PAY_METHODS.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              <label
+                className={`${ui.toggle} ${ui.toggleOff}`}
+                aria-disabled='true'
+              >
+                <span className={ui.toggleText}>
+                  Send a payment link
+                  <small>Coming soon: a Square link they pay by email.</small>
+                </span>
+                <input type='radio' name='deposit' disabled />
+                <span className={ui.switch} aria-hidden='true' />
+              </label>
             </div>
+
+            <label className={ui.toggle} style={{ marginTop: "1.6rem" }}>
+              <span className={ui.toggleText}>
+                Email the client a confirmation
+                <small>
+                  {canEmail
+                    ? `To ${emailTo}: the date, time, place and what's due.`
+                    : "Add an email for the client to send one."}
+                </small>
+              </span>
+              <input
+                type='checkbox'
+                checked={notify && canEmail}
+                disabled={!canEmail}
+                onChange={(e) => setNotify(e.target.checked)}
+              />
+              <span className={ui.switch} aria-hidden='true' />
+            </label>
+
+            {error && (
+              <p className={ui.formError} role='alert'>
+                {error}
+              </p>
+            )}
             <div className={ui.formFoot}>
               <button
                 type='button'
                 className={ui.btn}
-                disabled={!ready}
+                disabled={!ready || saving}
                 onClick={save}
               >
-                Add booking
+                {saving ? "Adding…" : "Add booking"}
               </button>
             </div>
           </Card>

@@ -33,6 +33,23 @@ import styles from "./store.module.css";
  *  refresh puts them back. */
 
 type Saved = { ok: true; id: string } | { ok: false; error: string };
+
+/** What the Add booking page sends (see readAdminBooking on the server). */
+export type NewBookingInput = {
+  clientId: string | null;
+  newClient: { name: string; email: string; phone: string; hadFirst: boolean } | null;
+  sessionId: string;
+  location: "studio" | "zoom";
+  day: string;
+  time: number;
+  deposit: "paid" | "none";
+  payMethod: PayMethod | null;
+  note: string;
+  notify: boolean;
+};
+type Created =
+  | { ok: true; id: string; emailed: boolean }
+  | { ok: false; error: string };
 type Store = {
   user: AdminUser;
   /** Health details are for the owner only. */
@@ -58,6 +75,9 @@ type Store = {
   addNote: (id: string, text: string) => void;
   reschedule: (id: string, day: string, start: number) => void;
   addBooking: (b: Omit<AdminBooking, "id">) => string;
+  /** Saves a booking added by hand and adds it (and a new client) to the
+   *  lists. */
+  createBooking: (input: NewBookingInput) => Promise<Created>;
   addClient: (c: Omit<Client, "id">) => string;
   addTimeOff: (t: Omit<TimeOff, "id">) => void;
   removeTimeOff: (id: string) => void;
@@ -207,6 +227,37 @@ export function AdminStore({
       const id = nextId("n");
       setBookings((list) => [...list, { ...b, id }]);
       return id;
+    },
+    createBooking: async (input) => {
+      try {
+        const res = await fetch("/api/admin/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+        const data = (await res.json().catch(() => null)) as
+          | { booking: AdminBooking; client: Client; emailed: boolean; error?: string }
+          | null;
+        if (!res.ok || !data?.booking) {
+          return {
+            ok: false,
+            error: data?.error ?? "The booking couldn't be saved. Please try again.",
+          };
+        }
+        setBookings((list) => [data.booking, ...list]);
+        // A client already in the list keeps everything it has.
+        setClients((list) =>
+          list.some((c) => c.id === data.client.id)
+            ? list
+            : [data.client, ...list],
+        );
+        return { ok: true, id: data.booking.id, emailed: data.emailed };
+      } catch {
+        return {
+          ok: false,
+          error: "The admin couldn't reach the site. Check your connection and try again.",
+        };
+      }
     },
     addClient: (c) => {
       const id = nextId("k");

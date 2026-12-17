@@ -55,8 +55,11 @@ export type AdminBooking = {
   status: BookingStatus;
   bookedOn: string;
   source: "Online" | "Added by Dionna";
-  /** Paid online through Square when booking. */
+  /** Paid online through Square when booking, or taken in person when
+   *  Dionna added the booking (then depositMethod says how). */
   depositPaid: number;
+  /** How a deposit taken in person was paid. Online ones are by card. */
+  depositMethod?: PayMethod;
   /** A manual booking waiting on its deposit link. */
   depositLinkSent?: boolean;
   /** The rest, collected at the visit. */
@@ -840,9 +843,9 @@ export function paymentsFrom(bookings: AdminBooking[]): Payment[] {
         clientId: bk.clientId,
         on: bk.bookedOn,
         kind: bk.depositPaid >= price ? "Paid in full" : "Deposit",
-        method: "Card",
+        method: bk.depositMethod ?? "Card",
         amount: bk.depositPaid,
-        online: true,
+        online: !bk.depositMethod,
       });
     }
     if (bk.balance) {

@@ -79,8 +79,8 @@ model SquareConnection {
 model Client {
   id             String    @id @default(cuid())
   name           String
-  /// Always lowercase.
-  email          String    @unique
+  /// Always lowercase. Empty for clients added in the admin without one.
+  email          String?   @unique
   phone          String
   intake         Json?
   intakeSignedAt DateTime?
@@ -116,10 +116,16 @@ model Booking {
   price           Int
   paid            Int       @default(0)
   /// "sandbox" or "production": which Square the payment went through.
+  /// "admin" for bookings added in the admin (no online payment).
   environment     String
   squarePaymentId String?   @unique
   receiptUrl      String?
+  /// How a deposit taken in person was paid: Card, Cash, Zelle or HSA/FSA.
+  payMethod       String?
+  /// What the client wrote when booking online.
   note            String?
+  /// Dionna's own note, for bookings she adds in the admin.
+  adminNote       String?
   emailedAt       DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
