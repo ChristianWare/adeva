@@ -1,10 +1,11 @@
 import "server-only";
 import type { AdminBooking } from "@/lib/admin/data";
 import { PAY_METHODS, type PayMethod } from "@/lib/admin/data";
-import { sessionById } from "@/lib/bookingConfig";
+import { isTestEnv, sessionById } from "@/lib/bookingConfig";
 import { busyFor, todayAZ } from "@/lib/bookingTimes";
-import { asChild, takenWhere, toAdminBooking } from "@/lib/bookings";
+import { asChild, takenWhere } from "@/lib/bookings";
 import { db } from "@/lib/db";
+import { adminView, refundBooking, voidLinks } from "@/lib/payments";
 import { receiptPath } from "@/lib/receiptKey";
 import {
   cancelledEmail,
@@ -21,11 +22,16 @@ import { sendEmail, type Email } from "@/lib/email/send";
 
 type Notify = { notify: boolean; message: string };
 
+/** On a cancel: send back what the policy allows (paid in full: all but
+ *  the deposit) to the card it came from. */
+type Refund = { refund: boolean };
+
 export type BookingChange =
   | ({
       action: "status";
       status: "completed" | "no-show" | "cancelled" | "confirmed";
-    } & Notify)
+    } & Notify &
+      Refund)
   | ({ action: "reschedule"; day: string; time: number } & Notify)
   | ({ action: "balance"; method: PayMethod } & Notify)
   | { action: "reviewed" }
@@ -45,7 +51,12 @@ export function readChange(body: unknown): BookingChange | null {
         b.status === "no-show" ||
         b.status === "cancelled" ||
         b.status === "confirmed"
-        ? { action: "status", status: b.status, ...notify }
+        ? {
+            action: "status",
+            status: b.status,
+            ...notify,
+            refund: b.refund === true,
+          }
         : null;
     case "reschedule":
       return typeof b.time === "number"
@@ -72,7 +83,13 @@ export function readChange(body: unknown): BookingChange | null {
 }
 
 export type ChangeResult =
-  | { ok: true; booking: AdminBooking; emailed: boolean }
+  | {
+      ok: true;
+      booking: AdminBooking;
+      emailed: boolean;
+      refunded?: number;
+      refundError?: string | null;
+    }
   | { ok: false; status: number; error: string };
 
 const bad = (error: string, status = 409) =>
@@ -229,7 +246,22 @@ export async function changeBooking(
     }
   }
 
-  const updated = await db.booking.update({ where: { id: row.id }, data });
+  let updated = await db.booking.update({ where: { id: row.id }, data });
+
+  // A cancel stops any payment link, and may refund a full payment.
+  let refunded = 0;
+  let refundError: string | null = null;
+  if (change.action === "status" && change.status === "cancelled") {
+    await voidLinks(row.id);
+    if (change.refund) {
+      const r = await refundBooking(row.id);
+      refunded = r.refunded ?? 0;
+      if (!r.ok) refundError = r.error;
+      if (refunded > 0) {
+        updated = await db.booking.findUniqueOrThrow({ where: { id: row.id } });
+      }
+    }
+  }
 
   let emailed = false;
   if (email && row.client.email) {
@@ -245,13 +277,20 @@ export async function changeBooking(
         child: child?.name ? { name: child.name } : null,
         price: updated.price,
         paid: updated.paid,
-        testMode: updated.environment === "sandbox",
+        testMode: isTestEnv(updated.environment),
         origin: opts.origin,
         message,
         receipt: `${opts.origin}${receiptPath(row.id)}`,
+        refunded,
       }),
     );
   }
 
-  return { ok: true, booking: toAdminBooking(updated), emailed };
+  return {
+    ok: true,
+    booking: await adminView(updated),
+    emailed,
+    refunded,
+    refundError,
+  };
 }

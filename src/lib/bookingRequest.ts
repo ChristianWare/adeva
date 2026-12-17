@@ -49,6 +49,8 @@ export type IntakeForm = {
 export type BookingRequest = {
   /** Square's one-time card token. */
   token: string;
+  /** Pay the whole price now instead of the deposit. */
+  payInFull: boolean;
   sessionId: SessionId;
   location: "studio" | "zoom";
   who: "me" | "child" | null;
@@ -65,9 +67,17 @@ export type BookingRequest = {
 };
 
 /** Zoom sessions are paid in full; everything else takes a deposit. */
-export function dueToday(session: Session, location: "studio" | "zoom") {
+/** What's charged when booking online: the deposit, or the full price
+ *  for a Zoom session or when the client chose to pay in full. */
+export function dueToday(
+  session: Session,
+  location: "studio" | "zoom",
+  payInFull = false,
+) {
   const zoom = Boolean(session.zoom && location === "zoom");
-  return zoom && ZOOM_PAID_IN_FULL ? session.price : session.deposit;
+  return (zoom && ZOOM_PAID_IN_FULL) || payInFull
+    ? session.price
+    : session.deposit;
 }
 
 export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);

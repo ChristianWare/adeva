@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { addDays } from "@/lib/admin/data";
-import { sessionById } from "@/lib/bookingConfig";
+import { isTestEnv, sessionById } from "@/lib/bookingConfig";
 import { todayAZ } from "@/lib/bookingTimes";
 import { asChild } from "@/lib/bookings";
 import { db } from "@/lib/db";
@@ -176,7 +176,7 @@ export async function runReminders(
           child: child?.name ? { name: child.name } : null,
           price: b.price,
           paid: b.paid,
-          testMode: b.environment === "sandbox",
+          testMode: isTestEnv(b.environment),
           origin,
         }),
       );

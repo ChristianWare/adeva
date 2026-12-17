@@ -1,7 +1,7 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
 import { shortDate } from "@/lib/admin/data";
-import { sessionById } from "@/lib/bookingConfig";
+import { isTestEnv, sessionById } from "@/lib/bookingConfig";
 import { formatTime, todayAZ } from "@/lib/bookingTimes";
 import { asChild, type StoredIntake } from "@/lib/bookings";
 import { CONSENT, CONSENT_AGREE } from "@/lib/consent";
@@ -59,8 +59,16 @@ export async function loadReceipt(id: string): Promise<Receipt | null> {
     payments.push({
       on: AZ_DAY(b.balancePaidAt),
       label: "Balance",
-      method: b.balanceMethod,
+      method: b.balanceSquareId ? "Card (online, Square)" : b.balanceMethod,
       amount: b.price - b.paid,
+    });
+  }
+  if (b.refunded > 0 && b.refundedAt) {
+    payments.push({
+      on: AZ_DAY(b.refundedAt),
+      label: "Refund",
+      method: "Back to the card",
+      amount: -b.refunded,
     });
   }
   const paid = payments.reduce((s, p) => s + p.amount, 0);
@@ -88,7 +96,7 @@ export async function loadReceipt(id: string): Promise<Receipt | null> {
     payments,
     paid,
     due: cancelled ? 0 : Math.max(0, b.price - paid),
-    testMode: b.environment === "sandbox",
+    testMode: isTestEnv(b.environment),
   };
 }
 

@@ -104,6 +104,34 @@ export async function createPayment(
   };
 }
 
+type RefundReply = { refund: { id: string; status: string } };
+
+/** Sends money back to the card a payment came from. Square sends it to
+ *  the card; it can take a few business days to show. The idempotency key
+ *  makes a retry safe: Square won't refund twice. */
+export async function refundPayment(
+  env: SquareEnv,
+  accessToken: string,
+  p: {
+    paymentId: string;
+    cents: number;
+    idempotencyKey: string;
+    reason: string;
+  },
+) {
+  const { refund } = await squareCall<RefundReply>(env, "/v2/refunds", {
+    method: "POST",
+    authorization: bearer(accessToken),
+    body: {
+      idempotency_key: p.idempotencyKey,
+      payment_id: p.paymentId,
+      amount_money: { amount: p.cents, currency: "USD" },
+      reason: p.reason.slice(0, 192),
+    },
+  });
+  return { id: refund.id, status: refund.status };
+}
+
 /** What to tell the person paying when Square turns a card down. */
 export function declineMessage(code: string) {
   switch (code) {

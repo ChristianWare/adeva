@@ -56,6 +56,7 @@ export default function Today() {
     events,
     canSeeHealth,
     markReviewed,
+    toast,
   } = useAdmin();
 
   const live = bookings.filter((b) => b.status !== "cancelled");
@@ -91,7 +92,31 @@ export default function Today() {
       });
     }
     if (b.status !== "confirmed" || atMs(b.day, b.start) < now) continue;
-    if (b.depositLinkSent && b.depositPaid === 0) {
+    if (b.payLink) {
+      const link = b.payLink;
+      const what =
+        link.kind === "balance"
+          ? "balance"
+          : link.kind === "full"
+            ? "session"
+            : "deposit";
+      todos.push({
+        key: `${b.id}-link`,
+        title: `${name} hasn't paid the ${what} link yet`,
+        note: `${money(link.amount)} · made ${shortDate(link.on)} · ${when}`,
+        href,
+        action: {
+          text: "Copy link",
+          run: () => {
+            const url = `${window.location.origin}${link.path}`;
+            navigator.clipboard
+              .writeText(url)
+              .then(() => toast("Link copied. Paste it in a text to them."))
+              .catch(() => window.prompt("Copy this link:", url));
+          },
+        },
+      });
+    } else if (b.depositLinkSent && b.depositPaid === 0) {
       todos.push({
         key: `${b.id}-dep`,
         title: `${name} hasn't paid the deposit`,

@@ -33,6 +33,7 @@ import {
 import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
 import ReminderRows from "./ReminderRows";
+import TakePayment from "./TakePayment";
 
 export default function BookingDetail({ id }: { id: string }) {
   const admin = useAdmin();
@@ -49,6 +50,8 @@ export default function BookingDetail({ id }: { id: string }) {
   // Emailing the client about a change, and Dionna's own words for it.
   const [notify, setNotify] = useState(true);
   const [message, setMessage] = useState("");
+  // On a cancel of a booking paid in full: send the rest back.
+  const [refund, setRefund] = useState(true);
   // A change being saved, and why the last one couldn't be.
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ at: string; text: string } | null>(null);
@@ -92,6 +95,21 @@ export default function BookingDetail({ id }: { id: string }) {
   const canEmail = Boolean(cl?.email);
   const opts = { notify: notify && canEmail, message: message.trim() };
 
+  // Paid in full and cancelled: everything but the deposit can go back.
+  // What came by card (through Square) goes back on its own; what was
+  // paid in person is Dionna's to hand back.
+  const paidTotal =
+    b.depositPaid +
+    (b.balance ? price - b.depositPaid : 0) -
+    (b.refund?.amount ?? 0);
+  const keep = s.deposit;
+  const refundable = b.online ? Math.max(0, paidTotal - keep) : 0;
+  const byCard =
+    (b.balanceOnline ? price - b.depositPaid : 0) +
+    (!b.depositMethod && b.depositPaid > keep ? b.depositPaid - keep : 0);
+  const cardRefund = Math.min(refundable, byCard);
+  const dayAhead = start - now >= 86_400_000;
+
   /** Runs a change; on success `after` tidies up, otherwise the reason
    *  shows in the card it came from. */
   const run = async (
@@ -115,6 +133,7 @@ export default function BookingDetail({ id }: { id: string }) {
     setRestoring(box === "restore");
     setNotify(true);
     setMessage("");
+    setRefund(dayAhead);
     setError(null);
     if (box === "move") {
       setMoveDay("");
@@ -232,7 +251,7 @@ export default function BookingDetail({ id }: { id: string }) {
                     <>
                       {" · "}
                       <a href={b.receiptUrl} target='_blank' rel='noopener noreferrer'>
-                        Receipt
+                        Square receipt
                       </a>
                     </>
                   )}
@@ -331,6 +350,22 @@ export default function BookingDetail({ id }: { id: string }) {
                   ? "The deposit is kept, per the policy. "
                   : ""}
                 The time opens up on your website again.
+                {cardRefund > 0 && (
+                  <div style={{ marginTop: "1.4rem" }}>
+                    <Toggle
+                      title={`Refund ${money(cardRefund)} to their card`}
+                      note={`Everything except the ${money(keep)} deposit, per the policy for sessions paid in full${dayAhead ? "" : ". It's within 24 hours, so the policy says no refund: your call"}.`}
+                      checked={refund}
+                      onChange={setRefund}
+                    />
+                  </div>
+                )}
+                {refundable > cardRefund && (
+                  <p className={ui.muted} style={{ marginTop: "1rem" }}>
+                    {money(refundable - cardRefund)} was paid in person. If you
+                    refund it, hand it back yourself.
+                  </p>
+                )}
                 {emailChoice(`Email ${first} that it's cancelled`)}
                 {errorFor("session")}
                 <div className={ui.btnRow} style={{ marginTop: "1.4rem" }}>
@@ -341,7 +376,11 @@ export default function BookingDetail({ id }: { id: string }) {
                     onClick={() =>
                       run(
                         "session",
-                        () => admin.setStatus(b.id, "cancelled", opts),
+                        () =>
+                          admin.setStatus(b.id, "cancelled", {
+                            ...opts,
+                            refund: refund && cardRefund > 0,
+                          }),
                         () => setAsking(false),
                       )
                     }
@@ -617,18 +656,22 @@ export default function BookingDetail({ id }: { id: string }) {
                 <dd className={ui.strong}>{money(price)}</dd>
               </div>
               <div>
-                <dt>{b.location === "zoom" ? "Paid online" : "Deposit"}</dt>
+                <dt>
+                  {b.depositPaid > 0 && b.depositPaid >= price
+                    ? "Paid in full"
+                    : "Deposit"}
+                </dt>
                 <dd>
                   {b.depositPaid > 0 ? (
                     <>
                       {money(b.depositPaid)} ·{" "}
-                      {b.depositMethod ?? "card through Square"} ·{" "}
-                      {shortDate(b.bookedOn)}
+                      {b.depositMethod ?? "card through Square"}
+                      {b.online ? "" : ` · ${shortDate(b.bookedOn)}`}
                     </>
                   ) : b.depositLinkSent ? (
                     "Link sent, not paid yet"
                   ) : (
-                    "No deposit taken"
+                    "Nothing paid yet"
                   )}
                 </dd>
               </div>
@@ -637,7 +680,8 @@ export default function BookingDetail({ id }: { id: string }) {
                 <dd>
                   {b.balance ? (
                     <>
-                      {money(price - b.depositPaid)} · {b.balance.method} ·{" "}
+                      {money(price - b.depositPaid)} · {b.balance.method}
+                      {b.balanceOnline ? " through Square" : ""} ·{" "}
                       {shortDate(b.balance.on)}
                     </>
                   ) : b.status === "cancelled" || b.status === "no-show" ? (
@@ -655,9 +699,23 @@ export default function BookingDetail({ id }: { id: string }) {
                   )}
                 </dd>
               </div>
+              {b.refund && (
+                <div>
+                  <dt>Refunded</dt>
+                  <dd>
+                    {money(b.refund.amount)} to their card ·{" "}
+                    {shortDate(b.refund.on)}
+                  </dd>
+                </div>
+              )}
             </dl>
 
-            {b.depositLinkSent &&
+            {b.online && (
+              <TakePayment b={b} first={first} email={cl?.email ?? ""} />
+            )}
+
+            {!b.online &&
+              b.depositLinkSent &&
               b.depositPaid === 0 &&
               b.status === "confirmed" && (
                 <div className={ui.formFoot}>
@@ -680,7 +738,8 @@ export default function BookingDetail({ id }: { id: string }) {
                 </div>
               )}
 
-            {due > 0 &&
+            {!b.online &&
+              due > 0 &&
               (b.status === "completed" || b.status === "confirmed") &&
               !(b.depositLinkSent && b.depositPaid === 0) && (
                 <div style={{ marginTop: "2rem" }}>

@@ -301,3 +301,70 @@
     break-inside: avoid;
   }
 }
+
+/* ---------- Paying a link ---------- */
+.payBtn {
+  width: 100%;
+  margin-top: 1.6rem;
+  padding: 1.5rem 2.4rem;
+  border: none;
+  border-radius: 99rem;
+  background-color: var(--pineGreen);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--secondary4);
+  cursor: pointer;
+}
+
+.payBtn:hover:not(:disabled) {
+  background-color: #1a3322;
+}
+
+.payBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.payBtn:focus-visible {
+  outline: 2px solid var(--primary1);
+  outline-offset: 3px;
+}
+
+.payError {
+  margin-top: 1.2rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: 1.2rem;
+  background-color: rgba(155, 59, 42, 0.08);
+  font-size: 14px;
+  line-height: 1.45;
+  color: #9b3b2a;
+}
+
+.paidBox {
+  padding: 2.4rem;
+  border-radius: 1.6rem;
+  background-color: var(--primary2);
+}
+
+.paidTitle {
+  margin-bottom: 0.8rem;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.6rem;
+  line-height: 1.2;
+}
+
+.inlineLink {
+  color: var(--pineGreen);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.narrow {
+  width: min(60rem, 100%);
+}
+
+.amountDue {
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 4.4rem;
+  line-height: 1;
+}

@@ -1,5 +1,5 @@
 import "server-only";
-import { POLICY, type Session } from "@/lib/bookingConfig";
+import { policyFor, type Session } from "@/lib/bookingConfig";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
 import {
@@ -39,6 +39,8 @@ export type ChangeEmailData = {
   message: string;
   /** The full address of this booking's receipt page. */
   receipt?: string;
+  /** Dollars just refunded to their card (a cancel). */
+  refunded?: number;
 };
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -80,12 +82,12 @@ function paymentRows(d: ChangeEmailData): Row[] {
   ];
 }
 
-const changeTime = () =>
+const changeTime = (d: ChangeEmailData) =>
   h2("Need to change your time?") +
   p(
     `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only) at least 24 hours ahead.`,
   ) +
-  p(esc(POLICY), true);
+  p(esc(policyFor(d.paid, d.price)), true);
 
 const testLine = (d: ChangeEmailData) =>
   d.testMode
@@ -133,7 +135,7 @@ export function movedEmail(
           true,
         )
       : "",
-    changeTime(),
+    changeTime(d),
     p(`See you soon,<br>Dionna`),
   ].join("");
   const text = plain([
@@ -150,7 +152,7 @@ export function movedEmail(
       : "",
     "",
     `Need to change your time? Text Dionna at ${CONTACT.phoneDisplay} at least 24 hours ahead.`,
-    POLICY,
+    policyFor(d.paid, d.price),
     "",
     "See you soon,",
     "Dionna",
@@ -190,6 +192,11 @@ export function cancelledEmail(d: ChangeEmailData): Email {
     testLine(d),
     note(d),
     rows(list),
+    d.refunded
+      ? p(
+          `<strong>A refund of ${money(d.refunded)} is on its way to your card.</strong> It can take a few business days to show.`,
+        )
+      : "",
     h2("Questions?"),
     p(
       `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only)${d.paid > 0 ? `, including about your ${paidWord}` : ""}.`,
@@ -204,6 +211,9 @@ export function cancelledEmail(d: ChangeEmailData): Email {
     d.message.trim() ? `\nA note from Dionna: ${d.message.trim()}\n` : "",
     `Session: ${sessionName(d.session)}`,
     d.child ? `For: ${d.child.name}` : "",
+    d.refunded
+      ? `A refund of ${money(d.refunded)} is on its way to your card. It can take a few business days to show.`
+      : "",
     "",
     `Questions? Text Dionna at ${CONTACT.phoneDisplay}${d.paid > 0 ? `, including about your ${paidWord}` : ""}.`,
     `Book a new time: ${site}/book`,
@@ -245,7 +255,7 @@ export function restoredEmail(d: ChangeEmailData): Email {
     note(d),
     rows(list),
     d.session.note ? h2("Before you come") + p(esc(d.session.note)) : "",
-    changeTime(),
+    changeTime(d),
     p(`See you soon,<br>Dionna`),
   ].join("");
   const text = plain([
@@ -259,7 +269,7 @@ export function restoredEmail(d: ChangeEmailData): Email {
     "",
     d.session.note ? `Before you come: ${d.session.note}` : "",
     `Need to change your time? Text Dionna at ${CONTACT.phoneDisplay} at least 24 hours ahead.`,
-    POLICY,
+    policyFor(d.paid, d.price),
     "",
     "See you soon,",
     "Dionna",

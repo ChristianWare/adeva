@@ -1,5 +1,5 @@
 import "server-only";
-import { POLICY, type Session } from "@/lib/bookingConfig";
+import { policyFor, type Session } from "@/lib/bookingConfig";
 import type { IntakeForm } from "@/lib/bookingRequest";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
@@ -28,6 +28,8 @@ export type BookingEmailData = {
   notes: string;
   /** The site's address, for the link to the booking in the admin. */
   origin: string;
+  /** A link to pay online, when Dionna added the booking with one. */
+  payLink?: { url: string; amount: number; label: string };
 };
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -60,6 +62,10 @@ export function rows(list: Row[]) {
     )
     .join("")}</table>`;
 }
+
+/** A big, tappable button (a table, so Outlook draws it too). */
+export const button = (url: string, label: string) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 10px"><tr><td style="border-radius:99px;background:${C.green}"><a href="${esc(url)}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:600;color:#eee6dd;text-decoration:none;border-radius:99px">${esc(label)}</a></td></tr></table>`;
 
 export const h2 = (text: string) =>
   `<h2 style="margin:28px 0 6px;font-family:Georgia,serif;font-weight:normal;font-size:19px;color:${C.brown}">${esc(text)}</h2>`;
@@ -171,12 +177,17 @@ export function clientEmail(d: BookingEmailData): Email {
     p(`Hi ${esc(first)}, thank you for booking. Here are your details.`),
     testLine(d),
     rows(list),
+    d.payLink
+      ? h2(`Pay your ${d.payLink.label} online`) +
+        p(`It takes a minute, and HSA and FSA cards work like any card.`) +
+        button(d.payLink.url, `Pay ${money(d.payLink.amount)}`)
+      : "",
     d.session.note ? h2("Before you come") + p(esc(d.session.note)) : "",
     h2("Need to change your time?"),
     p(
       `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only) at least 24 hours ahead.`,
     ),
-    p(esc(POLICY), true),
+    p(esc(policyFor(d.paid, d.price)), true),
     p(`See you soon,<br>Dionna`),
   ].join("");
 
@@ -193,10 +204,13 @@ export function clientEmail(d: BookingEmailData): Email {
       ? `${paidLabel}: ${money(d.paid)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`
       : "",
     atVisit > 0 ? `At your visit: ${money(atVisit)}` : "",
+    d.payLink
+      ? `Pay your ${d.payLink.label} online (${money(d.payLink.amount)}): ${d.payLink.url}`
+      : "",
     "",
     d.session.note ? `Before you come: ${d.session.note}` : "",
     `Need to change your time? Text Dionna at ${CONTACT.phoneDisplay} at least 24 hours ahead.`,
-    POLICY,
+    policyFor(d.paid, d.price),
     "",
     "See you soon,",
     "Dionna",

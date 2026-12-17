@@ -41,7 +41,7 @@ export const POLICIES: LegalPage = {
           p: "Sessions are booked online. A deposit, paid by card when you book, holds your time and goes toward your session. You'll see the session price and deposit at checkout before you pay.",
         },
         {
-          p: "The rest is paid at your visit by card, cash, Zelle or HSA/FSA card. Online sessions on Zoom are paid in full when you book, since there's no visit to pay at.",
+          p: "The rest is paid at your visit by card, cash, Zelle or HSA/FSA card, or you can pay it all when you book. Online sessions on Zoom are paid in full when you book, since there's no visit to pay at.",
         },
         {
           p: "Payments are handled by Square. HSA and FSA cards work like any other card.",
@@ -58,6 +58,7 @@ export const POLICIES: LegalPage = {
             "24 hours or more before your session: reschedule from the link in your confirmation email, and your deposit carries over.",
             "Cancelling at any time: you can cancel from the same link, but the deposit isn't refunded.",
             "Less than 24 hours before, or a missed session: deposits and payments aren't refunded.",
+            "Paid in full ahead (you can choose to when booking, and Zoom sessions always are): cancel 24 hours or more ahead and everything except the deposit is refunded to your card.",
           ],
         },
         {

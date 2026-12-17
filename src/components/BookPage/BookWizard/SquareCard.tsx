@@ -43,7 +43,8 @@ export type VerificationDetails = {
   currencyCode: "USD";
   intent: "CHARGE";
   customerInitiated: true;
-  sellerKeyedIn: false;
+  /** True when Dionna types in a card for a client on the phone. */
+  sellerKeyedIn: boolean;
   billingContact: {
     givenName: string;
     familyName: string;

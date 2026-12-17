@@ -140,6 +140,17 @@ model Booking {
   flagsReviewed   Boolean   @default(false)
   /// When Dionna cancelled it in the admin.
   cancelledAt     DateTime?
+  /// A balance paid by card through Square (a payment link, or a card
+  /// Dionna typed in): the payment and its receipt.
+  balanceSquareId   String?
+  balanceReceiptUrl String?
+  /// Dollars refunded to the client's card, the Square refund ids, and
+  /// when (see lib/payments.ts).
+  refunded          Int       @default(0)
+  refundIds         String[]  @default([])
+  refundedAt        DateTime?
+  /// Links sent to the client to pay online.
+  payLinks          PaymentLink[]
   emailedAt       DateTime?
   /// When the reminders and the thank-you went out (see lib/reminders.ts).
   /// Each is sent once at most.
@@ -225,4 +236,32 @@ model Setting {
   key       String   @id
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+/// A link Dionna sends a client to pay for a booking online: the
+/// deposit, the full price, or the balance. The amount is fixed when the
+/// link is made; it works once, and stays open until it's paid or the
+/// booking is cancelled.
+model PaymentLink {
+  id              String    @id @default(cuid())
+  /// The random part of the link (/pay/<token>).
+  token           String    @unique
+  bookingId       String
+  booking         Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  /// "deposit", "full" or "balance"
+  kind            String
+  /// Dollars.
+  amount          Int
+  /// "open", "paying" (while a card is being charged), "paid" or "void"
+  status          String    @default("open")
+  /// Where it was emailed, if it was.
+  emailedTo       String?
+  emailedAt       DateTime?
+  paidAt          DateTime?
+  squarePaymentId String?   @unique
+  receiptUrl      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([bookingId])
 }

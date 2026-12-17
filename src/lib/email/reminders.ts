@@ -1,5 +1,5 @@
 import "server-only";
-import { POLICY } from "@/lib/bookingConfig";
+import { policyFor } from "@/lib/bookingConfig";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
 import { PREP } from "@/lib/serviceContent";
@@ -112,7 +112,10 @@ function deadline(d: ReminderData) {
 
 export function reminderSoonEmail(d: ReminderData): Email {
   const first = firstOf(d.name);
-  const carries = d.paid > 0 ? ", and your deposit carries over" : "";
+  const carries =
+    d.paid > 0
+      ? `, and your ${d.paid >= d.price ? "payment" : "deposit"} carries over`
+      : "";
   const body = [
     p(
       `Hi ${esc(first)}, this is a friendly reminder that your session is coming up on ${esc(formatDay(d.day, true))} at ${esc(formatTime(d.time))}.`,
@@ -126,7 +129,7 @@ export function reminderSoonEmail(d: ReminderData): Email {
     p(
       `Text Dionna at ${text(true)} (texts only) by ${esc(deadline(d))}${carries}.`,
     ),
-    p(esc(POLICY), true),
+    p(esc(policyFor(d.paid, d.price)), true),
     p(`See you soon,<br>Dionna`),
   ].join("");
   return {
@@ -147,7 +150,7 @@ export function reminderSoonEmail(d: ReminderData): Email {
       ...(hasPrep(d) ? prepList(d).map((i) => `- ${i}`) : []),
       "",
       `Need to change your time? Text Dionna at ${text(false)} by ${deadline(d)}${carries}.`,
-      POLICY,
+      policyFor(d.paid, d.price),
       "",
       "See you soon,",
       "Dionna",
@@ -176,7 +179,7 @@ export function reminderTomorrowEmail(d: ReminderData): Email {
     nudge ? h2("A quick reminder") + p(esc(nudge)) : "",
     h2("Running late or can't make it?"),
     p(`Text Dionna at ${text(true)} (texts only).`),
-    p(esc(POLICY), true),
+    p(esc(policyFor(d.paid, d.price)), true),
     p(`See you tomorrow,<br>Dionna`),
   ].join("");
   return {
@@ -195,7 +198,7 @@ export function reminderTomorrowEmail(d: ReminderData): Email {
       "",
       nudge || "",
       `Running late or can't make it? Text Dionna at ${text(false)}.`,
-      POLICY,
+      policyFor(d.paid, d.price),
       "",
       "See you tomorrow,",
       "Dionna",

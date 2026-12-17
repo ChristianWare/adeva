@@ -1,7 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import SquareCard, {
+  type CardHandle,
+} from "@/components/BookPage/BookWizard/SquareCard";
 import {
   PAY_METHODS,
   addDays,
@@ -25,7 +28,7 @@ import LeaveGuard, {
   releaseLeaveGuard,
 } from "@/components/shared/LeaveGuard/LeaveGuard";
 
-type Deposit = "paid" | "skip";
+type Deposit = "paid" | "skip" | "link" | "card";
 
 /** Phone numbers as they're typed: (602) 555-5555. */
 function formatPhone(v: string) {
@@ -60,6 +63,14 @@ export default function NewBooking() {
   const [time, setTime] = useState("");
   const [deposit, setDeposit] = useState<Deposit>("skip");
   const [method, setMethod] = useState<PayMethod | "">("");
+  // For a link or a card: the deposit, or all of it.
+  const [payKind, setPayKind] = useState<"deposit" | "full">("deposit");
+  const card = useRef<CardHandle | null>(null);
+  const [cardReady, setCardReady] = useState(false);
+  const onCardReady = useCallback((handle: CardHandle | null) => {
+    card.current = handle;
+    setCardReady(Boolean(handle));
+  }, []);
   const [note, setNote] = useState("");
   const [notify, setNotify] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -97,9 +108,14 @@ export default function NewBooking() {
     deposit !== "skip" ||
     !notify;
 
+  // Zoom sessions are always paid in full.
+  const kind = zoom || s.deposit >= s.price ? "full" : payKind;
+  const amount = kind === "full" ? s.price : s.deposit;
+
   const ready =
     Boolean(day && time) &&
     (deposit !== "paid" || Boolean(method)) &&
+    (deposit !== "card" || cardReady) &&
     (who !== "new" ||
       (name.trim().length > 1 &&
         phone.replace(/\D/g, "").length === 10 &&
@@ -109,6 +125,34 @@ export default function NewBooking() {
     if (!ready || saving) return;
     setSaving(true);
     setError("");
+
+    // A card typed in now is turned into a one-time token first; the
+    // booking is only saved if the card goes through.
+    let cardToken = "";
+    if (deposit === "card") {
+      const contact = who === "new" ? { name, email, phone } : picked;
+      const [givenName, ...rest] = (contact?.name ?? "").trim().split(/\s+/);
+      const tokenized = await card.current!.tokenize({
+        amount: amount.toFixed(2),
+        currencyCode: "USD",
+        intent: "CHARGE",
+        customerInitiated: true,
+        sellerKeyedIn: true,
+        billingContact: {
+          givenName,
+          familyName: rest.join(" "),
+          email: contact?.email ?? "",
+          phone: contact?.phone ?? "",
+        },
+      });
+      if ("error" in tokenized) {
+        setError(tokenized.error);
+        setSaving(false);
+        return;
+      }
+      cardToken = tokenized.token;
+    }
+
     const result = await admin.createBooking({
       clientId: who === "new" ? null : who,
       newClient:
@@ -119,7 +163,9 @@ export default function NewBooking() {
       location: zoom ? "zoom" : "studio",
       day,
       time: Number(time),
-      deposit: deposit === "paid" ? "paid" : "none",
+      deposit: deposit === "skip" ? "none" : deposit,
+      payKind: kind,
+      cardToken,
       payMethod: deposit === "paid" && method ? method : null,
       note: note.trim(),
       notify: notify && canEmail,
@@ -130,7 +176,14 @@ export default function NewBooking() {
       return;
     }
     admin.toast(
-      result.emailed ? "Booking added · confirmation emailed" : "Booking added",
+      [
+        "Booking added",
+        deposit === "card" ? `$${amount} charged` : "",
+        deposit === "link" ? "payment link made" : "",
+        result.emailed ? "confirmation emailed" : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
     );
     await releaseLeaveGuard();
     router.push(`/admin/bookings/${result.id}`);
@@ -288,7 +341,7 @@ export default function NewBooking() {
         </div>
 
         <div className={ui.stack}>
-          <Card title='Deposit'>
+          <Card title='Payment'>
             <p className={ui.muted} style={{ marginBottom: "1.6rem" }}>
               {zoom
                 ? `Zoom sessions are paid in full: ${money(s.price)}.`
@@ -306,6 +359,16 @@ export default function NewBooking() {
                     "paid",
                     "Already paid",
                     "You took it by card, cash, Zelle or HSA/FSA.",
+                  ],
+                  [
+                    "link",
+                    "Send a payment link",
+                    "They pay online. The time is held for them meanwhile.",
+                  ],
+                  [
+                    "card",
+                    "Take a card now",
+                    "Type in their card while they're on the phone.",
                   ],
                 ] as [Deposit, string, string][]
               ).map(([key, title, sub]) => (
@@ -339,17 +402,44 @@ export default function NewBooking() {
                   </select>
                 </Field>
               )}
-              <label
-                className={`${ui.toggle} ${ui.toggleOff}`}
-                aria-disabled='true'
-              >
-                <span className={ui.toggleText}>
-                  Send a payment link
-                  <small>Coming soon: a Square link they pay by email.</small>
-                </span>
-                <input type='radio' name='deposit' disabled />
-                <span className={ui.switch} aria-hidden='true' />
-              </label>
+              {(deposit === "link" || deposit === "card") && (
+                <div>
+                  {!zoom && s.deposit < s.price && (
+                    <div
+                      className={ui.chips}
+                      style={{ margin: "0.4rem 0 1.2rem" }}
+                    >
+                      {(["deposit", "full"] as const).map((k) => (
+                        <button
+                          key={k}
+                          type='button'
+                          className={`${ui.chip} ${payKind === k ? ui.chipOn : ""}`}
+                          style={
+                            payKind === k
+                              ? undefined
+                              : { backgroundColor: "var(--secondary4)" }
+                          }
+                          onClick={() => setPayKind(k)}
+                        >
+                          {k === "full"
+                            ? `Full price ${money(s.price)}`
+                            : `Deposit ${money(s.deposit)}`}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {deposit === "card" ? (
+                    <SquareCard onReady={onCardReady} />
+                  ) : (
+                    <p className={ui.muted}>
+                      A {money(amount)} link is made when you add the booking.
+                      {canEmail
+                        ? " It goes in their confirmation email, and you can copy it to text them."
+                        : " Copy it from the booking to text them."}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             <label className={ui.toggle} style={{ marginTop: "1.6rem" }}>
@@ -382,7 +472,13 @@ export default function NewBooking() {
                 disabled={!ready || saving}
                 onClick={save}
               >
-                {saving ? "Adding…" : "Add booking"}
+                {saving
+                  ? deposit === "card"
+                    ? "Charging…"
+                    : "Adding…"
+                  : deposit === "card"
+                    ? `Charge ${money(amount)} and add booking`
+                    : "Add booking"}
               </button>
             </div>
           </Card>

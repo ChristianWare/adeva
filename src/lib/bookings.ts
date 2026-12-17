@@ -1,5 +1,9 @@
 import "server-only";
-import type { Booking as BookingRow, Prisma } from "@prisma/client";
+import type {
+  Booking as BookingRow,
+  PaymentLink,
+  Prisma,
+} from "@prisma/client";
 import type {
   AdminBooking,
   BookingStatus,
@@ -7,7 +11,12 @@ import type {
   Note,
   PayMethod,
 } from "@/lib/admin/data";
-import { sessionById, type SessionId } from "@/lib/bookingConfig";
+import {
+  isAdminAdded,
+  isTestEnv,
+  sessionById,
+  type SessionId,
+} from "@/lib/bookingConfig";
 import {
   checkRequest,
   digits,
@@ -89,6 +98,7 @@ export function readRequest(body: unknown): BookingRequest | null {
   const intake = obj(b.intake);
   return {
     token: pick(b.token, 2000),
+    payInFull: b.payInFull === true,
     sessionId: pick(b.sessionId, 40) as SessionId,
     location: b.location === "zoom" ? "zoom" : "studio",
     who: b.who === "me" || b.who === "child" ? b.who : null,
@@ -166,7 +176,7 @@ export async function bookAndPay(
   }
 
   const price = session.price;
-  const amount = dueToday(session, r.location);
+  const amount = dueToday(session, r.location, r.payInFull);
   const child = forChild && r.child ? { name: r.child.name, dob: r.child.dob } : null;
   const intake: IntakeForm | null = isFirst ? r.intake : null;
   // What the client agreed to, word for word, kept with their signature.
@@ -346,7 +356,14 @@ const PAY_METHODS: PayMethod[] = ["Card", "Cash", "Zelle", "HSA/FSA"];
 export async function adminBookings(canSeeHealth: boolean) {
   const rows = await db.booking.findMany({
     where: { status: { in: STATUSES } },
-    include: { client: true },
+    include: {
+      client: true,
+      payLinks: {
+        where: { status: "open" },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+      },
+    },
     orderBy: [{ day: "asc" }, { start: "asc" }],
   });
 
@@ -390,7 +407,7 @@ export async function adminBookings(canSeeHealth: boolean) {
       });
     }
 
-    bookings.push(toAdminBooking(row));
+    bookings.push(toAdminBooking(row, row.payLinks[0]));
   }
 
   return { bookings, clients: [...clients.values()] };
@@ -412,8 +429,12 @@ function asNotes(v: unknown): Note[] {
   );
 }
 
-/** A saved booking as the admin shows it. */
-export function toAdminBooking(row: BookingRow): AdminBooking {
+/** A saved booking as the admin shows it, with its open payment link
+ *  if there is one. */
+export function toAdminBooking(
+  row: BookingRow,
+  link?: PaymentLink | null,
+): AdminBooking {
   const child = asChild(row.child);
   const balanceMethod = asPayMethod(row.balanceMethod);
   return {
@@ -427,9 +448,24 @@ export function toAdminBooking(row: BookingRow): AdminBooking {
     bookedOn: todayAZ(row.createdAt),
     bookedAt: row.createdAt.toISOString(),
     firstVisit: row.firstVisit,
-    source: row.environment === "admin" ? "Added by Dionna" : "Online",
+    source: isAdminAdded(row.environment) ? "Added by Dionna" : "Online",
     depositPaid: row.paid,
     depositMethod: asPayMethod(row.payMethod),
+    depositLinkSent: Boolean(link && link.kind !== "balance") || undefined,
+    payLink: link
+      ? {
+          path: `/pay/${link.token}`,
+          amount: link.amount,
+          kind: link.kind as "deposit" | "full" | "balance",
+          emailed: Boolean(link.emailedAt),
+          on: todayAZ(link.createdAt),
+        }
+      : undefined,
+    balanceOnline: Boolean(row.balanceSquareId) || undefined,
+    refund:
+      row.refunded > 0 && row.refundedAt
+        ? { amount: row.refunded, on: todayAZ(row.refundedAt) }
+        : undefined,
     balance:
       balanceMethod && row.balancePaidAt
         ? { method: balanceMethod, on: todayAZ(row.balancePaidAt) }
@@ -447,7 +483,7 @@ export function toAdminBooking(row: BookingRow): AdminBooking {
         ? todayAZ(row.cancelledAt)
         : undefined,
     online: true,
-    testMode: row.environment === "sandbox",
+    testMode: isTestEnv(row.environment),
     child: child?.name && child.dob ? { name: child.name, dob: child.dob } : undefined,
     receiptUrl: row.receiptUrl ?? undefined,
     receiptPath: receiptPath(row.id),
@@ -477,8 +513,14 @@ export type AdminBookingInput = {
   location: "studio" | "zoom";
   day: string;
   time: number;
-  /** "paid": taken in person (with how) · "none": all due at the visit. */
-  deposit: "paid" | "none";
+  /** "paid": taken in person (with how) · "none": all due at the visit ·
+   *  "link": a link sent for the client to pay · "card": a card Dionna
+   *  types in now. */
+  deposit: "paid" | "none" | "link" | "card";
+  /** For "link" and "card": the deposit, or the whole price. */
+  payKind: "deposit" | "full";
+  /** For "card": Square's one-time token for the card. */
+  cardToken: string;
   payMethod: PayMethod | null;
   note: string;
   /** Email the client their confirmation. */
@@ -507,7 +549,12 @@ export function readAdminBooking(body: unknown): AdminBookingInput | null {
     location: b.location === "zoom" ? "zoom" : "studio",
     day: pick(b.day, 10),
     time: typeof b.time === "number" ? b.time : NaN,
-    deposit: b.deposit === "paid" ? "paid" : "none",
+    deposit:
+      b.deposit === "paid" || b.deposit === "link" || b.deposit === "card"
+        ? b.deposit
+        : "none",
+    payKind: b.payKind === "full" ? "full" : "deposit",
+    cardToken: pick(b.cardToken, 2000),
     payMethod: PAY_METHODS.includes(b.payMethod as PayMethod)
       ? (b.payMethod as PayMethod)
       : null,
@@ -545,6 +592,9 @@ export async function addAdminBooking(
   }
   if (r.deposit === "paid" && !r.payMethod) {
     return bad("Please say how the deposit was paid.");
+  }
+  if (r.deposit === "card" && !r.cardToken) {
+    return bad("Please enter the card details.");
   }
 
   const n = r.clientId ? null : r.newClient;
@@ -628,6 +678,56 @@ export async function addAdminBooking(
   if (saved === "no-client") return bad("That client couldn't be found.", 404);
 
   const { booking, client, firstVisit } = saved;
+  // Loaded here, not at the top: payments.ts uses this file too.
+  const { adminView, chargeBooking, createPayLink } =
+    await import("@/lib/payments");
+
+  let paidNow = paid;
+  let receiptUrl: string | null = null;
+  let payLink: BookingEmailData["payLink"];
+  if (r.deposit === "card") {
+    const charged = await chargeBooking({
+      bookingId: booking.id,
+      kind: r.payKind,
+      token: r.cardToken,
+      origin,
+      notify: false,
+    });
+    if (!charged.ok) {
+      // Nothing was taken, so nothing is kept: the booking goes, and so
+      // does a client made just now for it.
+      await db.booking.delete({ where: { id: booking.id } }).catch(() => null);
+      if (!r.clientId && client.createdAt >= now) {
+        const others = await db.booking.count({
+          where: { clientId: client.id },
+        });
+        if (others === 0) {
+          await db.client
+            .delete({ where: { id: client.id } })
+            .catch(() => null);
+        }
+      }
+      return bad(charged.error, charged.status);
+    }
+    paidNow = charged.amount;
+    receiptUrl = charged.receiptUrl;
+  } else if (r.deposit === "link") {
+    const made = await createPayLink(booking.id, r.payKind, {
+      email: false,
+      origin,
+    });
+    if (made.ok) {
+      payLink = {
+        url: made.url,
+        amount: made.amount,
+        label: r.payKind === "full" ? "session" : "deposit",
+      };
+    }
+  }
+  const final = await db.booking.findUniqueOrThrow({
+    where: { id: booking.id },
+  });
+
   let emailed = false;
   if (r.notify && client.email) {
     const data: BookingEmailData = {
@@ -642,19 +742,28 @@ export async function addAdminBooking(
       child: null,
       firstVisit,
       price: session.price,
-      paid,
-      receiptUrl: null,
-      paymentId: "",
-      testMode: false,
+      paid: paidNow,
+      receiptUrl,
+      paymentId: final.squarePaymentId ?? "",
+      testMode: isTestEnv(final.environment),
       intake: null,
       notes: "",
       origin,
+      payLink,
     };
     emailed = await sendEmail(clientEmail(data));
     if (emailed) {
       await db.booking
         .update({ where: { id: booking.id }, data: { emailedAt: new Date() } })
         .catch(() => null);
+      if (payLink) {
+        await db.paymentLink
+          .updateMany({
+            where: { bookingId: booking.id, status: "open" },
+            data: { emailedTo: client.email, emailedAt: new Date() },
+          })
+          .catch(() => null);
+      }
     }
   }
 
@@ -673,22 +782,6 @@ export async function addAdminBooking(
       priorFirstSession: n?.hadFirst || undefined,
       online: true,
     },
-    booking: {
-      id: booking.id,
-      clientId: client.id,
-      sessionId: session.id,
-      day: r.day,
-      start: r.time,
-      location,
-      status: "confirmed",
-      bookedOn: todayAZ(booking.createdAt),
-      bookedAt: booking.createdAt.toISOString(),
-      firstVisit,
-      source: "Added by Dionna",
-      depositPaid: paid,
-      depositMethod: paid > 0 && r.payMethod ? r.payMethod : undefined,
-      notes: r.note ? [{ on: todayAZ(booking.createdAt), text: r.note }] : [],
-      online: true,
-    },
+    booking: await adminView(final),
   };
 }

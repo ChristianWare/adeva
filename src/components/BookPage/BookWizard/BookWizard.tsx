@@ -16,6 +16,7 @@ import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import BookCalendar from "@/components/BookPage/BookCalendar/BookCalendar";
 import {
   DIAGNOSES,
+  FULL_PAYMENT_POLICY,
   OTHER_CONDITIONS,
   POLICY,
   SESSIONS,
@@ -26,7 +27,12 @@ import {
 } from "@/lib/bookingConfig";
 import AddressField from "@/components/admin/AddressField/AddressField";
 import LeaveGuard from "@/components/shared/LeaveGuard/LeaveGuard";
-import { RELATIONS, sameName, type BookingRequest } from "@/lib/bookingRequest";
+import {
+  RELATIONS,
+  dueToday as amountDue,
+  sameName,
+  type BookingRequest,
+} from "@/lib/bookingRequest";
 import { celebrate } from "@/lib/celebrate";
 import { CONSENT, CONSENT_AGREE, PHOTO_QUESTION } from "@/lib/consent";
 import { formatDay, formatTime, pad, type Busy } from "@/lib/bookingTimes";
@@ -150,6 +156,9 @@ export default function BookWizard({
 
   // Step 4
   const [agree, setAgree] = useState(false);
+  // Studio sessions: pay the deposit now (the rest at the visit), or all
+  // of it now. Zoom sessions are always paid in full.
+  const [payInFull, setPayInFull] = useState(false);
   const cardHandle = useRef<CardHandle | null>(null);
   const [cardReady, setCardReady] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -202,10 +211,9 @@ export default function BookWizard({
   const isZoom = Boolean(session?.zoom && location === "zoom");
   const forChild = session?.childOnly ? true : who === "child";
   const isFirst = session?.returningOnly ? false : firstVisit;
+  const fullNow = (isZoom && ZOOM_PAID_IN_FULL) || (!isZoom && payInFull);
   const dueToday = session
-    ? isZoom && ZOOM_PAID_IN_FULL
-      ? session.price
-      : session.deposit
+    ? amountDue(session, isZoom ? "zoom" : "studio", fullNow)
     : 0;
   const atVisit = session ? session.price - dueToday : 0;
   const stopped = Boolean(
@@ -343,6 +351,7 @@ export default function BookWizard({
 
     const request: BookingRequest = {
       token: tokenized.token,
+      payInFull: fullNow && !isZoom,
       sessionId: session.id,
       location: isZoom ? "zoom" : "studio",
       who: session.childOnly ? "child" : who,
@@ -454,7 +463,7 @@ export default function BookWizard({
     { label: "Date & time", ok: ok2 },
     { label: isFirst ? "Details & intake form" : "Your details", ok: ok3 },
     {
-      label: isZoom && ZOOM_PAID_IN_FULL ? "Payment" : "Deposit",
+      label: fullNow ? "Payment" : "Deposit",
       ok: done,
     },
   ];
@@ -550,11 +559,7 @@ export default function BookWizard({
               <dd>{session ? money(session.price) : "—"}</dd>
             </div>
             <div className={`${styles.row} ${styles.today}`}>
-              <dt>
-                {isZoom && ZOOM_PAID_IN_FULL
-                  ? "Paid in full today"
-                  : "Deposit today"}
-              </dt>
+              <dt>{fullNow ? "Paid in full today" : "Deposit today"}</dt>
               <dd>{session ? money(dueToday) : "—"}</dd>
             </div>
             <div className={styles.row}>
@@ -1236,7 +1241,9 @@ export default function BookWizard({
                     <p className={styles.paneLead}>
                       {isZoom && ZOOM_PAID_IN_FULL
                         ? `Pay ${money(dueToday)} today to book your Zoom session.`
-                        : `A ${money(dueToday)} deposit holds your spot and goes toward your session. You pay the rest at your visit.`}
+                        : fullNow
+                          ? `Pay the full ${money(dueToday)} today, and there's nothing left to pay at your visit.`
+                          : `A ${money(dueToday)} deposit holds your spot and goes toward your session. You pay the rest at your visit.`}
                     </p>
 
                     <div className={styles.review}>
@@ -1280,6 +1287,45 @@ export default function BookWizard({
                       </div>
                     </div>
 
+                    {!isZoom && session.deposit < session.price && (
+                      <div className={styles.block}>
+                        <p className={styles.blockTitle}>
+                          How would you like to pay?
+                        </p>
+                        <div className={styles.options}>
+                          {[false, true].map((full) => (
+                            <label
+                              key={String(full)}
+                              className={`${styles.option} ${payInFull === full ? styles.optionOn : ""}`}
+                            >
+                              <input
+                                type='radio'
+                                name='payInFull'
+                                className={styles.radio}
+                                checked={payInFull === full}
+                                onChange={() => setPayInFull(full)}
+                              />
+                              <span className={styles.optionTop}>
+                                <span className={styles.optionName}>
+                                  {full ? "Pay in full" : "Pay the deposit"}
+                                </span>
+                                <span className={styles.optionPrice}>
+                                  {money(
+                                    full ? session.price : session.deposit,
+                                  )}
+                                </span>
+                              </span>
+                              <span className={styles.optionMeta}>
+                                {full
+                                  ? "Nothing to pay at your visit"
+                                  : `${money(session.price - session.deposit)} at your visit`}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className={styles.block}>
                       <p className={styles.blockTitle}>Payment</p>
                       <SquareCard onReady={onCardReady} />
@@ -1290,7 +1336,16 @@ export default function BookWizard({
                     </div>
 
                     <div className={styles.block}>
-                      <p className={styles.policy}>{POLICY}</p>
+                      <p className={styles.policy}>
+                        {POLICY}
+                        {fullNow && (
+                          <>
+                            <br />
+                            <br />
+                            {FULL_PAYMENT_POLICY}
+                          </>
+                        )}
+                      </p>
                       <label className={`${styles.check} ${miss(bad.agree)}`}>
                         <input
                           type='checkbox'

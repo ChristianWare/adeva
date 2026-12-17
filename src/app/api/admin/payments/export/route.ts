@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { fail } from "@/lib/admin/http";
 import { currentAdmin } from "@/lib/admin/session";
-import { sessionById } from "@/lib/bookingConfig";
+import { isTestEnv, sessionById } from "@/lib/bookingConfig";
 import { todayAZ } from "@/lib/bookingTimes";
 import { db, dbConfigured } from "@/lib/db";
 
@@ -55,6 +55,7 @@ export async function GET(request: Request) {
         OR: [
           { paid: { gt: 0 }, createdAt: { gte: from, lt: to } },
           { balancePaidAt: { gte: from, lt: to } },
+          { refundedAt: { gte: from, lt: to } },
         ],
       },
       include: { client: { select: { name: true } } },
@@ -73,7 +74,7 @@ export async function GET(request: Request) {
   for (const b of bookings) {
     const s = sessionById(b.sessionId);
     const item = s ? `${s.group}: ${s.name} (${b.day})` : b.sessionId;
-    const test = b.environment === "sandbox";
+    const test = isTestEnv(b.environment);
     if (b.paid > 0 && inPeriod(b.createdAt)) {
       rows.push({
         date: todayAZ(b.createdAt),
@@ -94,9 +95,22 @@ export async function GET(request: Request) {
         client: b.client.name,
         item,
         method: b.balanceMethod,
-        where: "In person",
+        where: b.balanceSquareId ? "Online (Square)" : "In person",
         amount: b.price - b.paid,
-        reference: b.id,
+        reference: b.balanceSquareId ?? b.id,
+        test,
+      });
+    }
+    if (b.refunded > 0 && b.refundedAt && inPeriod(b.refundedAt)) {
+      rows.push({
+        date: todayAZ(b.refundedAt),
+        type: "Refund",
+        client: b.client.name,
+        item,
+        method: "Card",
+        where: "Back to the card (Square)",
+        amount: -b.refunded,
+        reference: b.refundIds.join(" ") || b.id,
         test,
       });
     }

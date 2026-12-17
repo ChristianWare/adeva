@@ -42,7 +42,9 @@ export type NewBookingInput = {
   location: "studio" | "zoom";
   day: string;
   time: number;
-  deposit: "paid" | "none";
+  deposit: "paid" | "none" | "link" | "card";
+  payKind: "deposit" | "full";
+  cardToken: string;
   payMethod: PayMethod | null;
   note: string;
   notify: boolean;
@@ -51,7 +53,10 @@ type Created =
   | { ok: true; id: string; emailed: boolean }
   | { ok: false; error: string };
 /** For the changes that can email the client. */
-export type NotifyOpts = { notify: boolean; message: string };
+export type NotifyOpts = { notify: boolean; message: string; refund?: boolean };
+export type PayKind = "deposit" | "full" | "balance";
+type Linked =
+  { ok: true; url: string; emailed: boolean } | { ok: false; error: string };
 export type Done = { ok: true } | { ok: false; error: string };
 type Store = {
   user: AdminUser;
@@ -89,6 +94,19 @@ type Store = {
     day: string,
     start: number,
     opts?: NotifyOpts,
+  ) => Promise<Done>;
+  /** Makes a payment link (and emails it, if asked). */
+  sendPayLink: (
+    id: string,
+    kind: PayKind,
+    opts: { email: boolean; message: string },
+  ) => Promise<Linked>;
+  /** Charges a card Dionna typed in. */
+  chargeCard: (
+    id: string,
+    kind: PayKind,
+    token: string,
+    notify: boolean,
   ) => Promise<Done>;
   addBooking: (b: Omit<AdminBooking, "id">) => string;
   /** Saves a booking added by hand and adds it (and a new client) to the
@@ -194,6 +212,8 @@ export function AdminStore({
       const data = (await res.json().catch(() => null)) as {
         booking?: AdminBooking;
         emailed?: boolean;
+        refunded?: number;
+        refundError?: string | null;
         error?: string;
       } | null;
       if (!res.ok || !data?.booking) {
@@ -205,10 +225,19 @@ export function AdminStore({
       }
       const saved = data.booking;
       patch(id, () => saved);
+      if (data.refundError) {
+        // Cancelled, but the refund needs a hand.
+        toast(`${done} · ${data.refundError}`);
+        return { ok: true };
+      }
       toast(
-        body.notify
-          ? `${done} · ${data.emailed ? "email sent" : "email not sent"}`
-          : done,
+        [
+          done,
+          data.refunded ? `$${data.refunded} refunded` : "",
+          body.notify ? (data.emailed ? "email sent" : "email not sent") : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
       );
       return { ok: true };
     } catch {
@@ -306,6 +335,84 @@ export function AdminStore({
       patch(id, (b) => ({ ...b, day, start, status: "confirmed" }));
       toast("Booking moved");
       return { ok: true };
+    },
+    sendPayLink: async (id, kind, opts) => {
+      try {
+        const res = await fetch(
+          `/api/admin/bookings/${encodeURIComponent(id)}/link`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ kind, ...opts }),
+          },
+        );
+        const data = (await res.json().catch(() => null)) as {
+          url?: string;
+          emailed?: boolean;
+          booking?: AdminBooking;
+          error?: string;
+        } | null;
+        if (!res.ok || !data?.url || !data.booking) {
+          return {
+            ok: false,
+            error:
+              data?.error ?? "The link couldn't be made. Please try again.",
+          };
+        }
+        const saved = data.booking;
+        patch(id, () => saved);
+        toast(
+          opts.email
+            ? data.emailed
+              ? "Link made and emailed"
+              : "Link made · email not sent"
+            : "Link made",
+        );
+        return { ok: true, url: data.url, emailed: Boolean(data.emailed) };
+      } catch {
+        return {
+          ok: false,
+          error:
+            "The admin couldn't reach the site. Check your connection and try again.",
+        };
+      }
+    },
+    chargeCard: async (id, kind, token, notify) => {
+      try {
+        const res = await fetch(
+          `/api/admin/bookings/${encodeURIComponent(id)}/charge`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ kind, token, notify }),
+          },
+        );
+        const data = (await res.json().catch(() => null)) as {
+          booking?: AdminBooking;
+          amount?: number;
+          emailed?: boolean;
+          error?: string;
+        } | null;
+        if (!res.ok || !data?.booking) {
+          return {
+            ok: false,
+            error:
+              data?.error ?? "The card couldn't be charged. Please try again.",
+          };
+        }
+        const saved = data.booking;
+        patch(id, () => saved);
+        toast(
+          `$${data.amount} charged${notify ? (data.emailed ? " · receipt emailed" : " · email not sent") : ""}`,
+        );
+        return { ok: true };
+      } catch {
+        return {
+          ok: false,
+          error:
+            "The admin couldn't reach the site. Check your connection and try again.",
+        };
+      }
     },
     addBooking: (b) => {
       const id = nextId("n");

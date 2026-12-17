@@ -91,6 +91,19 @@ export type AdminBooking = {
   receiptUrl?: string;
   /** Our own receipt page for this booking (saved bookings). */
   receiptPath?: string;
+  /** The balance was paid by card through Square (a link, or a card
+   *  Dionna typed in). */
+  balanceOnline?: boolean;
+  /** Money sent back to the client's card. */
+  refund?: { amount: number; on: string };
+  /** A payment link sent to the client and not paid yet. */
+  payLink?: {
+    path: string;
+    amount: number;
+    kind: "deposit" | "full" | "balance";
+    emailed: boolean;
+    on: string;
+  };
 };
 
 export type TimeOff = { id: string; from: string; to: string; label: string };
@@ -764,11 +777,13 @@ export const dueNow = (bk: AdminBooking, now: number) =>
 export const flagsOf = (cl: Client | undefined) =>
   cl ? [...cl.conditions, ...cl.alsoListed] : [];
 
-export const money = (dollars: number) =>
-  `$${dollars.toLocaleString("en-US", {
-    minimumFractionDigits: Number.isInteger(dollars) ? 0 : 2,
-    maximumFractionDigits: 2,
-  })}`;
+export const money = (dollars: number): string =>
+  dollars < 0
+    ? `−${money(-dollars)}`
+    : `$${dollars.toLocaleString("en-US", {
+        minimumFractionDigits: Number.isInteger(dollars) ? 0 : 2,
+        maximumFractionDigits: 2,
+      })}`;
 
 export const initials = (name: string) =>
   name
@@ -847,7 +862,7 @@ export type Payment = {
   bookingId: string;
   clientId: string;
   on: string;
-  kind: "Deposit" | "Balance" | "Paid in full" | "Tickets";
+  kind: "Deposit" | "Balance" | "Paid in full" | "Tickets" | "Refund";
   method: PayMethod;
   amount: number;
   online: boolean;
@@ -882,7 +897,20 @@ export function paymentsFrom(bookings: AdminBooking[]): Payment[] {
         kind: "Balance",
         method: bk.balance.method,
         amount: price - bk.depositPaid,
-        online: false,
+        online: Boolean(bk.balanceOnline),
+      });
+    }
+    // Money sent back counts against what came in.
+    if (bk.refund) {
+      out.push({
+        id: `${bk.id}-r`,
+        bookingId: bk.id,
+        clientId: bk.clientId,
+        on: bk.refund.on,
+        kind: "Refund",
+        method: "Card",
+        amount: -bk.refund.amount,
+        online: true,
       });
     }
   }

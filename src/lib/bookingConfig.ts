@@ -138,3 +138,19 @@ export const DIAGNOSES = ["Depression", "Diabetes"];
 
 export const POLICY =
   "Deposits are non-refundable and go toward your session. Reschedule up to 24 hours ahead and your deposit carries over. You can cancel any time, but the deposit isn't refunded. Within 24 hours, deposits and payments aren't refunded.";
+
+/** A booking's `environment`: "sandbox" or "production" for online
+ *  bookings (which Square), "admin" for one Dionna added, and
+ *  "admin-sandbox" once a test card paid for one she added. */
+export const isTestEnv = (env: string) => env.endsWith("sandbox");
+export const isAdminAdded = (env: string) => env.startsWith("admin");
+
+/** For sessions paid in full ahead (by choice, or on Zoom): what's
+ *  refunded if they cancel. A default until Dionna confirms it. */
+export const FULL_PAYMENT_POLICY =
+  "Paid in full? Cancel 24 hours or more ahead and everything except the deposit is refunded to your card. Within 24 hours, payments aren't refunded.";
+
+/** The policy for a booking, with the full-payment line once it's paid
+ *  in full. */
+export const policyFor = (paid: number, price: number) =>
+  paid > 0 && paid >= price ? `${POLICY} ${FULL_PAYMENT_POLICY}` : POLICY;

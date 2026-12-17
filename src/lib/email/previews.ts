@@ -12,6 +12,11 @@ import {
   type ChangeEmailData,
 } from "./changes";
 import {
+  ownerPaymentEmail,
+  payLinkEmail,
+  paymentReceivedEmail,
+} from "./payments";
+import {
   reminderSoonEmail,
   reminderTomorrowEmail,
   thankYouEmail,
@@ -185,6 +190,43 @@ export function emailPreviews(origin: string): EmailPreview[] {
       email: thankYouEmail(change({ day: lastVisit })),
     },
     {
+      key: "booked-link",
+      group: "To clients",
+      label: "Booking you added, with a pay link",
+      when: "When you add a booking with “Send a payment link” and “Email the client” on.",
+      email: clientEmail(
+        booking({
+          paid: 0,
+          receiptUrl: null,
+          payLink: {
+            url: `${origin}/pay/sample`,
+            amount: 100,
+            label: "deposit",
+          },
+        }),
+      ),
+    },
+    {
+      key: "pay-link",
+      group: "To clients",
+      label: "Payment link",
+      when: "When you email a payment link from a booking.",
+      email: payLinkEmail(
+        change({ message: "Here's the link for the rest. See you Friday!" }),
+        { url: `${origin}/pay/sample`, amount: 175, kind: "balance" },
+      ),
+    },
+    {
+      key: "paid-online",
+      group: "To clients",
+      label: "Payment received (card or link)",
+      when: "When a client pays a link, or you take their card in the admin.",
+      email: paymentReceivedEmail(
+        change({ paid: 100, receipt: `${origin}/admin/emails` }),
+        { amount: 100, kind: "deposit", receiptUrl: `${origin}/admin/emails` },
+      ),
+    },
+    {
       key: "moved",
       group: "To clients",
       label: "Moved to a new time",
@@ -209,6 +251,13 @@ export function emailPreviews(origin: string): EmailPreview[] {
             "I'm so sorry, something came up. Text me and we'll find a new time.",
         }),
       ),
+    },
+    {
+      key: "cancelled-refund",
+      group: "To clients",
+      label: "Cancelled, with a refund",
+      when: "When you cancel a booking paid in full and refund it.",
+      email: cancelledEmail(change({ paid: 275, refunded: 175 })),
     },
     {
       key: "restored",
@@ -276,6 +325,17 @@ export function emailPreviews(origin: string): EmailPreview[] {
         }),
         alertTo,
       ),
+    },
+    {
+      key: "owner-paid",
+      group: "To you",
+      label: "A client paid a link",
+      when: "Sent to you when a client pays a payment link.",
+      email: ownerPaymentEmail(change(), alertTo, {
+        amount: 175,
+        kind: "balance",
+        bookingId: "sample-booking",
+      }),
     },
     {
       key: "owner-tickets",
