@@ -23,6 +23,11 @@
   text-wrap: balance;
 }
 
+/* Keep the heading's font on the letters of the fill-in effect. */
+.text span {
+  font-family: inherit;
+}
+
 /* A thin vertical line between the sentence and the icons. */
 .line {
   display: block;
