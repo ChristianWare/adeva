@@ -431,6 +431,31 @@ a.row:hover .rowName {
   color: var(--pineGreen);
 }
 
+/* The Delete booking button, at the bottom of the page. */
+.deleteRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 3.2rem;
+  padding-top: 2.4rem;
+  border-top: 1px solid rgba(99, 59, 44, 0.14);
+}
+
+@media screen and (max-width: 568px) {
+  .deleteRow > * {
+    width: 100%;
+  }
+}
+
+/* For deleting: red, with white words. */
+.danger {
+  background-color: #b42318;
+  color: #ffffff;
+}
+
+.danger:hover {
+  background-color: #912018;
+}
+
 .small {
   padding: 0.8rem 1.6rem;
   font-size: 13px;

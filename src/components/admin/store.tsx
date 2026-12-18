@@ -224,8 +224,15 @@ export function AdminStore({
       const data = (await res.json().catch(() => null)) as
         (T & { error?: string }) | null;
       if (!res.ok || !data) {
+        // No reason given: 404 or 405 means the site doesn't have this
+        // action yet (an update that hasn't finished, or a dev server that
+        // needs restarting).
+        const missing = !data && (res.status === 404 || res.status === 405);
         return failed(
-          data?.error ?? "That couldn't be saved. Please try again.",
+          data?.error ??
+            (missing
+              ? "The site isn't ready for that yet. Refresh the page and try again. If it keeps happening, the site needs restarting."
+              : "That couldn't be saved. Please try again."),
         );
       }
       return { ok: true, data };

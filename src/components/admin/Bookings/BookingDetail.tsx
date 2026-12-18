@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import {
   addDays,
   ageOf,
@@ -63,10 +63,10 @@ export default function BookingDetail({ id }: { id: string }) {
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-  const closeAsk = useCallback(() => {
+  const closeAsk = () => {
     setAskDelete(false);
     setDeleteError("");
-  }, []);
+  };
 
   if (!b) {
     if (deleted) return null;
@@ -203,13 +203,6 @@ export default function BookingDetail({ id }: { id: string }) {
         back={{ href: "/admin/bookings", text: "Bookings" }}
       >
         <StatusPill status={b.status} />
-        <button
-          type='button'
-          className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-          onClick={() => setAskDelete(true)}
-        >
-          Delete
-        </button>
       </PageHead>
 
       {askDelete && (
@@ -765,6 +758,17 @@ export default function BookingDetail({ id }: { id: string }) {
             </p>
           </Card>
         </div>
+      </div>
+
+      {/* At the very bottom, away from the everyday buttons. */}
+      <div className={ui.deleteRow}>
+        <button
+          type='button'
+          className={`${ui.btn} ${ui.danger}`}
+          onClick={() => setAskDelete(true)}
+        >
+          Delete booking
+        </button>
       </div>
     </div>
   );

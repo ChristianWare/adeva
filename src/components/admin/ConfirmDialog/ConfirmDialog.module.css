@@ -19,8 +19,8 @@
 
 .card {
   position: relative;
-  width: min(42rem, 100%);
-  padding: 2.4rem;
+  width: min(56rem, 100%);
+  padding: 2.8rem 3.2rem;
   border-radius: 2rem;
   background-color: var(--gray3);
   box-shadow: 0 2.4rem 6rem rgba(15, 15, 17, 0.28);
@@ -124,12 +124,12 @@
 }
 
 .go {
-  background-color: #9b3b2a;
-  color: var(--gray3);
+  background-color: #b42318;
+  color: #ffffff;
 }
 
 .go:hover:not(:disabled) {
-  background-color: #833223;
+  background-color: #912018;
 }
 
 /* Phones: full-width buttons, the safe one on top. */

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import type { AdminEvent } from "@/lib/admin/data";
 import type { Attendee } from "@/lib/ticketOrders";
 import { shortDate } from "@/lib/admin/data";
@@ -127,10 +127,10 @@ export default function EventsList() {
   // Deleting: the event being asked about, and why it didn't work.
   const [deleteError, setDeleteError] = useState("");
   const asking = events.find((e) => e.id === confirming);
-  const closeAsk = useCallback(() => {
+  const closeAsk = () => {
     setConfirming(null);
     setDeleteError("");
-  }, []);
+  };
   const remove = async (id: string) => {
     setBusy(id);
     setDeleteError("");

@@ -34,10 +34,13 @@ export default function ConfirmDialog({
   const textId = useId();
   const keepRef = useRef<HTMLButtonElement>(null);
   const goRef = useRef<HTMLButtonElement>(null);
+  // The latest of these, for the key handler set up once below.
   const busyRef = useRef(busy);
+  const cancelRef = useRef(onCancel);
   useEffect(() => {
     busyRef.current = busy;
-  }, [busy]);
+    cancelRef.current = onCancel;
+  }, [busy, onCancel]);
 
   // The page behind doesn't scroll while the card is open, and focus goes
   // back where it was afterwards.
@@ -51,7 +54,7 @@ export default function ConfirmDialog({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        if (!busyRef.current) onCancel();
+        if (!busyRef.current) cancelRef.current();
       }
       // Tab moves between the two buttons only.
       if (e.key === "Tab") {
@@ -69,7 +72,7 @@ export default function ConfirmDialog({
       root.style.overflow = overflow;
       before?.focus?.({ preventScroll: true });
     };
-  }, [onCancel]);
+  }, []);
 
   return createPortal(
     <div className={styles.wrap}>
