@@ -65,6 +65,7 @@ export default function EditEvent({ id }: { id: string }) {
       key={`${event.id}${event.deletedAt ?? ""}`}
       id={event.id}
       initial={toInput(event)}
+      saved={event}
       trashed={event.deletedAt ? event : undefined}
     />
   );

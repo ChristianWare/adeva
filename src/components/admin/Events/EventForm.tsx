@@ -12,6 +12,7 @@ import { locate, placesKey } from "@/lib/googlePlaces";
 import { todayAZ } from "@/lib/bookingTimes";
 import { EVENT_KINDS, type EventKind } from "@/lib/events";
 import type { AdminEvent } from "@/lib/admin/data";
+import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
 import InTrash from "../Trash/InTrash";
 import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
@@ -29,11 +30,14 @@ import TimeField from "../TimeField/TimeField";
 export default function EventForm({
   id,
   initial,
+  saved,
   trashed,
 }: {
   /** Set when changing a saved event. */
   id?: string;
   initial?: EventInput;
+  /** The saved event being edited, for Delete. */
+  saved?: AdminEvent;
   /** The event, when it's in Trash: shown as it was, with nothing to
    *  change. */
   trashed?: AdminEvent;
@@ -116,6 +120,25 @@ export default function EventForm({
   };
 
   const editing = Boolean(id);
+  // Delete: the "Are you sure?" card, then back to Events.
+  const [askDelete, setAskDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const changedSinceSave =
+    Boolean(initial) && JSON.stringify(f) !== JSON.stringify(initial);
+  const remove = async () => {
+    if (!saved) return;
+    setDeleting(true);
+    setDeleteError("");
+    const done = await admin.trash({ events: [saved.id] });
+    setDeleting(false);
+    if (!done.ok) {
+      setDeleteError(done.error);
+      return;
+    }
+    setAskDelete(false);
+    router.push("/admin/events");
+  };
   // New events start today or later; a past event keeps its own date.
   const today = todayAZ();
   const wasLive = Boolean(initial?.published);
@@ -433,6 +456,55 @@ export default function EventForm({
         </div>
       </div>
       </fieldset>
+
+      {/* At the very bottom, away from Save. */}
+      {saved && !trashed && admin.canSeeHealth && (
+        <div className={ui.deleteRow}>
+          <button
+            type='button'
+            className={`${ui.btn} ${ui.danger}`}
+            onClick={() => setAskDelete(true)}
+          >
+            Delete event
+          </button>
+        </div>
+      )}
+
+      {askDelete && saved && (
+        <ConfirmDialog
+          title='Move this event to Trash?'
+          confirm='Move to Trash'
+          busyText='Moving…'
+          busy={deleting}
+          error={deleteError}
+          onConfirm={remove}
+          onCancel={() => {
+            setAskDelete(false);
+            setDeleteError("");
+          }}
+        >
+          <p>
+            <strong>{saved.title}</strong> ({saved.longDate}) comes off the
+            website and moves to Trash. You can restore it from Trash for 30
+            days, as a draft, then it&apos;s deleted for good.
+          </p>
+          {saved.mode === "tickets" && (saved.sold ?? 0) > 0 ? (
+            <p>
+              <strong>
+                {saved.sold} ticket{saved.sold === 1 ? " has" : "s have"} been
+                sold.
+              </strong>{" "}
+              Their ticket payments stay in Payments. Nobody is emailed or
+              refunded: refund them in Square, and let them know yourself.
+            </p>
+          ) : (
+            <p>To keep it but hide it, take it off the site instead.</p>
+          )}
+          {changedSinceSave && (
+            <p>Changes you haven&apos;t saved on this page are dropped.</p>
+          )}
+        </ConfirmDialog>
+      )}
     </div>
   );
 }
