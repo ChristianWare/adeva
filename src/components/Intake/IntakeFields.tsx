@@ -19,6 +19,7 @@ import {
 import styles from "@/components/BookPage/BookWizard/BookWizard.module.css";
 import { DateSelect, Field } from "./fields";
 import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
+import { typePhone } from "@/lib/phoneInput";
 
 /** Dionna's Intake, Consent & Release form: about you, goals, health,
  *  emergency contact, the full waiver, the photo release and a typed
@@ -113,14 +114,6 @@ export const toIntakeForm = (v: IntakeValues): IntakeForm => ({
 
 const toggle = (list: string[], item: string) =>
   list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
-
-/** A phone number as (602) 555-5555 while it's typed. */
-function formatPhone(v: string) {
-  const d = v.replace(/\D/g, "").slice(0, 10);
-  if (d.length < 4) return d;
-  if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
-  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-}
 
 export default function IntakeFields({
   v,
@@ -325,7 +318,7 @@ export default function IntakeFields({
             type='tel'
             value={v.emPhone}
             invalid={tried && bad.emPhone}
-            onChange={(x) => set("emPhone", formatPhone(x))}
+            onChange={(x) => set("emPhone", typePhone(x))}
             inputMode='tel'
             placeholder='(602) 555-5555'
           />

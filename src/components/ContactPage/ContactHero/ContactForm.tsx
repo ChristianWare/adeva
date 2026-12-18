@@ -6,6 +6,7 @@ import { GOALS, track } from "@/lib/analyticsEvents";
 import { CONTACT_TOPICS as TOPICS } from "@/lib/contactTopics";
 import styles from "./ContactHero.module.css";
 import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
+import { typePhone } from "@/lib/phoneInput";
 
 /** The message form: it emails the message to Dionna (api/contact), and
  *  she replies by email. If it can't be sent, it says so and points to
@@ -97,8 +98,12 @@ export default function ContactForm() {
                 className={styles.input}
                 name='phone'
                 type='tel'
+                inputMode='tel'
                 autoComplete='tel'
-                placeholder='Phone'
+                placeholder='(602) 555-5555'
+                onChange={(e) => {
+                  e.currentTarget.value = typePhone(e.currentTarget.value);
+                }}
               />
             </label>
           </div>

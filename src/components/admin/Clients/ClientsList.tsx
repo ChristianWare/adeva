@@ -22,6 +22,7 @@ import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Clients.module.css";
 import ImportClients from "./ImportClients";
+import { typePhone } from "@/lib/phoneInput";
 
 export default function ClientsList() {
   const admin = useAdmin();
@@ -214,8 +215,10 @@ export default function ClientsList() {
                 <input
                   className={ui.input}
                   type='tel'
+                  inputMode='tel'
+                  placeholder='(602) 555-5555'
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(typePhone(e.target.value))}
                   autoComplete='off'
                 />
               </Field>

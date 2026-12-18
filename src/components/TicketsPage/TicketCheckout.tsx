@@ -21,6 +21,7 @@ import { centsOff } from "@/lib/discounts";
 import DiscountCodeField, {
   type AppliedCode,
 } from "@/components/shared/DiscountCode/DiscountCodeField";
+import { typePhone } from "@/lib/phoneInput";
 
 /** Buying tickets for an event, on the site: how many, who, then
  *  Square's card field. A free event skips the card. */
@@ -386,8 +387,10 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
                   <input
                     className={styles.input}
                     type='tel'
+                    inputMode='tel'
+                    placeholder='(602) 555-5555'
                     value={f.phone}
-                    onChange={(ev) => set("phone", ev.target.value)}
+                    onChange={(ev) => set("phone", typePhone(ev.target.value))}
                     autoComplete='tel'
                   />
                 </label>

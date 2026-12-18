@@ -6,6 +6,7 @@ import { useAdmin } from "../store";
 import { Field, Toggle } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Events.module.css";
+import { typePhone } from "@/lib/phoneInput";
 
 /** Events > Add someone: Dionna puts someone on the list herself (family,
  *  a friend, someone who paid her in person). Nothing is charged. */
@@ -151,8 +152,10 @@ export default function AddAttendee({
           <input
             className={ui.input}
             type='tel'
+            inputMode='tel'
+            placeholder='(602) 555-5555'
             value={phone}
-            onChange={(ev) => setPhone(ev.target.value)}
+            onChange={(ev) => setPhone(typePhone(ev.target.value))}
             autoComplete='off'
           />
         </Field>

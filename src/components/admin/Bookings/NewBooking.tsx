@@ -31,19 +31,9 @@ import DateField from "../DateField/DateField";
 import LeaveGuard, {
   releaseLeaveGuard,
 } from "@/components/shared/LeaveGuard/LeaveGuard";
+import { typePhone } from "@/lib/phoneInput";
 
 type Deposit = "paid" | "skip" | "link" | "card";
-
-/** Phone numbers as they're typed: (602) 555-5555. */
-function formatPhone(v: string) {
-  let d = v.replace(/\D/g, "");
-  if (d.length > 10 && d.startsWith("1")) d = d.slice(1);
-  d = d.slice(0, 10);
-  if (d.length === 0) return "";
-  if (d.length <= 3) return `(${d}`;
-  if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
-  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-}
 
 const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
@@ -249,7 +239,7 @@ export default function NewBooking() {
                       inputMode='tel'
                       placeholder='(602) 555-5555'
                       value={phone}
-                      onChange={(e) => setPhone(formatPhone(e.target.value))}
+                      onChange={(e) => setPhone(typePhone(e.target.value))}
                       autoComplete='off'
                     />
                   </Field>

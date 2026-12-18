@@ -41,6 +41,7 @@ import { sessionTotals } from "@/lib/discounts";
 import DiscountCodeField, {
   type AppliedCode,
 } from "@/components/shared/DiscountCode/DiscountCodeField";
+import { typePhone } from "@/lib/phoneInput";
 
 /** The booking tool. The last step charges the deposit (or a Zoom
  *  session in full) through Square, then the booking is saved and the
@@ -87,18 +88,6 @@ async function fetchBusy(): Promise<CalendarData | null> {
   }
 }
 const noop = () => () => {};
-
-/** Phone numbers as they're typed: (602) 555-5555. A leading 1 (US
- *  country code) is dropped, and anything past 10 digits is ignored. */
-function formatPhone(v: string) {
-  let d = v.replace(/\D/g, "");
-  if (d.length > 10 && d.startsWith("1")) d = d.slice(1);
-  d = d.slice(0, 10);
-  if (d.length === 0) return "";
-  if (d.length <= 3) return `(${d}`;
-  if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
-  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-}
 
 /** How each step slides in: from the right going forward, from the left
  *  going back. */
@@ -933,7 +922,7 @@ export default function BookWizard({
                           invalid={tried && bad.phone}
                           type='tel'
                           value={f.phone}
-                          onChange={(v) => set("phone", formatPhone(v))}
+                          onChange={(v) => set("phone", typePhone(v))}
                           autoComplete='tel'
                           inputMode='tel'
                           placeholder='(602) 555-5555'
