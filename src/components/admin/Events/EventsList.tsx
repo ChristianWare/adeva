@@ -134,7 +134,7 @@ export default function EventsList() {
   const remove = async (id: string) => {
     setBusy(id);
     setDeleteError("");
-    const done = await admin.deleteEvent(id);
+    const done = await admin.trash({ events: [id] });
     setBusy(null);
     if (done.ok) setConfirming(null);
     else setDeleteError(done.error);
@@ -293,8 +293,9 @@ export default function EventsList() {
 
         {asking && (
           <ConfirmDialog
-            title='Delete this event?'
-            confirm='Delete event'
+            title='Move this event to Trash?'
+            confirm='Move to Trash'
+            busyText='Moving…'
             busy={busy === asking.id}
             error={deleteError}
             onConfirm={() => remove(asking.id)}
@@ -302,7 +303,8 @@ export default function EventsList() {
           >
             <p>
               <strong>{asking.title}</strong> ({asking.longDate}) comes off the
-              website and out of the admin for good.
+              website and moves to Trash. You can restore it from Trash for 30
+              days, as a draft, then it&apos;s deleted for good.
             </p>
             {asking.mode === "tickets" && (asking.sold ?? 0) > 0 ? (
               <p>
@@ -310,9 +312,8 @@ export default function EventsList() {
                   {asking.sold} ticket{asking.sold === 1 ? " has" : "s have"}{" "}
                   been sold.
                 </strong>{" "}
-                Their list of who&apos;s coming and their ticket payments are
-                deleted too. Nobody is emailed or refunded: refund them in
-                Square, and let them know yourself.
+                Their ticket payments stay in Payments. Nobody is emailed or
+                refunded: refund them in Square, and let them know yourself.
               </p>
             ) : (
               <p>To keep it but hide it, take it off the site instead.</p>

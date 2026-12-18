@@ -19,11 +19,14 @@ import ui from "./ui.module.css";
 
 export function PageHead({
   title,
+  note,
   sub,
   back,
   children,
 }: {
   title: string;
+  /** Beside the title, smaller: "(Currently in trash)". */
+  note?: string;
   sub?: ReactNode;
   back?: { href: string; text: string };
   children?: ReactNode;
@@ -38,7 +41,10 @@ export function PageHead({
       <div className={ui.head}>
         <div>
           <div className={ui.titleRow}>
-            <h1 className={ui.title}>{title}</h1>
+            <h1 className={ui.title}>
+              {title}
+              {note && <span className={ui.titleNote}>{note}</span>}
+            </h1>
             <PageHelpButton />
           </div>
           {sub && <p className={ui.sub}>{sub}</p>}

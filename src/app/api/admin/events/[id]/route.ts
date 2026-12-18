@@ -8,7 +8,8 @@ import { EVENTS_TAG, inputToRow } from "@/lib/eventsData";
 import { toAdminEvent } from "@/lib/adminEvents";
 import { soldByEvent } from "@/lib/ticketOrders";
 
-/** Change, publish, unpublish or delete one event added in the admin. */
+/** Change, publish or unpublish one event added in the admin. Deleting
+ *  goes through Trash (api/admin/trash). */
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -31,6 +32,9 @@ export async function PATCH(request: Request, { params }: Ctx) {
     const { id } = await params;
     const existing = await db.event.findUnique({ where: { id } });
     if (!existing) return fail(404, "That event is gone.");
+    if (existing.deletedAt) {
+      return fail(409, "This event is in Trash. Restore it first.");
+    }
 
     const body = (await request.json().catch(() => null)) as Record<
       string,
@@ -56,26 +60,6 @@ export async function PATCH(request: Request, { params }: Ctx) {
     return json({ event: toAdminEvent(row, sold) });
   } catch (error) {
     console.error("[admin events change]", error);
-    return fail(503, DB_DOWN);
-  }
-}
-
-export async function DELETE(request: Request, { params }: Ctx) {
-  await connection();
-  try {
-    const refused = await allowed(request);
-    if (refused) return refused;
-    const { id } = await params;
-    // Its ticket orders go too, so it can be deleted after tickets sold.
-    // Nobody is refunded or emailed: money paid stays in Square.
-    await db.$transaction([
-      db.ticketOrder.deleteMany({ where: { eventId: id } }),
-      db.event.deleteMany({ where: { id } }),
-    ]);
-    revalidateTag(EVENTS_TAG, { expire: 0 });
-    return json({ ok: true });
-  } catch (error) {
-    console.error("[admin events delete]", error);
     return fail(503, DB_DOWN);
   }
 }

@@ -10,7 +10,8 @@ import { initials } from "@/lib/admin/data";
 import { AdminStore } from "../store";
 import { GuideProvider, HelpButton } from "../Guide/Guide";
 import { IconExternal, IconLogOut, IconMore, IconX } from "../icons";
-import { NAV, isActive } from "../nav";
+import { isActive, navFor } from "../nav";
+import { useAdmin } from "../store";
 import { useAppPage } from "../useAppPage";
 import styles from "./AdminShell.module.css";
 
@@ -84,8 +85,9 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   const user = who.user;
 
-  const tabs = NAV[0].items;
-  const rest = NAV.slice(1).flatMap((g) => g.items);
+  const nav = navFor(user.role === "owner");
+  const tabs = nav[0].items;
+  const rest = nav.slice(1).flatMap((g) => g.items);
   const restActive = rest.some((i) => isActive(pathname, i.href));
 
   return (
@@ -102,7 +104,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             </Link>
 
             <nav className={styles.nav} aria-label='Admin'>
-              {NAV.map((g) => (
+              {nav.map((g) => (
                 <div key={g.label} className={styles.group}>
                   <p className={styles.groupLabel}>{g.label}</p>
                   {g.items.map((i) => (
@@ -117,6 +119,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                     >
                       <span className={styles.itemIcon}>{i.icon}</span>
                       {i.title}
+                      {i.href === "/admin/trash" && <TrashCount />}
                     </Link>
                   ))}
                 </div>
@@ -228,6 +231,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                   >
                     <span className={styles.itemIcon}>{i.icon}</span>
                     {i.title}
+                    {i.href === "/admin/trash" && <TrashCount />}
                   </Link>
                 ))}
                 <div className={styles.sheetFoot}>
@@ -248,5 +252,18 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </GuideProvider>
     </AdminStore>
+  );
+}
+
+/** How many things are in Trash, beside it in the menu. */
+function TrashCount() {
+  const { deletedBookings, deletedClients, deletedEvents } = useAdmin();
+  const n =
+    deletedBookings.length + deletedClients.length + deletedEvents.length;
+  if (!n) return null;
+  return (
+    <span className={styles.itemCount} aria-label={`${n} in Trash`}>
+      {n}
+    </span>
   );
 }

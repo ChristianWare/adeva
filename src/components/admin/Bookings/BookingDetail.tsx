@@ -19,7 +19,7 @@ import {
 import { sessionById } from "@/lib/bookingConfig";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
 import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
-import DeletedBooking from "./DeletedBooking";
+import InTrash from "../Trash/InTrash";
 import { IconCheck } from "../icons";
 import { useAdmin, type Done } from "../store";
 import {
@@ -41,7 +41,11 @@ import TakePayment from "./TakePayment";
 export default function BookingDetail({ id }: { id: string }) {
   const admin = useAdmin();
   const { bookings, timeOff, hours, client, now, today, canSeeHealth } = admin;
-  const b = bookings.find((x) => x.id === id);
+  // In Trash, it shows the same, with Restore and Delete for good on top
+  // and nothing else to change.
+  const live = bookings.find((x) => x.id === id);
+  const b = live ?? admin.deletedBookings.find((x) => x.id === id);
+  const trashed = !live && Boolean(b?.deletedAt);
 
   const [note, setNote] = useState("");
   const [asking, setAsking] = useState(false);
@@ -70,9 +74,6 @@ export default function BookingDetail({ id }: { id: string }) {
   };
 
   if (!b) {
-    // In Bookings > Deleted: restore it or delete it for good.
-    const gone = admin.deletedBookings.find((x) => x.id === id);
-    if (gone) return <DeletedBooking b={gone} />;
     return (
       <div>
         <PageHead
@@ -198,26 +199,52 @@ export default function BookingDetail({ id }: { id: string }) {
     <div>
       <PageHead
         title={cl?.name ?? "Booking"}
+        note={trashed ? "(Currently in trash)" : undefined}
         sub={
           <>
             {s.group} · {s.name}
           </>
         }
-        back={{ href: "/admin/bookings", text: "Bookings" }}
+        back={
+          trashed
+            ? { href: "/admin/trash", text: "Trash" }
+            : { href: "/admin/bookings", text: "Bookings" }
+        }
       >
         <StatusPill status={b.status} />
       </PageHead>
 
+      {trashed && b.deletedAt && (
+        <div style={{ marginBottom: "2rem" }}>
+          <InTrash
+            what='booking'
+            name={`${cl?.name ?? "This client"}'s ${s.group} session on ${formatDay(b.day, true)}`}
+            deletedAt={b.deletedAt}
+            ids={{ bookings: [b.id] }}
+            restoreNote={
+              <>
+                It goes back on your calendar at the same time, if that time is
+                still free.
+                {cl?.deletedAt
+                  ? ` ${cl.name} is in Trash too, and comes back with it.`
+                  : ""}
+              </>
+            }
+          />
+        </div>
+      )}
+
       {askDelete && (
         <ConfirmDialog
-          title='Delete this booking?'
-          confirm='Delete booking'
+          title='Move this booking to Trash?'
+          confirm='Move to Trash'
+          busyText='Moving…'
           busy={deleting}
           error={deleteError}
           onConfirm={async () => {
             setDeleting(true);
             setDeleteError("");
-            const done = await admin.deleteBooking(b.id);
+            const done = await admin.trash({ bookings: [b.id] });
             setDeleting(false);
             if (!done.ok) {
               setDeleteError(done.error);
@@ -233,14 +260,20 @@ export default function BookingDetail({ id }: { id: string }) {
               {cl?.name ?? "This client"}&apos;s {s.group} session on{" "}
               {formatDay(b.day, true)} at {formatTime(b.start)}
             </strong>{" "}
-            moves to Deleted, and its time opens up on the website. You can
-            restore it from there for 30 days, then it&apos;s deleted for good.
+            moves to Trash, and its time opens up on the website. You can
+            restore it from Trash for 30 days, then it&apos;s deleted for good.
           </p>
+          {b.status === "confirmed" && !over && (
+            <p>
+              <strong>This session is still coming up.</strong> It isn&apos;t
+              cancelled or refunded.
+            </p>
+          )}
           {paidTotal > 0 && (
             <p>
-              <strong>{money(paidTotal)} was paid.</strong> Deleting
-              doesn&apos;t refund it: cancel the booking instead, or refund it
-              in Square.
+              <strong>{money(paidTotal)} was paid.</strong> It stays in
+              Payments. Deleting doesn&apos;t refund it: cancel the booking
+              instead, or refund it in Square.
             </p>
           )}
           <p>
@@ -317,7 +350,7 @@ export default function BookingDetail({ id }: { id: string }) {
             </dl>
 
             <div className={ui.formFoot}>
-              {b.status === "confirmed" && !moving && !asking && (
+              {!trashed && b.status === "confirmed" && !moving && !asking && (
                 <div className={ui.btnRow}>
                   <button
                     type='button'
@@ -357,7 +390,7 @@ export default function BookingDetail({ id }: { id: string }) {
                   </button>
                 </div>
               )}
-              {b.status !== "confirmed" && !restoring && (
+              {!trashed && b.status !== "confirmed" && !restoring && (
                 <div className={ui.btnRow}>
                   {/* Sessions count as done on their own, so a no-show is
                       marked afterwards. */}
@@ -564,7 +597,7 @@ export default function BookingDetail({ id }: { id: string }) {
                         <IconCheck /> You&apos;ve reviewed these for this
                         session.
                       </p>
-                    ) : (
+                    ) : trashed ? null : (
                       <div>
                         <button
                           type='button'
@@ -624,6 +657,10 @@ export default function BookingDetail({ id }: { id: string }) {
                     ))}
                   </div>
                 )}
+                {trashed ? (
+                  b.notes.length === 0 && <p className={ui.muted}>No notes.</p>
+                ) : (
+                  <>
                 <Field label='Add a note' hint='Only you can see these.'>
                   <textarea
                     className={ui.input}
@@ -643,6 +680,8 @@ export default function BookingDetail({ id }: { id: string }) {
                     Save note
                   </button>
                 </div>
+                  </>
+                )}
               </>
             ) : (
               <Locked what='Session notes' />
@@ -711,7 +750,9 @@ export default function BookingDetail({ id }: { id: string }) {
               )}
             </dl>
 
-            <TakePayment b={b} first={first} email={cl?.email ?? ""} />
+            {!trashed && (
+              <TakePayment b={b} first={first} email={cl?.email ?? ""} />
+            )}
 
             {/* Once nothing is owed: the receipt, and its PDF. */}
             {due === 0 && paidTotal > 0 && b.receiptPath && (
@@ -767,6 +808,7 @@ export default function BookingDetail({ id }: { id: string }) {
       </div>
 
       {/* At the very bottom, away from the everyday buttons. */}
+      {!trashed && admin.canSeeHealth && (
       <div className={ui.deleteRow}>
         <button
           type='button'
@@ -776,6 +818,7 @@ export default function BookingDetail({ id }: { id: string }) {
           Delete booking
         </button>
       </div>
+      )}
     </div>
   );
 }

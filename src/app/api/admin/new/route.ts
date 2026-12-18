@@ -38,7 +38,11 @@ export async function GET() {
       user?.newSince ?? new Date(Date.now() - FIRST_LOOK_DAYS * 86_400_000);
 
     const orders = await db.ticketOrder.findMany({
-      where: { status: "paid", createdAt: { gt: since } },
+      where: {
+        status: "paid",
+        createdAt: { gt: since },
+        event: { deletedAt: null },
+      },
       include: { event: { select: { title: true } } },
       orderBy: { createdAt: "desc" },
       take: 50,

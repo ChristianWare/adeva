@@ -27,10 +27,14 @@ const monthLabel = (ym: string) =>
   });
 
 export default function Payments() {
-  const { bookings, client, today, now, ticketPayments } = useAdmin();
-  const all = [...paymentsFrom(bookings), ...ticketPayments].sort((a, z) =>
-    z.on.localeCompare(a.on),
-  );
+  const { bookings, deletedBookings, client, today, now, ticketPayments } =
+    useAdmin();
+  // Bookings in Trash count too: the money came in all the same. (Once
+  // deleted for good, their payments come with the tickets, kept.)
+  const all = [
+    ...paymentsFrom([...bookings, ...deletedBookings]),
+    ...ticketPayments,
+  ].sort((a, z) => z.on.localeCompare(a.on));
   const months = [...new Set(all.map((p) => p.on.slice(0, 7)))]
     .sort()
     .reverse();
@@ -47,9 +51,15 @@ export default function Payments() {
     sum: list.filter((p) => p.method === m).reduce((s, p) => s + p.amount, 0),
   }));
 
-  const bookingOf = (id: string) => bookings.find((b) => b.id === id);
+  const bookingOf = (id: string) =>
+    bookings.find((b) => b.id === id) ??
+    deletedBookings.find((b) => b.id === id);
   const nameOf = (p: Payment) =>
-    p.ticket ? p.ticket.name : (client(p.clientId)?.name ?? "Client");
+    p.kept
+      ? p.kept.name
+      : p.ticket
+        ? p.ticket.name
+        : (client(p.clientId)?.name ?? "Client");
 
   const columns: Column<Payment>[] = [
     {
@@ -68,7 +78,12 @@ export default function Payments() {
       phoneOrder: 1,
       sort: (p) => nameOf(p).toLowerCase(),
       cell: (p) =>
-        p.ticket ? (
+        p.kept ? (
+          <span className={tbl.two}>
+            {p.kept.name}
+            <small>Deleted</small>
+          </span>
+        ) : p.ticket ? (
           <Link href='/admin/events'>{p.ticket.name}</Link>
         ) : (
           <Link href={`/admin/bookings/${p.bookingId}`}>{nameOf(p)}</Link>
@@ -87,9 +102,11 @@ export default function Payments() {
           <span className={tbl.two}>
             {p.kind}
             <small>
-              {p.ticket
-                ? `${p.ticket.quantity} × ${p.ticket.title}`
-                : b && sessionShort(b.sessionId)}
+              {p.kept
+                ? p.kept.what
+                : p.ticket
+                  ? `${p.ticket.quantity} × ${p.ticket.title}`
+                  : b && sessionShort(b.sessionId)}
             </small>
           </span>
         );

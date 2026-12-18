@@ -118,6 +118,17 @@
   color: var(--gray3);
 }
 
+/* How many things are in Trash. */
+.itemCount {
+  margin-left: auto;
+  min-width: 2.2rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 99rem;
+  background-color: rgba(254, 253, 249, 0.16);
+  font-size: 12px;
+  text-align: center;
+}
+
 .itemOn,
 .itemOn:hover {
   background-color: var(--primary2);
@@ -377,4 +388,8 @@
   from {
     transform: translateY(100%);
   }
+}
+
+.itemOn .itemCount {
+  background-color: rgba(36, 68, 47, 0.12);
 }

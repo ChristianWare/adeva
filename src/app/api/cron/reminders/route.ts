@@ -1,6 +1,6 @@
 import { fail, json, safeEqual } from "@/lib/admin/http";
 import { dbConfigured } from "@/lib/db";
-import { purgeDeleted } from "@/lib/deletedBookings";
+import { purgeTrash } from "@/lib/trash";
 import { runReminders } from "@/lib/reminders";
 import { siteUrl } from "@/lib/siteUrl";
 
@@ -16,10 +16,10 @@ export async function GET(request: Request) {
   if (!dbConfigured()) return json({ result: "no-database" });
 
   try {
-    // Deleted more than 30 days ago: gone for good. A failure here
-    // doesn't stop the reminders.
-    const purged = await purgeDeleted().catch((error) => {
-      console.error("[purge deleted bookings]", error);
+    // In Trash more than 30 days: gone for good. A failure here doesn't
+    // stop the reminders.
+    const purged = await purgeTrash().catch((error) => {
+      console.error("[purge trash]", error);
       return 0;
     });
     const result = { ...(await runReminders(siteUrl().origin)), purged };

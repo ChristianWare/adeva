@@ -138,7 +138,7 @@ async function readEvents(where: Prisma.EventWhereInput = {}) {
   if (!dbConfigured()) return [];
   try {
     const rows = await db.event.findMany({
-      where: { published: true, ...where },
+      where: { published: true, deletedAt: null, ...where },
       orderBy: { start: "asc" },
     });
     return rows.map(rowToSite);

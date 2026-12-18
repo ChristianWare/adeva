@@ -8,7 +8,14 @@ import ui from "../ui.module.css";
 import styles from "./Clients.module.css";
 
 /** Dionna's notes about a client (Square's memo, for imported clients). */
-export default function ClientNotes({ client }: { client: Client }) {
+export default function ClientNotes({
+  client,
+  readOnly = false,
+}: {
+  client: Client;
+  /** In Trash: shown, not changed. */
+  readOnly?: boolean;
+}) {
   const admin = useAdmin();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
@@ -31,7 +38,8 @@ export default function ClientNotes({ client }: { client: Client }) {
     <Card
       title='Notes'
       action={
-        !editing && (
+        !editing &&
+        !readOnly && (
           <button type='button' className={ui.link} onClick={start}>
             {client.notes ? "Edit" : "Add notes"}
           </button>

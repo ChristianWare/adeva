@@ -8,10 +8,17 @@ import {
   IconHome,
   IconList,
   IconTicket,
+  IconTrash,
   IconUsers,
 } from "./icons";
 
-export type NavItem = { title: string; href: string; icon: ReactNode };
+export type NavItem = {
+  title: string;
+  href: string;
+  icon: ReactNode;
+  /** Only in the owner's menu. */
+  ownerOnly?: boolean;
+};
 export type NavGroup = { label: string; items: NavItem[] };
 
 /** The admin's pages, grouped the way the side menu shows them. */
@@ -38,9 +45,22 @@ export const NAV: NavGroup[] = [
     items: [
       { title: "Hours & time off", href: "/admin/hours", icon: <IconClock /> },
       { title: "Settings", href: "/admin/settings", icon: <IconCog /> },
+      {
+        title: "Trash",
+        href: "/admin/trash",
+        icon: <IconTrash />,
+        ownerOnly: true,
+      },
     ],
   },
 ];
+
+/** The menu for a login: Trash is the owner's only. */
+export const navFor = (owner: boolean): NavGroup[] =>
+  NAV.map((g) => ({
+    ...g,
+    items: g.items.filter((i) => owner || !i.ownerOnly),
+  }));
 
 export const isActive = (pathname: string, href: string) =>
   href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);

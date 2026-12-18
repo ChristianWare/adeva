@@ -6,8 +6,7 @@ import {
   atMs,
   endOf,
   flagsOf,
-  goneOn,
-  KEEP_DELETED_DAYS,
+  listNames,
   shortDate,
   money,
   owed,
@@ -18,17 +17,25 @@ import {
 import { formatDay, formatTime } from "@/lib/bookingTimes";
 import DataTable, { type Column } from "../DataTable/DataTable";
 import tbl from "../DataTable/DataTable.module.css";
+import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
 import { IconFlag, IconPlus, IconSearch } from "../icons";
+import SelectBar from "../Trash/SelectBar";
 import { useAdmin } from "../store";
 import { Card, PageHead, StatusPill, Where } from "../ui";
 import ui from "../ui.module.css";
 
-type Tab = "upcoming" | "past" | "cancelled" | "all" | "deleted";
+type Tab = "upcoming" | "past" | "cancelled" | "all";
 
 export default function BookingsList() {
-  const { bookings, deletedBookings, client, now, canSeeHealth } = useAdmin();
+  const admin = useAdmin();
+  const { bookings, client, now, canSeeHealth } = admin;
   const [tab, setTab] = useState<Tab>("upcoming");
   const [q, setQ] = useState("");
+  // Ticked bookings, and moving them to Trash (the owner's login only).
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [asking, setAsking] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [moveError, setMoveError] = useState("");
 
   const isPast = (b: (typeof bookings)[number]) =>
     atMs(b.day, endOf(b)) < now || b.status !== "confirmed";
@@ -38,7 +45,6 @@ export default function BookingsList() {
     past: bookings.filter((b) => b.status !== "cancelled" && isPast(b)),
     cancelled: bookings.filter((b) => b.status === "cancelled"),
     all: bookings,
-    deleted: deletedBookings,
   };
 
   const needle = q.trim().toLowerCase();
@@ -130,16 +136,8 @@ export default function BookingsList() {
       phoneEnd: true,
       label: "Status",
       width: "8.5rem",
-      sort: (b) => (b.deletedAt ? goneOn(b.deletedAt) : b.status),
-      cell: (b) =>
-        b.deletedAt ? (
-          <span className={tbl.two}>
-            <span className={`${ui.pill} ${ui.deletedPill}`}>Deleted</span>
-            <small>Gone {shortDate(goneOn(b.deletedAt))}</small>
-          </span>
-        ) : (
-          <StatusPill status={b.status} />
-        ),
+      sort: (b) => b.status,
+      cell: (b) => <StatusPill status={b.status} />,
     },
     {
       key: "paid",
@@ -173,8 +171,25 @@ export default function BookingsList() {
     { key: "past", label: "Past" },
     { key: "cancelled", label: "Cancelled" },
     { key: "all", label: "All" },
-    { key: "deleted", label: "Deleted" },
   ];
+
+  const chosen = bookings.filter((b) => picked.has(b.id));
+  const comingUp = chosen.filter((b) => b.status === "confirmed" && !isPast(b));
+  const paidIn = chosen.reduce((sum, b) => sum + paidOf(b), 0);
+  const moveToTrash = async () => {
+    setMoving(true);
+    setMoveError("");
+    const done = await admin.trash({ bookings: chosen.map((b) => b.id) });
+    setMoving(false);
+    if (!done.ok) {
+      setMoveError(done.error);
+      return;
+    }
+    setAsking(false);
+    setPicked(new Set());
+  };
+  const label = (b: AdminBooking) =>
+    `${nameOf(b)} · ${shortDate(b.day)}, ${formatTime(b.start)}`;
 
   return (
     <div>
@@ -210,12 +225,21 @@ export default function BookingsList() {
         </label>
       </div>
 
-      {tab === "deleted" && (
-        <p className={ui.muted} style={{ marginBottom: "1.6rem" }}>
-          Deleted bookings stay here for {KEEP_DELETED_DAYS} days, then
-          they&apos;re deleted for good. Open one to restore it.
-        </p>
-      )}
+      <div style={{ marginBottom: chosen.length ? "1.6rem" : 0 }}>
+        <SelectBar
+          count={chosen.length}
+          noun={["booking", "bookings"]}
+          onClear={() => setPicked(new Set())}
+        >
+          <button
+            type='button'
+            className={`${ui.btn} ${ui.danger} ${ui.small}`}
+            onClick={() => setAsking(true)}
+          >
+            Delete
+          </button>
+        </SelectBar>
+      </div>
 
       <Card>
         <DataTable
@@ -228,14 +252,58 @@ export default function BookingsList() {
           // Upcoming reads soonest first; everything else newest first.
           sort={{ key: "date", dir: tab === "upcoming" ? "asc" : "desc" }}
           resetKey={needle}
-          empty={
-            tab === "deleted" && !needle
-              ? "Nothing deleted in the last 30 days."
-              : "No bookings match."
-          }
+          empty='No bookings match.'
           noun={["booking", "bookings"]}
+          select={
+            canSeeHealth
+              ? { ids: picked, onChange: setPicked, name: label }
+              : undefined
+          }
         />
       </Card>
+
+      {asking && chosen.length > 0 && (
+        <ConfirmDialog
+          title={
+            chosen.length === 1
+              ? "Move this booking to Trash?"
+              : `Move ${chosen.length} bookings to Trash?`
+          }
+          confirm='Move to Trash'
+          busyText='Moving…'
+          busy={moving}
+          error={moveError}
+          onConfirm={moveToTrash}
+          onCancel={() => {
+            setAsking(false);
+            setMoveError("");
+          }}
+        >
+          <p>
+            <strong>{listNames(chosen.map(label), 5)}</strong>{" "}
+            {chosen.length === 1 ? "moves" : "move"} to Trash, and{" "}
+            {chosen.length === 1 ? "its time opens" : "their times open"} up on
+            your website. You can restore {chosen.length === 1 ? "it" : "them"}{" "}
+            from Trash for 30 days, then{" "}
+            {chosen.length === 1 ? "it's" : "they're"} deleted for good.
+          </p>
+          {comingUp.length > 0 && (
+            <p>
+              <strong>
+                {comingUp.length === 1
+                  ? "1 of these is still coming up."
+                  : `${comingUp.length} of these are still coming up.`}
+              </strong>{" "}
+              {comingUp.length === 1 ? "It isn't" : "They aren't"} cancelled or
+              refunded, and nobody is emailed.
+            </p>
+          )}
+          {paidIn > 0 && (
+            <p>{money(paidIn)} paid for these stays in Payments.</p>
+          )}
+          <p>The clients stay in Clients.</p>
+        </ConfirmDialog>
+      )}
     </div>
   );
 }

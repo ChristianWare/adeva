@@ -60,6 +60,11 @@ export type PayKind = "deposit" | "full" | "balance";
 type Linked =
   { ok: true; url: string; emailed: boolean } | { ok: false; error: string };
 export type Done = { ok: true } | { ok: false; error: string };
+export type TrashIds = {
+  bookings: string[];
+  clients: string[];
+  events: string[];
+};
 export type NewClientInput = { name: string; phone: string; email: string };
 type Store = {
   user: AdminUser;
@@ -68,20 +73,27 @@ type Store = {
   now: number;
   today: string;
   bookings: AdminBooking[];
-  /** Deleted bookings, under Bookings > Deleted until they're removed for
-   *  good. Everything else uses `bookings`, which leaves them out. */
+  /** Bookings in Trash, until they're restored or deleted for good.
+   *  Everything but Trash and Payments uses `bookings`, which leaves them
+   *  out. */
   deletedBookings: AdminBooking[];
   clients: Client[];
+  /** Clients in Trash (their bookings are in `deletedBookings`). */
+  deletedClients: Client[];
   timeOff: TimeOff[];
   /** Studio hours (Hours & time off). */
   hours: StudioHours;
   events: AdminEvent[];
-  /** Tickets bought on the site, as payments. */
+  /** Events in Trash. */
+  deletedEvents: AdminEvent[];
+  /** Tickets bought on the site, and payments kept after something was
+   *  deleted for good. */
   ticketPayments: Payment[];
   /** The real bookings and events have loaded (or failed to). */
   ready: boolean;
   /** Why the real bookings or events couldn't be loaded. */
   loadError: string | null;
+  /** A client, in Clients or in Trash. */
   client: (id: string) => Client | undefined;
   setStatus: (
     id: string,
@@ -128,14 +140,15 @@ type Store = {
   saveHours: (h: StudioHours) => Promise<Done>;
   saveEvent: (input: EventInput, id?: string) => Promise<Saved>;
   publishEvent: (id: string, published: boolean) => Promise<void>;
-  /** Deletes an event for good, with its ticket orders. */
-  deleteEvent: (id: string) => Promise<Done>;
-  /** Moves a booking to Deleted (restorable for 30 days). */
-  deleteBooking: (id: string) => Promise<Done>;
-  /** Puts a deleted booking back. */
-  restoreBooking: (id: string) => Promise<Done>;
-  /** Removes a deleted booking for good. */
-  deleteForever: (id: string) => Promise<Done>;
+  /** Moves bookings, clients (with their bookings) and events to Trash,
+   *  where they can be restored for 30 days. */
+  trash: (ids: Partial<TrashIds>) => Promise<Done>;
+  /** Takes them out of Trash. */
+  restore: (ids: Partial<TrashIds>) => Promise<Done>;
+  /** Deletes them for good (payments stay in Payments). */
+  deleteForGood: (ids: Partial<TrashIds>) => Promise<Done>;
+  /** Deletes everything in Trash for good. */
+  emptyTrash: () => Promise<Done>;
   /** A notice, bottom right: "Booking moved", or "Booking added · $175
    *  charged" (the part after " · " shows smaller). Success unless said. */
   toast: (message: string, kind?: ToastKind) => void;
@@ -160,42 +173,50 @@ export function AdminStore({
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
   const [deletedBookings, setDeleted] = useState<AdminBooking[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
+  const [deletedClients, setDeletedClients] = useState<Client[]>([]);
   const [timeOff, setTimeOff] = useState<TimeOff[]>([]);
   const site = useSite();
   const [hours, setHours] = useState<StudioHours>(site.hours);
   const [events, setEvents] = useState<AdminEvent[]>(codeEvents);
+  const [deletedEvents, setDeletedEvents] = useState<AdminEvent[]>([]);
   const [ticketPayments, setTicketPayments] = useState<Payment[]>([]);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const seq = useRef(1000);
 
+  /** Puts what was loaded from the database in place. */
+  const apply = useCallback((got: Live) => {
+    if (got.bookings) {
+      setBookings(got.bookings.bookings);
+      setDeleted(got.bookings.deleted ?? []);
+      setClients(got.bookings.clients);
+      setDeletedClients(got.bookings.deletedClients ?? []);
+    }
+    if (got.events) {
+      const saved = got.events.filter((e) => !e.deletedAt);
+      setEvents((list) => [...saved, ...list.filter((e) => !e.saved)]);
+      setDeletedEvents(got.events.filter((e) => e.deletedAt));
+    }
+    if (got.hours) {
+      setHours(got.hours.hours);
+      setTimeOff(got.hours.timeOff);
+    }
+    setTicketPayments(got.tickets);
+    setLoadError(got.error);
+    setReady(true);
+  }, []);
+
   // Everything from the database.
   useEffect(() => {
     let live = true;
     loadLive().then((got) => {
-      if (!live) return;
-      if (got.bookings) {
-        setBookings(got.bookings.bookings);
-        setDeleted(got.bookings.deleted ?? []);
-        setClients(got.bookings.clients);
-      }
-      if (got.events) {
-        const saved = got.events;
-        setEvents((list) => [...saved, ...list.filter((e) => !e.saved)]);
-      }
-      if (got.hours) {
-        setHours(got.hours.hours);
-        setTimeOff(got.hours.timeOff);
-      }
-      setTicketPayments(got.tickets);
-      setLoadError(got.error);
-      setReady(true);
+      if (live) apply(got);
     });
     return () => {
       live = false;
     };
-  }, []);
+  }, [apply]);
 
   // Keep "now" fresh so today's list and reminders stay right.
   useEffect(() => {
@@ -307,6 +328,36 @@ export function AdminStore({
     }
   };
 
+  /** A change in Trash, then everything reloaded, since one change can
+   *  move a client's bookings, their payments and the site's events. */
+  const trashAction = async (
+    action: "trash" | "restore" | "forever" | "empty",
+    ids: Partial<TrashIds>,
+    said: (n: number) => string,
+  ): Promise<Done> => {
+    const got = await send<{
+      count?: number;
+      restored?: number;
+      stuck?: string[];
+    }>("/api/admin/trash", "POST", { action, ...ids });
+    if (!got.ok) return got;
+    apply(await loadLive());
+    const n = got.data.restored ?? got.data.count ?? 0;
+    const stuck = got.data.stuck ?? [];
+    if (stuck.length) {
+      toast(
+        `${stuck.join(", ")} couldn't come back · the time has been booked since, so ${stuck.length === 1 ? "it's" : "they're"} still in Trash`,
+        "error",
+      );
+      if (n === 0)
+        return {
+          ok: false,
+          error: "That time has been booked since, so it can't come back.",
+        };
+    } else toast(said(n));
+    return { ok: true };
+  };
+
   const store: Store = {
     user,
     canSeeHealth: user.role === "owner",
@@ -315,13 +366,17 @@ export function AdminStore({
     bookings,
     deletedBookings,
     clients,
+    deletedClients,
     timeOff,
     hours,
     events,
+    deletedEvents,
     ticketPayments,
     ready,
     loadError,
-    client: (id) => clients.find((c) => c.id === id),
+    client: (id) =>
+      clients.find((c) => c.id === id) ??
+      deletedClients.find((c) => c.id === id),
     setStatus: async (id, status, opts) => {
       const done =
         status === "completed"
@@ -596,51 +651,19 @@ export function AdminStore({
       setEvents((list) => list.map((e) => (e.id === id ? saved : e)));
       toast(published ? "Published" : "Taken off the site");
     },
-    deleteEvent: async (id) => {
-      const got = await send(
-        `/api/admin/events/${encodeURIComponent(id)}`,
-        "DELETE",
-      );
-      if (!got.ok) return got;
-      setEvents((list) => list.filter((e) => e.id !== id));
-      setTicketPayments((list) => list.filter((p) => p.ticket?.eventId !== id));
-      toast("Event deleted");
-      return { ok: true };
-    },
-    deleteBooking: async (id) => {
-      const got = await send<{ booking: AdminBooking }>(
-        `/api/admin/bookings/${encodeURIComponent(id)}`,
-        "DELETE",
-      );
-      if (!got.ok) return got;
-      const gone = got.data.booking;
-      setBookings((list) => list.filter((b) => b.id !== id));
-      setDeleted((list) => [gone, ...list.filter((b) => b.id !== id)]);
-      toast("Booking deleted · in Deleted for 30 days");
-      return { ok: true };
-    },
-    restoreBooking: async (id) => {
-      const got = await send<{ booking: AdminBooking }>(
-        `/api/admin/bookings/${encodeURIComponent(id)}/restore`,
-        "POST",
-      );
-      if (!got.ok) return got;
-      const back = got.data.booking;
-      setDeleted((list) => list.filter((b) => b.id !== id));
-      setBookings((list) => [back, ...list.filter((b) => b.id !== id)]);
-      toast("Booking restored");
-      return { ok: true };
-    },
-    deleteForever: async (id) => {
-      const got = await send(
-        `/api/admin/bookings/${encodeURIComponent(id)}?forever=1`,
-        "DELETE",
-      );
-      if (!got.ok) return got;
-      setDeleted((list) => list.filter((b) => b.id !== id));
-      toast("Booking deleted for good");
-      return { ok: true };
-    },
+    trash: (ids) =>
+      trashAction("trash", ids, (n) =>
+        n === 1 ? "Moved to Trash" : `${n} moved to Trash`,
+      ),
+    restore: (ids) =>
+      trashAction("restore", ids, (n) =>
+        n === 1 ? "Restored" : `${n} restored`,
+      ),
+    deleteForGood: (ids) =>
+      trashAction("forever", ids, (n) =>
+        n === 1 ? "Deleted for good" : `${n} deleted for good`,
+      ),
+    emptyTrash: () => trashAction("empty", {}, () => "Trash emptied"),
     toast,
   };
 
@@ -671,6 +694,7 @@ type Live = {
     bookings: AdminBooking[];
     deleted?: AdminBooking[];
     clients: Client[];
+    deletedClients?: Client[];
   } | null;
   events: AdminEvent[] | null;
   hours: { hours: StudioHours; timeOff: TimeOff[] } | null;
@@ -693,6 +717,7 @@ async function loadLive(): Promise<Live> {
       bookings: AdminBooking[];
       deleted?: AdminBooking[];
       clients: Client[];
+      deletedClients?: Client[];
     }>("/api/admin/bookings"),
     read<{ events: AdminEvent[] }>("/api/admin/events"),
     read<{ payments: Payment[] }>("/api/admin/tickets"),

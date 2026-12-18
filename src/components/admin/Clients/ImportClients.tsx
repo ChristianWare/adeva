@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import {
   readExport,
   type ImportPlan,
@@ -36,6 +36,22 @@ export default function ImportClients({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState("");
   const [done, setDone] = useState<ImportPlan | null>(null);
   const [showSkipped, setShowSkipped] = useState(false);
+  const [over, setOver] = useState(false);
+  const depth = useRef(0);
+
+  // A file dropped just outside the box mustn't open in the tab (and
+  // leave the admin).
+  useEffect(() => {
+    const stop = (e: globalThis.DragEvent) => {
+      if (e.dataTransfer?.types.includes("Files")) e.preventDefault();
+    };
+    window.addEventListener("dragover", stop);
+    window.addEventListener("drop", stop);
+    return () => {
+      window.removeEventListener("dragover", stop);
+      window.removeEventListener("drop", stop);
+    };
+  }, []);
 
   const check = async (list: ImportRow[], onPaper: boolean) => {
     setBusy(true);
@@ -67,6 +83,32 @@ export default function ImportClients({ onClose }: { onClose: () => void }) {
     }
     setRows(read.rows);
     await check(read.rows, paper);
+  };
+
+  /** Dragging a file over the box, and dropping it. */
+  const hasFile = (e: DragEvent) => e.dataTransfer.types.includes("Files");
+  const drag = {
+    onDragEnter: (e: DragEvent) => {
+      if (!hasFile(e)) return;
+      e.preventDefault();
+      depth.current += 1;
+      setOver(true);
+    },
+    onDragOver: (e: DragEvent) => {
+      if (!hasFile(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+    },
+    onDragLeave: () => {
+      depth.current = Math.max(0, depth.current - 1);
+      if (!depth.current) setOver(false);
+    },
+    onDrop: (e: DragEvent) => {
+      e.preventDefault();
+      depth.current = 0;
+      setOver(false);
+      if (!busy) choose(e.dataTransfer.files[0]);
+    },
   };
 
   const flip = (on: boolean) => {
@@ -147,7 +189,10 @@ export default function ImportClients({ onClose }: { onClose: () => void }) {
           <li>
             Choose <strong>All customers</strong>, then download the CSV file.
           </li>
-          <li>Choose that file here. Nothing is saved until you say so.</li>
+          <li>
+            Drag that file into the box below, or choose it. Nothing is saved
+            until you say so.
+          </li>
         </ol>
       )}
 
@@ -161,23 +206,42 @@ export default function ImportClients({ onClose }: { onClose: () => void }) {
       />
 
       {!plan && (
-        <div className={ui.btnRow} style={{ marginTop: "1.6rem" }}>
-          <button
-            type='button'
-            className={ui.btn}
-            disabled={busy}
-            onClick={() => input.current?.click()}
+        <>
+          <div
+            className={`${styles.drop} ${over ? styles.dropOver : ""}`}
+            data-testid='import-drop'
+            {...drag}
           >
-            <IconUpload /> {busy ? "Checking…" : "Choose the CSV file"}
-          </button>
-          <button
-            type='button'
-            className={`${ui.btn} ${ui.ghost}`}
-            onClick={onClose}
-          >
-            Never mind
-          </button>
-        </div>
+            <span className={styles.dropIcon} aria-hidden='true'>
+              <IconUpload />
+            </span>
+            <strong className={styles.dropTitle}>
+              {busy
+                ? "Checking…"
+                : over
+                  ? "Drop it here"
+                  : "Drag the CSV file here"}
+            </strong>
+            <span className={styles.dropOr}>or</span>
+            <button
+              type='button'
+              className={ui.btn}
+              disabled={busy}
+              onClick={() => input.current?.click()}
+            >
+              Choose the file
+            </button>
+          </div>
+          <div className={ui.btnRow} style={{ marginTop: "1.6rem" }}>
+            <button
+              type='button'
+              className={`${ui.btn} ${ui.ghost}`}
+              onClick={onClose}
+            >
+              Never mind
+            </button>
+          </div>
+        </>
       )}
 
       {plan && (
@@ -280,23 +344,21 @@ export default function ImportClients({ onClose }: { onClose: () => void }) {
         </p>
       )}
 
-      {(plan || (error && file)) && (
+      {plan && (
         <div className={ui.formFoot}>
           <div className={ui.btnRow}>
-            {plan && (
-              <button
-                type='button'
-                className={ui.btn}
-                disabled={busy || count === 0}
-                onClick={save}
-              >
-                {busy
-                  ? "Working…"
-                  : count === 0
-                    ? "Nothing to import"
-                    : `Import ${plural(count, "client", "clients")}`}
-              </button>
-            )}
+            <button
+              type='button'
+              className={ui.btn}
+              disabled={busy || count === 0}
+              onClick={save}
+            >
+              {busy
+                ? "Working…"
+                : count === 0
+                  ? "Nothing to import"
+                  : `Import ${plural(count, "client", "clients")}`}
+            </button>
             <button
               type='button'
               className={`${ui.btn} ${ui.ghost}`}

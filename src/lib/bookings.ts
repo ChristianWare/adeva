@@ -52,7 +52,7 @@ import { getSquareAccess } from "@/lib/square/connection";
 import { SquareError } from "@/lib/square/http";
 import { readTimeOff } from "@/lib/timeOff";
 import { primeSite, site as business } from "@/lib/siteSettings";
-import { purgeDeleted } from "@/lib/deletedBookings";
+import { purgeTrash } from "@/lib/trash";
 
 /** Online bookings: what's taken, booking and paying in one step, and the
  *  saved bookings as the admin shows them. */
@@ -255,6 +255,8 @@ export async function bookAndPay(
       update: {
         name: r.contact.name,
         phone: r.contact.phone,
+        // Someone in Trash who books again is back.
+        deletedAt: null,
         ...(stamped && {
           intake: stamped,
           intakeSignedAt: now,
@@ -411,8 +413,8 @@ const PAY_METHODS: PayMethod[] = ["Card", "Cash", "Zelle", "HSA/FSA"];
  *  own data so every page shows them. Health details are left out unless
  *  the person signed in may see them. */
 export async function adminBookings(canSeeHealth: boolean) {
-  // Deleted more than 30 days ago: gone for good first.
-  await purgeDeleted();
+  // In Trash more than 30 days: gone for good first.
+  await purgeTrash();
   const [rows, people] = await Promise.all([
     db.booking.findMany({
       where: { status: { in: STATUSES } },
@@ -438,7 +440,7 @@ export async function adminBookings(canSeeHealth: boolean) {
     }),
   ]);
 
-  // Deleted ones are listed apart, under Bookings > Deleted only.
+  // Ones in Trash are listed apart, for Trash (and Payments) only.
   const bookings: AdminBooking[] = [];
   const deleted: AdminBooking[] = [];
   for (const row of rows) {
@@ -447,11 +449,14 @@ export async function adminBookings(canSeeHealth: boolean) {
       toAdminBooking(row, row.payLinks[0]),
     );
   }
-  return {
-    bookings,
-    deleted,
-    clients: people.map((c) => toAdminClient(c, canSeeHealth)),
-  };
+  const clients: Client[] = [];
+  const deletedClients: Client[] = [];
+  for (const c of people) {
+    (c.deletedAt ? deletedClients : clients).push(
+      toAdminClient(c, canSeeHealth),
+    );
+  }
+  return { bookings, deleted, clients, deletedClients };
 }
 
 /** A saved client as the admin shows them. Health details only for the
@@ -498,6 +503,7 @@ export function toAdminClient(
     medications: intake?.medications?.trim() || undefined,
     allergies: intake?.allergies?.trim() || undefined,
     notes: (canSeeHealth && c.notes?.trim()) || undefined,
+    deletedAt: c.deletedAt?.toISOString(),
     online: true,
   };
 }
@@ -520,9 +526,15 @@ export async function addAdminClient(
     return { ok: false, error: "That email doesn't look right." };
   }
   const found = email ? await db.client.findUnique({ where: { email } }) : null;
-  const client =
-    found ??
-    (await db.client.create({ data: { name, phone, email: email || null } }));
+  const client = found
+    ? // Someone in Trash comes back.
+      found.deletedAt
+      ? await db.client.update({
+          where: { id: found.id },
+          data: { deletedAt: null },
+        })
+      : found
+    : await db.client.create({ data: { name, phone, email: email || null } });
   return { ok: true, client: toAdminClient(client, canSeeHealth) };
 }
 
@@ -742,11 +754,17 @@ export async function addAdminBooking(
     if (r.clientId) {
       client = await tx.client.findUnique({ where: { id: r.clientId } });
       if (!client) return "no-client" as const;
+      if (client.deletedAt) {
+        client = await tx.client.update({
+          where: { id: client.id },
+          data: { deletedAt: null },
+        });
+      }
     } else if (n!.email) {
       client = await tx.client.upsert({
         where: { email: n!.email },
         create: { name: n!.name, email: n!.email, phone: n!.phone },
-        update: { name: n!.name, phone: n!.phone },
+        update: { name: n!.name, phone: n!.phone, deletedAt: null },
       });
     } else {
       client = await tx.client.create({

@@ -91,6 +91,9 @@ model Client {
   /// Dionna's notes about them (Square's memo, for imported clients).
   /// Only the owner sees them.
   notes          String?
+  /// When it was moved to Trash in the admin, with its bookings. It can be
+  /// restored for 30 days, then it's deleted for good (lib/trash.ts).
+  deletedAt      DateTime?
   bookings       Booking[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
@@ -152,9 +155,9 @@ model Booking {
   refunded          Int       @default(0)
   refundIds         String[]  @default([])
   refundedAt        DateTime?
-  /// When it was deleted in the admin. It stays under Bookings > Deleted
-  /// for 30 days (and can be restored), then it's removed for good (see
-  /// lib/deletedBookings.ts). Everything else leaves deleted ones out.
+  /// When it was moved to Trash in the admin (on its own, or with its
+  /// client). It can be restored for 30 days, then it's removed for good
+  /// (lib/trash.ts). Everything but Trash and Payments leaves it out.
   deletedAt         DateTime?
   /// Links sent to the client to pay online.
   payLinks          PaymentLink[]
@@ -203,6 +206,9 @@ model Event {
   sellTickets Boolean       @default(false)
   priceCents  Int?
   spots       Int?
+  /// When it was moved to Trash in the admin. It's off the site, can be
+  /// restored (as a draft) for 30 days, then it's deleted for good.
+  deletedAt   DateTime?
   orders      TicketOrder[]
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -271,4 +277,32 @@ model PaymentLink {
   updatedAt       DateTime  @updatedAt
 
   @@index([bookingId])
+}
+
+/// A payment kept for the books after its booking, client or event was
+/// deleted for good, so Payments and the accountant's spreadsheet still
+/// count the money (lib/moneyRows.ts).
+model KeptPayment {
+  /// The booking's or ticket order's id and the kind of payment, so each
+  /// is kept once.
+  id          String   @id
+  /// YYYY-MM-DD, Arizona time.
+  date        String
+  /// "Deposit", "Paid in full", "Balance", "Refund" or "Event tickets"
+  type        String
+  client      String
+  /// The session or event, as the spreadsheet shows it.
+  item        String
+  /// Card, Cash, Zelle or HSA/FSA.
+  method      String
+  /// "Online (Square)", "In person" or "Back to the card (Square)"
+  taken       String
+  /// Cents; a refund is below zero.
+  amountCents Int
+  reference   String
+  /// Paid with a Square test card (not real money).
+  test        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([date])
 }

@@ -137,6 +137,15 @@
   background-color: #912018;
 }
 
+.goSafe {
+  background-color: var(--pineGreen);
+  color: #ffffff;
+}
+
+.goSafe:hover:not(:disabled) {
+  background-color: #1a3323;
+}
+
 /* Phones: full-width buttons, the safe one on top. */
 @media (max-width: 568px) {
   .card {

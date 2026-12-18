@@ -90,3 +90,61 @@
   color: var(--secondary3);
   overflow-wrap: anywhere;
 }
+
+/* The box to drop Square's export on. */
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 2rem;
+  padding: 3.2rem 2rem;
+  border: 2px dashed rgba(99, 59, 44, 0.24);
+  border-radius: 1.6rem;
+  background-color: var(--primary2);
+  text-align: center;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.dropOver {
+  border-color: var(--pineGreen);
+  background-color: rgba(38, 64, 49, 0.06);
+}
+
+.dropIcon {
+  display: grid;
+  place-items: center;
+  width: 4.8rem;
+  height: 4.8rem;
+  border-radius: 50%;
+  background-color: var(--white);
+  color: var(--primary1);
+}
+
+.dropIcon svg {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.dropTitle {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-weight: normal;
+  font-size: 16px;
+  color: var(--secondary3);
+}
+
+.dropOr {
+  margin-bottom: 0.4rem;
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+/* Phones and tablets can't drag files: just the button. */
+@media (hover: none) {
+  .dropTitle,
+  .dropOr {
+    display: none;
+  }
+}

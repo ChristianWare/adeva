@@ -84,7 +84,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Open a booking to see the client, the session, the payment and their forms.",
       "Bookings made on your website arrive here on their own, with the deposit already paid.",
       "Tap a column heading to sort by it, and tap it again to flip the order. Ten bookings show per page.",
-      "Deleted bookings wait under Deleted for 30 days, where you can restore them, then they're deleted for good.",
+      "To delete several at once, tick the boxes beside them, then Delete. They go to Trash, in the menu, where you can restore them for 30 days.",
       "Inside a booking you can move it to a new time, mark a no-show, or take a payment: send a payment link, take a card over the phone, or mark it paid in person.",
       "A payment link stays open until it's paid. Copy link puts it on your clipboard to text them; it can also be emailed.",
       "Cancelling a booking that was paid in full can refund everything except the deposit to their card, through Square.",
@@ -104,6 +104,19 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     ],
   },
   {
+    path: "/admin/trash",
+    title: "Trash",
+    tips: [
+      "Bookings, clients and events you delete wait here for 30 days, then they're deleted for good on their own.",
+      "Open anything to see it as it was. Restore and Delete for good are at the top.",
+      "Tick the boxes to restore or delete several at once. Empty trash deletes everything here for good.",
+      "Restoring a client brings back the bookings that went with them. An event comes back as a draft, so it's off the site until you publish it.",
+      "A booking only comes back if its time is still free. If someone has booked that time since, it stays here.",
+      "Money paid for anything here, or deleted for good, stays in Payments and in your accountant's spreadsheet.",
+      "Someone in Trash who books online again comes back on their own.",
+    ],
+  },
+  {
     path: "/admin/clients",
     title: "Clients",
     tips: [
@@ -112,6 +125,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "View form opens their signed Intake, Consent & Release form; PDF downloads it. Both are only for your login.",
       "No form, or one over a year old? Their next confirmation and reminders ask for it, or Copy link to text it. They get a copy as a PDF, and you get a note when it's signed.",
       "Use Add a client for someone who booked by text or phone.",
+      "To delete clients, tick the boxes beside their names, then Delete. Their bookings go to Trash with them, and you can restore them all from Trash for 30 days. Money they paid stays in Payments.",
       "Import from Square brings in your Square customers: in Square, export your customers as a CSV, then choose that file here. You see who'll be added before anything is saved. Anyone already here isn't added twice, and nothing they have is changed.",
       "Notes, on each client's page, are for your own notes about them. Square's notes come over here when you import. Only your login sees them.",
     ],

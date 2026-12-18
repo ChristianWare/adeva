@@ -16,6 +16,7 @@ export default function ConfirmDialog({
   busy = false,
   busyText = "Deleting…",
   error,
+  safe = false,
   onConfirm,
   onCancel,
 }: {
@@ -27,6 +28,8 @@ export default function ConfirmDialog({
   busyText?: string;
   /** Why it didn't work, shown in the card. */
   error?: string;
+  /** Nothing is lost (restoring, say): a green button, not a red one. */
+  safe?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -112,7 +115,7 @@ export default function ConfirmDialog({
           <button
             ref={goRef}
             type='button'
-            className={`${styles.btn} ${styles.go}`}
+            className={`${styles.btn} ${safe ? styles.goSafe : styles.go}`}
             disabled={busy}
             onClick={onConfirm}
           >

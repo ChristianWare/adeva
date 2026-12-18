@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -57,6 +58,13 @@ type Props<T> = {
   rowHref?: (row: T) => string;
   /** What the rows are, for "1–10 of 40 bookings". */
   noun?: [one: string, many: string];
+  /** A tick box on each row, to act on several at once: the ticked rows'
+   *  keys, and each row's name for its box's label. */
+  select?: {
+    ids: ReadonlySet<string>;
+    onChange: (ids: Set<string>) => void;
+    name: (row: T) => string;
+  };
 };
 
 const compare = (a: string | number, b: string | number) =>
@@ -75,6 +83,7 @@ export default function DataTable<T>({
   label,
   rowHref,
   noun = ["row", "rows"],
+  select,
 }: Props<T>) {
   const router = useRouter();
   const id = useId();
@@ -124,8 +133,51 @@ export default function DataTable<T>({
   };
 
   const template = {
-    "--cols": columns.map((c) => c.width).join(" "),
+    "--cols": [
+      ...(select ? ["2.2rem"] : []),
+      ...columns.map((c) => c.width),
+    ].join(" "),
   } as CSSProperties;
+
+  // The box in the heading: ticks (or clears) every row on this page.
+  const pageKeys = shown.map(rowKey);
+  const ticked = select ? pageKeys.filter((k) => select.ids.has(k)).length : 0;
+  const allBox = useRef<HTMLInputElement>(null);
+  const phoneBox = useRef<HTMLInputElement>(null);
+  const some = ticked > 0 && ticked < pageKeys.length;
+  useEffect(() => {
+    for (const box of [allBox.current, phoneBox.current]) {
+      if (box) box.indeterminate = some;
+    }
+  }, [some]);
+  const tickPage = () => {
+    if (!select) return;
+    const next = new Set(select.ids);
+    const all = pageKeys.length > 0 && ticked === pageKeys.length;
+    for (const k of pageKeys) {
+      if (all) next.delete(k);
+      else next.add(k);
+    }
+    select.onChange(next);
+  };
+  const tick = (key: string) => {
+    if (!select) return;
+    const next = new Set(select.ids);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    select.onChange(next);
+  };
+  const pageBox = (ref: typeof allBox, className?: string) => (
+    <input
+      ref={ref}
+      type='checkbox'
+      className={`${styles.box} ${className ?? ""}`}
+      checked={pageKeys.length > 0 && ticked === pageKeys.length}
+      disabled={pageKeys.length === 0}
+      onChange={tickPage}
+      aria-label='Select every row on this page'
+    />
+  );
 
   const open = (e: MouseEvent, row: T) => {
     if (!rowHref) return;
@@ -178,12 +230,20 @@ export default function DataTable<T>({
         </div>
       )}
 
+      {select && shown.length > 0 && (
+        <label className={styles.phoneAll}>
+          {pageBox(phoneBox)}
+          Select all on this page
+        </label>
+      )}
+
       <div className={ui.table} role='table' aria-label={label}>
         <div
           className={`${ui.tr} ${ui.th} ${styles.row}`}
           style={template}
           role='row'
         >
+          {select && <span role='columnheader'>{pageBox(allBox)}</span>}
           {columns.map((c) => {
             const on = sort.key === c.key;
             return (
@@ -223,10 +283,21 @@ export default function DataTable<T>({
           <div
             key={rowKey(row)}
             role='row'
-            className={`${ui.tr} ${styles.row} ${rowHref ? styles.link : ""}`}
+            className={`${ui.tr} ${styles.row} ${rowHref ? styles.link : ""} ${select?.ids.has(rowKey(row)) ? styles.ticked : ""}`}
             style={template}
             onClick={(e) => open(e, row)}
           >
+            {select && (
+              <span role='cell' className={styles.tickCell}>
+                <input
+                  type='checkbox'
+                  className={styles.box}
+                  checked={select.ids.has(rowKey(row))}
+                  onChange={() => tick(rowKey(row))}
+                  aria-label={`Select ${select.name(row)}`}
+                />
+              </span>
+            )}
             {columns.map((c) => (
               <span
                 key={c.key}

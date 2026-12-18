@@ -37,8 +37,12 @@ function toInput(e: AdminEvent): EventInput {
 }
 
 export default function EditEvent({ id }: { id: string }) {
-  const { events, ready } = useAdmin();
-  const event = events.find((e) => e.id === id && e.saved);
+  const { events, deletedEvents, ready } = useAdmin();
+  // In Trash, it shows the same, with Restore and Delete for good on top
+  // and nothing to change.
+  const event =
+    events.find((e) => e.id === id && e.saved) ??
+    deletedEvents.find((e) => e.id === id);
 
   if (!event) {
     return (
@@ -56,5 +60,12 @@ export default function EditEvent({ id }: { id: string }) {
       </div>
     );
   }
-  return <EventForm key={event.id} id={event.id} initial={toInput(event)} />;
+  return (
+    <EventForm
+      key={`${event.id}${event.deletedAt ?? ""}`}
+      id={event.id}
+      initial={toInput(event)}
+      trashed={event.deletedAt ? event : undefined}
+    />
+  );
 }

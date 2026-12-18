@@ -17,6 +17,7 @@ import DataTable, { type Column } from "../DataTable/DataTable";
 import { IconPlus } from "../icons";
 import FormStatus from "../FormStatus";
 import ClientNotes from "./ClientNotes";
+import InTrash from "../Trash/InTrash";
 import { useAdmin } from "../store";
 import { Card, Flags, Locked, PageHead, StatusPill } from "../ui";
 import ui from "../ui.module.css";
@@ -42,7 +43,12 @@ export default function ClientDetail({ id }: { id: string }) {
     );
   }
 
-  const mine = bookings.filter((b) => b.clientId === c.id).sort(byWhen);
+  // In Trash, the page shows the same, with Restore and Delete for good
+  // on top, and their bookings (in Trash with them).
+  const trashed = Boolean(c.deletedAt);
+  const mine = (trashed ? [...bookings, ...admin.deletedBookings] : bookings)
+    .filter((b) => b.clientId === c.id)
+    .sort(byWhen);
   const done = mine.filter((b) => isDone(b, now));
   const next = mine.find((b) => b.status === "confirmed" && b.day >= today);
   const paid = mine.reduce(
@@ -102,15 +108,44 @@ export default function ClientDetail({ id }: { id: string }) {
     <div>
       <PageHead
         title={c.name}
+        note={trashed ? "(Currently in trash)" : undefined}
         sub={`Client since ${shortDate(c.since, true)}`}
-        back={{ href: "/admin/clients", text: "Clients" }}
+        back={
+          trashed
+            ? { href: "/admin/trash", text: "Trash" }
+            : { href: "/admin/clients", text: "Clients" }
+        }
       >
-        <Link href='/admin/bookings/new' className={ui.btn}>
-          <IconPlus /> Add booking
-        </Link>
+        {!trashed && (
+          <Link href='/admin/bookings/new' className={ui.btn}>
+            <IconPlus /> Add booking
+          </Link>
+        )}
       </PageHead>
 
       <div className={ui.stack}>
+        {trashed && c.deletedAt && (
+          <InTrash
+            what='client'
+            name={c.name}
+            deletedAt={c.deletedAt}
+            ids={{ clients: [c.id] }}
+            restoreNote='The bookings that went to Trash with them come back too.'
+            forGoodNote={
+              mine.length > 0 ? (
+                <p>
+                  Their{" "}
+                  {mine.length === 1
+                    ? "booking goes"
+                    : `${mine.length} bookings go`}{" "}
+                  with them, and their signed forms.
+                </p>
+              ) : (
+                <p>Their signed forms go with them.</p>
+              )
+            }
+          />
+        )}
         <div className={ui.tiles}>
           <div className={ui.tile}>
             <span className={ui.tileLabel}>Visits</span>
@@ -272,7 +307,7 @@ export default function ClientDetail({ id }: { id: string }) {
             </Card>
 
             {canSeeHealth ? (
-              <ClientNotes client={c} />
+              <ClientNotes client={c} readOnly={trashed} />
             ) : (
               <Card title='Notes'>
                 <Locked what='Notes' />

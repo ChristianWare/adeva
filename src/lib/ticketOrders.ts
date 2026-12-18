@@ -54,7 +54,7 @@ export async function soldByEvent(): Promise<Map<string, number>> {
 /** What the event page and checkout show. Read fresh every time. */
 export async function ticketStatus(eventId: string): Promise<TicketStatus> {
   const row = await db.event.findUnique({ where: { id: eventId } });
-  if (!row || !row.published || !row.sellTickets || !row.spots) {
+  if (!row || row.deletedAt || !row.published || !row.sellTickets || !row.spots) {
     return { selling: false, priceCents: 0, spots: 0, left: 0, over: false, canPay: false };
   }
   const price = row.priceCents ?? 0;
@@ -117,7 +117,7 @@ export async function buyTickets(
   }
 
   const event = await db.event.findUnique({ where: { id: eventId } });
-  if (!event || !event.published || !event.sellTickets || !event.spots) {
+  if (!event || event.deletedAt || !event.published || !event.sellTickets || !event.spots) {
     return { ok: false, status: 404, error: "Tickets for this event aren't on sale." };
   }
   if (event.start.getTime() <= Date.now()) {

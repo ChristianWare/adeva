@@ -6,10 +6,15 @@ import {
   byWhen,
   flagsOf,
   isDone,
+  listNames,
+  money,
+  priceOf,
   shortDate,
   type AdminBooking,
   type Client,
 } from "@/lib/admin/data";
+import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
+import SelectBar from "../Trash/SelectBar";
 import DataTable, { type Column } from "../DataTable/DataTable";
 import { IconFlag, IconPlus, IconSearch, IconUpload } from "../icons";
 import { useAdmin } from "../store";
@@ -29,6 +34,33 @@ export default function ClientsList() {
   const [email, setEmail] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  // Ticked clients, and moving them to Trash (the owner's login only).
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [asking, setAsking] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [moveError, setMoveError] = useState("");
+  const chosen = clients.filter((c) => picked.has(c.id));
+  const theirs = bookings.filter((b) => picked.has(b.clientId));
+  const comingUp = theirs
+    .filter((b) => b.status === "confirmed" && !isDone(b, now))
+    .sort(byWhen);
+  const paidIn = theirs.reduce(
+    (sum, b) =>
+      sum + b.depositPaid + (b.balance ? priceOf(b) - b.depositPaid : 0),
+    0,
+  );
+  const moveToTrash = async () => {
+    setMoving(true);
+    setMoveError("");
+    const done = await admin.trash({ clients: chosen.map((c) => c.id) });
+    setMoving(false);
+    if (!done.ok) {
+      setMoveError(done.error);
+      return;
+    }
+    setAsking(false);
+    setPicked(new Set());
+  };
 
   const needle = q.trim().toLowerCase();
   const rows = clients
@@ -241,6 +273,20 @@ export default function ClientsList() {
           </label>
         </div>
 
+        <SelectBar
+          count={chosen.length}
+          noun={["client", "clients"]}
+          onClear={() => setPicked(new Set())}
+        >
+          <button
+            type='button'
+            className={`${ui.btn} ${ui.danger} ${ui.small}`}
+            onClick={() => setAsking(true)}
+          >
+            Delete
+          </button>
+        </SelectBar>
+
         <Card>
           <DataTable
             label='Clients'
@@ -248,6 +294,11 @@ export default function ClientsList() {
             columns={columns}
             rowKey={({ c }) => c.id}
             rowHref={({ c }) => `/admin/clients/${c.id}`}
+            select={
+              admin.canSeeHealth
+                ? { ids: picked, onChange: setPicked, name: ({ c }) => c.name }
+                : undefined
+            }
             sort={{ key: "client", dir: "asc" }}
             resetKey={needle}
             empty='No clients match.'
@@ -255,6 +306,59 @@ export default function ClientsList() {
           />
         </Card>
       </div>
+
+      {asking && chosen.length > 0 && (
+        <ConfirmDialog
+          title={
+            chosen.length === 1
+              ? "Move this client to Trash?"
+              : `Move ${chosen.length} clients to Trash?`
+          }
+          confirm='Move to Trash'
+          busyText='Moving…'
+          busy={moving}
+          error={moveError}
+          onConfirm={moveToTrash}
+          onCancel={() => {
+            setAsking(false);
+            setMoveError("");
+          }}
+        >
+          <p>
+            <strong>{listNames(chosen.map((c) => c.name))}</strong>{" "}
+            {chosen.length === 1 ? "moves" : "move"} to Trash
+            {theirs.length > 0
+              ? `, with their ${theirs.length === 1 ? "booking" : `${theirs.length} bookings`}`
+              : ""}
+            . You can restore them from Trash for 30 days, then they&apos;re
+            deleted for good.
+          </p>
+          {comingUp.length > 0 && (
+            <p>
+              <strong>
+                {comingUp.length === 1
+                  ? "1 session is still coming up"
+                  : `${comingUp.length} sessions are still coming up`}
+              </strong>{" "}
+              (
+              {listNames(
+                comingUp.map(
+                  (b) =>
+                    `${admin.client(b.clientId)?.name.split(" ")[0] ?? "Client"} on ${shortDate(b.day)}`,
+                ),
+                3,
+              )}
+              ). {comingUp.length === 1 ? "It isn't" : "They aren't"} cancelled
+              or refunded, nobody is emailed, and the{" "}
+              {comingUp.length === 1 ? "time opens" : "times open"} up on your
+              website.
+            </p>
+          )}
+          {paidIn > 0 && (
+            <p>{money(paidIn)} they&apos;ve paid stays in Payments.</p>
+          )}
+        </ConfirmDialog>
+      )}
     </div>
   );
 }

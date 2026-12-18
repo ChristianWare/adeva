@@ -426,3 +426,11 @@
   padding-top: 1.2rem;
   border-top: 1px solid var(--secondary4);
 }
+
+/* The form's fields, all switched off for an event in Trash. */
+.plain {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}

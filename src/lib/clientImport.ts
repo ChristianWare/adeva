@@ -103,6 +103,7 @@ export async function importClients(
     if (found) {
       // A client can come up twice through a different email and phone.
       if (touched.has(found.id)) return skip("Same person as another row");
+      if (found.deletedAt) return skip("In Trash: restore them instead");
       touched.add(found.id);
       const data: Prisma.ClientUpdateInput = {};
       if (!found.email && email && !byEmail.has(email)) data.email = email;

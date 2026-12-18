@@ -11,6 +11,8 @@ import {
 import { locate, placesKey } from "@/lib/googlePlaces";
 import { todayAZ } from "@/lib/bookingTimes";
 import { EVENT_KINDS, type EventKind } from "@/lib/events";
+import type { AdminEvent } from "@/lib/admin/data";
+import InTrash from "../Trash/InTrash";
 import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
@@ -26,10 +28,14 @@ import TimeField from "../TimeField/TimeField";
 export default function EventForm({
   id,
   initial,
+  trashed,
 }: {
   /** Set when changing a saved event. */
   id?: string;
   initial?: EventInput;
+  /** The event, when it's in Trash: shown as it was, with nothing to
+   *  change. */
+  trashed?: AdminEvent;
 }) {
   const admin = useAdmin();
   const router = useRouter();
@@ -116,11 +122,40 @@ export default function EventForm({
   return (
     <div ref={root}>
       <PageHead
-        title={editing ? "Change event" : "Add an event"}
-        sub='Published events go on the home page (the next four) and the Events page.'
-        back={{ href: "/admin/events", text: "Events" }}
+        title={
+          trashed ? trashed.title : editing ? "Change event" : "Add an event"
+        }
+        note={trashed ? "(Currently in trash)" : undefined}
+        sub={
+          trashed
+            ? trashed.longDate
+            : "Published events go on the home page (the next four) and the Events page."
+        }
+        back={
+          trashed
+            ? { href: "/admin/trash", text: "Trash" }
+            : { href: "/admin/events", text: "Events" }
+        }
       />
 
+      {trashed?.deletedAt && (
+        <div style={{ marginBottom: "2rem" }}>
+          <InTrash
+            what='event'
+            name={trashed.title}
+            deletedAt={trashed.deletedAt}
+            ids={{ events: [trashed.id] }}
+            restoreNote='It comes back as a draft, so it isn’t on the site until you publish it.'
+            forGoodNote={
+              (trashed.sold ?? 0) > 0 ? (
+                <p>Its list of who&apos;s coming goes with it.</p>
+              ) : null
+            }
+          />
+        </div>
+      )}
+
+      <fieldset disabled={Boolean(trashed)} className={styles.plain}>
       <div className={ui.cols}>
         <div className={ui.stack}>
           <Card title='The basics'>
@@ -362,6 +397,8 @@ export default function EventForm({
               </p>
             )}
 
+            {!trashed && (
+            <>
             <div className={ui.formFoot}>
               <button
                 type='button'
@@ -393,9 +430,12 @@ export default function EventForm({
                 ? "This event is on the site now."
                 : "Drafts are only seen here, in the admin."}
             </p>
+            </>
+            )}
           </Card>
         </div>
       </div>
+      </fieldset>
     </div>
   );
 }

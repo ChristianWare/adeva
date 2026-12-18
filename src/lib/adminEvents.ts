@@ -12,6 +12,7 @@ export function toAdminEvent(row: EventRow, sold = 0): AdminEvent {
     mode: row.sellTickets ? "tickets" : row.href ? "link" : "text",
     draft: !row.published,
     saved: true,
+    deletedAt: row.deletedAt?.toISOString(),
     ...(row.sellTickets && row.spots ? { spots: row.spots, sold } : {}),
   };
 }

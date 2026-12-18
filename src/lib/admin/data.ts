@@ -52,6 +52,8 @@ export type Client = {
   allergies?: string;
   /** Dionna's notes about them. Only for the owner's login. */
   notes?: string;
+  /** When they were moved to Trash (ISO), with their bookings. */
+  deletedAt?: string;
   child?: { name: string; dob: string };
   /** Had a first session before this system existed. */
   priorFirstSession?: boolean;
@@ -204,11 +206,11 @@ export function ageOf(dob: string, today: string) {
   return `${Math.floor(months / 12)} years old`;
 }
 
-/** How long a deleted booking can still be restored, in days. */
+/** How long something in Trash can still be restored, in days. */
 export const KEEP_DELETED_DAYS = 30;
 
-/** The day (Arizona) a booking deleted at `deletedAt` (ISO) is removed
- *  for good. */
+/** The day (Arizona) something moved to Trash at `deletedAt` (ISO) is
+ *  removed for good. */
 export const goneOn = (deletedAt: string) =>
   addDays(todayAZ(new Date(deletedAt)), KEEP_DELETED_DAYS);
 
@@ -274,6 +276,9 @@ export type Payment = {
   online: boolean;
   /** Event tickets bought on the site (no booking or client). */
   ticket?: { eventId: string; title: string; name: string; quantity: number };
+  /** Kept after its booking, client or event was deleted for good: who
+   *  paid, and for what. */
+  kept?: { name: string; what: string };
 };
 
 /** Every payment, read off the bookings: deposits online, balances at
@@ -334,6 +339,8 @@ export type AdminEvent = ListedEvent & {
   draft?: boolean;
   /** Added in the admin and saved, so it can be changed or deleted. */
   saved?: boolean;
+  /** When it was moved to Trash (ISO). */
+  deletedAt?: string;
 };
 
 /** The events written into the site's code (lib/events.ts), as the
@@ -343,4 +350,13 @@ export function codeEvents(): AdminEvent[] {
     ...toListed(e),
     mode: e.href ? ("link" as const) : ("text" as const),
   }));
+}
+
+/** "Ava, Ben and Carla", or "Ava, Ben, Carla and 4 more". */
+export function listNames(names: string[], show = 8) {
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length <= show) {
+    return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  }
+  return `${names.slice(0, show).join(", ")} and ${names.length - show} more`;
 }
