@@ -57,6 +57,9 @@ export const IconTicket = make(
 export const IconDollar = make(
   <path d='M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' />,
 );
+export const IconChart = make(
+  <path d='M4 19.5h16M7 16v-4M11.5 16V7.5M16 16v-6.5' />,
+);
 export const IconSliders = make(
   <path d='M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6' />,
 );

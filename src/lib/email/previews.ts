@@ -10,7 +10,7 @@ import {
   restoredEmail,
   type ChangeEmailData,
 } from "./changes";
-import { formLinkEmail, formSignedEmail, ownerFormEmail } from "./forms";
+import { formSignedEmail, ownerFormEmail } from "./forms";
 import { ownerPaymentEmail, payLinkEmail, paymentEmail } from "./payments";
 import {
   reminderSoonEmail,
@@ -306,22 +306,6 @@ export function emailPreviews(origin: string, venue?: Venue): EmailPreview[] {
           attached: receiptPdf,
         },
       ),
-    },
-    {
-      key: "form-link",
-      group: "To clients",
-      label: "Intake form link",
-      when: "When you email a client the link to their form (a booking or client page). Bookings you add, and reminders, also ask for it when it isn't on file.",
-      email: formLinkEmail({
-        name: "Maya Rivera",
-        email: sample,
-        origin,
-        url: `${origin}/intake/sample`,
-        state: "none",
-        booking: { session: session("bio-first"), day: soon, time: 13 * 60 },
-        message: "",
-        testMode: false,
-      }),
     },
     {
       key: "form-signed",

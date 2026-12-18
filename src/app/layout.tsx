@@ -5,6 +5,7 @@ import { siteUrl } from "@/lib/siteUrl";
 
 import Footer from "@/components/shared/Footer/Footer";
 import PageTransition from "@/components/shared/PageTransition/PageTransition";
+import SiteAnalytics from "@/components/shared/SiteAnalytics/SiteAnalytics";
 import SmoothScroll from "@/components/shared/SmoothScroll/SmoothScroll";
 import { SiteInfoProvider } from "@/components/shared/SiteInfo/SiteInfo";
 import { getSite } from "@/lib/siteSettings";
@@ -67,10 +68,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <SiteInfoProvider value={site}>
-          <SmoothScroll>
-            <PageTransition>{children}</PageTransition>
-            <Footer />
-          </SmoothScroll>
+          <SiteAnalytics>
+            <SmoothScroll>
+              <PageTransition>{children}</PageTransition>
+              <Footer />
+            </SmoothScroll>
+          </SiteAnalytics>
         </SiteInfoProvider>
       </body>
     </html>

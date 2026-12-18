@@ -39,6 +39,7 @@ import { formatDay, formatTime, pad, type Busy } from "@/lib/bookingTimes";
 import SquareCard, { type CardHandle } from "./SquareCard";
 import styles from "./BookWizard.module.css";
 import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
+import { GOALS, track } from "@/lib/analyticsEvents";
 
 /** The booking tool. The last step charges the deposit (or a Zoom
  *  session in full) through Square, then the booking is saved and the
@@ -370,6 +371,8 @@ export default function BookWizard({
       }
       setBooked(data as Booked);
       setDone(true);
+      // For Plausible: a booking made on the website (a goal there).
+      track(GOALS.bookingPaid, { props: { session: request.sessionId } });
       toTop();
       celebrate();
     } catch {

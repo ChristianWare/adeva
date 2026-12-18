@@ -1,0 +1,373 @@
+/* The Analytics page: Nier's layout in the admin's own look (cream cards,
+   serif numbers, pine green). */
+
+.ranges {
+  margin-bottom: 2rem;
+}
+
+.loading {
+  opacity: 0.65;
+  transition: opacity 0.2s ease;
+}
+
+/* ---------- Live visitors ---------- */
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem 1.6rem;
+  border-radius: 99rem;
+  background-color: var(--gray3);
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--pineGreen);
+}
+
+.liveDot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background-color: #2f8f4e;
+  box-shadow: 0 0 0 0 rgba(47, 143, 78, 0.5);
+  animation: pulse 1.8s ease-out infinite;
+}
+
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 0.8rem rgba(47, 143, 78, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(47, 143, 78, 0);
+  }
+}
+
+/* ---------- The six numbers ---------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.tile {
+  min-height: 15rem;
+}
+
+.tileTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.tileFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 2.4rem;
+}
+
+.change {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+}
+
+.up {
+  color: #2f7a46;
+}
+
+.down {
+  color: #b42318;
+}
+
+.flat {
+  color: var(--gray1);
+}
+
+/* Excellent / Good / Average / Needs work. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  border-radius: 99rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.excellent {
+  background-color: #e3efe5;
+  color: #24603a;
+}
+
+.good {
+  background-color: #eef3e2;
+  color: #4d6b23;
+}
+
+.average {
+  background-color: var(--primary2);
+  color: var(--primary1);
+}
+
+.poor {
+  background-color: #fbe9e7;
+  color: #b42318;
+}
+
+/* ---------- What it means (the ⓘ) ---------- */
+
+.info {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgba(99, 59, 44, 0.3);
+  border-radius: 50%;
+  background: none;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1;
+  color: var(--secondary3);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.info:hover,
+.infoOn {
+  border-color: var(--pineGreen);
+  background-color: var(--pineGreen);
+  color: var(--gray3);
+}
+
+.insight {
+  display: grid;
+  gap: 1rem;
+  margin: 0.4rem 0 1.6rem;
+  padding: 1.6rem;
+  border-radius: 1.2rem;
+  background-color: var(--primary2);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--secondary3);
+}
+
+.tile .insight {
+  margin-bottom: 0;
+}
+
+.scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.tipText {
+  color: var(--gray1);
+}
+
+.tipText strong {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-weight: normal;
+  color: var(--secondary3);
+}
+
+/* ---------- The chart ---------- */
+
+.small {
+  padding: 0.7rem 1.3rem;
+  font-size: 12px;
+}
+
+.chart {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: rgba(99, 59, 44, 0.1);
+  stroke-width: 1;
+}
+
+.axis {
+  font-family: var(--InterTight), system-ui, sans-serif;
+  font-size: 12px;
+  fill: var(--gray1);
+}
+
+.line {
+  fill: none;
+  stroke: var(--pineGreen);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.cursor {
+  stroke: rgba(36, 68, 47, 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.dot {
+  fill: var(--pineGreen);
+  stroke: var(--gray3);
+  stroke-width: 2;
+}
+
+.tip {
+  position: absolute;
+  top: 0;
+  display: grid;
+  gap: 0.3rem;
+  min-width: 16rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: 1.2rem;
+  background-color: var(--pineGreen);
+  box-shadow: 0 1.2rem 3rem rgba(15, 15, 17, 0.18);
+  font-size: 13px;
+  color: rgba(254, 253, 249, 0.8);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.tip strong {
+  margin-bottom: 0.3rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-weight: normal;
+  color: var(--gray3);
+}
+
+.tip span {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.6rem;
+}
+
+.tip b {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-weight: normal;
+  color: var(--gray3);
+}
+
+/* ---------- Lists (pages, sources, places…) ---------- */
+
+.tabs {
+  margin-bottom: 1.4rem;
+}
+
+.list {
+  display: grid;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+/* The column names over a list. */
+.heads {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 0 1.2rem 0.4rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray1);
+}
+
+.heads .itemValue {
+  font-family: inherit;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 4rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--secondary3);
+}
+
+/* The bar behind each line, sized to the biggest. */
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 0.4rem;
+  border-radius: 1rem;
+  background-color: rgba(36, 68, 47, 0.09);
+}
+
+.itemLabel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  margin-left: 0.6rem;
+  font-size: 12px;
+  color: var(--gray1);
+}
+
+.itemExtra {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 8.6rem;
+  text-align: right;
+}
+
+.itemValue {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 3.6rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  text-align: right;
+}
+
+.pct {
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+.foot {
+  margin-top: 0.4rem;
+  text-align: center;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1280px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 568px) {
+  .tile {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveDot {
+    animation: none;
+  }
+}

@@ -33,7 +33,7 @@ export const TOUR: TourStep[] = [
   {
     target: "/admin/clients",
     title: "Clients",
-    text: "Everyone who has booked, with their visit history and what they've paid. Each client's intake form is here too: view it, download the PDF, or email them the link to sign it.",
+    text: "Everyone who has booked, with their visit history and what they've paid. Each client's intake form is here too: view it or download the PDF.",
   },
   {
     target: "/admin/events",
@@ -90,7 +90,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Cancelling a booking that was paid in full can refund everything except the deposit to their card, through Square.",
       "Every payment emails the client a thank-you with their receipt attached as a PDF, on its own. There's nothing to switch on.",
       "Once nothing is owed, the Payment card shows the receipt, with Download PDF. While a balance is due, it doesn't show.",
-      "Health & forms shows their Intake, Consent & Release form: good for a year. If it's missing, old or on the old wording, email them the link, copy it to text, or mark it signed on paper.",
+      "Health & forms shows their Intake, Consent & Release form: good for a year. If it's missing, old or on the old wording, their confirmation and reminder emails ask them to fill it out. You can also copy the link to text them, or mark it signed on paper.",
       "Private notes are only for you. Clients never see them.",
     ],
   },
@@ -110,7 +110,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Everyone who has booked is listed. Tap a column heading to sort, by name, last visit or number of visits.",
       "Open a client to see their contact details, visit history, health and goals, and signed forms.",
       "View form opens their signed Intake, Consent & Release form; PDF downloads it. Both are only for your login.",
-      "No form, or one over a year old? Email form link sends them a page to fill it in. They get a copy as a PDF, and you get a note when it's signed.",
+      "No form, or one over a year old? Their next confirmation and reminders ask for it, or Copy link to text it. They get a copy as a PDF, and you get a note when it's signed.",
       "Use Add a client for someone who booked by text or phone.",
     ],
   },
@@ -133,6 +133,17 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Still owed lists the balances you haven't collected from sessions that are over.",
       "Payment links and cards taken in the admin show as Card · Square. Refunds show as a minus amount.",
       "The download buttons save a month, or the whole year for your accountant, as a spreadsheet (CSV). It includes cash and Zelle, which Square doesn't know about.",
+    ],
+  },
+  {
+    path: "/admin/analytics",
+    title: "Analytics",
+    tips: [
+      "Who visits your website, from Plausible: pick a time at the top, from Today to 12 months.",
+      "Each number shows how it changed from the same length of time just before (green is better).",
+      "Tap the i beside any number or list to see what it means and how to grow it.",
+      "Bookings from the website counts the bookings people paid for online.",
+      "Your own visits to the admin, and clients opening their pay links, receipts or forms, aren't counted.",
     ],
   },
   {

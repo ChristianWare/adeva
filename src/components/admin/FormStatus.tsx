@@ -9,8 +9,8 @@ import ui from "./ui.module.css";
 
 /** A client's Intake, Consent & Release form, in the admin: whether it's
  *  on file and good to use, and what Dionna can do about it (view or
- *  download it, email or copy the link to fill it in, or mark it signed
- *  on paper). `bookingId` puts that booking at the top of the form page. */
+ *  download it, copy the link to fill it in, or mark it signed on paper).
+ *  `bookingId` puts that booking at the top of the form page. */
 export default function FormStatus({
   client: c,
   bookingId,
@@ -100,20 +100,10 @@ export default function FormStatus({
         )}
         {state !== "valid" && (
           <>
-            {c.email && (
-              <button
-                type='button'
-                className={`${ui.btn} ${ui.small}`}
-                disabled={busy}
-                onClick={() => act(() => admin.sendFormLink(c.id, bookingId))}
-              >
-                {busy ? "Sending…" : "Email form link"}
-              </button>
-            )}
             {f?.link && (
               <button
                 type='button'
-                className={`${ui.btn} ${c.email ? ui.ghost : ""} ${ui.small}`}
+                className={`${ui.btn} ${ui.small}`}
                 onClick={copy}
               >
                 Copy link

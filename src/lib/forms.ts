@@ -1,17 +1,15 @@
 import "server-only";
-import { isTestEnv, sessionById } from "@/lib/bookingConfig";
+import { sessionById } from "@/lib/bookingConfig";
 import { intakeProblem } from "@/lib/bookingRequest";
 import { asChild, readIntake } from "@/lib/bookings";
 import { db } from "@/lib/db";
 import {
-  formLinkEmail,
   formSignedEmail,
   ownerFormEmail,
   type FormBooking,
 } from "@/lib/email/forms";
 import { sendEmail } from "@/lib/email/send";
 import {
-  formPath,
   formState,
   asStoredIntake,
   paperIntake,
@@ -158,48 +156,6 @@ export async function signFromLink(p: {
     );
   }
   return { ok: true };
-}
-
-/** Emails a client the link to fill in their form. */
-export async function sendFormLink(p: {
-  clientId: string;
-  bookingId: string | null;
-  origin: string;
-  message: string;
-}): Promise<Result & { emailed?: boolean }> {
-  // Dionna's current details (Settings), for the emails and PDFs.
-  await primeSite();
-  const c = await db.client.findUnique({ where: { id: p.clientId } });
-  if (!c) return { ok: false, status: 404, error: "That client wasn't found." };
-  if (!c.email) {
-    return {
-      ok: false,
-      status: 400,
-      error: "There's no email for this client. Copy the link and text it.",
-    };
-  }
-  const b = (await bookingFor(c.id, p.bookingId)) ?? (await nextBooking(c.id));
-  const state = formState(c).state;
-  const emailed = await sendEmail(
-    formLinkEmail({
-      name: c.name,
-      email: c.email,
-      origin: p.origin,
-      url: `${p.origin}${formPath(c.id, b?.id)}`,
-      state: state === "valid" ? "none" : state,
-      booking: summary(b),
-      message: p.message,
-      testMode: b ? isTestEnv(b.environment) : false,
-    }),
-  );
-  if (!emailed) {
-    return {
-      ok: false,
-      status: 502,
-      error: "The email couldn't be sent. Copy the link and text it instead.",
-    };
-  }
-  return { ok: true, emailed };
 }
 
 /** Dionna has the client's form on paper. */

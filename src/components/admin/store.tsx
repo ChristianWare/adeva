@@ -94,7 +94,6 @@ type Store = {
   /** Marks a client's form as signed on paper. */
   markSigned: (clientId: string) => Promise<Done>;
   /** Emails a client the link to fill in their intake form. */
-  sendFormLink: (clientId: string, bookingId?: string) => Promise<Done>;
   addNote: (id: string, text: string) => Promise<Done>;
   reschedule: (
     id: string,
@@ -359,34 +358,6 @@ export function AdminStore({
       );
       toast("Form marked as signed on paper");
       return { ok: true };
-    },
-    sendFormLink: async (clientId, bookingId) => {
-      const c = clients.find((x) => x.id === clientId);
-      if (!c) return failed("That client couldn't be found.");
-      try {
-        const res = await fetch(
-          `/api/admin/clients/${encodeURIComponent(clientId)}/form`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "send", bookingId }),
-          },
-        );
-        const data = (await res.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        if (!res.ok) {
-          const error =
-            data?.error ?? "The link couldn't be sent. Please try again.";
-          return failed(error);
-        }
-        toast(`Form link emailed to ${c.email}`);
-        return { ok: true };
-      } catch {
-        return failed(
-          "The admin couldn't reach the site. Check your connection and try again.",
-        );
-      }
     },
     addNote: async (id, text) =>
       save(id, { action: "note", text }, "Note added"),

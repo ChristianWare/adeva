@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   IconCalendar,
+  IconChart,
   IconClock,
   IconCog,
   IconDollar,
@@ -29,6 +30,7 @@ export const NAV: NavGroup[] = [
     items: [
       { title: "Events", href: "/admin/events", icon: <IconTicket /> },
       { title: "Payments", href: "/admin/payments", icon: <IconDollar /> },
+      { title: "Analytics", href: "/admin/analytics", icon: <IconChart /> },
     ],
   },
   {
