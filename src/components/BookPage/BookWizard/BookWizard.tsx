@@ -15,6 +15,7 @@ import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import BookCalendar from "@/components/BookPage/BookCalendar/BookCalendar";
 import {
   FULL_PAYMENT_POLICY,
+  GROUP_BLURB,
   POLICY,
   SESSIONS,
   ZOOM_PAID_IN_FULL,
@@ -669,7 +670,12 @@ export default function BookWizard({
                     >
                       {Object.entries(groups).map(([group, list]) => (
                         <fieldset key={group} className={styles.group}>
-                          <legend className={styles.groupTitle}>{group}</legend>
+                          <legend className={styles.groupHead}>{group}</legend>
+                          {GROUP_BLURB[group] && (
+                            <p className={styles.groupBlurb}>
+                              {GROUP_BLURB[group]}
+                            </p>
+                          )}
                           <div className={styles.options}>
                             {list.map((s) => (
                               <label
@@ -780,8 +786,9 @@ export default function BookWizard({
                           className={`${styles.group} ${miss(bad.first)}`}
                         >
                           <legend className={styles.groupTitle}>
-                            Is this {forChild ? "your child's" : "your"} first
-                            visit with Dionna?
+                            {forChild
+                              ? "Has your child had any session with Dionna before?"
+                              : "Have you had any session with Dionna before?"}
                           </legend>
                           <div className={styles.chips}>
                             {[true, false].map((v) => (
@@ -797,17 +804,18 @@ export default function BookWizard({
                                   onChange={() => setFirstVisit(v)}
                                 />
                                 {v
-                                  ? "Yes, first visit"
-                                  : "No, I've been before"}
+                                  ? forChild
+                                    ? "No, we're new"
+                                    : "No, I'm new"
+                                  : forChild
+                                    ? "Yes, we've been before"
+                                    : "Yes, I've been before"}
                               </label>
                             ))}
                           </div>
-                          {firstVisit && (
-                            <p className={styles.hint}>
-                              You&apos;ll fill out a short intake and consent
-                              form in step 3.
-                            </p>
-                          )}
+                          <p className={styles.hint}>
+                            New clients fill out a short intake form in step 3.
+                          </p>
                         </fieldset>
                       ))}
                   </>

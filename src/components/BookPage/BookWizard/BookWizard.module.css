@@ -178,6 +178,29 @@
   color: var(--secondary2);
 }
 
+/* A service's name over its session cards, with one line about it. */
+.groupHead {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-family: var(--HedvigLettersSerif), serif;
+  font-size: 2.6rem;
+  line-height: 1.2;
+  color: var(--secondary3);
+}
+
+.groupHead + * {
+  clear: both;
+}
+
+.groupBlurb {
+  margin: 0.4rem 0 1.4rem;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gray1);
+  hyphens: none;
+}
+
 /* Session cards */
 /* The session choices, as one block for the "still needed" ring. */
 .sessionPick {
@@ -1142,6 +1165,10 @@
 
   .paneTitle {
     font-size: 2.8rem;
+  }
+
+  .groupHead {
+    font-size: 2.2rem;
   }
 
   .paneLead {

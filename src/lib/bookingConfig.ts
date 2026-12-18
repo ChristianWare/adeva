@@ -94,6 +94,19 @@ export const SESSIONS: Session[] = [
   },
 ];
 
+/** One line under each service's name in the booking tool, from the
+ *  Services page copy. */
+export const GROUP_BLURB: Record<string, string> = {
+  "Biomagnetic Adjustment Therapy":
+    "Rest on the table, fully clothed, while gentle magnets are placed on your body.",
+  "Human Garage Fascia Maneuvers":
+    "Slow, gentle movements and breaths that help your body let go of tension.",
+  "Emotional Trauma Release":
+    "A quiet, supported space to release stored stress, tension and emotion.",
+  "Babies & Children":
+    "Gentle sessions at your child's pace, with a parent in the room.",
+};
+
 export const sessionById = (id: string | null | undefined) =>
   SESSIONS.find((s) => s.id === id);
 
