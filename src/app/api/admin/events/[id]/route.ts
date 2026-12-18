@@ -66,14 +66,12 @@ export async function DELETE(request: Request, { params }: Ctx) {
     const refused = await allowed(request);
     if (refused) return refused;
     const { id } = await params;
-    const orders = await db.ticketOrder.count({ where: { eventId: id } });
-    if (orders > 0) {
-      return fail(
-        409,
-        "People have tickets for this event, so it can't be deleted. Take it off the site instead.",
-      );
-    }
-    await db.event.delete({ where: { id } }).catch(() => null);
+    // Its ticket orders go too, so it can be deleted after tickets sold.
+    // Nobody is refunded or emailed: money paid stays in Square.
+    await db.$transaction([
+      db.ticketOrder.deleteMany({ where: { eventId: id } }),
+      db.event.deleteMany({ where: { id } }),
+    ]);
     revalidateTag(EVENTS_TAG, { expire: 0 });
     return json({ ok: true });
   } catch (error) {

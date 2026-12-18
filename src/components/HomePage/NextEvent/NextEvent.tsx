@@ -39,7 +39,11 @@ export default async function NextEvent() {
         <header className={styles.header}>
           <SectionHeading text='Events' variant='light' />
           <h2 className={styles.heading}>
-            {shown.length > 1 ? "Upcoming events" : "Upcoming event"}
+            {shown.length === 0
+              ? "Events coming soon!"
+              : shown.length > 1
+                ? "Upcoming events"
+                : "Upcoming event"}
           </h2>
           <p className={styles.lead}>
             Gather, move and reset together. Group fascia classes and workshops
@@ -92,8 +96,8 @@ export default async function NextEvent() {
         ) : (
           <div className={`${styles.card} ${styles.empty}`}>
             <p className={styles.summary}>
-              New classes are added every month. Follow along on Instagram so
-              you don&apos;t miss the next one.
+              New classes and workshops are on the way. Follow along on
+              Instagram so you don&apos;t miss the next one.
             </p>
             <Button
               href='https://www.instagram.com/a_deva4wellness'
@@ -104,14 +108,21 @@ export default async function NextEvent() {
           </div>
         )}
 
-        <div className={styles.btnContainer}>
-          <Button
-            href='/events'
-            text={more > 0 ? `See all ${upcoming.length} events` : "See all events"}
-            variant='cream'
-            arrow={true}
-          />
-        </div>
+        {/* With nothing coming up, the Events page has nothing more. */}
+        {shown.length > 0 && (
+          <div className={styles.btnContainer}>
+            <Button
+              href='/events'
+              text={
+                more > 0
+                  ? `See all ${upcoming.length} events`
+                  : "See all events"
+              }
+              variant='cream'
+              arrow={true}
+            />
+          </div>
+        )}
       </div>
     </section>
   );

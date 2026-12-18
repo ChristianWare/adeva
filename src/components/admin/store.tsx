@@ -117,7 +117,10 @@ type Store = {
   saveHours: (h: StudioHours) => Promise<Done>;
   saveEvent: (input: EventInput, id?: string) => Promise<Saved>;
   publishEvent: (id: string, published: boolean) => Promise<void>;
-  deleteEvent: (id: string) => Promise<void>;
+  /** Deletes an event for good, with its ticket orders. */
+  deleteEvent: (id: string) => Promise<Done>;
+  /** Deletes a booking for good. */
+  deleteBooking: (id: string) => Promise<Done>;
   /** A notice, bottom right: "Booking moved", or "Booking added · $175
    *  charged" (the part after " · " shows smaller). Success unless said. */
   toast: (message: string, kind?: ToastKind) => void;
@@ -567,18 +570,25 @@ export function AdminStore({
       toast(published ? "Published" : "Taken off the site");
     },
     deleteEvent: async (id) => {
-      const res = await fetch(`/api/admin/events/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      }).catch(() => null);
-      if (!res?.ok) {
-        const data = (await res?.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        toast(data?.error ?? "Couldn't delete it. Try again.", "error");
-        return;
-      }
+      const got = await send(
+        `/api/admin/events/${encodeURIComponent(id)}`,
+        "DELETE",
+      );
+      if (!got.ok) return got;
       setEvents((list) => list.filter((e) => e.id !== id));
+      setTicketPayments((list) => list.filter((p) => p.ticket?.eventId !== id));
       toast("Event deleted");
+      return { ok: true };
+    },
+    deleteBooking: async (id) => {
+      const got = await send(
+        `/api/admin/bookings/${encodeURIComponent(id)}`,
+        "DELETE",
+      );
+      if (!got.ok) return got;
+      setBookings((list) => list.filter((b) => b.id !== id));
+      toast("Booking deleted");
+      return { ok: true };
     },
     toast,
   };

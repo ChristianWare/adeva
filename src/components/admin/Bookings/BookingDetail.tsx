@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
 import {
   addDays,
   ageOf,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/admin/data";
 import { sessionById } from "@/lib/bookingConfig";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
+import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
 import { IconCheck } from "../icons";
 import { useAdmin, type Done } from "../store";
 import {
@@ -54,8 +56,20 @@ export default function BookingDetail({ id }: { id: string }) {
   // A change being saved, and why the last one couldn't be.
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ at: string; text: string } | null>(null);
+  // Deleting: the "Are you sure?" card, and once it's gone, back to the
+  // list (without a "not found" in between).
+  const router = useRouter();
+  const [askDelete, setAskDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const closeAsk = useCallback(() => {
+    setAskDelete(false);
+    setDeleteError("");
+  }, []);
 
   if (!b) {
+    if (deleted) return null;
     return (
       <div>
         <PageHead
@@ -189,7 +203,53 @@ export default function BookingDetail({ id }: { id: string }) {
         back={{ href: "/admin/bookings", text: "Bookings" }}
       >
         <StatusPill status={b.status} />
+        <button
+          type='button'
+          className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+          onClick={() => setAskDelete(true)}
+        >
+          Delete
+        </button>
       </PageHead>
+
+      {askDelete && (
+        <ConfirmDialog
+          title='Delete this booking?'
+          confirm='Delete booking'
+          busy={deleting}
+          error={deleteError}
+          onConfirm={async () => {
+            setDeleting(true);
+            setDeleteError("");
+            const done = await admin.deleteBooking(b.id);
+            if (!done.ok) {
+              setDeleting(false);
+              setDeleteError(done.error);
+              return;
+            }
+            setDeleted(true);
+            router.push("/admin/bookings");
+          }}
+          onCancel={closeAsk}
+        >
+          <p>
+            <strong>
+              {cl?.name ?? "This client"}&apos;s {s.group} session on{" "}
+              {formatDay(b.day, true)} at {formatTime(b.start)}
+            </strong>{" "}
+            is removed for good, and that time opens up on the website again.
+            {cl ? ` ${first} isn't emailed.` : ""}
+          </p>
+          {paidTotal > 0 && (
+            <p>
+              <strong>{money(paidTotal)} was paid.</strong> Deleting
+              doesn&apos;t refund it. To give money back, cancel the booking
+              instead, or refund it in Square.
+            </p>
+          )}
+          <p>The client and their form stay in Clients.</p>
+        </ConfirmDialog>
+      )}
 
       <div className={ui.cols}>
         <div className={`${ui.stack} ${ui.flat}`}>
@@ -658,7 +718,6 @@ export default function BookingDetail({ id }: { id: string }) {
             {due === 0 && paidTotal > 0 && b.receiptPath && (
               <ReceiptPreview path={b.receiptPath} />
             )}
-
           </Card>
 
           {cl && (

@@ -120,7 +120,10 @@ export default function EventsBrowser({ events }: { events: ListedEvent[] }) {
               </article>
             ) : (
               <p className={styles.empty}>
-                No upcoming events here yet. Follow{" "}
+                {events.length === 0
+                  ? "Events coming soon! "
+                  : "No upcoming events here yet. "}
+                Follow{" "}
                 <Link href={INSTAGRAM} className={styles.emptyLink}>
                   Dionna on Instagram
                 </Link>{" "}

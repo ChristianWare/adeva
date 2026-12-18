@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { AdminEvent } from "@/lib/admin/data";
 import type { Attendee } from "@/lib/ticketOrders";
 import { shortDate } from "@/lib/admin/data";
@@ -10,6 +10,7 @@ import { eventPath } from "@/lib/events";
 import DataTable, { type Column } from "../DataTable/DataTable";
 import tbl from "../DataTable/DataTable.module.css";
 import { IconExternal, IconPlus } from "../icons";
+import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
 import { useAdmin } from "../store";
 import { PageHead } from "../ui";
 import ui from "../ui.module.css";
@@ -84,7 +85,7 @@ const ATTENDEE_COLUMNS: Column<Attendee>[] = [
 
 export default function EventsList() {
   const admin = useAdmin();
-  const { events, clients, now, loadError } = admin;
+  const { events, now, loadError } = admin;
   const [open, setOpen] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -121,7 +122,22 @@ export default function EventsList() {
     setBusy(id);
     await run();
     setBusy(null);
+  };
+
+  // Deleting: the event being asked about, and why it didn't work.
+  const [deleteError, setDeleteError] = useState("");
+  const asking = events.find((e) => e.id === confirming);
+  const closeAsk = useCallback(() => {
     setConfirming(null);
+    setDeleteError("");
+  }, []);
+  const remove = async (id: string) => {
+    setBusy(id);
+    setDeleteError("");
+    const done = await admin.deleteEvent(id);
+    setBusy(null);
+    if (done.ok) setConfirming(null);
+    else setDeleteError(done.error);
   };
 
   return (
@@ -226,33 +242,13 @@ export default function EventsList() {
                       >
                         {e.draft ? "Publish" : "Take off the site"}
                       </button>
-                      {confirming === e.id ? (
-                        <>
-                          <button
-                            type='button'
-                            className={`${ui.btn} ${ui.small}`}
-                            disabled={busy === e.id}
-                            onClick={() => act(e.id, () => admin.deleteEvent(e.id))}
-                          >
-                            Yes, delete it
-                          </button>
-                          <button
-                            type='button'
-                            className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-                            onClick={() => setConfirming(null)}
-                          >
-                            Keep it
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type='button'
-                          className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-                          onClick={() => setConfirming(e.id)}
-                        >
-                          Delete
-                        </button>
-                      )}
+                      <button
+                        type='button'
+                        className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                        onClick={() => setConfirming(e.id)}
+                      >
+                        Delete
+                      </button>
                     </>
                   )}
                   {e.mode === "tickets" && (e.sold ?? 0) > 0 && (
@@ -290,24 +286,39 @@ export default function EventsList() {
                     )}
                   </div>
                 )}
-
-                {open === e.id && !e.saved && (
-                  <ol className={styles.attendees}>
-                    {clients.slice(0, e.sold).map((c) => (
-                      <li key={c.id}>
-                        <span>{c.name}</span>
-                        <span>{c.email}</span>
-                        <span className={`${ui.pill} ${ui.completed}`}>
-                          Paid
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
               </div>
             </article>
           );
         })}
+
+        {asking && (
+          <ConfirmDialog
+            title='Delete this event?'
+            confirm='Delete event'
+            busy={busy === asking.id}
+            error={deleteError}
+            onConfirm={() => remove(asking.id)}
+            onCancel={closeAsk}
+          >
+            <p>
+              <strong>{asking.title}</strong> ({asking.longDate}) comes off the
+              website and out of the admin for good.
+            </p>
+            {asking.mode === "tickets" && (asking.sold ?? 0) > 0 ? (
+              <p>
+                <strong>
+                  {asking.sold} ticket{asking.sold === 1 ? " has" : "s have"}{" "}
+                  been sold.
+                </strong>{" "}
+                Their list of who&apos;s coming and their ticket payments are
+                deleted too. Nobody is emailed or refunded: refund them in
+                Square, and let them know yourself.
+              </p>
+            ) : (
+              <p>To keep it but hide it, take it off the site instead.</p>
+            )}
+          </ConfirmDialog>
+        )}
 
         {past.length > 0 && (
           <p className={ui.muted}>
