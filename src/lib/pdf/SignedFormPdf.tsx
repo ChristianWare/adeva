@@ -148,19 +148,26 @@ export default function SignedFormPdf({ f }: { f: SignedForm }) {
 
         <View style={s.section} wrap={false}>
           <Text style={s.label}>Signature</Text>
-          <Text
+          {/* The line sits on its own box, with room under the name. */}
+          <View
             style={{
               marginTop: 4,
-              paddingBottom: 6,
+              paddingBottom: 12,
               borderBottomWidth: 1,
               borderBottomColor: COLOR.text,
-              fontFamily: "Hedvig",
-              fontSize: 22,
-              color: COLOR.brown,
             }}
           >
-            {i.signature}
-          </Text>
+            <Text
+              style={{
+                fontFamily: "Hedvig",
+                fontSize: 22,
+                lineHeight: 1.3,
+                color: COLOR.brown,
+              }}
+            >
+              {i.signature}
+            </Text>
+          </View>
           <Text style={{ ...s.muted, marginTop: 8 }}>
             {f.sample ? "Sample: " : ""}Typed by {f.name} {how}, {when}.
             {i.signedFrom
