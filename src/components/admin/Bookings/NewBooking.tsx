@@ -21,6 +21,10 @@ import {
 import { formatDay, formatTime, weekday } from "@/lib/bookingTimes";
 import { daysText } from "@/lib/hours";
 import { useAdmin } from "../store";
+import { sessionTotals } from "@/lib/discounts";
+import DiscountCodeField, {
+  type AppliedCode,
+} from "@/components/shared/DiscountCode/DiscountCodeField";
 import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
@@ -63,6 +67,8 @@ export default function NewBooking() {
   const [deposit, setDeposit] = useState<Deposit>("skip");
   // Family or a favor: nothing to pay.
   const [noCharge, setNoCharge] = useState(false);
+  // A discount code, checked for one session on one day.
+  const [discount, setDiscount] = useState<AppliedCode | null>(null);
   const [method, setMethod] = useState<PayMethod | "">("");
   // For a link or a card: the deposit, or all of it.
   const [payKind, setPayKind] = useState<"deposit" | "full">("deposit");
@@ -108,14 +114,21 @@ export default function NewBooking() {
     noCharge ||
     !notify;
 
+  // A code is only good for what it was checked for.
+  const codeKey = `${sessionId}|${day}`;
+  const code = !noCharge && discount?.key === codeKey ? discount : null;
+  const totals = sessionTotals(s.price, s.deposit, zoom, code?.rule ?? null);
+  const price = totals.price;
   // Zoom sessions are always paid in full.
-  const kind = zoom || s.deposit >= s.price ? "full" : payKind;
-  const amount = kind === "full" ? s.price : s.deposit;
+  const kind = zoom || s.deposit >= price ? "full" : payKind;
+  const amount = kind === "full" ? price : s.deposit;
+  // A code that covers it all: nothing to take.
+  const covered = Boolean(code) && price === 0;
 
   const ready =
     Boolean(day && time) &&
-    (noCharge || deposit !== "paid" || Boolean(method)) &&
-    (noCharge || deposit !== "card" || cardReady) &&
+    (noCharge || covered || deposit !== "paid" || Boolean(method)) &&
+    (noCharge || covered || deposit !== "card" || cardReady) &&
     (who !== "new" ||
       (name.trim().length > 1 &&
         phone.replace(/\D/g, "").length === 10 &&
@@ -129,7 +142,7 @@ export default function NewBooking() {
     // A card typed in now is turned into a one-time token first; the
     // booking is only saved if the card goes through.
     let cardToken = "";
-    if (deposit === "card" && !noCharge) {
+    if (deposit === "card" && !noCharge && !covered) {
       const contact = who === "new" ? { name, email, phone } : picked;
       const [givenName, ...rest] = (contact?.name ?? "").trim().split(/\s+/);
       const tokenized = await card.current!.tokenize({
@@ -163,13 +176,14 @@ export default function NewBooking() {
       location: zoom ? "zoom" : "studio",
       day,
       time: Number(time),
-      deposit: noCharge || deposit === "skip" ? "none" : deposit,
+      deposit: noCharge || covered || deposit === "skip" ? "none" : deposit,
       payKind: kind,
       cardToken,
       payMethod: deposit === "paid" && method ? method : null,
       note: note.trim(),
       notify: notify && canEmail,
       noCharge,
+      code: code?.code ?? "",
     });
     setSaving(false);
     if (!result.ok) {
@@ -180,7 +194,7 @@ export default function NewBooking() {
       [
         "Booking added",
         noCharge ? "no charge" : "",
-        !noCharge && deposit === "card" ? `$${amount} charged` : "",
+        !noCharge && !covered && deposit === "card" ? `$${amount} charged` : "",
         !noCharge && deposit === "link" ? "payment link made" : "",
         result.emailed ? "confirmation emailed" : "",
       ]
@@ -347,9 +361,11 @@ export default function NewBooking() {
             <p className={ui.muted} style={{ marginBottom: "1.6rem" }}>
               {noCharge
                 ? `Usually ${money(s.price)}. This one is free: nothing is due now or at the visit.`
-                : zoom
-                  ? `Zoom sessions are paid in full: ${money(s.price)}.`
-                  : `${money(s.deposit)} deposit toward the ${money(s.price)} session.`}
+                : covered
+                  ? `Usually ${money(s.price)}. The code covers it: nothing is due.`
+                  : zoom
+                    ? `Zoom sessions are paid in full: ${money(price)}${code ? ` (usually ${money(s.price)})` : ""}.`
+                    : `${money(Math.min(s.deposit, price))} deposit toward the ${money(price)} session${code ? ` (usually ${money(s.price)})` : ""}.`}
             </p>
             <label className={ui.toggle} style={{ marginBottom: "0.8rem" }}>
               <span className={ui.toggleText}>
@@ -366,6 +382,22 @@ export default function NewBooking() {
               <span className={ui.switch} aria-hidden='true' />
             </label>
             {!noCharge && (
+              <div style={{ margin: "0.4rem 0 1.4rem" }}>
+                <DiscountCodeField
+                  applied={code}
+                  checkFor={{
+                    key: codeKey,
+                    kind: "session",
+                    sessionId,
+                    day,
+                    admin: true,
+                  }}
+                  onApply={setDiscount}
+                  onRemove={() => setDiscount(null)}
+                />
+              </div>
+            )}
+            {!noCharge && !covered && (
             <div className={ui.stack} style={{ gap: "0.8rem" }}>
               {(
                 [
@@ -423,7 +455,7 @@ export default function NewBooking() {
               )}
               {(deposit === "link" || deposit === "card") && (
                 <div>
-                  {!zoom && s.deposit < s.price && (
+                  {!zoom && s.deposit < price && (
                     <div
                       className={ui.chips}
                       style={{ margin: "0.4rem 0 1.2rem" }}
@@ -441,7 +473,7 @@ export default function NewBooking() {
                           onClick={() => setPayKind(k)}
                         >
                           {k === "full"
-                            ? `Full price ${money(s.price)}`
+                            ? `Full price ${money(price)}`
                             : `Deposit ${money(s.deposit)}`}
                         </button>
                       ))}
@@ -493,10 +525,10 @@ export default function NewBooking() {
                 onClick={save}
               >
                 {saving
-                  ? deposit === "card" && !noCharge
+                  ? deposit === "card" && !noCharge && !covered
                     ? "Charging…"
                     : "Adding…"
-                  : deposit === "card" && !noCharge
+                  : deposit === "card" && !noCharge && !covered
                     ? `Charge ${money(amount)} and add booking`
                     : "Add booking"}
               </button>

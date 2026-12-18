@@ -42,4 +42,6 @@ export type TicketRequest = {
   /** Who's coming with them: one name for each ticket after the first. */
   guests: string[];
   agree: boolean;
+  /** A discount code, as typed (checked again on the server). */
+  code: string;
 };

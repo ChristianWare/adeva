@@ -88,6 +88,8 @@ export type BookingRequest = {
   intake: IntakeForm | null;
   notes: string;
   agree: boolean;
+  /** A discount code, as typed (checked again on the server). */
+  code: string;
 };
 
 /** Zoom sessions are paid in full; everything else takes a deposit. */

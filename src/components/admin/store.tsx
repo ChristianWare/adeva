@@ -52,6 +52,8 @@ export type NewBookingInput = {
   notify: boolean;
   /** No charge: the price is $0. */
   noCharge?: boolean;
+  /** A discount code. */
+  code?: string;
 };
 type Created =
   | { ok: true; id: string; emailed: boolean }

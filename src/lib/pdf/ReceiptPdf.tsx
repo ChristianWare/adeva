@@ -52,6 +52,12 @@ export default function ReceiptPdf({ r }: { r: Receipt }) {
           <Row label='Date' value={`${r.when} (Arizona time)`} />
           <Row label='Where' value={r.location} />
           <Row label='Status' value={r.status} />
+          {r.discount && (
+            <Row
+              label={`Discount (${r.discount.code})`}
+              value={`-${money(r.discount.amount)} (usually ${money(r.price + r.discount.amount)})`}
+            />
+          )}
           <Row label='Session price' value={money(r.price)} />
         </View>
 

@@ -28,7 +28,11 @@ export function bookingRows(
   b: Booking & { client: { name: string } },
 ): MoneyRow[] {
   const s = sessionById(b.sessionId);
-  const item = s ? `${s.group}: ${s.name} (${b.day})` : b.sessionId;
+  const item = `${s ? `${s.group}: ${s.name} (${b.day})` : b.sessionId}${
+    b.discountCode && b.discount > 0
+      ? ` · code ${b.discountCode}, -$${b.discount}`
+      : ""
+  }`;
   const test = isTestEnv(b.environment);
   const rows: MoneyRow[] = [];
   if (b.paid > 0) {
@@ -86,7 +90,11 @@ export function orderRow(
     date: todayAZ(o.createdAt),
     type: "Event tickets",
     client: o.name,
-    item: `${o.quantity} × ${o.event.title}`,
+    item: `${o.quantity} × ${o.event.title}${
+      o.discountCode && o.discountCents > 0
+        ? ` · code ${o.discountCode}, -$${(o.discountCents / 100).toFixed(o.discountCents % 100 ? 2 : 0)}`
+        : ""
+    }`,
     // Added by Dionna and paid to her in person, or bought online.
     method: o.environment === "admin" ? (o.payMethod ?? "Cash") : "Card",
     where: o.environment === "admin" ? "In person" : "Online (Square)",

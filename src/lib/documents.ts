@@ -30,7 +30,10 @@ export type Receipt = {
   when: string;
   location: string;
   status: string;
+  /** The price after any discount code. */
   price: number;
+  /** A discount code used, and the dollars it took off. */
+  discount: { code: string; amount: number } | null;
   payments: ReceiptLine[];
   paid: number;
   due: number;
@@ -97,6 +100,10 @@ export async function loadReceipt(id: string): Promise<Receipt | null> {
             ? "Done"
             : "Booked",
     price: b.price,
+    discount:
+      b.discount > 0 && b.discountCode
+        ? { code: b.discountCode, amount: b.discount }
+        : null,
     payments,
     paid,
     due: cancelled ? 0 : Math.max(0, b.price - paid),

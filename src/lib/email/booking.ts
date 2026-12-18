@@ -22,8 +22,11 @@ export type BookingEmailData = {
   phone: string;
   child: { name: string; dob: string } | null;
   firstVisit: boolean;
+  /** The price after any discount code. */
   price: number;
   paid: number;
+  /** A discount code used, and the dollars it took off. */
+  discount?: { code: string; amount: number };
   receiptUrl: string | null;
   paymentId: string;
   testMode: boolean;
@@ -268,6 +271,18 @@ export function prepText(d: Parameters<typeof prepItems>[0]) {
 }
 
 /** The client's confirmation. */
+/** "SPRING20 · −$35 (usually $175)", when a code was used. */
+function discountRow(d: BookingEmailData): Row[] {
+  return d.discount
+    ? [
+        [
+          "Discount",
+          `${esc(d.discount.code)} &middot; &minus;${money(d.discount.amount)} <span style="color:${C.muted}">(usually ${money(d.price + d.discount.amount)})</span>`,
+        ],
+      ]
+    : [];
+}
+
 export function clientEmail(d: BookingEmailData): Email {
   const first = d.name.trim().split(/\s+/)[0];
   const atVisit = d.price - d.paid;
@@ -279,6 +294,7 @@ export function clientEmail(d: BookingEmailData): Email {
     ["When", `${esc(whenOf(d))} <span style="color:${C.muted}">(Arizona time)</span>`],
     ["Length", esc(d.session.lengthLabel)],
     ["Where", whereHtml(d)],
+    ...discountRow(d),
     // Nothing paid yet (a booking Dionna added): only what's due.
     ...(d.paid > 0
       ? ([
@@ -296,8 +312,10 @@ export function clientEmail(d: BookingEmailData): Email {
           ],
         ] as Row[])
       : []),
-    // A booking Dionna added at no charge.
-    ...(d.price === 0 ? ([["Price", "No charge"]] as Row[]) : []),
+    // A booking Dionna added at no charge (a code says so itself).
+    ...(d.price === 0 && !d.discount
+      ? ([["Price", "No charge"]] as Row[])
+      : []),
   ];
 
   const body = [
@@ -333,7 +351,10 @@ export function clientEmail(d: BookingEmailData): Email {
       ? `${paidLabel}: ${money(d.paid)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`
       : "",
     atVisit > 0 ? `At your visit: ${money(atVisit)}` : "",
-    d.price === 0 ? "Price: No charge" : "",
+    d.discount
+      ? `Discount (${d.discount.code}): −${money(d.discount.amount)}`
+      : "",
+    d.price === 0 && !d.discount ? "Price: No charge" : "",
     attachedText(d.attached),
     d.payLink
       ? `Pay your ${d.payLink.label} online (${money(d.payLink.amount)}): ${d.payLink.url}`
@@ -390,13 +411,14 @@ export function ownerEmail(d: BookingEmailData, to: string): Email {
           ? "Not on file yet. They were sent a link to fill it in."
           : "On file",
     ],
+    ...discountRow(d),
     d.price === 0
-      ? ["Price", "No charge"]
+      ? ["Price", d.discount ? "Free with the code" : "No charge"]
       : [
           d.paid >= d.price ? "Paid in full" : "Deposit paid",
           `${money(d.paid)} of ${money(d.price)}${d.testMode ? " (test card)" : ""}`,
         ],
-    ["Square payment", esc(d.paymentId)],
+    ...(d.paymentId ? ([["Square payment", esc(d.paymentId)]] as Row[]) : []),
   ];
 
   const health: string[] = [];
@@ -470,6 +492,9 @@ export function ownerEmail(d: BookingEmailData, to: string): Email {
     `${d.name} · ${d.email} · ${d.phone}`,
     d.child ? `Child: ${d.child.name}, born ${d.child.dob}` : "",
     `First visit: ${yesNo(d.firstVisit)}`,
+    d.discount
+      ? `Discount: ${d.discount.code}, −${money(d.discount.amount)}`
+      : "",
     d.price === 0 ? "No charge" : `Paid: ${money(d.paid)} of ${money(d.price)}`,
     f ? "Their intake form is in the HTML version of this email and in the admin." : "",
     d.notes.trim() ? `Their note: ${d.notes.trim()}` : "",

@@ -4,6 +4,8 @@
 export const GOALS = {
   /** A booking paid online (the deposit, or in full). */
   bookingPaid: "Booking paid",
+  /** A message sent from the Contact page. */
+  contactSent: "Contact message sent",
 } as const;
 
 /** Pages that aren't site traffic: the admin, signing in, and clients'

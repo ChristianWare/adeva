@@ -248,7 +248,7 @@ export default function EventsList() {
                         href={`/admin/events/${encodeURIComponent(e.id)}`}
                         className={`${ui.btn} ${ui.ghost} ${ui.small}`}
                       >
-                        Change
+                        Edit
                       </Link>
                       <button
                         type='button'

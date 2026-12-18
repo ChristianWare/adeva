@@ -302,7 +302,7 @@ export default function BookingDetail({ id }: { id: string }) {
                 <dt>Where</dt>
                 <dd>
                   {b.location === "zoom"
-                    ? "On Zoom. The link is made and sent once Zoom is connected."
+                    ? "On Zoom. Their emails have your Zoom link from Settings (Studio & Zoom)."
                     : "In the studio. The full address goes out in the confirmation."}
                 </dd>
               </div>
@@ -695,9 +695,11 @@ export default function BookingDetail({ id }: { id: string }) {
               <div>
                 <dt>Session price</dt>
                 <dd className={ui.strong}>
-                  {price === 0
-                    ? `No charge (usually ${money(s.price)})`
-                    : money(price)}
+                  {b.discount
+                    ? `${money(price)} with ${b.discount.code} (−${money(b.discount.amount)}, usually ${money(price + b.discount.amount)})`
+                    : price === 0
+                      ? `No charge (usually ${money(s.price)})`
+                      : money(price)}
                 </dd>
               </div>
               {price > 0 && (

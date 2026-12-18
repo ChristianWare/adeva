@@ -185,6 +185,12 @@ model Booking {
   /// client). It can be restored for 30 days, then it's removed for good
   /// (lib/trash.ts). Everything but Trash and Payments leaves it out.
   deletedAt         DateTime?
+  /// Dollars a discount code took off (price is already the price after
+  /// it), and the code as typed, kept even if the code is deleted later.
+  discount          Int       @default(0)
+  discountCode      String?
+  discountCodeId    String?
+  discountCodeRow   DiscountCode? @relation(fields: [discountCodeId], references: [id], onDelete: SetNull)
   /// Links sent to the client to pay online.
   payLinks          PaymentLink[]
   emailedAt       DateTime?
@@ -267,6 +273,12 @@ model TicketOrder {
   /// Added by Dionna in the admin (environment "admin"): how they paid
   /// her, if they did. Null for orders paid online.
   payMethod       String?
+  /// Cents a discount code took off the order (amountCents is after it),
+  /// and the code as typed.
+  discountCents   Int       @default(0)
+  discountCode    String?
+  discountCodeId  String?
+  discountCodeRow DiscountCode? @relation(fields: [discountCodeId], references: [id], onDelete: SetNull)
   emailedAt       DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -336,4 +348,49 @@ model KeptPayment {
   createdAt   DateTime @default(now())
 
   @@index([date])
+}
+
+/// A discount code Dionna sets up (Discount codes in the admin, see
+/// lib/discountCodes.ts). It comes off the price; for sessions the
+/// deposit stays the same unless the new price is lower, and a code that
+/// brings the price to $0 needs no card.
+model DiscountCode {
+  id             String   @id @default(cuid())
+  /// Capitals; clients can type it in any case.
+  code           String   @unique
+  /// For Dionna: what it's for.
+  name           String
+  /// "percent" or "amount"
+  kind           String
+  /// percent: 1 to 100.
+  percentOff     Int?
+  /// amount: cents off.
+  amountOffCents Int?
+  /// percent only: the most it takes off, in cents.
+  maxOffCents    Int?
+  /// "sessions", "tickets" or "both"
+  appliesTo      String   @default("both")
+  /// Only these sessions (ids in lib/bookingConfig.ts); empty is all.
+  sessionIds     String[] @default([])
+  /// Only this event; empty is every event.
+  eventId        String?
+  /// When it can be used to book (Arizona days, YYYY-MM-DD, both ends
+  /// included). Empty is open-ended.
+  bookFrom       String?
+  bookUntil      String?
+  /// Which session or event dates it covers.
+  forFrom        String?
+  forUntil       String?
+  /// The most uses in all, and for one client (by email). Empty is no
+  /// limit.
+  maxUses        Int?
+  maxPerClient   Int?
+  /// "all" (the website and the admin) or "admin" (Add booking only).
+  usableIn       String   @default("all")
+  active         Boolean  @default(true)
+  notes          String?
+  bookings       Booking[]
+  orders         TicketOrder[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }

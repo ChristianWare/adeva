@@ -19,6 +19,7 @@ import ui from "../ui.module.css";
 import styles from "./Events.module.css";
 import AddressField from "../AddressField/AddressField";
 import DateField from "../DateField/DateField";
+import ListItems from "./ListItems";
 import PhotoPicker from "./PhotoPicker";
 import TimeField from "../TimeField/TimeField";
 
@@ -123,7 +124,7 @@ export default function EventForm({
     <div ref={root}>
       <PageHead
         title={
-          trashed ? trashed.title : editing ? "Change event" : "Add an event"
+          trashed ? trashed.title : editing ? "Edit event" : "Add an event"
         }
         note={trashed ? "(Currently in trash)" : undefined}
         sub={
@@ -269,17 +270,13 @@ export default function EventForm({
                   onChange={(e) => set("about", e.target.value)}
                 />
               </Field>
-              <Field
+              <ListItems
                 label="What you'll experience (optional)"
-                hint='One per line, e.g. Guided group movement.'
-                wide
-              >
-                <textarea
-                  className={ui.input}
-                  value={f.experience}
-                  onChange={(e) => set("experience", e.target.value)}
-                />
-              </Field>
+                hint='Short points, one per box. Each shows with a tick on the event page. Press Enter for the next one.'
+                placeholder='Guided group movement'
+                value={f.experience}
+                onChange={(v) => set("experience", v)}
+              />
             </div>
           </Card>
 

@@ -84,6 +84,8 @@ export type AdminBooking = {
   /** What the session costs for this booking (0: no charge). Left out,
    *  the session's own price. */
   price?: number;
+  /** A discount code used, and the dollars it took off the price. */
+  discount?: { code: string; amount: number };
   /** Paid online through Square when booking, or taken in person when
    *  Dionna added the booking (then depositMethod says how). */
   depositPaid: number;

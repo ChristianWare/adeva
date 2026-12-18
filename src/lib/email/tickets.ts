@@ -29,6 +29,8 @@ export type TicketEmailData = {
   phone: string;
   /** Who's coming with them. */
   guests: string[];
+  /** A discount code used, and the cents it took off. */
+  discount?: { code: string; cents: number };
   receiptUrl: string | null;
   paymentId: string | null;
   testMode: boolean;
@@ -64,6 +66,14 @@ export function ticketEmail(d: TicketEmailData): Email {
     ...(d.guests.length
       ? ([["Coming with you", d.guests.map(esc).join("<br>")]] as Row[])
       : []),
+    ...(d.discount
+      ? ([
+          [
+            "Discount",
+            `${esc(d.discount.code)} &middot; &minus;${centsLabel(d.discount.cents)}`,
+          ],
+        ] as Row[])
+      : []),
     free
       ? ["Price", "Free"]
       : [
@@ -95,6 +105,9 @@ export function ticketEmail(d: TicketEmailData): Email {
     `Where: ${[e.venue, e.address].filter(Boolean).join(", ") || "Details coming soon"}`,
     `${free ? "Spots" : "Tickets"}: ${what}`,
     d.guests.length ? `Coming with you: ${d.guests.join(", ")}` : "",
+    d.discount
+      ? `Discount (${d.discount.code}): −${centsLabel(d.discount.cents)}`
+      : "",
     free ? "Price: Free" : `Paid: ${centsLabel(d.totalCents)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`,
     "",
     `Questions? Text Dionna at ${business().phone}.`,
@@ -134,6 +147,14 @@ export function ownerTicketEmail(d: TicketEmailData, to: string): Email {
     [free ? "Spots" : "Tickets", String(d.quantity)],
     ...(d.guests.length
       ? ([["Guests", d.guests.map(esc).join("<br>")]] as Row[])
+      : []),
+    ...(d.discount
+      ? ([
+          [
+            "Discount",
+            `${esc(d.discount.code)} &middot; &minus;${centsLabel(d.discount.cents)}`,
+          ],
+        ] as Row[])
       : []),
     [
       "Paid",

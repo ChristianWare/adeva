@@ -85,6 +85,15 @@ export default function ReceiptDoc({
               <dt>Status</dt>
               <dd>{r.status}</dd>
             </div>
+            {r.discount && (
+              <div>
+                <dt>Discount ({r.discount.code})</dt>
+                <dd>
+                  −{money(r.discount.amount)} (usually{" "}
+                  {money(r.price + r.discount.amount)})
+                </dd>
+              </div>
+            )}
             <div>
               <dt>Session price</dt>
               <dd>{money(r.price)}</dd>

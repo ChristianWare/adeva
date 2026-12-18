@@ -368,3 +368,32 @@
     font-size: 14px;
   }
 }
+
+/* The field only bots fill in: off the screen for people. */
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.sendError {
+  padding: 1.2rem 1.4rem;
+  border-radius: 1.2rem;
+  background-color: rgba(155, 59, 42, 0.08);
+  font-size: 14px;
+  line-height: 1.5;
+  color: #9b3b2a;
+}
+
+.sendError a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.submit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}

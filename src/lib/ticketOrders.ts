@@ -1,5 +1,7 @@
 import "server-only";
-import type { Prisma } from "@prisma/client";
+import type { DiscountCode, Prisma } from "@prisma/client";
+import { findUsable, ruleOf } from "@/lib/discountCodes";
+import { centsOff } from "@/lib/discounts";
 import type { Payment, PayMethod } from "@/lib/admin/data";
 import { digits, isEmail } from "@/lib/bookingRequest";
 import { todayAZ } from "@/lib/bookingTimes";
@@ -85,6 +87,7 @@ export function readTicketRequest(body: unknown): TicketRequest | null {
       ? b.guests.slice(0, MAX_PER_ORDER).map((g) => pick(g, 120))
       : [],
     agree: b.agree === true,
+    code: pick(b.code, 40),
   };
 }
 
@@ -133,7 +136,20 @@ export async function buyTickets(
   }
 
   const unit = event.priceCents ?? 0;
-  const total = unit * r.quantity;
+  // A discount code comes off the order; at $0 nothing is charged.
+  let code: DiscountCode | null = null;
+  if (r.code && unit > 0) {
+    const found = await findUsable(
+      r.code,
+      { kind: "tickets", eventId, day: todayAZ(event.start) },
+      { email: r.email },
+    );
+    if (!found.ok) return { ok: false, status: 400, error: found.error };
+    code = found.row;
+  }
+  const before = unit * r.quantity;
+  const off = code ? centsOff(ruleOf(code), before) : 0;
+  const total = before - off;
   const free = total === 0;
   const access = free ? null : await getSquareAccess();
   if (!free && !access?.locationId) {
@@ -164,6 +180,9 @@ export async function buyTickets(
         quantity: r.quantity,
         guests,
         amountCents: total,
+        discountCents: off,
+        discountCode: code?.code ?? null,
+        discountCodeId: code?.id ?? null,
         status: free ? "paid" : "holding",
         holdUntil: free ? null : new Date(now.getTime() + HOLD_MS),
         environment,
@@ -243,6 +262,7 @@ export async function buyTickets(
     email: r.email,
     phone: r.phone,
     guests,
+    discount: code ? { code: code.code, cents: off } : undefined,
     receiptUrl: payment?.receiptUrl ?? null,
     paymentId: payment?.id ?? null,
     testMode: !free && environment === "sandbox",

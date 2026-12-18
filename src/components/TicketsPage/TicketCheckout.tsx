@@ -17,6 +17,10 @@ import {
 import styles from "@/components/BookPage/BookWizard/BookWizard.module.css";
 import own from "./TicketCheckout.module.css";
 import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
+import { centsOff } from "@/lib/discounts";
+import DiscountCodeField, {
+  type AppliedCode,
+} from "@/components/shared/DiscountCode/DiscountCodeField";
 
 /** Buying tickets for an event, on the site: how many, who, then
  *  Square's card field. A free event skips the card. */
@@ -52,6 +56,7 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
   // goes down and back up).
   const [guestNames, setGuestNames] = useState<string[]>([]);
   const [agree, setAgree] = useState(false);
+  const [discount, setDiscount] = useState<AppliedCode | null>(null);
   const cardHandle = useRef<CardHandle | null>(null);
   const [cardReady, setCardReady] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -84,8 +89,13 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
   }, []);
 
   const unit = status?.priceCents ?? e.tickets?.priceCents ?? 0;
-  const free = unit === 0;
-  const total = unit * quantity;
+  // A free event: no card, no codes.
+  const freeEvent = unit === 0;
+  const before = unit * quantity;
+  const off = discount ? centsOff(discount.rule, before) : 0;
+  const total = before - off;
+  // Free, or a code that covers it all: no card.
+  const free = total === 0;
   const most = Math.min(MAX_PER_ORDER, status?.left ?? MAX_PER_ORDER);
   const okContact =
     f.name.trim().length > 1 &&
@@ -140,6 +150,7 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
     }
 
     const request: TicketRequest = {
+      code: discount?.code ?? "",
       token,
       quantity,
       name: f.name,
@@ -411,6 +422,23 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
               </div>
             )}
 
+            {!freeEvent && (
+              <div className={styles.block}>
+                <DiscountCodeField
+                  applied={discount}
+                  checkFor={{
+                    key: e.id,
+                    kind: "tickets",
+                    eventId: e.id,
+                    day: e.start.slice(0, 10),
+                    email: f.email.trim(),
+                  }}
+                  onApply={setDiscount}
+                  onRemove={() => setDiscount(null)}
+                />
+              </div>
+            )}
+
             {!free && (
               <div className={styles.block}>
                 <p className={styles.blockTitle}>Payment</p>
@@ -507,11 +535,17 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
               </dl>
               <dl className={styles.totals}>
                 <div className={styles.row}>
-                  <dt>{free ? "Spots" : "Price"}</dt>
+                  <dt>{freeEvent ? "Spots" : "Price"}</dt>
                   <dd>
-                    {free ? quantity : `${quantity} × ${centsLabel(unit)}`}
+                    {freeEvent ? quantity : `${quantity} × ${centsLabel(unit)}`}
                   </dd>
                 </div>
+                {off > 0 && discount && (
+                  <div className={styles.row}>
+                    <dt>Discount ({discount.code})</dt>
+                    <dd>−{centsLabel(off)}</dd>
+                  </div>
+                )}
                 <div className={`${styles.row} ${styles.today}`}>
                   <dt>Total</dt>
                   <dd>{centsLabel(total)}</dd>

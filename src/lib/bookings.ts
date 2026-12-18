@@ -1,6 +1,7 @@
 import "server-only";
 import type {
   Booking as BookingRow,
+  DiscountCode,
   PaymentLink,
   Prisma,
 } from "@prisma/client";
@@ -15,6 +16,7 @@ import {
   isAdminAdded,
   isTestEnv,
   sessionById,
+  ZOOM_PAID_IN_FULL,
   type SessionId,
 } from "@/lib/bookingConfig";
 import {
@@ -53,6 +55,8 @@ import { SquareError } from "@/lib/square/http";
 import { readTimeOff } from "@/lib/timeOff";
 import { primeSite, site as business } from "@/lib/siteSettings";
 import { purgeTrash } from "@/lib/trash";
+import { findUsable, ruleOf } from "@/lib/discountCodes";
+import { sessionTotals } from "@/lib/discounts";
 
 /** Online bookings: what's taken, booking and paying in one step, and the
  *  saved bookings as the admin shows them. */
@@ -170,6 +174,7 @@ export function readRequest(body: unknown): BookingRequest | null {
     intake: intake ? readIntake(intake) : null,
     notes: pick(b.notes, 2000),
     agree: b.agree === true,
+    code: pick(b.code, 40),
   };
 }
 
@@ -188,7 +193,29 @@ export async function bookAndPay(
   const checked = checkRequest(r);
   if (!checked.ok) return { ok: false, status: 400, error: checked.error };
   const { session, forChild, isFirst } = checked;
-  if (!r.token) {
+  // A discount code comes off the price; the deposit stays the same
+  // unless the new price is lower, and at $0 nothing is charged.
+  const zoomFull = Boolean(
+    session.zoom && r.location === "zoom" && ZOOM_PAID_IN_FULL,
+  );
+  let code: DiscountCode | null = null;
+  if (r.code) {
+    const found = await findUsable(
+      r.code,
+      { kind: "session", sessionId: session.id, day: r.day },
+      { email: r.contact.email },
+    );
+    if (!found.ok) return { ok: false, status: 400, error: found.error };
+    code = found.row;
+  }
+  const totals = sessionTotals(
+    session.price,
+    session.deposit,
+    zoomFull || r.payInFull,
+    code ? ruleOf(code) : null,
+  );
+  const free = totals.today === 0;
+  if (!free && !r.token) {
     return { ok: false, status: 400, error: "Please enter your card details." };
   }
   // Her hours and time off as they are now, not as the page had them.
@@ -211,17 +238,18 @@ export async function bookAndPay(
     };
   }
 
-  const access = await getSquareAccess();
-  if (!access?.locationId) {
+  const access = free ? null : await getSquareAccess();
+  if (!free && !access?.locationId) {
     return {
       ok: false,
       status: 503,
       error: `Online payments aren't set up right now. Please text Dionna to book.`,
     };
   }
+  const environment = access?.environment ?? "production";
 
-  const price = session.price;
-  const amount = dueToday(session, r.location, r.payInFull);
+  const price = totals.price;
+  const amount = totals.today;
   const child = forChild && r.child ? { name: r.child.name, dob: r.child.dob } : null;
   const intake: IntakeForm | null = isFirst ? r.intake : null;
   const now = new Date();
@@ -277,16 +305,19 @@ export async function bookAndPay(
         child: child ?? undefined,
         firstVisit: isFirst,
         price,
-        environment: access.environment,
+        discount: totals.off,
+        discountCode: code?.code ?? null,
+        discountCodeId: code?.id ?? null,
+        environment,
         note: r.notes || null,
       },
     });
   });
   if (!held) return { ok: false, status: 409, taken: true, error: TAKEN_MESSAGE };
 
-  // 2. Charge the card.
-  let payment;
-  try {
+  // 2. Charge the card (nothing to charge at $0).
+  let payment: { id: string; receiptUrl: string | null } | null = null;
+  if (!free && access?.locationId) try {
     payment = await createPayment(access.environment, access.accessToken, {
       token: r.token,
       idempotencyKey: held.id,
@@ -320,13 +351,13 @@ export async function bookAndPay(
         status: "confirmed",
         holdUntil: null,
         paid: amount,
-        squarePaymentId: payment.id,
-        receiptUrl: payment.receiptUrl,
+        squarePaymentId: payment?.id ?? null,
+        receiptUrl: payment?.receiptUrl ?? null,
       },
     });
   } catch (error) {
     console.error(
-      `[book] PAID BUT NOT CONFIRMED: booking ${held.id}, Square payment ${payment.id}, ${r.contact.email}`,
+      `[book] PAID BUT NOT CONFIRMED: booking ${held.id}, Square payment ${payment?.id ?? "none (free)"}, ${r.contact.email}`,
       error,
     );
   }
@@ -345,7 +376,7 @@ export async function bookAndPay(
   const needsForm = form !== "valid";
   const attachments = (
     await Promise.all([
-      receiptAttachment(held.id),
+      free ? null : receiptAttachment(held.id),
       stamped ? formAttachment(held.clientId) : null,
     ])
   ).filter((a) => a !== null);
@@ -362,9 +393,10 @@ export async function bookAndPay(
     firstVisit: isFirst,
     price,
     paid: amount,
-    receiptUrl: payment.receiptUrl,
-    paymentId: payment.id,
-    testMode: access.environment === "sandbox",
+    discount: code ? { code: code.code, amount: totals.off } : undefined,
+    receiptUrl: payment?.receiptUrl ?? null,
+    paymentId: payment?.id ?? "",
+    testMode: !free && environment === "sandbox",
     intake,
     notes: r.notes,
     origin,
@@ -392,7 +424,7 @@ export async function bookAndPay(
     ok: true,
     id: held.id,
     paid: amount,
-    receiptUrl: payment.receiptUrl,
+    receiptUrl: payment?.receiptUrl ?? null,
     testMode: data.testMode,
     emailed,
     needsForm,
@@ -577,6 +609,10 @@ export function toAdminBooking(
     source: isAdminAdded(row.environment) ? "Added by Dionna" : "Online",
     // The session's price for this booking: 0 for no charge.
     price: row.price,
+    discount:
+      row.discount > 0 && row.discountCode
+        ? { code: row.discountCode, amount: row.discount }
+        : undefined,
     depositPaid: row.paid,
     depositMethod: asPayMethod(row.payMethod),
     depositLinkSent: Boolean(link && link.kind !== "balance") || undefined,
@@ -655,6 +691,8 @@ export type AdminBookingInput = {
   notify: boolean;
   /** No charge (family, a favor): the price is $0, nothing is due. */
   noCharge: boolean;
+  /** A discount code (admin-only codes work here too). */
+  code: string;
 };
 
 /** Tidies what the admin sent, without trusting any of it. */
@@ -691,6 +729,7 @@ export function readAdminBooking(body: unknown): AdminBookingInput | null {
     note: pick(b.note, 2000),
     notify: b.notify !== false,
     noCharge: b.noCharge === true,
+    code: pick(b.code, 40),
   };
 }
 
@@ -741,7 +780,35 @@ export async function addAdminBooking(
       return bad("That email doesn't look right.");
   }
 
-  const amount = dueToday(session, location);
+  // A discount code (not with No charge): off the price, the deposit
+  // the same unless the new price is lower.
+  let code: DiscountCode | null = null;
+  if (r.code && !r.noCharge) {
+    const email = r.clientId
+      ? ((
+          await db.client.findUnique({
+            where: { id: r.clientId },
+            select: { email: true },
+          })
+        )?.email ?? undefined)
+      : n?.email || undefined;
+    const found = await findUsable(
+      r.code,
+      { kind: "session", sessionId: session.id, day: r.day },
+      { email, admin: true },
+    );
+    if (!found.ok) return bad(found.error);
+    code = found.row;
+  }
+  const totals = sessionTotals(
+    session.price,
+    session.deposit,
+    location === "zoom" && ZOOM_PAID_IN_FULL,
+    code ? ruleOf(code) : null,
+  );
+  // Nothing left to pay with the code: nothing to take now either.
+  if (code && totals.price === 0) r = { ...r, deposit: "none" };
+  const amount = code ? totals.today : dueToday(session, location);
   const paid = r.deposit === "paid" ? amount : 0;
   const now = new Date();
 
@@ -800,7 +867,10 @@ export async function addAdminBooking(
         location,
         status: "confirmed",
         firstVisit,
-        price: r.noCharge ? 0 : session.price,
+        price: r.noCharge ? 0 : totals.price,
+        discount: totals.off,
+        discountCode: code?.code ?? null,
+        discountCodeId: code?.id ?? null,
         paid,
         payMethod: paid > 0 ? r.payMethod : null,
         environment: "admin",
@@ -889,6 +959,7 @@ export async function addAdminBooking(
       firstVisit,
       price: final.price,
       paid: paidNow,
+      discount: code ? { code: code.code, amount: totals.off } : undefined,
       receiptUrl,
       paymentId: final.squarePaymentId ?? "",
       testMode: isTestEnv(final.environment),

@@ -449,3 +449,56 @@
   font-size: 16px;
   color: var(--secondary3);
 }
+
+/* "What you'll experience": one box per item. */
+.listItems {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.listItem {
+  display: grid;
+  grid-template-columns: 1.2rem minmax(0, 1fr) 3.6rem;
+  align-items: center;
+  gap: 1rem;
+}
+
+.listDot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background-color: var(--pineGreen);
+}
+
+.listRemove {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gray1);
+  cursor: pointer;
+}
+
+.listRemove:hover:not(:disabled) {
+  background-color: var(--secondary4);
+  color: var(--secondary3);
+}
+
+.listRemove:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.listRemove svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.listAdd {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+}

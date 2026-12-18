@@ -85,7 +85,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Bookings made on your website arrive here on their own, with the deposit already paid.",
       "Tap a column heading to sort by it, and tap it again to flip the order. Ten bookings show per page.",
       "To delete several at once, tick the boxes beside them, then Delete. They go to Trash, in the menu, where you can restore them for 30 days.",
-      "Booking family or doing a favor? In Add booking, switch on No charge: nothing is due, and their confirmation says No charge.",
+      "Booking family or doing a favor? In Add booking, switch on No charge: nothing is due, and their confirmation says No charge. Or use a discount code there.",
       "Inside a booking you can move it to a new time, mark a no-show, or take a payment: send a payment link, take a card over the phone, or mark it paid in person.",
       "A payment link stays open until it's paid. Copy link puts it on your clipboard to text them; it can also be emailed.",
       "Cancelling a booking that was paid in full can refund everything except the deposit to their card, through Square.",
@@ -102,6 +102,19 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Each session shows on its day and time.",
       "Tap a session to open the booking.",
       "Time off you've added shows here too, so you can see when you're away.",
+    ],
+  },
+  {
+    path: "/admin/discount-codes",
+    title: "Discount codes",
+    tips: [
+      "Make a code with New code: a percent or a dollar amount off, for sessions, event tickets or both.",
+      "Clients type it on the booking page or at ticket checkout, under Have a discount code?",
+      "For sessions, the deposit stays the same and the discount comes off what's due at the visit. If the new price is lower than the deposit, they pay just that. A code that brings it to $0 needs no card.",
+      "Dates and limits are optional: when it can be used, which session or event dates it covers, the most uses, and uses per client (by email).",
+      "Admin only codes work only in Add booking, never on the website. Good for a family code.",
+      "Turn a code off to stop it at once. A code that's been used can't be deleted, so its records stay.",
+      "The list shows how often each code was used and how much it took off.",
     ],
   },
   {

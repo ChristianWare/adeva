@@ -22,10 +22,7 @@ import {
   type SessionId,
 } from "@/lib/bookingConfig";
 import LeaveGuard from "@/components/shared/LeaveGuard/LeaveGuard";
-import {
-  dueToday as amountDue,
-  type BookingRequest,
-} from "@/lib/bookingRequest";
+import { type BookingRequest } from "@/lib/bookingRequest";
 import { celebrate } from "@/lib/celebrate";
 import IntakeFields, {
   emptyIntake,
@@ -40,6 +37,10 @@ import SquareCard, { type CardHandle } from "./SquareCard";
 import styles from "./BookWizard.module.css";
 import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 import { GOALS, track } from "@/lib/analyticsEvents";
+import { sessionTotals } from "@/lib/discounts";
+import DiscountCodeField, {
+  type AppliedCode,
+} from "@/components/shared/DiscountCode/DiscountCodeField";
 
 /** The booking tool. The last step charges the deposit (or a Zoom
  *  session in full) through Square, then the booking is saved and the
@@ -157,6 +158,8 @@ export default function BookWizard({
   // Studio sessions: pay the deposit now (the rest at the visit), or all
   // of it now. Zoom sessions are always paid in full.
   const [payInFull, setPayInFull] = useState(false);
+  // A discount code, checked for one session on one day.
+  const [discount, setDiscount] = useState<AppliedCode | null>(null);
   const cardHandle = useRef<CardHandle | null>(null);
   const [cardReady, setCardReady] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -215,10 +218,23 @@ export default function BookWizard({
   const forChild = session?.childOnly ? true : who === "child";
   const isFirst = session?.returningOnly ? false : firstVisit;
   const fullNow = (isZoom && ZOOM_PAID_IN_FULL) || (!isZoom && payInFull);
-  const dueToday = session
-    ? amountDue(session, isZoom ? "zoom" : "studio", fullNow)
-    : 0;
-  const atVisit = session ? session.price - dueToday : 0;
+  // A code is only good for what it was checked for.
+  const codeKey = `${sessionId}|${day ?? ""}`;
+  const code = discount?.key === codeKey ? discount : null;
+  const totals = session
+    ? sessionTotals(session.price, session.deposit, fullNow, code?.rule ?? null)
+    : null;
+  const dueToday = totals?.today ?? 0;
+  const atVisit = totals?.atVisit ?? 0;
+  // A code that covers it all: no card.
+  const free = Boolean(session && code && dueToday === 0);
+  const optionTotals = (full: boolean) =>
+    sessionTotals(
+      session?.price ?? 0,
+      session?.deposit ?? 0,
+      full,
+      code?.rule ?? null,
+    );
   const stopped = Boolean(
     isFirst && intakeStops(intake, Boolean(session?.biomagnetic)),
   );
@@ -237,7 +253,7 @@ export default function BookWizard({
     !forChild || (f.childName.trim() && f.childDob && f.stayInRoom);
   const okIntake = !isFirst || intakeDone(intake, f.name);
   const ok3 = Boolean(okContact && okChild && okIntake && !stopped);
-  const ok4 = cardReady && agree;
+  const ok4 = (free || cardReady) && agree;
   const okFor: Record<Step, boolean> = { 1: ok1, 2: ok2, 3: ok3, 4: ok4 };
 
   // After a Continue that couldn't go on, each part still needed gets a
@@ -308,11 +324,15 @@ export default function BookWizard({
 
   /** Gets a card token from Square, then books and pays in one call. */
   const pay = async () => {
-    if (!session || !day || time === null || !cardHandle.current) return;
+    if (!session || !day || time === null) return;
+    if (!free && !cardHandle.current) return;
     setPaying(true);
     setPayError(null);
     const [givenName, ...rest] = f.name.trim().split(/\s+/);
-    const tokenized = await cardHandle.current.tokenize({
+    // Nothing to charge with a code that covers it all.
+    const tokenized = free
+      ? { token: "" }
+      : await cardHandle.current!.tokenize({
       amount: dueToday.toFixed(2),
       currencyCode: "USD",
       intent: "CHARGE",
@@ -332,6 +352,7 @@ export default function BookWizard({
     }
 
     const request: BookingRequest = {
+      code: code?.code ?? "",
       token: tokenized.token,
       payInFull: fullNow && !isZoom,
       sessionId: session.id,
@@ -525,6 +546,12 @@ export default function BookWizard({
               <dt>Session price</dt>
               <dd>{session ? money(session.price) : "—"}</dd>
             </div>
+            {code && totals && totals.off > 0 && (
+              <div className={styles.row}>
+                <dt>Discount ({code.code})</dt>
+                <dd>−{money(totals.off)}</dd>
+              </div>
+            )}
             <div className={`${styles.row} ${styles.today}`}>
               <dt>{fullNow ? "Paid in full today" : "Deposit today"}</dt>
               <dd>{session ? money(dueToday) : "—"}</dd>
@@ -979,7 +1006,9 @@ export default function BookWizard({
                   <>
                     <h2 className={styles.paneTitle}>4. Review &amp; pay</h2>
                     <p className={styles.paneLead}>
-                      {isZoom && ZOOM_PAID_IN_FULL
+                      {free
+                        ? "Your code covers this session, so there's nothing to pay."
+                        : isZoom && ZOOM_PAID_IN_FULL
                         ? `Pay ${money(dueToday)} today to book your Zoom session.`
                         : fullNow
                           ? `Pay the full ${money(dueToday)} today, and there's nothing left to pay at your visit.`
@@ -1027,7 +1056,7 @@ export default function BookWizard({
                       </div>
                     </div>
 
-                    {!isZoom && session.deposit < session.price && (
+                    {!free && !isZoom && session.deposit < (totals?.price ?? session.price) && (
                       <div className={styles.block}>
                         <p className={styles.blockTitle}>
                           How would you like to pay?
@@ -1050,15 +1079,13 @@ export default function BookWizard({
                                   {full ? "Pay in full" : "Pay the deposit"}
                                 </span>
                                 <span className={styles.optionPrice}>
-                                  {money(
-                                    full ? session.price : session.deposit,
-                                  )}
+                                  {money(optionTotals(full).today)}
                                 </span>
                               </span>
                               <span className={styles.optionMeta}>
                                 {full
                                   ? "Nothing to pay at your visit"
-                                  : `${money(session.price - session.deposit)} at your visit`}
+                                  : `${money(optionTotals(full).atVisit)} at your visit`}
                               </span>
                             </label>
                           ))}
@@ -1067,13 +1094,31 @@ export default function BookWizard({
                     )}
 
                     <div className={styles.block}>
-                      <p className={styles.blockTitle}>Payment</p>
-                      <SquareCard onReady={onCardReady} />
-                      <p className={styles.secure}>
-                        Payments go through Square, and your card number never
-                        touches this site. HSA and FSA cards work like any card.
-                      </p>
+                      <DiscountCodeField
+                        applied={code}
+                        checkFor={{
+                          key: codeKey,
+                          kind: "session",
+                          sessionId: session.id,
+                          day: day ?? "",
+                          email: f.email.trim(),
+                        }}
+                        onApply={setDiscount}
+                        onRemove={() => setDiscount(null)}
+                      />
                     </div>
+
+                    {!free && (
+                      <div className={styles.block}>
+                        <p className={styles.blockTitle}>Payment</p>
+                        <SquareCard onReady={onCardReady} />
+                        <p className={styles.secure}>
+                          Payments go through Square, and your card number never
+                          touches this site. HSA and FSA cards work like any
+                          card.
+                        </p>
+                      </div>
+                    )}
 
                     <div className={styles.block}>
                       <p className={styles.policy}>
@@ -1129,7 +1174,9 @@ export default function BookWizard({
                 {step === 4
                   ? paying
                     ? "Booking…"
-                    : `Pay ${money(dueToday)} and book`
+                    : free
+                      ? "Book my session"
+                      : `Pay ${money(dueToday)} and book`
                   : "Continue"}
                 <span className={styles.btnCircle} aria-hidden='true'>
                   <Arrow className={styles.btnArrow} />
@@ -1162,7 +1209,7 @@ export default function BookWizard({
                 {step === 3 &&
                   "Please fill in the fields that aren't marked optional, agree to the consent, and sign with your full name as above."}
                 {step === 4 &&
-                  (cardReady
+                  (cardReady || free
                     ? "Please agree to the deposit policy."
                     : "The card form isn't ready yet.")}
               </p>
