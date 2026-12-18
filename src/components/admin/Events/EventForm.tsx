@@ -20,6 +20,7 @@ import ui from "../ui.module.css";
 import styles from "./Events.module.css";
 import AddressField from "../AddressField/AddressField";
 import DateField from "../DateField/DateField";
+import EventCodes, { saveNewCodes, type NewEventCode } from "./EventCodes";
 import ListItems from "./ListItems";
 import PhotoPicker from "./PhotoPicker";
 import TimeField from "../TimeField/TimeField";
@@ -47,6 +48,8 @@ export default function EventForm({
   const [f, setF] = useState<EventInput>(initial ?? BLANK_EVENT);
   const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Discount codes typed on a new event: saved once the event is.
+  const [newCodes, setNewCodes] = useState<NewEventCode[]>([]);
   // Fields marked red after a save that needed them. Each clears as it's
   // changed.
   const [bad, setBad] = useState<ReadonlySet<EventField>>(new Set());
@@ -115,6 +118,16 @@ export default function EventForm({
     if (!result.ok) {
       setError(result.error);
       return;
+    }
+    if (newCodes.length && result.id) {
+      const failed = await saveNewCodes(newCodes, result.id, input.title);
+      setNewCodes([]);
+      if (failed.length) {
+        admin.toast(
+          `The event saved, but not every code did. ${failed.join(". ")}.`,
+          "error",
+        );
+      }
     }
     router.push("/admin/events");
   };
@@ -399,6 +412,15 @@ export default function EventForm({
                   />
                 </span>
               </Field>
+              {f.mode === "tickets" && !trashed && (
+                <EventCodes
+                  eventId={id}
+                  title={f.title}
+                  price={f.price}
+                  pending={newCodes}
+                  onPending={setNewCodes}
+                />
+              )}
               <Field
                 label='Note under the price (optional)'
                 hint='e.g. Tickets are sold by the host on Sweatpals.'

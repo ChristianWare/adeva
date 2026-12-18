@@ -93,3 +93,23 @@
     scroll-snap-align: start;
   }
 }
+
+/* The next event's photo, at the top of its card. */
+.nextPhoto {
+  position: relative;
+  display: block;
+  margin-bottom: 1.8rem;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 1.4rem;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.nextPhoto img {
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.nextPhoto:hover img {
+  transform: scale(1.03);
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   addDays,
@@ -19,6 +20,7 @@ import { useAdmin } from "../store";
 import { BookingRow, Card, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import NewSince from "./NewSince";
+import styles from "./Today.module.css";
 
 type Todo = {
   key: string;
@@ -344,6 +346,20 @@ export default function Today() {
                     </Link>
                   }
                 >
+                  {next.photos[0] && (
+                    <Link
+                      href={`/admin/events/${next.id}`}
+                      className={styles.nextPhoto}
+                      aria-label={`Edit ${next.title}`}
+                    >
+                      <Image
+                        src={next.photos[0].src}
+                        alt=''
+                        fill
+                        sizes='(max-width: 768px) 100vw, 480px'
+                      />
+                    </Link>
+                  )}
                   <p className={ui.cardTitle} style={{ fontSize: "2.8rem" }}>
                     {next.title}
                   </p>
