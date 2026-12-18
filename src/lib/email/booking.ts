@@ -6,7 +6,7 @@ import { formAskReason, type FormState } from "@/lib/intake";
 import type { Venue } from "@/lib/venue";
 import type { Email } from "./send";
 import { site as business } from "@/lib/siteSettings";
-import { sitePolicyFor } from "@/lib/siteInfo";
+import { linesOf, sitePolicyFor } from "@/lib/siteInfo";
 
 /** The two emails sent when someone books: their confirmation, and the
  *  alert to Dionna. Plain, warm and short, in the site's colours. */
@@ -90,34 +90,35 @@ export const p = (html: string, muted = false) =>
 export const clientFooter = () =>
   `Adeva4Wellness &middot; ${esc(business().area)}. Wellness support, not medical care. Results are based on each individual.`;
 
-/** Where Dionna's round photo (public/email/dionna.png) is served from.
- *  Email apps fetch it from the web, so a link to this computer
- *  (localhost) would never load: those use the live site instead. */
-export function emailPhoto(origin: string) {
+/** Where the logo for emails (public/email/logo.png: the lotus over
+ *  ADEVA·4·WELLNESS, drawn at 3x so it's sharp) is served from. Email
+ *  apps fetch it from the web, so a link to this computer (localhost)
+ *  would never load: those use the live site instead. */
+export function emailLogo(origin: string) {
   const local = /\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:|\/|$)/.test(origin);
-  return `${local ? "https://adeva4wellness.com" : origin}/email/dionna.png`;
+  return `${local ? "https://adeva4wellness.com" : origin}/email/logo.png`;
 }
 
-/** The card every email sits in. With `photo` (emails to clients), the
- *  top is centred: Dionna's round photo, the name, then the title. The
- *  ring and round crop are part of the picture itself, so it looks the
- *  same in every email app (Outlook ignores rounded corners). */
+/** The card every email sits in. With `logo` (emails to clients), the
+ *  top is centred: the logo, then the title. Without it (Dionna's own
+ *  alerts), the name in small letters, then the title. The logo is a
+ *  picture, not SVG, so every email app shows it. */
 export function layout(
   title: string,
   body: string,
   footer: string,
-  photo?: string,
+  logo?: string,
 ) {
-  const align = photo ? "center" : "left";
-  const top = photo
-    ? `<p style="margin:0 0 18px;text-align:center"><img src="${esc(photo)}" width="112" height="112" alt="Dionna" style="display:inline-block;width:112px;height:112px;border:0;outline:none;text-decoration:none"></p>`
-    : "";
+  const align = logo ? "center" : "left";
+  const top = logo
+    ? `<p style="margin:0 0 24px;text-align:center"><img src="${esc(logo)}" width="260" height="104" alt="Adeva4Wellness" style="display:inline-block;width:260px;height:104px;border:0;outline:none;text-decoration:none"></p>`
+    : `<p style="margin:0 0 22px;font-size:12px;letter-spacing:3px;color:${C.brown};text-align:${align}">ADEVA&middot;4&middot;WELLNESS</p>`;
   return `<!doctype html><html><body style="margin:0;padding:0;background:${C.page}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page};padding:32px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${C.card};border-radius:16px;padding:36px 32px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
 <tr><td>
-${top}<p style="margin:0 0 22px;font-size:12px;letter-spacing:3px;color:${C.brown};text-align:${align}">ADEVA&middot;4&middot;WELLNESS</p>
+${top}
 <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:normal;font-size:26px;line-height:1.25;color:${C.text};text-align:${align}">${esc(title)}</h1>
 ${body}
 </td></tr></table>
@@ -220,6 +221,52 @@ export const whereText = (d: Parameters<typeof whereHtml>[0]) =>
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
 
+/* ---------- Before you come ---------- */
+
+/** Dionna's preparation list applies to Biomagnetic and Fascia sessions
+ *  in the studio. */
+const hasPrep = (d: { session: Session; location: "studio" | "zoom" }) =>
+  d.location === "studio" &&
+  (d.session.id.startsWith("bio-") || d.session.id === "fascia");
+
+/** The "Before you come" list, in Dionna's words from Settings: what to
+ *  do, what to bring (Biomagnetic only) and what to skip. Empty when it
+ *  doesn't apply. */
+export function prepItems(d: {
+  session: Session;
+  location: "studio" | "zoom";
+}) {
+  if (!hasPrep(d)) return [];
+  const site = business();
+  const skip = linesOf(site.prepSkip);
+  return [
+    ...linesOf(site.prepSteps),
+    ...(d.session.id.startsWith("bio-") && site.prepBring.trim()
+      ? [site.prepBring.trim()]
+      : []),
+    ...(skip.length ? [`Skip: ${skip.join(", ")}`] : []),
+  ];
+}
+
+export const bullets = (items: string[]) =>
+  `<ul style="margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.7;color:${C.text}">${items
+    .map((i) => `<li>${esc(i)}</li>`)
+    .join("")}</ul>`;
+
+/** "Before you come", as a heading and a list, for the emails. */
+export function prepHtml(d: Parameters<typeof prepItems>[0]) {
+  const items = prepItems(d);
+  return items.length ? h2("Before you come") + bullets(items) : "";
+}
+
+/** The same for the text version. */
+export function prepText(d: Parameters<typeof prepItems>[0]) {
+  const items = prepItems(d);
+  return items.length
+    ? ["Before you come:", ...items.map((i) => `- ${i}`)].join("\n")
+    : "";
+}
+
 /** The client's confirmation. */
 export function clientEmail(d: BookingEmailData): Email {
   const first = d.name.trim().split(/\s+/)[0];
@@ -262,7 +309,7 @@ export function clientEmail(d: BookingEmailData): Email {
         button(d.payLink.url, `Pay ${money(d.payLink.amount)}`)
       : "",
     formSection(d.formLink),
-    d.session.note ? h2("Before you come") + p(esc(d.session.note)) : "",
+    prepHtml(d),
     h2("Need to change your time?"),
     p(
       `Text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a> (texts only) at least 24 hours ahead.`,
@@ -290,7 +337,7 @@ export function clientEmail(d: BookingEmailData): Email {
       : "",
     "",
     formText(d.formLink),
-    d.session.note ? `Before you come: ${d.session.note}` : "",
+    prepText(d),
     `Need to change your time? Text Dionna at ${business().phone} at least 24 hours ahead.`,
     sitePolicyFor(business(), d.paid, d.price),
     "",
@@ -307,7 +354,7 @@ export function clientEmail(d: BookingEmailData): Email {
       `You're booked, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text,
     replyTo: business().email,

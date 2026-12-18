@@ -1,5 +1,6 @@
 import { FULL_PAYMENT_POLICY, POLICY } from "@/lib/bookingConfig";
 import { CONTACT } from "@/lib/contact";
+import { PREP } from "@/lib/prep";
 import {
   DEFAULT_HOURS,
   daysText,
@@ -27,6 +28,12 @@ export type SiteInfo = {
   fullPolicy: string;
   /** Studio hours (Hours & time off). */
   hours: StudioHours;
+  /** "Before you come" in emails (Settings): what to do, one per line. */
+  prepSteps: string;
+  /** What Biomagnetic clients bring (the up-to-10 items). */
+  prepBring: string;
+  /** What to skip, one per line. */
+  prepSkip: string;
 };
 
 export const DEFAULT_SITE: SiteInfo = {
@@ -37,7 +44,18 @@ export const DEFAULT_SITE: SiteInfo = {
   policy: POLICY,
   fullPolicy: FULL_PAYMENT_POLICY,
   hours: DEFAULT_HOURS,
+  prepSteps: PREP.do.join("\n"),
+  prepBring:
+    "Bring up to 10 things you use every day (foods, drinks, supplements or body products)",
+  prepSkip: PREP.avoid.join("\n"),
 };
+
+/** The lines of a "one per line" setting, without blanks. */
+export const linesOf = (text: string) =>
+  text
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
 
 /** "6029092776" (or any way it's typed) as 602-909-2776, or "" if it
  *  isn't a 10-digit US number. */

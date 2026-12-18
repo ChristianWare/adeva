@@ -6,6 +6,7 @@ import {
   DEFAULT_SITE,
   emailOk,
   formatPhone,
+  linesOf,
   smsFor,
   type SiteInfo,
 } from "@/lib/siteInfo";
@@ -22,7 +23,14 @@ const HOURS_KEY = "hours";
 
 export type SiteEdit = Pick<
   SiteInfo,
-  "phone" | "email" | "area" | "policy" | "fullPolicy"
+  | "phone"
+  | "email"
+  | "area"
+  | "policy"
+  | "fullPolicy"
+  | "prepSteps"
+  | "prepBring"
+  | "prepSkip"
 >;
 
 type Saved = Partial<SiteEdit> & { hours?: unknown };
@@ -59,6 +67,10 @@ function merge(saved: Saved): SiteInfo {
     policy: pick("policy"),
     fullPolicy: pick("fullPolicy"),
     hours: asHours(saved.hours),
+    prepSteps: pick("prepSteps"),
+    // These two may be saved empty, to leave them out.
+    prepBring: saved.prepBring?.trim() ?? DEFAULT_SITE.prepBring,
+    prepSkip: saved.prepSkip?.trim() ?? DEFAULT_SITE.prepSkip,
   };
 }
 
@@ -96,6 +108,9 @@ const LIMITS: Record<keyof SiteEdit, number> = {
   area: 80,
   policy: 1500,
   fullPolicy: 800,
+  prepSteps: 1200,
+  prepBring: 300,
+  prepSkip: 800,
 };
 
 /** Checks what the admin sent: the cleaned details, or what's wrong. */
@@ -130,6 +145,12 @@ export function readSiteEdit(
   }
   if (edit.policy !== undefined && edit.policy.length < 20) {
     return { ok: false, error: "The booking policy looks too short." };
+  }
+  if (edit.prepSteps !== undefined && !linesOf(edit.prepSteps).length) {
+    return {
+      ok: false,
+      error: "Please add at least one thing to do before the session.",
+    };
   }
   return { ok: true, edit };
 }

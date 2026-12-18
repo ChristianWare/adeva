@@ -4,7 +4,7 @@ import { TICKET_POLICY, centsLabel } from "@/lib/tickets";
 import {
   C,
   clientFooter,
-  emailPhoto,
+  emailLogo,
   esc,
   h2,
   layout,
@@ -107,7 +107,7 @@ export function ticketEmail(d: TicketEmailData): Email {
       `You're in, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text,
     replyTo: business().email,

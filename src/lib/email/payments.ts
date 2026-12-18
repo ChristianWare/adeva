@@ -6,7 +6,7 @@ import {
   button,
   C,
   clientFooter,
-  emailPhoto,
+  emailLogo,
   esc,
   h2,
   layout,
@@ -31,7 +31,7 @@ const tag = (d: ChangeEmailData) => (d.testMode ? "[Test] " : "");
 
 /** The live site, for links (a link to this computer wouldn't open). */
 const siteOf = (origin: string) =>
-  emailPhoto(origin).replace(/\/email\/.*$/, "");
+  emailLogo(origin).replace(/\/email\/.*$/, "");
 
 const WHAT: Record<PayKind, string> = {
   deposit: "deposit",
@@ -102,7 +102,7 @@ export function payLinkEmail(
       `Your ${what === "session" ? "payment" : what} link, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text: plain([
       `Hi ${first}, here's a secure link to pay your ${what} online: ${link.url}`,
@@ -255,7 +255,7 @@ export function paymentEmail(d: ChangeEmailData, pay: PaymentDone): Email {
         : `Thank you for your payment, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text,
     replyTo: business().email,

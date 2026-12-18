@@ -8,7 +8,7 @@ import {
   button,
   C,
   clientFooter,
-  emailPhoto,
+  emailLogo,
   esc,
   h2,
   layout,
@@ -89,7 +89,7 @@ export function formLinkEmail(d: {
       `Your intake form, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text: plain([
       intro,
@@ -143,7 +143,7 @@ export function formSignedEmail(d: {
       `Thank you, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text: plain([
       intro,

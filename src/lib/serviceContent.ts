@@ -72,20 +72,7 @@ export type ServiceContent = {
 const BOOK: Link = { text: "Book now", href: BOOK_HREF };
 
 /** Dionna's preparation list, for Biomagnetic and Fascia sessions. */
-export const PREP = {
-  do: [
-    "Stay well hydrated",
-    "Eat a light meal an hour before",
-    "Wear comfortable cotton clothing",
-    "Wear or bring socks",
-    "Wear a wireless bra",
-  ],
-  avoid: [
-    "Perfumes, colognes and fragrances",
-    "Wet hair (arrive with it dry)",
-    "Underwire bras",
-  ],
-};
+export { PREP } from "@/lib/prep";
 
 const FAQ = {
   hsa: {

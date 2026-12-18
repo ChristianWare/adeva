@@ -9,7 +9,7 @@ import { Card, PageHead, Toggle } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Setup.module.css";
 import SquareCard from "./SquareCard";
-import { BusinessCard, PolicyCard } from "./SiteCards";
+import { BusinessCard, PolicyCard, PrepCard } from "./SiteCards";
 import StudioZoomCard from "./StudioZoomCard";
 
 export default function Settings() {
@@ -107,6 +107,8 @@ export default function Settings() {
 
           <PolicyCard />
 
+          <PrepCard />
+
           <Card title='Who can sign in'>
             {(logins ?? [user]).map((u) => (
               <div key={u.username} className={ui.todo}>
@@ -202,7 +204,6 @@ export default function Settings() {
               </div>
             )}
           </Card>
-
         </div>
       </div>
     </div>

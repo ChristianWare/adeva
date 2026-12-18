@@ -6,11 +6,20 @@ import { useAdmin } from "../store";
 import { Card, Field } from "../ui";
 import ui from "../ui.module.css";
 
-/** Settings > Business details and Booking policy. What Dionna saves here
+/** Settings > Business details, Booking policy and Before you come. What
+ *  Dionna saves here
  *  shows across the whole site at once: the pages, every email, receipts
  *  and signed forms (see lib/siteSettings.ts). */
 
-type Editable = "phone" | "email" | "area" | "policy" | "fullPolicy";
+type Editable =
+  | "phone"
+  | "email"
+  | "area"
+  | "policy"
+  | "fullPolicy"
+  | "prepSteps"
+  | "prepBring"
+  | "prepSkip";
 
 /** The saved details, and saving some of them. */
 function useSiteSettings(keys: Editable[]) {
@@ -235,6 +244,71 @@ export function PolicyCard() {
         error={s.error}
         label='Save booking policy'
         onSave={() => s.save("Booking policy saved")}
+      />
+    </Card>
+  );
+}
+
+export function PrepCard() {
+  const s = useSiteSettings(["prepSteps", "prepBring", "prepSkip"]);
+  return (
+    <Card title='Before you come'>
+      {s.saved === null ? (
+        <p className={ui.muted}>Loading…</p>
+      ) : (
+        <div className={ui.fields}>
+          <Field
+            label='How to prepare'
+            hint='One per line. Each line is a bullet in the email.'
+            wide
+          >
+            <textarea
+              className={ui.input}
+              style={{ minHeight: "14rem" }}
+              value={s.v.prepSteps ?? ""}
+              onChange={(e) => s.set("prepSteps", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+          <Field
+            label='What to bring (Biomagnetic sessions)'
+            hint='Leave it empty to leave it out.'
+            wide
+          >
+            <textarea
+              className={ui.input}
+              style={{ minHeight: "7rem" }}
+              value={s.v.prepBring ?? ""}
+              onChange={(e) => s.set("prepBring", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+          <Field
+            label='Please skip'
+            hint='One per line. Shown as one line: “Skip: …”. Leave it empty to leave it out.'
+            wide
+          >
+            <textarea
+              className={ui.input}
+              style={{ minHeight: "9rem" }}
+              value={s.v.prepSkip ?? ""}
+              onChange={(e) => s.set("prepSkip", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+        </div>
+      )}
+      <p className={ui.muted} style={{ marginTop: "1.2rem" }}>
+        In the confirmation, reminder and rescheduled emails for Biomagnetic and
+        Fascia sessions in the studio. See them in Emails.
+      </p>
+      <Foot
+        owner={s.owner}
+        busy={s.busy}
+        changed={s.changed}
+        error={s.error}
+        label='Save Before you come'
+        onSave={() => s.save("Before you come saved")}
       />
     </Card>
   );

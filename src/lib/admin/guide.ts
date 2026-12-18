@@ -152,6 +152,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Studio & Zoom: the studio's full address and your Zoom link. Clients only get them in their emails after booking, never on the website.",
       "Business details: your text line, email and area. Save them and the whole website, your emails and receipts update.",
       "Booking policy: the words clients see before paying and in their emails. Changing them doesn't change how refunds work.",
+      "Before you come: the preparation list in confirmation and reminder emails, one item per line. Preview it in Emails.",
       "You get an email when someone books online, pays a link, or signs their form.",
       "Reminders to clients go out by email every morning: 3 days before, the day before, and a thank-you the day after.",
       "Emails > See every email shows each email your website sends.",

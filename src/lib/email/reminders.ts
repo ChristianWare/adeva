@@ -1,16 +1,17 @@
 import "server-only";
 import { formatDate, formatTime } from "@/lib/bookingTimes";
-import { PREP } from "@/lib/serviceContent";
 import {
   C,
   clientFooter,
-  emailPhoto,
+  emailLogo,
   esc,
   formSection,
   formText,
   h2,
   layout,
   p,
+  prepHtml,
+  prepText,
   rows,
   sessionName,
   whenOf,
@@ -34,34 +35,11 @@ const firstOf = (name: string) => name.trim().split(/\s+/)[0];
 const arizona = `<span style="color:${C.muted}">(Arizona time)</span>`;
 const tag = (d: ReminderData) => (d.testMode ? "[Test] " : "");
 const site = (d: ReminderData) =>
-  emailPhoto(d.origin).replace(/\/email\/.*$/, "");
+  emailLogo(d.origin).replace(/\/email\/.*$/, "");
 const text = (sms: boolean) =>
   sms
     ? `<a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a>`
     : business().phone;
-
-const isBio = (d: ReminderData) => d.session.id.startsWith("bio-");
-
-/** Dionna's preparation list applies to Biomagnetic and Fascia sessions
- *  in the studio. */
-const hasPrep = (d: ReminderData) =>
-  d.location === "studio" && (isBio(d) || d.session.id === "fascia");
-
-const BIO_ITEMS =
-  "Bring up to 10 things you use every day (foods, drinks, supplements or body products)";
-
-function prepList(d: ReminderData) {
-  return [
-    ...PREP.do,
-    ...(isBio(d) ? [BIO_ITEMS] : []),
-    `Skip: ${PREP.avoid.join(", ").toLowerCase()}`,
-  ];
-}
-
-const bullets = (items: string[]) =>
-  `<ul style="margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.7;color:${C.text}">${items
-    .map((i) => `<li>${esc(i)}</li>`)
-    .join("")}</ul>`;
 
 const atVisit = (d: ReminderData) => d.price - d.paid;
 
@@ -124,7 +102,7 @@ export function reminderSoonEmail(d: ReminderData): Email {
       : "",
     rows(details(d)),
     formSection(d.formLink),
-    hasPrep(d) ? h2("How to prepare") + bullets(prepList(d)) : "",
+    prepHtml(d),
     h2("Need to change your time?"),
     p(
       `Text Dionna at ${text(true)} (texts only) by ${esc(deadline(d))}${carries}.`,
@@ -139,7 +117,7 @@ export function reminderSoonEmail(d: ReminderData): Email {
       `Your session is coming up, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text: plain([
       `Hi ${first}, this is a friendly reminder that your session is coming up on ${formatDate(d.day, true)} at ${formatTime(d.time)}.`,
@@ -147,8 +125,7 @@ export function reminderSoonEmail(d: ReminderData): Email {
       ...detailText(d),
       "",
       formText(d.formLink),
-      hasPrep(d) ? "How to prepare:" : "",
-      ...(hasPrep(d) ? prepList(d).map((i) => `- ${i}`) : []),
+      prepText(d),
       "",
       `Need to change your time? Text Dionna at ${text(false)} by ${deadline(d)}${carries}.`,
       sitePolicyFor(business(), d.paid, d.price),
@@ -164,11 +141,6 @@ export function reminderSoonEmail(d: ReminderData): Email {
 
 export function reminderTomorrowEmail(d: ReminderData): Email {
   const first = firstOf(d.name);
-  const nudge =
-    hasPrep(d) &&
-    (isBio(d)
-      ? "Wear comfortable cotton clothes and socks, arrive with dry hair, skip the fragrance, and bring up to 10 things you use every day."
-      : "Wear comfortable cotton clothes and socks, arrive with dry hair, and skip the fragrance.");
   const body = [
     p(
       `Hi ${esc(first)}, your session is tomorrow, ${esc(formatDate(d.day, true))} at ${esc(formatTime(d.time))}. Here's everything you need.`,
@@ -178,7 +150,7 @@ export function reminderTomorrowEmail(d: ReminderData): Email {
       : "",
     rows(details(d)),
     formSection(d.formLink),
-    nudge ? h2("A quick reminder") + p(esc(nudge)) : "",
+    prepHtml(d),
     h2("Running late or can't make it?"),
     p(`Text Dionna at ${text(true)} (texts only).`),
     p(esc(sitePolicyFor(business(), d.paid, d.price)), true),
@@ -191,7 +163,7 @@ export function reminderTomorrowEmail(d: ReminderData): Email {
       `See you tomorrow, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text: plain([
       `Hi ${first}, your session is tomorrow, ${formatDate(d.day, true)} at ${formatTime(d.time)}.`,
@@ -199,7 +171,7 @@ export function reminderTomorrowEmail(d: ReminderData): Email {
       ...detailText(d),
       "",
       formText(d.formLink),
-      nudge || "",
+      prepText(d),
       `Running late or can't make it? Text Dionna at ${text(false)}.`,
       sitePolicyFor(business(), d.paid, d.price),
       "",
@@ -240,7 +212,7 @@ export function thankYouEmail(d: ReminderData): Email {
       `Thank you, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text: plain([
       `Hi ${first}, thank you for coming in${d.child ? ` and bringing ${d.child.name}` : ""} for your ${d.session.group} session.`,

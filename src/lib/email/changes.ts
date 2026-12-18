@@ -5,7 +5,7 @@ import type { Venue } from "@/lib/venue";
 import {
   C,
   clientFooter,
-  emailPhoto,
+  emailLogo,
   esc,
   h2,
   layout,
@@ -13,6 +13,8 @@ import {
   rows,
   sessionName,
   whenOf,
+  prepHtml,
+  prepText,
   whereHtml,
   whereText,
   type Row,
@@ -60,7 +62,7 @@ const tag = (d: ChangeEmailData) => (d.testMode ? "[Test] " : "");
 
 /** The live site, for links (a link to this computer wouldn't open). */
 const siteOf = (origin: string) =>
-  emailPhoto(origin).replace(/\/email\/.*$/, "");
+  emailLogo(origin).replace(/\/email\/.*$/, "");
 
 /** Dionna's note, set apart, when she wrote one. */
 function note(d: ChangeEmailData) {
@@ -170,7 +172,7 @@ export function movedEmail(
       `Your session has moved, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text,
     replyTo: business().email,
@@ -234,7 +236,7 @@ export function cancelledEmail(d: ChangeEmailData): Email {
       "Your session is cancelled.",
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text,
     replyTo: business().email,
@@ -260,7 +262,7 @@ export function restoredEmail(d: ChangeEmailData): Email {
     testLine(d),
     note(d),
     rows(list),
-    d.session.note ? h2("Before you come") + p(esc(d.session.note)) : "",
+    prepHtml(d),
     changeTime(d),
     p(`See you soon,<br>Dionna`),
   ].join("");
@@ -273,7 +275,7 @@ export function restoredEmail(d: ChangeEmailData): Email {
     `Length: ${d.session.lengthLabel}`,
     `Where: ${whereText(d)}`,
     "",
-    d.session.note ? `Before you come: ${d.session.note}` : "",
+    prepText(d),
     `Need to change your time? Text Dionna at ${business().phone} at least 24 hours ahead.`,
     sitePolicyFor(business(), d.paid, d.price),
     "",
@@ -287,7 +289,7 @@ export function restoredEmail(d: ChangeEmailData): Email {
       `You're back on, ${first}.`,
       body,
       clientFooter(),
-      emailPhoto(d.origin),
+      emailLogo(d.origin),
     ),
     text,
     replyTo: business().email,
