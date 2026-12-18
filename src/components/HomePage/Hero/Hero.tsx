@@ -3,6 +3,7 @@ import Link from "next/link";
 import Nav from "@/components/shared/Nav/Nav";
 import Button from "@/components/shared/Button/Button";
 import { SERVICE_PILLS } from "@/lib/services";
+import LearnMore from "./LearnMore";
 import styles from "./Hero.module.css";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 
@@ -74,7 +75,8 @@ export default function Hero() {
           </ul>
         </div>
 
-        <Link href='/services' className={styles.explore}>
+        {/* Glides down to the intro below. */}
+        <LearnMore to='intro' className={styles.explore}>
           <svg
             className={styles.mound}
             viewBox='0 0 360 90'
@@ -85,9 +87,9 @@ export default function Hero() {
           </svg>
           <span className={styles.exploreText}>
             <Arrow className={styles.exploreLotus} />
-            Our services
+            Learn more
           </span>
-        </Link>
+        </LearnMore>
       </div>
     </section>
   );

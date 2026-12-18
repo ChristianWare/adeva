@@ -15,7 +15,7 @@ const FEATURES = [
 
 export default function Intro() {
   return (
-    <section className={styles.intro}>
+    <section id='intro' className={styles.intro}>
       <LayoutWrapper>
         <div className={styles.inner}>
           {/* <SectionHeading text='Holistic wellness in Central Phoenix' /> */}
