@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import ReceiptDoc from "@/components/Documents/ReceiptDoc";
 import { loadReceipt } from "@/lib/documents";
 import { receiptKeyOk } from "@/lib/receiptKey";
+import LoadingLotus from "@/components/shared/LoadingLotus/LoadingLotus";
 
 export const metadata: Metadata = {
   title: "Receipt | Adeva4Wellness",
@@ -23,7 +24,7 @@ export function generateStaticParams() {
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ k?: string }>;
+  searchParams: Promise<{ k?: string; embed?: string }>;
 };
 
 /** Only opens with the key from the link in the client's email (or the
@@ -36,17 +37,23 @@ async function Load({
   searchParams: Props["searchParams"];
 }) {
   await connection();
-  const { k } = await searchParams;
+  const { k, embed } = await searchParams;
   if (!receiptKeyOk(id, k)) notFound();
   const r = await loadReceipt(id);
   if (!r) notFound();
-  return <ReceiptDoc r={r} />;
+  return (
+    <ReceiptDoc
+      r={r}
+      pdf={`/receipt/${encodeURIComponent(id)}/pdf?k=${encodeURIComponent(k!)}`}
+      embed={embed === "1"}
+    />
+  );
 }
 
 export default async function ReceiptPage({ params, searchParams }: Props) {
   const { id } = await params;
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LoadingLotus />}>
       <Load id={id} searchParams={searchParams} />
     </Suspense>
   );

@@ -34,7 +34,14 @@ import {
   todayAZ,
   type Busy,
 } from "@/lib/bookingTimes";
-import { CONSENT, CONSENT_AGREE } from "@/lib/consent";
+import {
+  asStoredIntake,
+  formPath,
+  formState,
+  stampIntake,
+  type SignedFrom,
+} from "@/lib/intake";
+import { formAttachment, receiptAttachment } from "@/lib/pdf/render";
 import { receiptPath } from "@/lib/receiptKey";
 import { db } from "@/lib/db";
 import { clientEmail, ownerEmail, type BookingEmailData } from "@/lib/email/booking";
@@ -77,11 +84,44 @@ export type BookResult =
       receiptUrl: string | null;
       testMode: boolean;
       emailed: boolean;
+      /** Their form isn't on file (or is out of date): the confirmation
+       *  has a link to fill it in. */
+      needsForm: boolean;
     }
   | { ok: false; status: number; error: string; taken?: boolean };
 
 const pick = (s: unknown, max = 300) =>
   typeof s === "string" ? s.trim().slice(0, max) : "";
+
+const list = (v: unknown) =>
+  Array.isArray(v)
+    ? v
+        .map((x) => pick(x, 200))
+        .filter(Boolean)
+        .slice(0, 20)
+    : [];
+
+/** An intake form from the browser, each answer trimmed to size. */
+export function readIntake(intake: Record<string, unknown>): IntakeForm {
+  return {
+    dob: pick(intake.dob, 10),
+    address: pick(intake.address, 300),
+    occupation: pick(intake.occupation, 120),
+    goals: list(intake.goals),
+    conditions: list(intake.conditions),
+    otherCondition: pick(intake.otherCondition, 300),
+    diagnoses: list(intake.diagnoses),
+    otherDiagnosis: pick(intake.otherDiagnosis, 300),
+    medications: pick(intake.medications, 600),
+    allergies: pick(intake.allergies, 600),
+    emName: pick(intake.emName, 120),
+    emRelation: isRelation(intake.emRelation) ? intake.emRelation : "",
+    emPhone: pick(intake.emPhone, 40),
+    waiver: intake.waiver === true,
+    photo: intake.photo === "yes" || intake.photo === "no" ? intake.photo : "",
+    signature: pick(intake.signature, 120),
+  };
+}
 
 /** Tidies what the browser sent into a request, without trusting any of
  *  it. Missing or odd fields become empty, and checkRequest decides. */
@@ -90,8 +130,6 @@ export function readRequest(body: unknown): BookingRequest | null {
   const b = body as Record<string, unknown>;
   const obj = (v: unknown) =>
     v && typeof v === "object" ? (v as Record<string, unknown>) : null;
-  const list = (v: unknown) =>
-    Array.isArray(v) ? v.map((x) => pick(x, 200)).filter(Boolean).slice(0, 20) : [];
 
   const contact = obj(b.contact);
   const child = obj(b.child);
@@ -118,25 +156,7 @@ export function readRequest(body: unknown): BookingRequest | null {
           stayInRoom: child.stayInRoom === true,
         }
       : null,
-    intake: intake
-      ? {
-          dob: pick(intake.dob, 10),
-          address: pick(intake.address, 300),
-          occupation: pick(intake.occupation, 120),
-          goals: list(intake.goals),
-          conditions: list(intake.conditions),
-          otherCondition: pick(intake.otherCondition, 300),
-          diagnoses: list(intake.diagnoses),
-          otherDiagnosis: pick(intake.otherDiagnosis, 300),
-          emName: pick(intake.emName, 120),
-          emRelation: isRelation(intake.emRelation) ? intake.emRelation : "",
-          emPhone: pick(intake.emPhone, 40),
-          waiver: intake.waiver === true,
-          photo:
-            intake.photo === "yes" || intake.photo === "no" ? intake.photo : "",
-          signature: pick(intake.signature, 120),
-        }
-      : null,
+    intake: intake ? readIntake(intake) : null,
     notes: pick(b.notes, 2000),
     agree: b.agree === true,
   };
@@ -150,6 +170,7 @@ const TAKEN_MESSAGE =
 export async function bookAndPay(
   r: BookingRequest,
   origin: string,
+  from: SignedFrom | null = null,
 ): Promise<BookResult> {
   const checked = checkRequest(r);
   if (!checked.ok) return { ok: false, status: 400, error: checked.error };
@@ -179,9 +200,9 @@ export async function bookAndPay(
   const amount = dueToday(session, r.location, r.payInFull);
   const child = forChild && r.child ? { name: r.child.name, dob: r.child.dob } : null;
   const intake: IntakeForm | null = isFirst ? r.intake : null;
-  // What the client agreed to, word for word, kept with their signature.
-  const consent = [...CONSENT, CONSENT_AGREE];
   const now = new Date();
+  // The form with what they agreed to, word for word, when and where.
+  const stamped = intake ? stampIntake(intake, "booking", from, now) : null;
 
   // 1. Hold the time. The lock makes two people paying for the same time
   //    at the same moment take turns, so only one gets it.
@@ -202,16 +223,16 @@ export async function bookAndPay(
         name: r.contact.name,
         email: r.contact.email,
         phone: r.contact.phone,
-        ...(intake && {
-          intake: { ...intake, signedAt: now.toISOString(), consent },
+        ...(stamped && {
+          intake: stamped,
           intakeSignedAt: now,
         }),
       },
       update: {
         name: r.contact.name,
         phone: r.contact.phone,
-        ...(intake && {
-          intake: { ...intake, signedAt: now.toISOString(), consent },
+        ...(stamped && {
+          intake: stamped,
           intakeSignedAt: now,
         }),
       },
@@ -284,7 +305,24 @@ export async function bookAndPay(
     );
   }
 
-  // 4. The two emails. A failed email never undoes the booking.
+  // 4. The two emails. A failed email never undoes the booking. Returning
+  //    clients without a form on file (or with an old one) get a link to
+  //    fill it in; the receipt, and the form they just signed, go with
+  //    the confirmation as PDFs.
+  const client = await db.client
+    .findUnique({
+      where: { id: held.clientId },
+      select: { intake: true, intakeSignedAt: true },
+    })
+    .catch(() => null);
+  const form = client ? formState(client).state : "none";
+  const needsForm = form !== "valid";
+  const attachments = (
+    await Promise.all([
+      receiptAttachment(held.id),
+      stamped ? formAttachment(held.clientId) : null,
+    ])
+  ).filter((a) => a !== null);
   const data: BookingEmailData = {
     id: held.id,
     session,
@@ -304,13 +342,17 @@ export async function bookAndPay(
     intake,
     notes: r.notes,
     origin,
+    formLink: needsForm
+      ? { url: `${origin}${formPath(held.clientId, held.id)}`, state: form }
+      : undefined,
+    attached: attachments.map((a) => a.filename),
   };
   const alertTo = process.env.BOOKING_ALERT_TO?.trim();
   if (!alertTo) {
     console.warn("[email] BOOKING_ALERT_TO isn't set, so no booking alert was sent.");
   }
   const [emailed] = await Promise.all([
-    sendEmail(clientEmail(data)),
+    sendEmail({ ...clientEmail(data), attachments }),
     alertTo ? sendEmail(ownerEmail(data, alertTo)) : false,
   ]);
   if (emailed) {
@@ -326,21 +368,11 @@ export async function bookAndPay(
     receiptUrl: payment.receiptUrl,
     testMode: data.testMode,
     emailed,
+    needsForm,
   };
 }
 
 /* ---------- The admin ---------- */
-
-export type StoredIntake = IntakeForm & {
-  signedAt?: string;
-  /** The consent wording on screen when they signed. */
-  consent?: string[];
-};
-
-const asIntake = (v: Prisma.JsonValue | null): StoredIntake | null =>
-  v && typeof v === "object" && !Array.isArray(v)
-    ? (v as unknown as StoredIntake)
-    : null;
 
 export const asChild = (v: Prisma.JsonValue | null) =>
   v && typeof v === "object" && !Array.isArray(v)
@@ -375,8 +407,9 @@ export async function adminBookings(canSeeHealth: boolean) {
     const c = row.client;
 
     if (!clients.has(c.id)) {
-      const intake = canSeeHealth ? asIntake(c.intake) : null;
-      const signed = c.intakeSignedAt ? todayAZ(c.intakeSignedAt) : undefined;
+      const intake = canSeeHealth ? asStoredIntake(c.intake) : null;
+      const form = formState(c);
+      const signed = form.signedAt ? todayAZ(form.signedAt) : undefined;
       clients.set(c.id, {
         id: c.id,
         name: c.name,
@@ -390,7 +423,7 @@ export async function adminBookings(canSeeHealth: boolean) {
         alsoListed: intake
           ? [
               ...(intake.otherCondition ? [intake.otherCondition] : []),
-              ...intake.diagnoses,
+              ...(intake.diagnoses ?? []),
               ...(intake.otherDiagnosis ? [intake.otherDiagnosis] : []),
             ]
           : [],
@@ -401,8 +434,16 @@ export async function adminBookings(canSeeHealth: boolean) {
               relation: intake.emRelation || undefined,
             }
           : undefined,
-        photoRelease: intake ? intake.photo === "yes" : undefined,
-        intakeSignedOn: signed,
+        photoRelease: intake?.photo ? intake.photo === "yes" : undefined,
+        intakeSignedOn: form.state === "valid" ? signed : undefined,
+        form: {
+          state: form.state,
+          signedOn: signed,
+          paper: form.paper || undefined,
+          link: formPath(c.id),
+        },
+        medications: intake?.medications?.trim() || undefined,
+        allergies: intake?.allergies?.trim() || undefined,
         online: true,
       });
     }
@@ -679,7 +720,7 @@ export async function addAdminBooking(
 
   const { booking, client, firstVisit } = saved;
   // Loaded here, not at the top: payments.ts uses this file too.
-  const { adminView, chargeBooking, createPayLink } =
+  const { adminView, chargeBooking, createPayLink, sendPaymentEmail } =
     await import("@/lib/payments");
 
   let paidNow = paid;
@@ -728,8 +769,13 @@ export async function addAdminBooking(
     where: { id: booking.id },
   });
 
+  // The confirmation carries the receipt (when something's paid) and, if
+  // their form isn't on file, a link to fill it in. With the
+  // confirmation switched off, a payment still gets its receipt.
   let emailed = false;
   if (r.notify && client.email) {
+    const form = formState(client).state;
+    const receipt = paidNow > 0 ? await receiptAttachment(booking.id) : null;
     const data: BookingEmailData = {
       id: booking.id,
       session,
@@ -750,8 +796,16 @@ export async function addAdminBooking(
       notes: "",
       origin,
       payLink,
+      formLink:
+        form === "valid"
+          ? undefined
+          : { url: `${origin}${formPath(client.id, booking.id)}`, state: form },
+      attached: receipt ? [receipt.filename] : undefined,
     };
-    emailed = await sendEmail(clientEmail(data));
+    emailed = await sendEmail({
+      ...clientEmail(data),
+      attachments: receipt ? [receipt] : undefined,
+    });
     if (emailed) {
       await db.booking
         .update({ where: { id: booking.id }, data: { emailedAt: new Date() } })
@@ -765,6 +819,13 @@ export async function addAdminBooking(
           .catch(() => null);
       }
     }
+  } else if (paidNow > 0 && client.email) {
+    emailed = await sendPaymentEmail(final, client, origin, {
+      amount: paidNow,
+      kind: paidNow >= final.price ? "full" : "deposit",
+      method: r.deposit === "card" ? "Card" : (final.payMethod ?? "In person"),
+      squareReceipt: receiptUrl,
+    });
   }
 
   return {
@@ -781,6 +842,19 @@ export async function addAdminBooking(
       alsoListed: [],
       priorFirstSession: n?.hadFirst || undefined,
       online: true,
+      ...(() => {
+        const form = formState(client);
+        const signedOn = form.signedAt ? todayAZ(form.signedAt) : undefined;
+        return {
+          intakeSignedOn: form.state === "valid" ? signedOn : undefined,
+          form: {
+            state: form.state,
+            signedOn,
+            paper: form.paper || undefined,
+            link: formPath(client.id),
+          },
+        };
+      })(),
     },
     booking: await adminView(final),
   };

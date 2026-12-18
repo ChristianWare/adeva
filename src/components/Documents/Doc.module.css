@@ -24,8 +24,26 @@
   color: var(--gray1);
 }
 
-.print {
+.barActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2rem;
   margin-left: auto;
+}
+
+.printLink {
+  border: none;
+  background: none;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--secondary3);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.print {
+  display: inline-block;
   padding: 1.2rem 2.2rem;
   border: none;
   border-radius: 99rem;
@@ -220,6 +238,38 @@
 .consent p {
   font-size: 14px;
   line-height: 1.65;
+}
+
+.consentHead {
+  margin-top: 2rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary3);
+}
+
+.consent .consentHead:first-child {
+  margin-top: 0;
+}
+
+.consent ul {
+  margin: 0.6rem 0 1rem;
+  padding-left: 2rem;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* Inside the admin's receipt preview: just the sheet. */
+.embed {
+  min-height: 100vh;
+  padding: 0;
+  background-color: #ffffff;
+}
+
+.embed .sheet {
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .signature {

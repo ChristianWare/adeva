@@ -1,6 +1,6 @@
 import "server-only";
 import { policyFor, type Session } from "@/lib/bookingConfig";
-import { formatDay, formatTime } from "@/lib/bookingTimes";
+import { formatDate, formatTime } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
 import {
   C,
@@ -15,6 +15,7 @@ import {
   whenOf,
   whereHtml,
   type Row,
+  type FormLink,
 } from "./booking";
 import type { Email } from "./send";
 
@@ -41,6 +42,10 @@ export type ChangeEmailData = {
   receipt?: string;
   /** Dollars just refunded to their card (a cancel). */
   refunded?: number;
+  /** The file names of the PDFs sent with the email. */
+  attached?: string[];
+  /** A link to fill in the intake form, when it isn't on file. */
+  formLink?: FormLink;
 };
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -159,7 +164,7 @@ export function movedEmail(
   ]);
   return {
     to: d.email,
-    subject: `${tag(d)}New time: ${d.session.group}, ${formatDay(d.day)} at ${formatTime(d.time)}`,
+    subject: `${tag(d)}New time: ${d.session.group}, ${formatDate(d.day)} at ${formatTime(d.time)}`,
     html: layout(
       `Your session has moved, ${first}.`,
       body,
@@ -187,7 +192,7 @@ export function cancelledEmail(d: ChangeEmailData): Email {
   const paidWord = d.paid >= d.price ? "payment" : "deposit";
   const body = [
     p(
-      `Hi ${esc(first)}, your session on ${esc(formatDay(d.day, true))} at ${esc(formatTime(d.time))} has been cancelled.`,
+      `Hi ${esc(first)}, your session on ${esc(formatDate(d.day, true))} at ${esc(formatTime(d.time))} has been cancelled.`,
     ),
     testLine(d),
     note(d),
@@ -207,7 +212,7 @@ export function cancelledEmail(d: ChangeEmailData): Email {
     p(`Take care,<br>Dionna`),
   ].join("");
   const text = plain([
-    `Hi ${first}, your session on ${formatDay(d.day, true)} at ${formatTime(d.time)} has been cancelled.`,
+    `Hi ${first}, your session on ${formatDate(d.day, true)} at ${formatTime(d.time)} has been cancelled.`,
     d.message.trim() ? `\nA note from Dionna: ${d.message.trim()}\n` : "",
     `Session: ${sessionName(d.session)}`,
     d.child ? `For: ${d.child.name}` : "",
@@ -223,7 +228,7 @@ export function cancelledEmail(d: ChangeEmailData): Email {
   ]);
   return {
     to: d.email,
-    subject: `${tag(d)}Cancelled: ${d.session.group}, ${formatDay(d.day)} at ${formatTime(d.time)}`,
+    subject: `${tag(d)}Cancelled: ${d.session.group}, ${formatDate(d.day)} at ${formatTime(d.time)}`,
     html: layout(
       "Your session is cancelled.",
       body,
@@ -276,82 +281,9 @@ export function restoredEmail(d: ChangeEmailData): Email {
   ]);
   return {
     to: d.email,
-    subject: `${tag(d)}You're booked again: ${d.session.group}, ${formatDay(d.day)} at ${formatTime(d.time)}`,
+    subject: `${tag(d)}You're booked again: ${d.session.group}, ${formatDate(d.day)} at ${formatTime(d.time)}`,
     html: layout(
       `You're back on, ${first}.`,
-      body,
-      CLIENT_FOOTER,
-      emailPhoto(d.origin),
-    ),
-    text,
-    replyTo: CONTACT.email,
-  };
-}
-
-/* ---------- Paid up after the visit ---------- */
-
-export function paidEmail(d: ChangeEmailData, method: string): Email {
-  const first = firstOf(d.name);
-  const balance = d.price - d.paid;
-  const list: Row[] = [
-    ["Session", esc(sessionName(d.session))],
-    ...(d.child ? ([["For", esc(d.child.name)]] as Row[]) : []),
-    ["Date", esc(whenOf(d))],
-    ["Session price", money(d.price)],
-    ...(d.paid > 0
-      ? ([
-          [d.paid >= d.price ? "Paid in full" : "Deposit paid", money(d.paid)],
-        ] as Row[])
-      : []),
-    [
-      d.paid > 0 ? "Paid at your visit" : "Paid",
-      `${money(balance)} &middot; ${esc(method)}`,
-    ],
-    ["Total paid", `<strong>${money(d.price)}</strong>`],
-  ];
-  const site = siteOf(d.origin);
-  const body = [
-    p(
-      `Hi ${esc(first)}, thank you for coming in. Your payment is in, and you're all paid up for this session.`,
-    ),
-    testLine(d),
-    note(d),
-    rows(list),
-    d.receipt
-      ? p(
-          `<a href="${esc(d.receipt)}" style="color:${C.green}">View or print your receipt</a>`,
-        )
-      : "",
-    h2("Your next visit"),
-    p(
-      `When you're ready, <a href="${esc(site)}/book" style="color:${C.green}">book online</a> or text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a>.`,
-    ),
-    p(`With gratitude,<br>Dionna`),
-  ].join("");
-  const text = plain([
-    `Hi ${first}, thank you for coming in. Your payment is in, and you're all paid up for this session.`,
-    d.message.trim() ? `\nA note from Dionna: ${d.message.trim()}\n` : "",
-    `Session: ${sessionName(d.session)}`,
-    d.child ? `For: ${d.child.name}` : "",
-    `Date: ${whenOf(d)}`,
-    `Session price: ${money(d.price)}`,
-    d.paid > 0
-      ? `${d.paid >= d.price ? "Paid in full" : "Deposit paid"}: ${money(d.paid)}`
-      : "",
-    `${d.paid > 0 ? "Paid at your visit" : "Paid"}: ${money(balance)} (${method})`,
-    `Total paid: ${money(d.price)}`,
-    d.receipt ? `Your receipt: ${d.receipt}` : "",
-    "",
-    `Book your next visit: ${site}/book`,
-    "",
-    "With gratitude,",
-    "Dionna",
-  ]);
-  return {
-    to: d.email,
-    subject: `${tag(d)}Payment received: ${d.session.group}, ${formatDay(d.day)}`,
-    html: layout(
-      `Thank you, ${first}.`,
       body,
       CLIENT_FOOTER,
       emailPhoto(d.origin),

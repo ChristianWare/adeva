@@ -16,7 +16,7 @@ import {
 import { sessionById, ZOOM_PAID_IN_FULL } from "@/lib/bookingConfig";
 import { IconCheck } from "../icons";
 import { useAdmin, type PayKind } from "../store";
-import { Field, Toggle } from "../ui";
+import { Field } from "../ui";
 import ui from "../ui.module.css";
 
 /** Taking money for a saved booking: a link the client pays online, a
@@ -72,7 +72,6 @@ export default function TakePayment({
   const due = owed(b);
 
   const canEmail = Boolean(email);
-  const [notify, setNotify] = useState(true);
   const [message, setMessage] = useState("");
   const [method, setMethod] = useState<PayMethod>("Card");
   const [busy, setBusy] = useState(false);
@@ -100,7 +99,6 @@ export default function TakePayment({
   const choose = (m: Mode) => {
     setMode(mode === m ? null : m);
     setError("");
-    setNotify(true);
     setMessage("");
   };
 
@@ -142,16 +140,10 @@ export default function TakePayment({
         },
       });
       if ("error" in tokenized) return { ok: false, error: tokenized.error };
-      return admin.chargeCard(b.id, kind!, tokenized.token, notify && canEmail);
+      return admin.chargeCard(b.id, kind!, tokenized.token);
     });
 
-  const markPaid = () =>
-    run(() =>
-      admin.payBalance(b.id, method, {
-        notify: notify && canEmail,
-        message: "",
-      }),
-    );
+  const markPaid = () => run(() => admin.payBalance(b.id, method));
 
   return (
     <div>
@@ -285,14 +277,7 @@ export default function TakePayment({
                   <div style={{ marginTop: "1rem" }}>
                     <SquareCard onReady={onCardReady} />
                   </div>
-                  {canEmail && (
-                    <Toggle
-                      title={`Email ${first} a receipt`}
-                      note={email}
-                      checked={notify}
-                      onChange={setNotify}
-                    />
-                  )}
+                  <ReceiptNote email={email} />
                   <div className={ui.btnRow} style={{ marginTop: "1.4rem" }}>
                     <button
                       type='button'
@@ -326,14 +311,7 @@ export default function TakePayment({
                       </button>
                     ))}
                   </div>
-                  {canEmail && (
-                    <Toggle
-                      title={`Email ${first} a thank-you receipt`}
-                      note={email}
-                      checked={notify}
-                      onChange={setNotify}
-                    />
-                  )}
+                  <ReceiptNote email={email} />
                   <div className={ui.btnRow} style={{ marginTop: "1.4rem" }}>
                     <button
                       type='button'
@@ -357,5 +335,17 @@ export default function TakePayment({
         </div>
       )}
     </div>
+  );
+}
+
+/** Under a payment: where the receipt goes. It always goes; there's no
+ *  switch. */
+function ReceiptNote({ email }: { email: string }) {
+  return (
+    <p className={ui.muted} style={{ marginTop: "1.2rem", fontSize: "13px" }}>
+      {email
+        ? `Their thank-you and receipt (a PDF) go to ${email} as soon as it's paid.`
+        : "There's no email on file, so no receipt is emailed."}
+    </p>
   );
 }

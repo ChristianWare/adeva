@@ -1,6 +1,6 @@
 import "server-only";
 import { policyFor } from "@/lib/bookingConfig";
-import { formatDay, formatTime } from "@/lib/bookingTimes";
+import { formatDate, formatTime } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
 import { PREP } from "@/lib/serviceContent";
 import {
@@ -8,6 +8,8 @@ import {
   CLIENT_FOOTER,
   emailPhoto,
   esc,
+  formSection,
+  formText,
   h2,
   layout,
   p,
@@ -104,7 +106,7 @@ function deadline(d: ReminderData) {
   const [y, m, day] = d.day.split("-").map(Number);
   const before = new Date(Date.UTC(y, m - 1, day - 1, 12));
   const iso = before.toISOString().slice(0, 10);
-  const weekday = formatDay(iso, true).split(",")[0];
+  const weekday = formatDate(iso, true).split(",")[0];
   return `${weekday} at ${formatTime(d.time)}`;
 }
 
@@ -118,12 +120,13 @@ export function reminderSoonEmail(d: ReminderData): Email {
       : "";
   const body = [
     p(
-      `Hi ${esc(first)}, this is a friendly reminder that your session is coming up on ${esc(formatDay(d.day, true))} at ${esc(formatTime(d.time))}.`,
+      `Hi ${esc(first)}, this is a friendly reminder that your session is coming up on ${esc(formatDate(d.day, true))} at ${esc(formatTime(d.time))}.`,
     ),
     d.testMode
       ? p(`<strong>Test mode.</strong> This is a test booking.`, true)
       : "",
     rows(details(d)),
+    formSection(d.formLink),
     hasPrep(d) ? h2("How to prepare") + bullets(prepList(d)) : "",
     h2("Need to change your time?"),
     p(
@@ -134,7 +137,7 @@ export function reminderSoonEmail(d: ReminderData): Email {
   ].join("");
   return {
     to: d.email,
-    subject: `${tag(d)}Coming up: ${d.session.group}, ${formatDay(d.day)} at ${formatTime(d.time)}`,
+    subject: `${tag(d)}Coming up: ${d.session.group}, ${formatDate(d.day)} at ${formatTime(d.time)}`,
     html: layout(
       `Your session is coming up, ${first}.`,
       body,
@@ -142,10 +145,11 @@ export function reminderSoonEmail(d: ReminderData): Email {
       emailPhoto(d.origin),
     ),
     text: plain([
-      `Hi ${first}, this is a friendly reminder that your session is coming up on ${formatDay(d.day, true)} at ${formatTime(d.time)}.`,
+      `Hi ${first}, this is a friendly reminder that your session is coming up on ${formatDate(d.day, true)} at ${formatTime(d.time)}.`,
       "",
       ...detailText(d),
       "",
+      formText(d.formLink),
       hasPrep(d) ? "How to prepare:" : "",
       ...(hasPrep(d) ? prepList(d).map((i) => `- ${i}`) : []),
       "",
@@ -170,12 +174,13 @@ export function reminderTomorrowEmail(d: ReminderData): Email {
       : "Wear comfortable cotton clothes and socks, arrive with dry hair, and skip the fragrance.");
   const body = [
     p(
-      `Hi ${esc(first)}, your session is tomorrow, ${esc(formatDay(d.day, true))} at ${esc(formatTime(d.time))}. Here's everything you need.`,
+      `Hi ${esc(first)}, your session is tomorrow, ${esc(formatDate(d.day, true))} at ${esc(formatTime(d.time))}. Here's everything you need.`,
     ),
     d.testMode
       ? p(`<strong>Test mode.</strong> This is a test booking.`, true)
       : "",
     rows(details(d)),
+    formSection(d.formLink),
     nudge ? h2("A quick reminder") + p(esc(nudge)) : "",
     h2("Running late or can't make it?"),
     p(`Text Dionna at ${text(true)} (texts only).`),
@@ -192,10 +197,11 @@ export function reminderTomorrowEmail(d: ReminderData): Email {
       emailPhoto(d.origin),
     ),
     text: plain([
-      `Hi ${first}, your session is tomorrow, ${formatDay(d.day, true)} at ${formatTime(d.time)}.`,
+      `Hi ${first}, your session is tomorrow, ${formatDate(d.day, true)} at ${formatTime(d.time)}.`,
       "",
       ...detailText(d),
       "",
+      formText(d.formLink),
       nudge || "",
       `Running late or can't make it? Text Dionna at ${text(false)}.`,
       policyFor(d.paid, d.price),

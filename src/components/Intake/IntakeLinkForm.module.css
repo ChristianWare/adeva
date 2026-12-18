@@ -1,0 +1,74 @@
+/* The intake form page opened from an email: one card in the middle. */
+.page {
+  padding: 6rem 2rem 12rem;
+  background-color: var(--primary3);
+}
+
+.frame {
+  max-width: 88rem;
+  margin: 0 auto;
+}
+
+.kicker {
+  margin-bottom: 1.2rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--secondary3);
+}
+
+/* The booking it's for, and who's signing. */
+.summary {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 3.2rem;
+  padding: 0.4rem 2rem;
+  border-radius: 1.6rem;
+  background-color: var(--primary2);
+}
+
+.summary > div {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 1.6rem;
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--secondary4);
+}
+
+.summary > div:first-child {
+  border-top: none;
+}
+
+.summary dt {
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+.summary dd {
+  font-size: 15px;
+  color: var(--secondary3);
+}
+
+.notYou {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+.notYou a {
+  color: var(--secondary3);
+  text-decoration: underline;
+}
+
+@media screen and (max-width: 568px) {
+  .page {
+    padding: 3.2rem 1.2rem 6rem;
+  }
+
+  .summary > div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}

@@ -109,10 +109,13 @@ export const POLICIES: LegalPage = {
       title: "Intake & consent",
       blocks: [
         {
-          p: `Before your first session you'll fill in one intake and consent form online. It covers your contact details, your goals, a short health checklist, an emergency contact, and ${BUSINESS}'s informed consent, assumption of risk and release. You'll read it in full and sign it when you book.`,
+          p: `Before your first session you'll fill in one intake, consent and release form online. It covers your contact details, your goals, a health checklist, any medications or allergies, an emergency contact, and ${BUSINESS}'s informed consent, assumption of risk and liability waiver, including an arbitration agreement. You'll read it in full and sign it when you book.`,
         },
         {
-          p: "Sharing photos or a testimonial is always optional, and you can say yes or no on the form.",
+          p: "The form is good for a year. After that, or if the form is updated, you'll get a link by email to sign the new one before your next session.",
+        },
+        {
+          p: "Sharing photos or a testimonial is always optional: the form has a photo and testimonial release you can agree to or decline.",
         },
       ],
     },

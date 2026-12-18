@@ -37,6 +37,9 @@ export type IntakeForm = {
   otherCondition: string;
   diagnoses: string[];
   otherDiagnosis: string;
+  /** Optional, asked from December 2026. */
+  medications?: string;
+  allergies?: string;
   emName: string;
   /** One of RELATIONS. Empty on forms signed before it was asked. */
   emRelation: string;
@@ -45,6 +48,27 @@ export type IntakeForm = {
   photo: "yes" | "no" | "";
   signature: string;
 };
+
+/** What's wrong with an intake form, or "" when it's complete. `signer`
+ *  is the full name the signature must match. */
+export function intakeProblem(f: IntakeForm | null, signer: string) {
+  if (
+    !f ||
+    !f.dob ||
+    !f.goals[0]?.trim() ||
+    !f.emName.trim() ||
+    !isRelation(f.emRelation) ||
+    digits(f.emPhone).length < 10 ||
+    !f.waiver ||
+    !f.photo
+  ) {
+    return "Please finish the intake and consent form.";
+  }
+  if (!sameName(f.signature, signer)) {
+    return "Please sign with the same full name you entered above.";
+  }
+  return "";
+}
 
 export type BookingRequest = {
   /** Square's one-time card token. */
@@ -128,24 +152,8 @@ export function checkRequest(
 
   if (isFirst) {
     const f = r.intake;
-    if (
-      !f ||
-      !f.dob ||
-      !f.goals[0]?.trim() ||
-      !f.emName.trim() ||
-      !isRelation(f.emRelation) ||
-      digits(f.emPhone).length < 10 ||
-      !f.waiver ||
-      !f.photo
-    ) {
-      return { ok: false, error: "Please finish the intake and consent form." };
-    }
-    if (!sameName(f.signature, c.name)) {
-      return {
-        ok: false,
-        error: "Please sign with the same full name you entered above.",
-      };
-    }
+    const problem = intakeProblem(f, c.name);
+    if (problem || !f) return { ok: false, error: problem };
     if (
       session.biomagnetic &&
       f.conditions.some((x) => STOP_CONDITIONS.includes(x))
@@ -153,7 +161,7 @@ export function checkRequest(
       return {
         ok: false,
         error:
-          "Biomagnetic sessions aren't suitable with an implanted device or during pregnancy. Please text Dionna first.",
+          "Biomagnetic sessions aren't suitable with an implanted device, during pregnancy, or after recent chemotherapy or a heart bypass. Please text Dionna first.",
       };
     }
   }

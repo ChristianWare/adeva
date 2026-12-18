@@ -2,15 +2,16 @@ import "server-only";
 import type { AdminBooking } from "@/lib/admin/data";
 import { PAY_METHODS, type PayMethod } from "@/lib/admin/data";
 import { isTestEnv, sessionById } from "@/lib/bookingConfig";
-import { busyFor, todayAZ } from "@/lib/bookingTimes";
+import { busyFor, startsAt, todayAZ } from "@/lib/bookingTimes";
 import { asChild, takenWhere } from "@/lib/bookings";
 import { db } from "@/lib/db";
 import { adminView, refundBooking, voidLinks } from "@/lib/payments";
+import { paymentEmail } from "@/lib/email/payments";
+import { receiptAttachment } from "@/lib/pdf/render";
 import { receiptPath } from "@/lib/receiptKey";
 import {
   cancelledEmail,
   movedEmail,
-  paidEmail,
   restoredEmail,
   type ChangeEmailData,
 } from "@/lib/email/changes";
@@ -133,6 +134,8 @@ export async function changeBooking(
   // What the client is emailed, once the change is saved.
   let email: ((d: ChangeEmailData) => Email) | null = null;
   let message = "";
+  // Send the receipt PDF with the email (a payment).
+  let withReceipt = false;
   let data: Parameters<typeof db.booking.update>[0]["data"];
 
   switch (change.action) {
@@ -226,9 +229,20 @@ export async function changeBooking(
       if (row.paid >= row.price) return bad("Nothing is left to pay.");
       data = { balanceMethod: change.method, balancePaidAt: now };
       message = change.message;
-      if (change.notify) {
+      // The thank-you and receipt always go: paying is never silent.
+      {
         const method = change.method;
-        email = (d) => paidEmail(d, method);
+        const amount = row.price - row.paid;
+        const after = startsAt(row.day, row.start) <= now.getTime();
+        email = (d) =>
+          paymentEmail(d, {
+            amount,
+            kind: "balance",
+            method,
+            squareReceipt: null,
+            after,
+          });
+        withReceipt = true;
       }
       break;
     }
@@ -266,8 +280,9 @@ export async function changeBooking(
   let emailed = false;
   if (email && row.client.email) {
     const child = asChild(row.child);
-    emailed = await sendEmail(
-      email({
+    const receipt = withReceipt ? await receiptAttachment(row.id) : null;
+    emailed = await sendEmail({
+      ...email({
         session,
         day: updated.day,
         time: updated.start,
@@ -282,8 +297,10 @@ export async function changeBooking(
         message,
         receipt: `${opts.origin}${receiptPath(row.id)}`,
         refunded,
+        attached: receipt ? [receipt.filename] : undefined,
       }),
-    );
+      attachments: receipt ? [receipt] : undefined,
+    });
   }
 
   return {

@@ -102,7 +102,7 @@ export function ticketEmail(d: TicketEmailData): Email {
 
   return {
     to: d.email,
-    subject: `${d.testMode ? "[Test] " : ""}You're in: ${e.title}, ${e.date}`,
+    subject: `${d.testMode ? "[Test] " : ""}You're in: ${e.title}, ${e.longDate}`,
     html: layout(
       `You're in, ${first}.`,
       body,

@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  // The PDFs (receipts and signed forms) are made on the server in the
+  // site's fonts, read from public/fonts: ship them with every function.
+  outputFileTracingIncludes: {
+    "/**": ["./public/fonts/*.ttf"],
+  },
   images: {
     remotePatterns: [
       {

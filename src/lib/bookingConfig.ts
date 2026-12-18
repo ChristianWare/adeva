@@ -120,13 +120,15 @@ export const TZ_OFFSET = "-07:00";
 /** Health checklist. The first three stop a Biomagnetic booking. */
 export const STOP_CONDITIONS = [
   "Pacemaker",
-  "Other implanted electronic device (ICD, insulin pump, nerve stimulator)",
+  "Insulin pump",
+  "Neurostimulator",
+  "Other implanted electronic device",
   "Pregnancy",
+  "Recent chemotherapy",
+  "Heart bypass surgery",
 ];
 
 export const OTHER_CONDITIONS = [
-  "Recent chemotherapy",
-  "Heart bypass surgery",
   "Other recent surgery",
   "Blood clotting disorder",
   "Cancer diagnosis",

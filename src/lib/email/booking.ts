@@ -1,8 +1,9 @@
 import "server-only";
 import { policyFor, type Session } from "@/lib/bookingConfig";
 import type { IntakeForm } from "@/lib/bookingRequest";
-import { formatDay, formatTime } from "@/lib/bookingTimes";
+import { formatDate, formatTime } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
+import { formAskReason, type FormState } from "@/lib/intake";
 import type { Email } from "./send";
 
 /** The two emails sent when someone books: their confirmation, and the
@@ -30,7 +31,15 @@ export type BookingEmailData = {
   origin: string;
   /** A link to pay online, when Dionna added the booking with one. */
   payLink?: { url: string; amount: number; label: string };
+  /** A link to fill in the intake form, when it isn't on file. */
+  formLink?: FormLink;
+  /** The file names of the PDFs sent with the email. */
+  attached?: string[];
 };
+
+/** The link to Dionna's Intake, Consent & Release form, and why it's
+ *  asked for. */
+export type FormLink = { url: string; state: FormState };
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
@@ -112,8 +121,39 @@ ${body}
 </td></tr></table></body></html>`;
 }
 
+/** Asks for the intake form, with a button, when it isn't on file. */
+export function formSection(link?: FormLink) {
+  if (!link) return "";
+  const why = formAskReason(link.state);
+  return (
+    h2("Before your visit: your intake form") +
+    p(
+      `${why ? `${esc(why)} ` : "Please fill out Dionna's Intake, Consent &amp; Release form before your session. "}It takes about 5 minutes.`,
+    ) +
+    button(link.url, "Fill out your form")
+  );
+}
+
+export const formText = (link?: FormLink) =>
+  link
+    ? `Before your visit, please fill out your intake form (about 5 minutes): ${link.url}`
+    : "";
+
+/** "Attached: your receipt and a copy of your signed form, as PDFs." */
+export function attachedText(names?: string[]) {
+  if (!names?.length) return "";
+  const parts = [
+    names.some((n) => /receipt/i.test(n)) ? "your receipt" : "",
+    names.some((n) => /signed form/i.test(n))
+      ? "a copy of your signed form"
+      : "",
+  ].filter(Boolean);
+  if (!parts.length) return "";
+  return `Attached: ${parts.join(" and ")}, as ${names.length > 1 ? "PDFs" : "a PDF"}.`;
+}
+
 export const whenOf = (d: { day: string; time: number }) =>
-  `${formatDay(d.day, true)} at ${formatTime(d.time)}`;
+  `${formatDate(d.day, true)} at ${formatTime(d.time)}`;
 
 export const sessionName = (s: Session) => `${s.group}: ${s.name}`;
 
@@ -177,11 +217,13 @@ export function clientEmail(d: BookingEmailData): Email {
     p(`Hi ${esc(first)}, thank you for booking. Here are your details.`),
     testLine(d),
     rows(list),
+    attachedText(d.attached) ? p(esc(attachedText(d.attached)), true) : "",
     d.payLink
       ? h2(`Pay your ${d.payLink.label} online`) +
         p(`It takes a minute, and HSA and FSA cards work like any card.`) +
         button(d.payLink.url, `Pay ${money(d.payLink.amount)}`)
       : "",
+    formSection(d.formLink),
     d.session.note ? h2("Before you come") + p(esc(d.session.note)) : "",
     h2("Need to change your time?"),
     p(
@@ -204,10 +246,12 @@ export function clientEmail(d: BookingEmailData): Email {
       ? `${paidLabel}: ${money(d.paid)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`
       : "",
     atVisit > 0 ? `At your visit: ${money(atVisit)}` : "",
+    attachedText(d.attached),
     d.payLink
       ? `Pay your ${d.payLink.label} online (${money(d.payLink.amount)}): ${d.payLink.url}`
       : "",
     "",
+    formText(d.formLink),
     d.session.note ? `Before you come: ${d.session.note}` : "",
     `Need to change your time? Text Dionna at ${CONTACT.phoneDisplay} at least 24 hours ahead.`,
     policyFor(d.paid, d.price),
@@ -220,7 +264,7 @@ export function clientEmail(d: BookingEmailData): Email {
 
   return {
     to: d.email,
-    subject: `${d.testMode ? "[Test] " : ""}You're booked: ${d.session.group}, ${formatDay(d.day)} at ${formatTime(d.time)}`,
+    subject: `${d.testMode ? "[Test] " : ""}You're booked: ${d.session.group}, ${formatDate(d.day)} at ${formatTime(d.time)}`,
     html: layout(
       `You're booked, ${first}.`,
       body,
@@ -250,6 +294,14 @@ export function ownerEmail(d: BookingEmailData, to: string): Email {
       ? ([["Child", `${esc(d.child.name)}, born ${esc(d.child.dob)}`]] as Row[])
       : []),
     ["First visit", yesNo(d.firstVisit)],
+    [
+      "Intake form",
+      f
+        ? "Signed on the booking form"
+        : d.formLink
+          ? "Not on file yet. They were sent a link to fill it in."
+          : "On file",
+    ],
     [
       d.paid >= d.price ? "Paid in full" : "Deposit paid",
       `${money(d.paid)} of ${money(d.price)}${d.testMode ? " (test card)" : ""}`,
@@ -286,11 +338,20 @@ export function ownerEmail(d: BookingEmailData, to: string): Email {
             : "Nothing checked",
         ],
         ["Also listed", diagnoses.length ? diagnoses.map(esc).join("<br>") : "Nothing"],
+        ...(f.medications?.trim()
+          ? ([["Medications", esc(f.medications.trim())]] as Row[])
+          : []),
+        ...(f.allergies?.trim()
+          ? ([["Allergies", esc(f.allergies.trim())]] as Row[])
+          : []),
         [
           "Emergency contact",
           `${esc(f.emName)}${f.emRelation ? ` (${esc(f.emRelation)})` : ""}, ${esc(f.emPhone)}`,
         ],
-        ["Photos or words shared", f.photo === "yes" ? "Yes, first name or initials" : "No"],
+        [
+          "Photos and testimonials",
+          f.photo === "yes" ? "May be used" : "Not to be used",
+        ],
         ["Signed as", esc(f.signature)],
       ]),
     );
@@ -329,7 +390,7 @@ export function ownerEmail(d: BookingEmailData, to: string): Email {
 
   return {
     to,
-    subject: `${d.testMode ? "[Test] " : ""}New booking: ${d.name}, ${formatDay(d.day)} at ${formatTime(d.time)}`,
+    subject: `${d.testMode ? "[Test] " : ""}New booking: ${d.name}, ${formatDate(d.day)} at ${formatTime(d.time)}`,
     html: layout(
       `New booking: ${d.name}`,
       body,

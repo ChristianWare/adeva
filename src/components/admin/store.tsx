@@ -80,14 +80,15 @@ type Store = {
     status: BookingStatus,
     opts?: NotifyOpts,
   ) => Promise<Done>;
-  payBalance: (
-    id: string,
-    method: PayMethod,
-    opts?: NotifyOpts,
-  ) => Promise<Done>;
+  /** Marks the balance paid in person. The client's thank-you and
+   *  receipt always go (when they have an email). */
+  payBalance: (id: string, method: PayMethod) => Promise<Done>;
   payDeposit: (id: string) => void;
   markReviewed: (id: string) => Promise<Done>;
-  markSigned: (clientId: string) => void;
+  /** Marks a client's form as signed on paper. */
+  markSigned: (clientId: string) => Promise<Done>;
+  /** Emails a client the link to fill in their intake form. */
+  sendFormLink: (clientId: string, bookingId?: string) => Promise<Done>;
   addNote: (id: string, text: string) => Promise<Done>;
   reschedule: (
     id: string,
@@ -102,12 +103,7 @@ type Store = {
     opts: { email: boolean; message: string },
   ) => Promise<Linked>;
   /** Charges a card Dionna typed in. */
-  chargeCard: (
-    id: string,
-    kind: PayKind,
-    token: string,
-    notify: boolean,
-  ) => Promise<Done>;
+  chargeCard: (id: string, kind: PayKind, token: string) => Promise<Done>;
   addBooking: (b: Omit<AdminBooking, "id">) => string;
   /** Saves a booking added by hand and adds it (and a new client) to the
    *  lists. */
@@ -282,10 +278,14 @@ export function AdminStore({
       toast(done);
       return { ok: true };
     },
-    payBalance: async (id, method, opts) => {
+    payBalance: async (id, method) => {
       const done = `Balance marked paid · ${method}`;
       if (isSaved(id)) {
-        return save(id, { action: "balance", method, ...opts }, done);
+        return save(
+          id,
+          { action: "balance", method, notify: true, message: "" },
+          done,
+        );
       }
       patch(id, (b) => ({ ...b, balance: { method, on: today } }));
       toast(done);
@@ -310,13 +310,78 @@ export function AdminStore({
       toast("Marked as reviewed");
       return { ok: true };
     },
-    markSigned: (clientId) => {
+    markSigned: async (clientId) => {
+      const c = clients.find((x) => x.id === clientId);
+      if (c?.online) {
+        const res = await fetch(
+          `/api/admin/clients/${encodeURIComponent(clientId)}/form`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "paper" }),
+          },
+        ).catch(() => null);
+        const data = (await res?.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        if (!res?.ok) {
+          const error =
+            data?.error ?? "That couldn't be saved. Please try again.";
+          toast(error);
+          return { ok: false, error };
+        }
+      }
       setClients((list) =>
-        list.map((c) =>
-          c.id === clientId ? { ...c, intakeSignedOn: today } : c,
+        list.map((x) =>
+          x.id === clientId
+            ? {
+                ...x,
+                intakeSignedOn: today,
+                form: x.form && {
+                  ...x.form,
+                  state: "valid",
+                  signedOn: today,
+                  paper: true,
+                },
+              }
+            : x,
         ),
       );
-      toast("Form marked as signed");
+      toast("Form marked as signed on paper");
+      return { ok: true };
+    },
+    sendFormLink: async (clientId, bookingId) => {
+      const c = clients.find((x) => x.id === clientId);
+      if (!c?.online) {
+        toast("Form link sent (sample client)");
+        return { ok: true };
+      }
+      try {
+        const res = await fetch(
+          `/api/admin/clients/${encodeURIComponent(clientId)}/form`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "send", bookingId }),
+          },
+        );
+        const data = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        if (!res.ok) {
+          const error =
+            data?.error ?? "The link couldn't be sent. Please try again.";
+          return { ok: false, error };
+        }
+        toast(`Form link emailed to ${c.email}`);
+        return { ok: true };
+      } catch {
+        return {
+          ok: false,
+          error:
+            "The admin couldn't reach the site. Check your connection and try again.",
+        };
+      }
     },
     addNote: async (id, text) => {
       if (isSaved(id)) return save(id, { action: "note", text }, "Note added");
@@ -377,14 +442,14 @@ export function AdminStore({
         };
       }
     },
-    chargeCard: async (id, kind, token, notify) => {
+    chargeCard: async (id, kind, token) => {
       try {
         const res = await fetch(
           `/api/admin/bookings/${encodeURIComponent(id)}/charge`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ kind, token, notify }),
+            body: JSON.stringify({ kind, token }),
           },
         );
         const data = (await res.json().catch(() => null)) as {
@@ -403,7 +468,7 @@ export function AdminStore({
         const saved = data.booking;
         patch(id, () => saved);
         toast(
-          `$${data.amount} charged${notify ? (data.emailed ? " · receipt emailed" : " · email not sent") : ""}`,
+          `$${data.amount} charged · ${data.emailed ? "receipt emailed" : "receipt not emailed"}`,
         );
         return { ok: true };
       } catch {

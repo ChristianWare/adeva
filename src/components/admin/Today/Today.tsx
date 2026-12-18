@@ -131,7 +131,10 @@ export default function Today() {
     ) {
       todos.push({
         key: `${cl.id}-form`,
-        title: `${name} hasn't signed the intake form`,
+        title:
+          cl.form?.state === "outdated" || cl.form?.state === "expired"
+            ? `${name} needs to sign the new intake form`
+            : `${name} hasn't signed the intake form`,
         note: when,
         href,
       });

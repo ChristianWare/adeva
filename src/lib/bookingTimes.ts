@@ -27,6 +27,18 @@ export function formatDay(day: string, long = false) {
   });
 }
 
+/** formatDay with the year, for emails: "Wednesday, December 30, 2026"
+ *  (long) or "Wed, Dec 30, 2026". */
+export function formatDate(day: string, long = false) {
+  return noon(day).toLocaleDateString("en-US", {
+    timeZone: "America/Phoenix",
+    weekday: long ? "long" : "short",
+    month: long ? "long" : "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 export function formatTime(minutes: number) {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;

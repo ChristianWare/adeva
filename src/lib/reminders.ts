@@ -4,6 +4,7 @@ import { addDays } from "@/lib/admin/data";
 import { isTestEnv, sessionById } from "@/lib/bookingConfig";
 import { todayAZ } from "@/lib/bookingTimes";
 import { asChild } from "@/lib/bookings";
+import { formPath, formState } from "@/lib/intake";
 import { db } from "@/lib/db";
 import {
   reminderSoonEmail,
@@ -178,6 +179,14 @@ export async function runReminders(
           paid: b.paid,
           testMode: isTestEnv(b.environment),
           origin,
+          // Before the session, a form that isn't on file is asked for.
+          formLink:
+            k.setting !== "thankYou" && formState(b.client).state !== "valid"
+              ? {
+                  url: `${origin}${formPath(b.client.id, b.id)}`,
+                  state: formState(b.client).state,
+                }
+              : undefined,
         }),
       );
       if (sent) {

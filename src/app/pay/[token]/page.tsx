@@ -11,6 +11,7 @@ import { formatDay, formatTime } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
 import { db } from "@/lib/db";
 import { receiptPath } from "@/lib/receiptKey";
+import LoadingLotus from "@/components/shared/LoadingLotus/LoadingLotus";
 
 export const metadata: Metadata = {
   title: "Pay for your session | Adeva4Wellness",
@@ -174,7 +175,7 @@ async function Load({ token }: { token: string }) {
 export default async function PayPage({ params }: Props) {
   const { token } = await params;
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LoadingLotus />}>
       <Load token={token} />
     </Suspense>
   );

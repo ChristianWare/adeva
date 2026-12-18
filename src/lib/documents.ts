@@ -3,8 +3,9 @@ import { Prisma } from "@prisma/client";
 import { shortDate } from "@/lib/admin/data";
 import { isTestEnv, sessionById } from "@/lib/bookingConfig";
 import { formatTime, todayAZ } from "@/lib/bookingTimes";
-import { asChild, type StoredIntake } from "@/lib/bookings";
-import { CONSENT, CONSENT_AGREE } from "@/lib/consent";
+import { asChild } from "@/lib/bookings";
+import { LEGACY_CONSENT } from "@/lib/consent";
+import { asStoredIntake, type StoredIntake } from "@/lib/intake";
 import { db } from "@/lib/db";
 
 /** The papers the site makes: a receipt for each booking, and the signed
@@ -102,7 +103,27 @@ export async function loadReceipt(id: string): Promise<Receipt | null> {
 
 /* ---------- Signed intake and consent ---------- */
 
+/** "December 17, 2026 at 3:15 pm (Arizona time)". */
+export function signedText(iso: string) {
+  const d = new Date(iso);
+  const AZ = "America/Phoenix";
+  return `${d.toLocaleDateString("en-US", {
+    timeZone: AZ,
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  })} at ${d
+    .toLocaleTimeString("en-US", {
+      timeZone: AZ,
+      hour: "numeric",
+      minute: "2-digit",
+    })
+    .toLowerCase()} (Arizona time)`;
+}
+
 export type SignedForm = {
+  /** The client's id. */
+  id: string;
   name: string;
   email: string;
   phone: string;
@@ -119,10 +140,9 @@ export async function loadSignedForm(
   clientId: string,
 ): Promise<SignedForm | null> {
   const c = await db.client.findUnique({ where: { id: clientId } });
-  if (!c?.intake || typeof c.intake !== "object" || Array.isArray(c.intake)) {
-    return null;
-  }
-  const intake = c.intake as unknown as StoredIntake;
+  const intake = asStoredIntake(c?.intake);
+  // Forms signed on paper are Dionna's paper copy: nothing to show here.
+  if (!c || !intake || intake.how === "paper") return null;
   // A child's details are on the booking the form was signed with.
   const first = await db.booking.findFirst({
     where: { clientId, child: { not: Prisma.DbNull } },
@@ -131,6 +151,7 @@ export async function loadSignedForm(
   });
   const child = asChild(first?.child ?? null);
   return {
+    id: c.id,
     name: c.name,
     email: c.email ?? "",
     phone: c.phone,
@@ -141,9 +162,7 @@ export async function loadSignedForm(
       intake.signedAt ??
       c.intakeSignedAt?.toISOString() ??
       c.createdAt.toISOString(),
-    consent: intake.consent?.length
-      ? intake.consent
-      : [...CONSENT, CONSENT_AGREE],
+    consent: intake.consent?.length ? intake.consent : LEGACY_CONSENT,
     consentFromToday: !intake.consent?.length,
   };
 }

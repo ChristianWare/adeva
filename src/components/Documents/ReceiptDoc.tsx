@@ -8,10 +8,20 @@ import styles from "./Doc.module.css";
 /** A receipt for one booking: every payment on it, whatever the method,
  *  so a client paying by cash or Zelle has one too (card payments also
  *  get Square's own). */
-export default function ReceiptDoc({ r }: { r: Receipt }) {
+export default function ReceiptDoc({
+  r,
+  pdf,
+  embed,
+}: {
+  r: Receipt;
+  /** Where its PDF downloads from. */
+  pdf?: string;
+  /** Shown inside the admin's preview: the sheet alone. */
+  embed?: boolean;
+}) {
   return (
-    <main className={styles.page}>
-      <PrintBar />
+    <main className={`${styles.page} ${embed ? styles.embed : ""}`}>
+      <PrintBar pdf={pdf} hidePrint={embed} />
       <article className={styles.sheet}>
         <header className={styles.top}>
           <div>

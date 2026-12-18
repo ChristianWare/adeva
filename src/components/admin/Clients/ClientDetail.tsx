@@ -14,7 +14,8 @@ import {
 } from "@/lib/admin/data";
 import { formatTime } from "@/lib/bookingTimes";
 import DataTable, { type Column } from "../DataTable/DataTable";
-import { IconFile, IconPlus } from "../icons";
+import { IconPlus } from "../icons";
+import FormStatus from "../FormStatus";
 import { useAdmin } from "../store";
 import { Card, Flags, Locked, PageHead, StatusPill } from "../ui";
 import ui from "../ui.module.css";
@@ -199,6 +200,18 @@ export default function ClientDetail({ id }: { id: string }) {
                         : "Not given yet"}
                     </dd>
                   </div>
+                  {c.medications && (
+                    <div>
+                      <dt>Medications</dt>
+                      <dd>{c.medications}</dd>
+                    </div>
+                  )}
+                  {c.allergies && (
+                    <div>
+                      <dt>Allergies</dt>
+                      <dd>{c.allergies}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Photos &amp; testimonials</dt>
                     <dd>
@@ -260,46 +273,7 @@ export default function ClientDetail({ id }: { id: string }) {
 
             <Card title='Forms'>
               {canSeeHealth ? (
-                <div className={ui.todo}>
-                  <span className={ui.todoText}>
-                    <span className={ui.todoTitle}>
-                      Intake &amp; consent form
-                    </span>
-                    <span className={ui.todoNote}>
-                      {c.intakeSignedOn
-                        ? `Signed ${shortDate(c.intakeSignedOn, true)}`
-                        : "Not signed yet"}
-                    </span>
-                  </span>
-                  {c.intakeSignedOn && c.online ? (
-                    <a
-                      href={`/forms/${c.id}`}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-                    >
-                      <IconFile /> View form
-                    </a>
-                  ) : c.intakeSignedOn ? (
-                    <button
-                      type='button'
-                      className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-                      onClick={() =>
-                        admin.toast("Sample clients don't have a signed form")
-                      }
-                    >
-                      <IconFile /> View form
-                    </button>
-                  ) : (
-                    <button
-                      type='button'
-                      className={`${ui.btn} ${ui.small}`}
-                      onClick={() => admin.toast("Form link sent again")}
-                    >
-                      Send link again
-                    </button>
-                  )}
-                </div>
+                <FormStatus client={c} />
               ) : (
                 <Locked what='Signed forms' />
               )}

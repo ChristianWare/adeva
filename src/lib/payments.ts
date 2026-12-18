@@ -7,16 +7,18 @@ import {
   sessionById,
   ZOOM_PAID_IN_FULL,
 } from "@/lib/bookingConfig";
-import { formatDay, formatTime } from "@/lib/bookingTimes";
+import { formatDay, formatTime, startsAt } from "@/lib/bookingTimes";
 import { asChild, toAdminBooking } from "@/lib/bookings";
 import { db } from "@/lib/db";
 import type { ChangeEmailData } from "@/lib/email/changes";
 import {
   ownerPaymentEmail,
   payLinkEmail,
-  paymentReceivedEmail,
+  paymentEmail,
+  type PaymentDone,
 } from "@/lib/email/payments";
 import { sendEmail } from "@/lib/email/send";
+import { receiptAttachment } from "@/lib/pdf/render";
 import { receiptPath } from "@/lib/receiptKey";
 import { createPayment, declineMessage, refundPayment } from "@/lib/square/api";
 import { getSquareAccess } from "@/lib/square/connection";
@@ -86,6 +88,27 @@ const emailData = (
     receipt: `${origin}${receiptPath(b.id)}`,
   };
 };
+
+/** Sends the client their thank-you for a payment, with the receipt as a
+ *  PDF. False when they have no email or it couldn't be sent. */
+export async function sendPaymentEmail(
+  b: Booking,
+  c: Client,
+  origin: string,
+  pay: Omit<PaymentDone, "after" | "attached">,
+) {
+  const data = emailData(b, c, origin);
+  if (!data) return false;
+  const receipt = await receiptAttachment(b.id);
+  return sendEmail({
+    ...paymentEmail(data, {
+      ...pay,
+      after: startsAt(b.day, b.start) <= Date.now(),
+      attached: receipt ? [receipt.filename] : [],
+    }),
+    attachments: receipt ? [receipt] : undefined,
+  });
+}
 
 /* ---------- Links ---------- */
 
@@ -205,7 +228,8 @@ export async function chargeBooking(p: {
   origin: string;
   /** The link being paid, when the client pays one. */
   linkId?: string;
-  /** Email the client their receipt. Always on for links. */
+  /** Email the client their thank-you and receipt. Only off while a
+   *  booking is being added: its confirmation carries the receipt. */
   notify: boolean;
 }): Promise<ChargeResult> {
   const bad = (error: string, status = 409) =>
@@ -346,18 +370,18 @@ export async function chargeBooking(p: {
     );
   }
 
-  // Emails: the client's receipt, and an alert to Dionna when a client
-  // paid a link. A failed email never undoes a payment.
+  // Emails: the client's thank-you with their receipt, and an alert
+  // to Dionna when a client paid a link. A failed email never undoes a
+  // payment.
   let emailed = false;
   const data = emailData(updated, row.client, p.origin);
-  if (data && (p.notify || p.linkId)) {
-    emailed = await sendEmail(
-      paymentReceivedEmail(data, {
-        amount,
-        kind: p.kind,
-        receiptUrl: payment.receiptUrl,
-      }),
-    );
+  if (p.notify) {
+    emailed = await sendPaymentEmail(updated, row.client, p.origin, {
+      amount,
+      kind: p.kind,
+      method: "Card",
+      squareReceipt: payment.receiptUrl,
+    });
   }
   const alertTo = process.env.BOOKING_ALERT_TO?.trim();
   if (p.linkId && alertTo && data) {

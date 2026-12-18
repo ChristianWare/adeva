@@ -33,8 +33,21 @@ export type Client = {
   alsoListed: string[];
   emergency?: { name: string; phone: string; relation?: string };
   photoRelease?: boolean;
-  /** The day the intake and consent form was signed. */
+  /** The day the intake and consent form was signed, while it's good to
+   *  use (signed in the last year, on today's wording). */
   intakeSignedOn?: string;
+  /** Their form, for saved clients: whether it's good to use, when it
+   *  was last signed, and the link to fill it in. */
+  form?: {
+    state: "valid" | "none" | "expired" | "outdated";
+    signedOn?: string;
+    /** Marked as signed on paper (no online copy). */
+    paper?: boolean;
+    /** The fill-in page, with its key. */
+    link: string;
+  };
+  medications?: string;
+  allergies?: string;
   child?: { name: string; dob: string };
   /** Had a first session before this system existed. */
   priorFirstSession?: boolean;

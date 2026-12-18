@@ -6,6 +6,7 @@ import SignedFormDoc from "@/components/Documents/SignedFormDoc";
 import styles from "@/components/Documents/Doc.module.css";
 import { currentAdmin } from "@/lib/admin/session";
 import { loadSignedForm } from "@/lib/documents";
+import LoadingLotus from "@/components/shared/LoadingLotus/LoadingLotus";
 
 export const metadata: Metadata = {
   title: "Signed form | Adeva4Wellness",
@@ -63,7 +64,7 @@ async function Load({ id }: { id: string }) {
 export default async function SignedFormPage({ params }: Props) {
   const { id } = await params;
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LoadingLotus />}>
       <Load id={id} />
     </Suspense>
   );

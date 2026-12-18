@@ -4,12 +4,16 @@ import "server-only";
  *  EMAIL_FROM; without them nothing is sent and a line is logged, so a
  *  booking never fails because of email. */
 
+/** A file sent with an email: its name and its bytes in base64. */
+export type Attachment = { filename: string; content: string };
+
 export type Email = {
   to: string;
   subject: string;
   html: string;
   text: string;
   replyTo?: string;
+  attachments?: Attachment[];
 };
 
 export const emailConfigured = () =>
@@ -40,8 +44,9 @@ export async function sendEmail(email: Email): Promise<boolean> {
         html: email.html,
         text: email.text,
         ...(email.replyTo && { reply_to: email.replyTo }),
+        ...(email.attachments?.length && { attachments: email.attachments }),
       }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(email.attachments?.length ? 20_000 : 10_000),
     });
     if (!response.ok) {
       const detail = await response.text().catch(() => "");

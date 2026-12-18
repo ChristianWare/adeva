@@ -31,7 +31,8 @@ export async function POST(request: Request, { params }: Ctx) {
       kind,
       token,
       origin: siteOrigin(request),
-      notify: body?.notify === true,
+      // The receipt always goes to the client.
+      notify: true,
     });
     if (!result.ok) return fail(result.status, result.error);
     return json(result);

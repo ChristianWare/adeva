@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   useCallback,
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -15,26 +14,27 @@ import { useLenis } from "lenis/react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import BookCalendar from "@/components/BookPage/BookCalendar/BookCalendar";
 import {
-  DIAGNOSES,
   FULL_PAYMENT_POLICY,
-  OTHER_CONDITIONS,
   POLICY,
   SESSIONS,
-  STOP_CONDITIONS,
   ZOOM_PAID_IN_FULL,
   sessionById,
   type SessionId,
 } from "@/lib/bookingConfig";
-import AddressField from "@/components/admin/AddressField/AddressField";
 import LeaveGuard from "@/components/shared/LeaveGuard/LeaveGuard";
 import {
-  RELATIONS,
   dueToday as amountDue,
-  sameName,
   type BookingRequest,
 } from "@/lib/bookingRequest";
 import { celebrate } from "@/lib/celebrate";
-import { CONSENT, CONSENT_AGREE, PHOTO_QUESTION } from "@/lib/consent";
+import IntakeFields, {
+  emptyIntake,
+  intakeDone,
+  intakeStops,
+  toIntakeForm,
+  type IntakeValues,
+} from "@/components/Intake/IntakeFields";
+import { DateSelect, Field } from "@/components/Intake/fields";
 import { formatDay, formatTime, pad, type Busy } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
 import SquareCard, { type CardHandle } from "./SquareCard";
@@ -50,6 +50,8 @@ type Booked = {
   receiptUrl: string | null;
   testMode: boolean;
   emailed: boolean;
+  /** Their intake form isn't on file: the email has a link to it. */
+  needsForm?: boolean;
 };
 
 type Step = 1 | 2 | 3 | 4;
@@ -135,24 +137,10 @@ export default function BookWizard({
     childName: "",
     childDob: "",
     stayInRoom: false,
-    dob: "",
-    address: "",
-    occupation: "",
-    goal1: "",
-    goal2: "",
-    goal3: "",
-    otherCondition: "",
-    otherDiagnosis: "",
-    emName: "",
-    emRelation: "",
-    emPhone: "",
-    waiver: false,
-    photo: "" as "" | "yes" | "no",
-    signature: "",
     notes: "",
   });
-  const [conditions, setConditions] = useState<string[]>([]);
-  const [diagnoses, setDiagnoses] = useState<string[]>([]);
+  // First visits: Dionna's Intake, Consent & Release form.
+  const [intake, setIntake] = useState<IntakeValues>(emptyIntake);
 
   // Step 4
   const [agree, setAgree] = useState(false);
@@ -178,8 +166,7 @@ export default function BookWizard({
     hadFirst ||
     day !== null ||
     Object.values(f).some(Boolean) ||
-    conditions.length > 0 ||
-    diagnoses.length > 0 ||
+    JSON.stringify(intake) !== JSON.stringify(emptyIntake) ||
     agree;
 
   // Times already booked, so the calendar shows them as taken.
@@ -204,8 +191,8 @@ export default function BookWizard({
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) =>
     setF((prev) => ({ ...prev, [k]: v }));
-  const toggle = (list: string[], v: string) =>
-    list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
+  const setIn = <K extends keyof IntakeValues>(k: K, v: IntakeValues[K]) =>
+    setIntake((prev) => ({ ...prev, [k]: v }));
 
   const session = sessionById(sessionId);
   const isZoom = Boolean(session?.zoom && location === "zoom");
@@ -217,9 +204,7 @@ export default function BookWizard({
     : 0;
   const atVisit = session ? session.price - dueToday : 0;
   const stopped = Boolean(
-    session?.biomagnetic &&
-    isFirst &&
-    conditions.some((c) => STOP_CONDITIONS.includes(c)),
+    isFirst && intakeStops(intake, Boolean(session?.biomagnetic)),
   );
 
   const ok1 = Boolean(
@@ -234,18 +219,7 @@ export default function BookWizard({
     f.phone.replace(/\D/g, "").length >= 10;
   const okChild =
     !forChild || (f.childName.trim() && f.childDob && f.stayInRoom);
-  const okIntake =
-    !isFirst ||
-    Boolean(
-      f.dob &&
-      f.goal1.trim() &&
-      f.emName.trim() &&
-      f.emRelation &&
-      f.emPhone.replace(/\D/g, "").length >= 10 &&
-      f.waiver &&
-      f.photo &&
-      sameName(f.signature, f.name),
-    );
+  const okIntake = !isFirst || intakeDone(intake, f.name);
   const ok3 = Boolean(okContact && okChild && okIntake && !stopped);
   const ok4 = cardReady && agree;
   const okFor: Record<Step, boolean> = { 1: ok1, 2: ok2, 3: ok3, 4: ok4 };
@@ -266,14 +240,6 @@ export default function BookWizard({
     childName: !f.childName.trim(),
     childDob: !f.childDob,
     stayInRoom: !f.stayInRoom,
-    dob: !f.dob,
-    goal1: !f.goal1.trim(),
-    emName: !f.emName.trim(),
-    emRelation: !f.emRelation,
-    emPhone: digits(f.emPhone) < 10,
-    waiver: !f.waiver,
-    photo: !f.photo,
-    signature: !sameName(f.signature, f.name),
     agree: !agree,
   };
 
@@ -363,24 +329,7 @@ export default function BookWizard({
       child: forChild
         ? { name: f.childName, dob: f.childDob, stayInRoom: f.stayInRoom }
         : null,
-      intake: isFirst
-        ? {
-            dob: f.dob,
-            address: f.address,
-            occupation: f.occupation,
-            goals: [f.goal1, f.goal2, f.goal3],
-            conditions,
-            otherCondition: f.otherCondition,
-            diagnoses,
-            otherDiagnosis: f.otherDiagnosis,
-            emName: f.emName,
-            emRelation: f.emRelation,
-            emPhone: f.emPhone,
-            waiver: f.waiver,
-            photo: f.photo,
-            signature: f.signature,
-          }
-        : null,
+      intake: isFirst ? toIntakeForm(intake) : null,
       notes: f.notes,
       agree,
     };
@@ -634,6 +583,12 @@ export default function BookWizard({
                   </a>
                 )}
               </li>
+              {booked.needsForm && booked.emailed && (
+                <li>
+                  <strong>One more thing:</strong> please fill out your intake
+                  form before your visit. The link is in your email.
+                </li>
+              )}
               <li>
                 <strong>Need to change it?</strong> Text Dionna at{" "}
                 {CONTACT.phoneDisplay} at least 24 hours ahead.
@@ -894,7 +849,7 @@ export default function BookWizard({
                     <h2 className={styles.paneTitle}>3. Your details</h2>
                     <p className={styles.paneLead}>
                       {isFirst
-                        ? "Your contact details, then a short intake and consent form. You only fill this out once."
+                        ? "Your contact details, then Dionna's intake, consent and release form. You fill it out once a year."
                         : "So Dionna can confirm your visit and send reminders."}
                     </p>
 
@@ -969,256 +924,14 @@ export default function BookWizard({
                     )}
 
                     {isFirst && (
-                      <>
-                        <div className={styles.block}>
-                          <p className={styles.blockTitle}>
-                            About {forChild ? "your child" : "you"}
-                          </p>
-                          <div className={styles.fields}>
-                            {!forChild && (
-                              <DateSelect
-                                label='Date of birth'
-                                value={f.dob}
-                                onChange={(v) => set("dob", v)}
-                                invalid={tried && bad.dob}
-                              />
-                            )}
-                            {forChild && (
-                              <DateSelect
-                                label='Your date of birth'
-                                value={f.dob}
-                                onChange={(v) => set("dob", v)}
-                                invalid={tried && bad.dob}
-                              />
-                            )}
-                            <Field
-                              label='Occupation (optional)'
-                              value={f.occupation}
-                              onChange={(v) => set("occupation", v)}
-                              optional
-                            />
-                            <AddressField
-                              label='Home address (optional)'
-                              value={f.address}
-                              onChange={(v) => set("address", v)}
-                              autoComplete='street-address'
-                              placeholder='Start typing your address'
-                              classes={{
-                                field: `${styles.field} ${styles.wide}`,
-                                label: styles.label,
-                                input: styles.input,
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        <div className={styles.block}>
-                          <p className={styles.blockTitle}>
-                            What would you like to achieve?
-                          </p>
-                          <div className={styles.fields}>
-                            <Field
-                              label='Goal 1'
-                              invalid={tried && bad.goal1}
-                              value={f.goal1}
-                              onChange={(v) => set("goal1", v)}
-                              wide
-                            />
-                            <Field
-                              label='Goal 2 (optional)'
-                              value={f.goal2}
-                              onChange={(v) => set("goal2", v)}
-                              optional
-                              wide
-                            />
-                            <Field
-                              label='Goal 3 (optional)'
-                              value={f.goal3}
-                              onChange={(v) => set("goal3", v)}
-                              optional
-                              wide
-                            />
-                          </div>
-                        </div>
-
-                        <fieldset className={styles.block}>
-                          <legend className={styles.blockTitle}>
-                            Check any that apply
-                            {forChild ? " to your child" : ""}
-                          </legend>
-                          <div className={styles.checkGrid}>
-                            {[...STOP_CONDITIONS, ...OTHER_CONDITIONS].map(
-                              (c) => (
-                                <label key={c} className={styles.check}>
-                                  <input
-                                    type='checkbox'
-                                    checked={conditions.includes(c)}
-                                    onChange={() =>
-                                      setConditions((l) => toggle(l, c))
-                                    }
-                                  />
-                                  <span>{c}</span>
-                                </label>
-                              ),
-                            )}
-                          </div>
-                          <Field
-                            label='Other (optional)'
-                            value={f.otherCondition}
-                            onChange={(v) => set("otherCondition", v)}
-                            optional
-                            wide
-                          />
-
-                          {stopped && (
-                            <div className={styles.stop} role='alert'>
-                              <p className={styles.stopTitle}>
-                                Please text Dionna before booking
-                              </p>
-                              <p>
-                                Biomagnetic sessions aren&apos;t suitable with
-                                an implanted electronic medical device or during
-                                pregnancy. Dionna can talk through what might
-                                suit you instead.
-                              </p>
-                              <a href={CONTACT.sms} className={styles.stopLink}>
-                                Text {CONTACT.phoneDisplay} →
-                              </a>
-                            </div>
-                          )}
-                        </fieldset>
-
-                        <fieldset className={styles.block}>
-                          <legend className={styles.blockTitle}>
-                            Any other clinical diagnosis?
-                          </legend>
-                          <div className={styles.checkGrid}>
-                            {DIAGNOSES.map((c) => (
-                              <label key={c} className={styles.check}>
-                                <input
-                                  type='checkbox'
-                                  checked={diagnoses.includes(c)}
-                                  onChange={() =>
-                                    setDiagnoses((l) => toggle(l, c))
-                                  }
-                                />
-                                <span>{c}</span>
-                              </label>
-                            ))}
-                          </div>
-                          <Field
-                            label='Other (optional)'
-                            value={f.otherDiagnosis}
-                            onChange={(v) => set("otherDiagnosis", v)}
-                            optional
-                            wide
-                          />
-                        </fieldset>
-
-                        <div className={styles.block}>
-                          <p className={styles.blockTitle}>Emergency contact</p>
-                          <div
-                            className={`${styles.fields} ${styles.emFields}`}
-                          >
-                            <Field
-                              label='Name'
-                              value={f.emName}
-                              invalid={tried && bad.emName}
-                              onChange={(v) => set("emName", v)}
-                            />
-                            <label className={styles.field}>
-                              <span className={styles.label}>Relation</span>
-                              <select
-                                className={`${styles.input} ${styles.select} ${tried && bad.emRelation ? styles.inputMissing : ""}`}
-                                value={f.emRelation}
-                                onChange={(e) =>
-                                  set("emRelation", e.target.value)
-                                }
-                                aria-invalid={
-                                  (tried && bad.emRelation) || undefined
-                                }
-                                required
-                              >
-                                <option value='' disabled>
-                                  Choose one
-                                </option>
-                                {RELATIONS.map((r) => (
-                                  <option key={r} value={r}>
-                                    {r}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                            <Field
-                              label='Phone'
-                              type='tel'
-                              value={f.emPhone}
-                              invalid={tried && bad.emPhone}
-                              onChange={(v) => set("emPhone", formatPhone(v))}
-                              inputMode='tel'
-                              placeholder='(602) 555-5555'
-                            />
-                          </div>
-                        </div>
-
-                        <div className={styles.block}>
-                          <p className={styles.blockTitle}>Consent</p>
-                          <div className={styles.waiver}>
-                            {CONSENT.map((text) => (
-                              <p key={text}>{text}</p>
-                            ))}
-                          </div>
-                          <label
-                            className={`${styles.check} ${miss(bad.waiver)}`}
-                          >
-                            <input
-                              type='checkbox'
-                              checked={f.waiver}
-                              onChange={(e) => set("waiver", e.target.checked)}
-                            />
-                            <span>{CONSENT_AGREE}</span>
-                          </label>
-
-                          <p className={styles.subLabel}>{PHOTO_QUESTION}</p>
-                          <div className={`${styles.chips} ${miss(bad.photo)}`}>
-                            {(["yes", "no"] as const).map((v) => (
-                              <label
-                                key={v}
-                                className={`${styles.chip} ${f.photo === v ? styles.chipOn : ""}`}
-                              >
-                                <input
-                                  type='radio'
-                                  name='photo'
-                                  className={styles.radio}
-                                  checked={f.photo === v}
-                                  onChange={() => set("photo", v)}
-                                />
-                                {v === "yes" ? "Yes" : "No"}
-                              </label>
-                            ))}
-                          </div>
-
-                          <Field
-                            label={
-                              forChild
-                                ? "Type your full name to sign as parent or guardian"
-                                : "Type your full name to sign"
-                            }
-                            value={f.signature}
-                            onChange={(v) => set("signature", v)}
-                            invalid={tried && bad.signature}
-                            signature
-                            wide
-                          />
-                          {f.signature.trim() && bad.signature && (
-                            <p className={styles.signHint}>
-                              {f.name.trim()
-                                ? `Please type your full name exactly as above: ${f.name.trim()}`
-                                : "Please fill in your full name at the top first."}
-                            </p>
-                          )}
-                        </div>
-                      </>
+                      <IntakeFields
+                        v={intake}
+                        set={setIn}
+                        signer={f.name}
+                        forChild={forChild}
+                        biomagnetic={Boolean(session.biomagnetic)}
+                        tried={tried}
+                      />
                     )}
 
                     <div className={styles.block}>
@@ -1433,175 +1146,5 @@ export default function BookWizard({
         {summary}
       </div>
     </section>
-  );
-}
-
-/* ---------- A labelled input ---------- */
-function Field({
-  label,
-  value,
-  onChange,
-  type = "text",
-  wide,
-  optional,
-  textarea,
-  signature,
-  invalid,
-  ...rest
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  type?: string;
-  wide?: boolean;
-  optional?: boolean;
-  textarea?: boolean;
-  signature?: boolean;
-  /** Still needed after a Continue: rings the box in pulsing red. */
-  invalid?: boolean;
-  autoComplete?: string;
-  inputMode?: "numeric" | "text" | "tel";
-  placeholder?: string;
-}) {
-  return (
-    <label className={`${styles.field} ${wide ? styles.wide : ""}`}>
-      <span className={styles.label}>{label}</span>
-      {textarea ? (
-        <textarea
-          className={`${styles.input} ${styles.textarea}`}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          rows={3}
-        />
-      ) : (
-        <input
-          className={`${styles.input} ${signature ? styles.signature : ""} ${invalid ? styles.inputMissing : ""}`}
-          type={type}
-          value={value}
-          required={!optional}
-          aria-invalid={invalid || undefined}
-          onChange={(e) => onChange(e.target.value)}
-          {...rest}
-        />
-      )}
-    </label>
-  );
-}
-
-/* ---------- A date of birth, as month, day and year menus ---------- */
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-const daysIn = (month: number, year: number) =>
-  new Date(year || 2000, month, 0).getDate();
-
-/** Three menus that add up to one YYYY-MM-DD value, the same format the
- *  date box gave. The value is only passed up once all three are picked;
- *  until then it's "", so the step still counts it as missing. `years` is
- *  how many years back the Year menu goes, newest first. */
-function DateSelect({
-  label,
-  value,
-  onChange,
-  invalid,
-  years = 100,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  invalid?: boolean;
-  years?: number;
-}) {
-  const id = useId();
-  const [y0, m0, d0] = value ? value.split("-").map(Number) : [0, 0, 0];
-  const [parts, setParts] = useState({ m: m0, d: d0, y: y0 });
-  const thisYear = new Date().getFullYear();
-  const maxDay = daysIn(parts.m || 1, parts.y);
-
-  const pick = (key: "m" | "d" | "y", v: number) => {
-    const next = { ...parts, [key]: v };
-    // A day past the end of the new month (Feb 30) is cleared.
-    if (next.d > daysIn(next.m || 1, next.y)) next.d = 0;
-    setParts(next);
-    onChange(
-      next.m && next.d && next.y
-        ? `${next.y}-${pad(next.m)}-${pad(next.d)}`
-        : "",
-    );
-  };
-
-  const cls = `${styles.input} ${styles.select} ${invalid ? styles.inputMissing : ""}`;
-
-  return (
-    <div className={styles.field} role='group' aria-labelledby={id}>
-      <span id={id} className={styles.label}>
-        {label}
-      </span>
-      <div className={styles.dateRow}>
-        <select
-          className={cls}
-          value={parts.m || ""}
-          onChange={(e) => pick("m", Number(e.target.value))}
-          aria-label='Month'
-          aria-invalid={invalid || undefined}
-          required
-        >
-          <option value='' disabled>
-            Month
-          </option>
-          {MONTHS.map((name, i) => (
-            <option key={name} value={i + 1}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <select
-          className={cls}
-          value={parts.d || ""}
-          onChange={(e) => pick("d", Number(e.target.value))}
-          aria-label='Day'
-          aria-invalid={invalid || undefined}
-          required
-        >
-          <option value='' disabled>
-            Day
-          </option>
-          {Array.from({ length: maxDay }, (_, i) => (
-            <option key={i + 1} value={i + 1}>
-              {i + 1}
-            </option>
-          ))}
-        </select>
-        <select
-          className={cls}
-          value={parts.y || ""}
-          onChange={(e) => pick("y", Number(e.target.value))}
-          aria-label='Year'
-          aria-invalid={invalid || undefined}
-          required
-        >
-          <option value='' disabled>
-            Year
-          </option>
-          {Array.from({ length: years }, (_, i) => thisYear - i).map((yr) => (
-            <option key={yr} value={yr}>
-              {yr}
-            </option>
-          ))}
-        </select>
-      </div>
-    </div>
   );
 }

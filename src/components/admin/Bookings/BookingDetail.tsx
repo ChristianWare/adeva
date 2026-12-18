@@ -19,7 +19,7 @@ import {
 } from "@/lib/admin/data";
 import { sessionById } from "@/lib/bookingConfig";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
-import { IconCheck, IconFile } from "../icons";
+import { IconCheck } from "../icons";
 import { useAdmin, type Done } from "../store";
 import {
   Card,
@@ -33,6 +33,8 @@ import {
 import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
 import ReminderRows from "./ReminderRows";
+import FormStatus from "../FormStatus";
+import ReceiptPreview from "./ReceiptPreview";
 import TakePayment from "./TakePayment";
 
 export default function BookingDetail({ id }: { id: string }) {
@@ -537,57 +539,26 @@ export default function BookingDetail({ id }: { id: string }) {
                 {b.clientNote && (
                   <p className={ui.quote}>&ldquo;{b.clientNote}&rdquo;</p>
                 )}
-                <div className={ui.todo}>
-                  <span className={ui.todoText}>
-                    <span className={ui.todoTitle}>
-                      Intake &amp; consent form
-                    </span>
-                    <span className={ui.todoNote}>
-                      {cl?.intakeSignedOn
-                        ? `Signed ${shortDate(cl.intakeSignedOn, true)}`
-                        : "Not signed yet"}
-                    </span>
-                  </span>
-                  {cl?.intakeSignedOn && cl.online ? (
-                    <a
-                      href={`/forms/${cl.id}`}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-                    >
-                      <IconFile /> View form
-                    </a>
-                  ) : cl?.intakeSignedOn ? (
-                    <button
-                      type='button'
-                      className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-                      onClick={() =>
-                        admin.toast("Sample clients don't have a signed form")
-                      }
-                    >
-                      <IconFile /> View form
-                    </button>
-                  ) : (
-                    <span className={ui.btnRow}>
-                      <button
-                        type='button'
-                        className={`${ui.btn} ${ui.small}`}
-                        onClick={() => admin.toast("Form link sent again")}
-                      >
-                        Send link again
-                      </button>
-                      {cl && (
-                        <button
-                          type='button'
-                          className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-                          onClick={() => admin.markSigned(cl.id)}
-                        >
-                          Signed on paper
-                        </button>
-                      )}
-                    </span>
-                  )}
-                </div>
+                {(cl?.medications || cl?.allergies) && (
+                  <dl className={ui.dl}>
+                    {cl.medications && (
+                      <div>
+                        <dt>Medications</dt>
+                        <dd>{cl.medications}</dd>
+                      </div>
+                    )}
+                    {cl.allergies && (
+                      <div>
+                        <dt>Allergies</dt>
+                        <dd>{cl.allergies}</dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
+                <FormStatus
+                  client={cl}
+                  bookingId={b.online ? b.id : undefined}
+                />
               </div>
             ) : (
               <Locked what='Health details and signed forms' />
@@ -634,22 +605,7 @@ export default function BookingDetail({ id }: { id: string }) {
         </div>
 
         <div className={`${ui.stack} ${ui.flat}`}>
-          <Card
-            title='Payment'
-            order={2}
-            action={
-              b.receiptPath && (b.depositPaid > 0 || b.balance) ? (
-                <a
-                  href={b.receiptPath}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  className={ui.link}
-                >
-                  Receipt
-                </a>
-              ) : undefined
-            }
-          >
+          <Card title='Payment' order={2}>
             <dl className={ui.dl}>
               <div>
                 <dt>Session price</dt>
@@ -714,6 +670,11 @@ export default function BookingDetail({ id }: { id: string }) {
               <TakePayment b={b} first={first} email={cl?.email ?? ""} />
             )}
 
+            {/* Once nothing is owed: the receipt, and its PDF. */}
+            {b.online && b.receiptPath && due === 0 && paidTotal > 0 && (
+              <ReceiptPreview path={b.receiptPath} />
+            )}
+
             {!b.online &&
               b.depositLinkSent &&
               b.depositPaid === 0 &&
@@ -763,7 +724,14 @@ export default function BookingDetail({ id }: { id: string }) {
                       </button>
                     ))}
                   </div>
-                  {emailChoice(`Email ${first} a thank-you receipt`, false)}
+                  <p
+                    className={ui.muted}
+                    style={{ marginTop: "1.2rem", fontSize: "13px" }}
+                  >
+                    {canEmail
+                      ? `Their thank-you and receipt go to ${cl?.email} as soon as it's marked paid.`
+                      : "There's no email on file, so no receipt is emailed."}
+                  </p>
                   {errorFor("payment")}
                   <div className={ui.formFoot}>
                     <button
@@ -771,12 +739,7 @@ export default function BookingDetail({ id }: { id: string }) {
                       className={`${ui.btn} ${ui.green}`}
                       disabled={busy}
                       onClick={() =>
-                        run("payment", () =>
-                          admin.payBalance(b.id, method, {
-                            notify: notify && canEmail,
-                            message: "",
-                          }),
-                        )
+                        run("payment", () => admin.payBalance(b.id, method))
                       }
                     >
                       <IconCheck /> Mark balance paid

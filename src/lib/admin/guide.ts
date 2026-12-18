@@ -23,7 +23,7 @@ export const TOUR: TourStep[] = [
   {
     target: "/admin/bookings",
     title: "Bookings",
-    text: "Every session in one table. Tap a column heading to sort it, and use the page numbers at the bottom. Open a booking to see the client, their forms and your private notes, or to take a payment: a link they pay online, or a card over the phone.",
+    text: "Every session in one table. Tap a column heading to sort it, and use the page numbers at the bottom. Open a booking to see the client, their forms and your private notes, or to take a payment: a link they pay online, or a card over the phone. Every payment emails the client a PDF receipt on its own.",
   },
   {
     target: "/admin/calendar",
@@ -33,7 +33,7 @@ export const TOUR: TourStep[] = [
   {
     target: "/admin/clients",
     title: "Clients",
-    text: "Everyone who has booked, with their visit history and what they've paid. View form opens their signed intake and consent form to print or save.",
+    text: "Everyone who has booked, with their visit history and what they've paid. Each client's intake form is here too: view it, download the PDF, or email them the link to sign it.",
   },
   {
     target: "/admin/events",
@@ -92,7 +92,9 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Inside a booking you can move it to a new time, mark a no-show, or take a payment: send a payment link, take a card over the phone, or mark it paid in person.",
       "A payment link stays open until it's paid. Copy link puts it on your clipboard to text them; it can also be emailed.",
       "Cancelling a booking that was paid in full can refund everything except the deposit to their card, through Square.",
-      "Receipt (on the booking's Payment card) opens a printable receipt with every payment, cash and Zelle included.",
+      "Every payment emails the client a thank-you with their receipt attached as a PDF, on its own. There's nothing to switch on.",
+      "Once nothing is owed, the Payment card shows the receipt, with Download PDF. While a balance is due, it doesn't show.",
+      "Health & forms shows their Intake, Consent & Release form: good for a year. If it's missing, old or on the old wording, email them the link, copy it to text, or mark it signed on paper.",
       "Private notes are only for you. Clients never see them.",
     ],
   },
@@ -111,7 +113,8 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     tips: [
       "Everyone who has booked is listed. Tap a column heading to sort, by name, last visit or number of visits.",
       "Open a client to see their contact details, visit history, health and goals, and signed forms.",
-      "View form opens their signed intake and consent form, to print or save as a PDF.",
+      "View form opens their signed Intake, Consent & Release form; PDF downloads it. Both are only for your login.",
+      "No form, or one over a year old? Email form link sends them a page to fill it in. They get a copy as a PDF, and you get a note when it's signed.",
       "Use Add a client for someone who booked by text or phone.",
     ],
   },
@@ -170,7 +173,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     tips: [
       "These are samples of every email your website sends. Real ones use the client's own details.",
       "Email me a copy sends the one you're looking at to your inbox, so you can see it in your email app.",
-      "When you cancel, move or restore a booking, or mark it paid, you choose whether the client gets an email.",
+      "When you cancel, move or restore a booking, you choose whether the client gets an email. Payments always email a receipt.",
     ],
   },
 ];

@@ -1,6 +1,6 @@
 import { shortDate } from "@/lib/admin/data";
 import { CONTACT } from "@/lib/contact";
-import { PHOTO_QUESTION } from "@/lib/consent";
+import { FORM_NAME, PHOTO_NO, PHOTO_YES } from "@/lib/consent";
 import type { SignedForm } from "@/lib/documents";
 import Logo from "@/components/shared/Logo/Logo";
 import PrintBar from "./PrintBar";
@@ -36,7 +36,10 @@ export default function SignedFormDoc({ f }: { f: SignedForm }) {
 
   return (
     <main className={styles.page}>
-      <PrintBar note='Private: health details. Only you can open this.' />
+      <PrintBar
+        note='Private: health details. Only you can open this.'
+        pdf={`/api/admin/clients/${encodeURIComponent(f.id)}/form/pdf`}
+      />
       <article className={styles.sheet}>
         <header className={styles.top}>
           <div>
@@ -48,7 +51,7 @@ export default function SignedFormDoc({ f }: { f: SignedForm }) {
             </p>
           </div>
           <div>
-            <h1 className={styles.docTitle}>Intake &amp; consent</h1>
+            <h1 className={styles.docTitle}>{FORM_NAME}</h1>
             <p className={styles.meta}>
               <strong>{f.name}</strong>
               <br />
@@ -123,8 +126,16 @@ export default function SignedFormDoc({ f }: { f: SignedForm }) {
               <dd>{flags.length ? flags.join(", ") : "Nothing checked"}</dd>
             </div>
             <div>
-              <dt>Also listed</dt>
+              <dt>Other clinical diagnosis</dt>
               <dd>{diagnoses.length ? diagnoses.join(", ") : "Nothing"}</dd>
+            </div>
+            <div>
+              <dt>Medications</dt>
+              <dd>{i.medications?.trim() || "None listed"}</dd>
+            </div>
+            <div>
+              <dt>Allergies</dt>
+              <dd>{i.allergies?.trim() || "None listed"}</dd>
             </div>
           </dl>
         </section>
@@ -149,9 +160,7 @@ export default function SignedFormDoc({ f }: { f: SignedForm }) {
         <section className={styles.section}>
           <p className={styles.label}>Consent</p>
           <div className={styles.consent}>
-            {f.consent.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
+            <ConsentText lines={f.consent} />
           </div>
           {f.consentFromToday && (
             <p className={styles.muted} style={{ marginTop: "1rem" }}>
@@ -165,12 +174,12 @@ export default function SignedFormDoc({ f }: { f: SignedForm }) {
               <dd>{i.waiver ? "Yes" : "No"}</dd>
             </div>
             <div>
-              <dt>{PHOTO_QUESTION}</dt>
+              <dt>Photo and testimonial release</dt>
               <dd>
                 {i.photo === "yes"
-                  ? "Yes, first name or initials only"
+                  ? PHOTO_YES
                   : i.photo === "no"
-                    ? "No"
+                    ? PHOTO_NO
                     : "Not answered"}
               </dd>
             </div>
@@ -181,7 +190,13 @@ export default function SignedFormDoc({ f }: { f: SignedForm }) {
           <p className={styles.label}>Signature</p>
           <p className={styles.signature}>{i.signature}</p>
           <p className={styles.muted} style={{ marginTop: "0.8rem" }}>
-            Typed by {f.name} on the booking form, {signedText}.
+            Typed by {f.name}{" "}
+            {i.how === "link"
+              ? "on the form link emailed to them"
+              : "on the booking form"}
+            , {signedText}.
+            {i.signedFrom &&
+              ` Signed from ${i.signedFrom.device}${i.signedFrom.ip ? `, network address ${i.signedFrom.ip}` : ""}.`}
           </p>
         </section>
 
@@ -191,5 +206,37 @@ export default function SignedFormDoc({ f }: { f: SignedForm }) {
         </footer>
       </article>
     </main>
+  );
+}
+
+/** The saved wording: "## " lines are headings, "• " lines bullets. */
+function ConsentText({ lines }: { lines: string[] }) {
+  const parts: { head?: string; list?: string[]; text?: string }[] = [];
+  for (const line of lines) {
+    if (line.startsWith("## ")) parts.push({ head: line.slice(3) });
+    else if (line.startsWith("• ")) {
+      const last = parts.at(-1);
+      if (last?.list) last.list.push(line.slice(2));
+      else parts.push({ list: [line.slice(2)] });
+    } else parts.push({ text: line });
+  }
+  return (
+    <>
+      {parts.map((part, n) =>
+        part.head ? (
+          <p key={n} className={styles.consentHead}>
+            {part.head}
+          </p>
+        ) : part.list ? (
+          <ul key={n}>
+            {part.list.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p key={n}>{part.text}</p>
+        ),
+      )}
+    </>
   );
 }

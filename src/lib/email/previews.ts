@@ -7,15 +7,11 @@ import { clientEmail, ownerEmail, type BookingEmailData } from "./booking";
 import {
   cancelledEmail,
   movedEmail,
-  paidEmail,
   restoredEmail,
   type ChangeEmailData,
 } from "./changes";
-import {
-  ownerPaymentEmail,
-  payLinkEmail,
-  paymentReceivedEmail,
-} from "./payments";
+import { formLinkEmail, formSignedEmail, ownerFormEmail } from "./forms";
+import { ownerPaymentEmail, payLinkEmail, paymentEmail } from "./payments";
 import {
   reminderSoonEmail,
   reminderTomorrowEmail,
@@ -127,14 +123,16 @@ export function emailPreviews(origin: string): EmailPreview[] {
   });
 
   const alertTo = "you@example.com";
+  const receiptPdf = ["Adeva4Wellness receipt A4W-SAMPLE01.pdf"];
+  const formPdf = "Adeva4Wellness signed form Maya Rivera.pdf";
 
   return [
     {
       key: "booked-studio",
       group: "To clients",
       label: "Booking confirmed (studio)",
-      when: "Right after someone books and pays the deposit online.",
-      email: clientEmail(booking()),
+      when: "Right after someone books and pays the deposit online. Their receipt (and the form they signed) go with it as PDFs.",
+      email: clientEmail(booking({ attached: [...receiptPdf, formPdf] })),
     },
     {
       key: "booked-zoom",
@@ -149,6 +147,7 @@ export function emailPreviews(origin: string): EmailPreview[] {
           firstVisit: false,
           price: 175,
           paid: 175,
+          attached: receiptPdf,
         }),
       ),
     },
@@ -156,7 +155,7 @@ export function emailPreviews(origin: string): EmailPreview[] {
       key: "booked-admin",
       group: "To clients",
       label: "Booking you added",
-      when: "When you add a booking in the admin with “Email the client” on.",
+      when: "When you add a booking in the admin with “Email the client” on. If their intake form isn't on file, it asks them to fill it in.",
       email: clientEmail(
         booking({
           session: session("etr-bach"),
@@ -165,6 +164,7 @@ export function emailPreviews(origin: string): EmailPreview[] {
           price: 175,
           paid: 0,
           receiptUrl: null,
+          formLink: { url: `${origin}/intake/sample`, state: "none" },
         }),
       ),
     },
@@ -217,14 +217,35 @@ export function emailPreviews(origin: string): EmailPreview[] {
       ),
     },
     {
-      key: "paid-online",
+      key: "paid-deposit",
       group: "To clients",
-      label: "Payment received (card or link)",
-      when: "When a client pays a link, or you take their card in the admin.",
-      email: paymentReceivedEmail(
+      label: "Payment received: deposit",
+      when: "When a client pays a deposit link, or you take their deposit by card. The receipt goes with it as a PDF.",
+      email: paymentEmail(
         change({ paid: 100, receipt: `${origin}/admin/emails` }),
-        { amount: 100, kind: "deposit", receiptUrl: `${origin}/admin/emails` },
+        {
+          amount: 100,
+          kind: "deposit",
+          method: "Card",
+          squareReceipt: `${origin}/admin/emails`,
+          after: false,
+          attached: receiptPdf,
+        },
       ),
+    },
+    {
+      key: "paid-before",
+      group: "To clients",
+      label: "Payment received: paid up before the visit",
+      when: "When the rest is paid before the session (a link, a card, or marked paid). The receipt goes with it as a PDF.",
+      email: paymentEmail(change({ receipt: `${origin}/admin/emails` }), {
+        amount: 175,
+        kind: "balance",
+        method: "HSA/FSA",
+        squareReceipt: null,
+        after: false,
+        attached: receiptPdf,
+      }),
     },
     {
       key: "moved",
@@ -269,12 +290,48 @@ export function emailPreviews(origin: string): EmailPreview[] {
     {
       key: "paid",
       group: "To clients",
-      label: "Payment received",
-      when: "When you mark the balance paid with “Email” on.",
-      email: paidEmail(
+      label: "Payment received: after the visit",
+      when: "When the balance is paid at or after the session. The receipt goes with it as a PDF.",
+      email: paymentEmail(
         change({ day: lastVisit, receipt: `${origin}/admin/emails` }),
-        "Card",
+        {
+          amount: 175,
+          kind: "balance",
+          method: "Card",
+          squareReceipt: null,
+          after: true,
+          attached: receiptPdf,
+        },
       ),
+    },
+    {
+      key: "form-link",
+      group: "To clients",
+      label: "Intake form link",
+      when: "When you email a client the link to their form (a booking or client page). Bookings you add, and reminders, also ask for it when it isn't on file.",
+      email: formLinkEmail({
+        name: "Maya Rivera",
+        email: sample,
+        origin,
+        url: `${origin}/intake/sample`,
+        state: "none",
+        booking: { session: session("bio-first"), day: soon, time: 13 * 60 },
+        message: "",
+        testMode: false,
+      }),
+    },
+    {
+      key: "form-signed",
+      group: "To clients",
+      label: "Signed form copy",
+      when: "Right after a client signs their form from the link. Their signed form goes with it as a PDF.",
+      email: formSignedEmail({
+        name: "Maya Rivera",
+        email: sample,
+        origin,
+        booking: { session: session("bio-first"), day: soon, time: 13 * 60 },
+        attached: [formPdf],
+      }),
     },
     {
       key: "tickets",
@@ -314,6 +371,8 @@ export function emailPreviews(origin: string): EmailPreview[] {
             otherCondition: "",
             diagnoses: [],
             otherDiagnosis: "",
+            medications: "Metformin",
+            allergies: "",
             emName: "Sam Rivera",
             emRelation: "Spouse or partner",
             emPhone: "(602) 555-0100",
@@ -336,6 +395,24 @@ export function emailPreviews(origin: string): EmailPreview[] {
         kind: "balance",
         bookingId: "sample-booking",
       }),
+    },
+    {
+      key: "owner-form",
+      group: "To you",
+      label: "A client signed their form",
+      when: "Sent to you when a client signs their intake form from a link.",
+      email: ownerFormEmail(
+        {
+          name: "Maya Rivera",
+          email: sample,
+          origin,
+          clientId: "sample-client",
+          bookingId: "sample-booking",
+          booking: { session: session("bio-first"), day: soon, time: 13 * 60 },
+          flags: ["Blood clotting disorder"],
+        },
+        alertTo,
+      ),
     },
     {
       key: "owner-tickets",

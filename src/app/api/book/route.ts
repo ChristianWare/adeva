@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { fail, json, sameOrigin, siteOrigin } from "@/lib/admin/http";
 import { bookAndPay, readRequest } from "@/lib/bookings";
 import { dbConfigured } from "@/lib/db";
+import { signedFrom } from "@/lib/intake";
 
 /** The booking page's "Pay and book": holds the time, charges the card
  *  through the connected Square account, saves the booking and sends the
@@ -17,7 +18,11 @@ export async function POST(request: Request) {
   if (!body) return fail(400, "Something went wrong. Please try again.");
 
   try {
-    const result = await bookAndPay(body, siteOrigin(request));
+    const result = await bookAndPay(
+      body,
+      siteOrigin(request),
+      signedFrom(request),
+    );
     if (!result.ok) {
       return json({ error: result.error, taken: result.taken ?? false }, result.status);
     }
