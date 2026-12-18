@@ -1,6 +1,6 @@
 import "server-only";
 import { renderToBuffer } from "@react-pdf/renderer";
-import { loadReceipt, loadSignedForm } from "@/lib/documents";
+import { loadReceipt, loadSignedForm, type Receipt } from "@/lib/documents";
 import type { Attachment } from "@/lib/email/send";
 import ReceiptPdf from "./ReceiptPdf";
 import SignedFormPdf from "./SignedFormPdf";
@@ -11,7 +11,11 @@ import { registerFonts } from "./theme";
 
 export async function receiptPdf(bookingId: string) {
   const r = await loadReceipt(bookingId);
-  if (!r) return null;
+  return r ? receiptPdfFrom(r) : null;
+}
+
+/** A receipt's PDF from its details. */
+export async function receiptPdfFrom(r: Receipt) {
   registerFonts();
   const buffer = await renderToBuffer(<ReceiptPdf r={r} />);
   return { buffer, filename: `Adeva4Wellness receipt ${r.number}.pdf` };

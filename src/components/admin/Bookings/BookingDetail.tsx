@@ -33,6 +33,7 @@ import {
 import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
 import ReminderRows from "./ReminderRows";
+import { sampleReceipt } from "@/lib/admin/sampleReceipt";
 import FormStatus from "../FormStatus";
 import ReceiptPreview from "./ReceiptPreview";
 import TakePayment from "./TakePayment";
@@ -670,10 +671,15 @@ export default function BookingDetail({ id }: { id: string }) {
               <TakePayment b={b} first={first} email={cl?.email ?? ""} />
             )}
 
-            {/* Once nothing is owed: the receipt, and its PDF. */}
-            {b.online && b.receiptPath && due === 0 && paidTotal > 0 && (
-              <ReceiptPreview path={b.receiptPath} />
-            )}
+            {/* Once nothing is owed: the receipt, and its PDF. A sample
+                booking shows a sample receipt. */}
+            {due === 0 &&
+              paidTotal > 0 &&
+              (b.online ? (
+                b.receiptPath && <ReceiptPreview path={b.receiptPath} />
+              ) : (
+                <ReceiptPreview sample={sampleReceipt(b, cl, today)} />
+              ))}
 
             {!b.online &&
               b.depositLinkSent &&

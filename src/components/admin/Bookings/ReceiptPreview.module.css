@@ -27,7 +27,11 @@
 .open {
   position: absolute;
   inset: 0;
+  padding: 0;
+  border: 0;
   border-radius: 1rem;
+  background: none;
+  cursor: pointer;
 }
 
 .open:hover {
