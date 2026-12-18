@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Breadcrumbs from "@/components/shared/Breadcrumbs/Breadcrumbs";
 import Nav from "@/components/shared/Nav/Nav";
 import styles from "./BookHero.module.css";
@@ -10,15 +11,26 @@ const FACTS = [
   { label: "Where", value: "Central Phoenix · Zoom" },
 ];
 
-/** Same 2rem border and panel as the Services hero. */
+/** The About hero's studio photo, a little darkened, inside the same 2rem
+ *  border, with the words in cream and tan over it. */
 export default async function BookHero() {
   const site = await getSite();
   return (
     <section className={styles.hero}>
       <div className={styles.frame}>
+        <Image
+          src='/images/other4.png'
+          alt=''
+          fill
+          preload
+          sizes='100vw'
+          className={styles.image}
+        />
+        <div className={styles.overlay} aria-hidden='true' />
         <Nav />
         <div className={styles.inner}>
           <Breadcrumbs
+            variant='light'
             items={[
               { label: "Home", href: "/" },
               { label: "Book", href: "/book" },
