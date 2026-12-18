@@ -8,7 +8,6 @@ import LeaveGuard from "@/components/shared/LeaveGuard/LeaveGuard";
 import { formatDate, formatTime } from "@/lib/bookingTimes";
 import { celebrate } from "@/lib/celebrate";
 import { FORM_NAME } from "@/lib/consent";
-import { CONTACT } from "@/lib/contact";
 import type { FormPage } from "@/lib/forms";
 import styles from "@/components/BookPage/BookWizard/BookWizard.module.css";
 import IntakeFields, {
@@ -18,6 +17,7 @@ import IntakeFields, {
   type IntakeValues,
 } from "./IntakeFields";
 import page from "./IntakeLinkForm.module.css";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 /** The intake form page a client opens from their email: the same form
  *  as the booking tool, then "Sign and send". */
@@ -34,6 +34,7 @@ export default function IntakeLinkForm({
   page: FormPage;
   reason: string;
 }) {
+  const site = useSite();
   const [v, setV] = useState<IntakeValues>(emptyIntake);
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
@@ -114,7 +115,7 @@ export default function IntakeLinkForm({
               )}
               <li>
                 <strong>Anything to change?</strong> Text Dionna at{" "}
-                <a href={CONTACT.sms}>{CONTACT.phoneDisplay}</a>.
+                <a href={site.sms}>{site.phone}</a>.
               </li>
             </ol>
             <div className={styles.doneActions}>
@@ -169,7 +170,7 @@ export default function IntakeLinkForm({
                 {b?.child ? ", parent or guardian" : ""}
                 <span className={page.notYou}>
                   Not you? Text Dionna at{" "}
-                  <a href={CONTACT.sms}>{CONTACT.phoneDisplay}</a>.
+                  <a href={site.sms}>{site.phone}</a>.
                 </span>
               </dd>
             </div>

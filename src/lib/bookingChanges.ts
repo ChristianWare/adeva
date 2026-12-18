@@ -17,6 +17,7 @@ import {
   type ChangeEmailData,
 } from "@/lib/email/changes";
 import { sendEmail, type Email } from "@/lib/email/send";
+import { primeSite } from "@/lib/siteSettings";
 
 /** Changes Dionna makes to a saved booking in the admin. Each is saved
  *  for real, and the ones the client should know about (moved,
@@ -121,6 +122,8 @@ export async function changeBooking(
   change: BookingChange,
   opts: { origin: string; owner: boolean },
 ): Promise<ChangeResult> {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   const row = await db.booking.findUnique({
     where: { id },
     include: { client: true },

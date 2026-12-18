@@ -10,6 +10,7 @@ import type { Attachment } from "@/lib/email/send";
 import ReceiptPdf from "./ReceiptPdf";
 import SignedFormPdf from "./SignedFormPdf";
 import { registerFonts } from "./theme";
+import { primeSite } from "@/lib/siteSettings";
 
 /** Makes the PDFs: for downloading in the admin and from a receipt
  *  link, and for attaching to emails. */
@@ -21,6 +22,8 @@ export async function receiptPdf(bookingId: string) {
 
 /** A receipt's PDF from its details. */
 export async function receiptPdfFrom(r: Receipt) {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   registerFonts();
   const buffer = await renderToBuffer(<ReceiptPdf r={r} />);
   return { buffer, filename: `Adeva4Wellness receipt ${r.number}.pdf` };
@@ -33,6 +36,8 @@ export async function signedFormPdf(clientId: string) {
 
 /** A signed form's PDF from its details. */
 export async function signedFormPdfFrom(f: SignedForm) {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   registerFonts();
   const buffer = await renderToBuffer(<SignedFormPdf f={f} />);
   const name = f.name.replace(/[^\p{L}\p{N} .-]/gu, "").trim();

@@ -50,6 +50,7 @@ import { sendEmail } from "@/lib/email/send";
 import { createPayment, declineMessage } from "@/lib/square/api";
 import { getSquareAccess } from "@/lib/square/connection";
 import { SquareError } from "@/lib/square/http";
+import { primeSite } from "@/lib/siteSettings";
 
 /** Online bookings: what's taken, booking and paying in one step, and the
  *  saved bookings as the admin shows them. */
@@ -173,6 +174,8 @@ export async function bookAndPay(
   origin: string,
   from: SignedFrom | null = null,
 ): Promise<BookResult> {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   const checked = checkRequest(r);
   if (!checked.ok) return { ok: false, status: 400, error: checked.error };
   const { session, forChild, isFirst } = checked;
@@ -617,6 +620,8 @@ export async function addAdminBooking(
   r: AdminBookingInput,
   origin: string,
 ): Promise<AdminBookResult> {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   const bad = (error: string, status = 400) =>
     ({ ok: false, status, error }) as const;
 

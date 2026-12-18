@@ -8,10 +8,10 @@ import Logo from "@/components/shared/Logo/Logo";
 import { money } from "@/lib/admin/data";
 import { sessionById } from "@/lib/bookingConfig";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
-import { CONTACT } from "@/lib/contact";
 import { db } from "@/lib/db";
 import { receiptPath } from "@/lib/receiptKey";
 import LoadingLotus from "@/components/shared/LoadingLotus/LoadingLotus";
+import { getSite } from "@/lib/siteSettings";
 
 export const metadata: Metadata = {
   title: "Pay for your session | Adeva4Wellness",
@@ -54,6 +54,7 @@ function Note({
 }
 
 async function Load({ token }: { token: string }) {
+  const site = await getSite();
   await connection();
   const link = await db.paymentLink.findUnique({
     where: { token },
@@ -61,7 +62,7 @@ async function Load({ token }: { token: string }) {
   });
   const textDionna = (
     <>
-      Text Dionna at <a href={CONTACT.sms}>{CONTACT.phoneDisplay}</a> with any
+      Text Dionna at <a href={site.sms}>{site.phone}</a> with any
       questions.
     </>
   );
@@ -124,7 +125,7 @@ async function Load({ token }: { token: string }) {
               <dd>
                 {b.location === "zoom"
                   ? "Online, on Zoom"
-                  : "Central Phoenix studio (the address is in your confirmation)"}
+                  : `${site.area} (the address is in your confirmation)`}
               </dd>
             </div>
             <div>
@@ -163,7 +164,7 @@ async function Load({ token }: { token: string }) {
         </section>
 
         <footer className={styles.foot}>
-          Adeva4Wellness LLC · {CONTACT.email} · Text {CONTACT.phoneDisplay}.
+          Adeva4Wellness LLC · {site.email} · Text {site.phone}.
           Wellness support, not medical care. Results are based on each
           individual.
         </footer>

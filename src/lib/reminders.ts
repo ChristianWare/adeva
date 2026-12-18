@@ -14,6 +14,7 @@ import {
   type ReminderData,
 } from "@/lib/email/reminders";
 import { sendEmail, type Email } from "@/lib/email/send";
+import { primeSite } from "@/lib/siteSettings";
 
 /** The emails that go out on their own, once a day (see vercel.json, 9am
  *  Arizona time): a reminder 3 days before a session, another the day
@@ -94,6 +95,8 @@ export async function runReminders(
   origin: string,
   now = new Date(),
 ): Promise<ReminderRun> {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   const settings = await reminderSettings();
   const venue = await getVenue();
   const today = todayAZ(now);

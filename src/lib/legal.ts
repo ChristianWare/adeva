@@ -1,5 +1,4 @@
-import { OTHER_CONDITIONS, POLICY, STOP_CONDITIONS } from "@/lib/bookingConfig";
-import { CONTACT } from "@/lib/contact";
+import { OTHER_CONDITIONS, STOP_CONDITIONS } from "@/lib/bookingConfig";
 
 /** The Policies & Disclaimer and Privacy pages. Plain words, short
  *  sections. Wording rule for this site: never "cure", "treat", "heal" or
@@ -52,13 +51,13 @@ export const POLICIES: LegalPage = {
       id: "rescheduling",
       title: "Rescheduling & cancelling",
       blocks: [
-        { p: POLICY },
+        { p: "{policy}" },
         {
           list: [
             "24 hours or more before your session: reschedule from the link in your confirmation email, and your deposit carries over.",
             "Cancelling at any time: you can cancel from the same link, but the deposit isn't refunded.",
             "Less than 24 hours before, or a missed session: deposits and payments aren't refunded.",
-            "Paid in full ahead (you can choose to when booking, and Zoom sessions always are): cancel 24 hours or more ahead and everything except the deposit is refunded to your card.",
+            "{fullPolicy}",
           ],
         },
         {
@@ -145,7 +144,7 @@ export const POLICIES: LegalPage = {
       title: "Questions",
       blocks: [
         {
-          p: `Text Dionna at ${CONTACT.phoneDisplay} (texts only) or email ${CONTACT.email}. She's happy to help you decide whether a session is right for you before you book.`,
+          p: `Text Dionna at {phone} (texts only) or email {email}. She's happy to help you decide whether a session is right for you before you book.`,
         },
       ],
     },
@@ -283,7 +282,7 @@ export const PRIVACY: LegalPage = {
       title: "Your choices",
       blocks: [
         {
-          p: `You can ask for a copy of the information we hold about you, ask us to correct it, or ask us to delete it where we're not required to keep it. Email ${CONTACT.email} and we'll reply within 30 days.`,
+          p: `You can ask for a copy of the information we hold about you, ask us to correct it, or ask us to delete it where we're not required to keep it. Email {email} and we'll reply within 30 days.`,
         },
       ],
     },
@@ -301,7 +300,7 @@ export const PRIVACY: LegalPage = {
       title: "Changes & contact",
       blocks: [
         {
-          p: `If this page changes, we'll update the date at the top. Questions about your privacy? Email ${CONTACT.email} or text ${CONTACT.phoneDisplay}.`,
+          p: `If this page changes, we'll update the date at the top. Questions about your privacy? Email {email} or text {phone}.`,
         },
       ],
     },

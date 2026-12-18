@@ -3,54 +3,20 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { AdminUser } from "@/lib/admin/auth";
-import { POLICY } from "@/lib/bookingConfig";
-import { CONTACT } from "@/lib/contact";
 import type { ReminderSettings as Reminders } from "@/lib/reminders";
 import { useAdmin } from "../store";
-import { Card, Field, PageHead, Toggle } from "../ui";
+import { Card, PageHead, Toggle } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Setup.module.css";
 import SquareCard from "./SquareCard";
+import { BusinessCard, PolicyCard } from "./SiteCards";
 import StudioZoomCard from "./StudioZoomCard";
-
-const CONNECTIONS = [
-  {
-    name: "Google Calendar",
-    status: "Not connected",
-    cls: "",
-    note: `Will sync with ${CONTACT.email}: bookings show on your calendar, and your busy times block booking.`,
-  },
-  {
-    name: "Zoom",
-    status: "Not connected",
-    cls: "",
-    note: "For now, Zoom clients get the link under Studio & Zoom. Connecting Zoom would make a private link for each session; it needs a paid Zoom plan, since free meetings end at 40 minutes.",
-  },
-  {
-    name: "Email",
-    status: "On",
-    cls: "confirmed",
-    note: "Confirmations, reminders and reschedule links go out by email.",
-  },
-  {
-    name: "Text messages",
-    status: "Waiting on registration",
-    cls: "warn",
-    note: "Carriers have to approve the business number first, which takes 1 to 3 weeks. Email covers it until then.",
-  },
-];
 
 export default function Settings() {
   const { toast, user } = useAdmin();
   // Which reminder emails go out: saved as soon as a switch is flipped.
   const [remind, setRemind] = useState<Reminders | null>(null);
   const [sending, setSending] = useState(false);
-  const [tell, setTell] = useState({
-    booked: true,
-    moved: true,
-    cancelled: true,
-  });
-  const [policy, setPolicy] = useState(POLICY);
   // The real logins, from the database. Null until they load.
   const [logins, setLogins] = useState<AdminUser[] | null>(null);
 
@@ -128,54 +94,18 @@ export default function Settings() {
 
   return (
     <div>
-      <PageHead title='Settings' sub='Your details, connections and reminders.'>
-        <button
-          type='button'
-          className={ui.btn}
-          onClick={() => toast("Saved for this preview", "info")}
-        >
-          Save changes
-        </button>
-      </PageHead>
+      <PageHead
+        title='Settings'
+        sub='Your details, policy and reminders. Each card saves on its own.'
+      />
 
       <div className={ui.half}>
         <div className={ui.stack}>
-          <Card title='Business details'>
-            <div className={ui.fields}>
-              <Field label='Business name' wide>
-                <input className={ui.input} defaultValue='Adeva4Wellness LLC' />
-              </Field>
-              <Field label='Text line' hint='Texts only. Shown on the site.'>
-                <input
-                  className={ui.input}
-                  defaultValue={CONTACT.phoneDisplay}
-                />
-              </Field>
-              <Field label='Email'>
-                <input className={ui.input} defaultValue={CONTACT.email} />
-              </Field>
-              <Field
-                label='Shown on the site'
-                hint='The public pages only ever show the area.'
-                wide
-              >
-                <input className={ui.input} defaultValue={CONTACT.area} />
-              </Field>
-            </div>
-          </Card>
+          <BusinessCard />
 
           <StudioZoomCard />
 
-          <Card title='Booking policy'>
-            <Field label='Shown before paying, and in every confirmation' wide>
-              <textarea
-                className={ui.input}
-                style={{ minHeight: "14rem" }}
-                value={policy}
-                onChange={(e) => setPolicy(e.target.value)}
-              />
-            </Field>
-          </Card>
+          <PolicyCard />
 
           <Card title='Who can sign in'>
             {(logins ?? [user]).map((u) => (
@@ -208,18 +138,6 @@ export default function Settings() {
         <div className={ui.stack}>
           <SquareCard />
 
-          <Card title='Other connections'>
-            {CONNECTIONS.map((c) => (
-              <div key={c.name} className={styles.conn}>
-                <span className={styles.connName}>{c.name}</span>
-                <span className={`${ui.pill} ${c.cls ? ui[c.cls] : ""}`}>
-                  {c.status}
-                </span>
-                <span className={styles.connNote}>{c.note}</span>
-              </div>
-            ))}
-          </Card>
-
           <Card
             title='Emails'
             action={
@@ -232,6 +150,10 @@ export default function Settings() {
               See each email your clients get (and the ones you get), with
               sample details, and send any of them to your inbox to check how it
               looks.
+            </p>
+            <p className={ui.muted} style={{ marginTop: "1.2rem" }}>
+              You get an email when someone books online, pays a link, or signs
+              their form.
             </p>
           </Card>
 
@@ -281,24 +203,6 @@ export default function Settings() {
             )}
           </Card>
 
-          <Card title='Tell me when'>
-            <Toggle
-              title='Someone books'
-              checked={tell.booked}
-              onChange={(on) => setTell({ ...tell, booked: on })}
-            />
-            <Toggle
-              title='Someone reschedules'
-              checked={tell.moved}
-              onChange={(on) => setTell({ ...tell, moved: on })}
-            />
-            <Toggle
-              title='Someone cancels'
-              note='By email for now, and by text once texting is approved.'
-              checked={tell.cancelled}
-              onChange={(on) => setTell({ ...tell, cancelled: on })}
-            />
-          </Card>
         </div>
       </div>
     </div>

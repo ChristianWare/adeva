@@ -21,43 +21,6 @@
   color: var(--gray3);
 }
 
-/* Connections on the Settings page. */
-.conn {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.6rem 1.6rem;
-  padding: 1.6rem 0;
-  border-top: 1px solid var(--secondary4);
-}
-
-.conn:first-child {
-  border-top: none;
-  padding-top: 0;
-}
-
-.conn:last-child {
-  padding-bottom: 0;
-}
-
-.connName {
-  font-family: var(--InterTight600), system-ui, sans-serif;
-  font-size: 16px;
-  color: var(--secondary3);
-}
-
-.connNote {
-  grid-column: 1;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--gray1);
-}
-
-.conn > :nth-child(2) {
-  grid-row: span 2;
-  justify-self: end;
-}
-
 .loginsNote {
   display: block;
   margin-top: 1.6rem;

@@ -6,7 +6,6 @@ import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import SquareCard, {
   type CardHandle,
 } from "@/components/BookPage/BookWizard/SquareCard";
-import { CONTACT } from "@/lib/contact";
 import { eventPath, type ListedEvent } from "@/lib/events";
 import {
   MAX_PER_ORDER,
@@ -18,6 +17,7 @@ import {
 // The booking page's styles, so the two checkouts look alike.
 import styles from "@/components/BookPage/BookWizard/BookWizard.module.css";
 import own from "./TicketCheckout.module.css";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 /** Buying tickets for an event, on the site: how many, who, then
  *  Square's card field. A free event skips the card. */
@@ -43,6 +43,7 @@ async function fetchStatus(id: string): Promise<TicketStatus | null> {
 }
 
 export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
+  const site = useSite();
   const topRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<TicketStatus | null>(null);
   const [failed, setFailed] = useState(false);
@@ -220,7 +221,7 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
               </li>
               <li>
                 <strong>Questions?</strong> Text Dionna at{" "}
-                {CONTACT.phoneDisplay}.
+                {site.phone}.
               </li>
             </ol>
             <div className={styles.doneActions}>
@@ -259,8 +260,8 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
             <h2 className={`h3 ${styles.doneTitle}`}>{why}</h2>
             <p className={styles.doneLead}>
               Questions? Text Dionna at{" "}
-              <a href={CONTACT.sms} className={styles.policyLink}>
-                {CONTACT.phoneDisplay}
+              <a href={site.sms} className={styles.policyLink}>
+                {site.phone}
               </a>
               .
             </p>
@@ -467,8 +468,8 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
                 </div>
               </dl>
             </div>
-            <a href={CONTACT.sms} className={styles.help}>
-              Questions? Text Dionna at {CONTACT.phoneDisplay}
+            <a href={site.sms} className={styles.help}>
+              Questions? Text Dionna at {site.phone}
             </a>
           </div>
         </aside>

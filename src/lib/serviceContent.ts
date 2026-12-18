@@ -1,5 +1,5 @@
 import { BOOK_HREF } from "@/lib/booking";
-import { CONTACT } from "@/lib/contact";
+import { TEXT_DIONNA } from "@/lib/siteInfo";
 import type { ServiceId } from "@/lib/serviceLinks";
 import { MOM_TESTIMONIAL, type Testimonial } from "@/lib/testimonials";
 
@@ -718,6 +718,6 @@ export const SERVICE_CONTENT: Record<ServiceId, ServiceContent> = {
         a: "Text Dionna to ask about the next training.",
       },
     ],
-    cta: { text: "Ask about the next training", href: CONTACT.sms },
+    cta: { text: "Ask about the next training", href: TEXT_DIONNA },
   },
 };

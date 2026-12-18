@@ -18,6 +18,7 @@ import {
 import card from "@/components/ServicePage/Related/Related.module.css";
 import EventCard from "../EventCard/EventCard";
 import styles from "./EventsBrowser.module.css";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 type Filter = "all" | EventKind;
 
@@ -26,6 +27,7 @@ const INSTAGRAM =
 
 /** Filters, then the next event large, then the rest as cards. */
 export default function EventsBrowser({ events }: { events: ListedEvent[] }) {
+  const site = useSite();
   const [filter, setFilter] = useState<Filter>("all");
   const shown =
     filter === "all" ? events : events.filter((e) => e.kind === filter);
@@ -106,7 +108,7 @@ export default function EventsBrowser({ events }: { events: ListedEvent[] }) {
                     {featured.href ? (
                       <Button href={featured.href} text='Get tickets' />
                     ) : (
-                      <Button href={CONTACT.sms} text='Ask Dionna' />
+                      <Button href={site.sms} text='Ask Dionna' />
                     )}
                     <Button
                       href={eventPath(featured)}

@@ -23,6 +23,7 @@ import { receiptPath } from "@/lib/receiptKey";
 import { createPayment, declineMessage, refundPayment } from "@/lib/square/api";
 import { getSquareAccess } from "@/lib/square/connection";
 import { SquareError } from "@/lib/square/http";
+import { primeSite } from "@/lib/siteSettings";
 
 /** Taking money for a booking after it's made: by a link the client
  *  pays (lib/payments + /pay/<token>), or by a card Dionna types in.
@@ -97,6 +98,8 @@ export async function sendPaymentEmail(
   origin: string,
   pay: Omit<PaymentDone, "after" | "attached">,
 ) {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   const data = emailData(b, c, origin);
   if (!data) return false;
   const receipt = await receiptAttachment(b.id);
@@ -123,6 +126,8 @@ export async function createPayLink(
   kind: PayKind,
   opts: { email: boolean; origin: string; message?: string },
 ) {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   const row = await db.booking.findUnique({
     where: { id: bookingId },
     include: { client: true },
@@ -232,6 +237,8 @@ export async function chargeBooking(p: {
    *  booking is being added: its confirmation carries the receipt. */
   notify: boolean;
 }): Promise<ChargeResult> {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   const bad = (error: string, status = 409) =>
     ({ ok: false, status, error }) as const;
 

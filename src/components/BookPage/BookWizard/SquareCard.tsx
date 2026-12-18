@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CONTACT } from "@/lib/contact";
 import styles from "./BookWizard.module.css";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 /** Square's own card field. The card number is typed into Square's frame
  *  and never reaches this site: Square hands back a one-time token, which
@@ -110,6 +110,7 @@ export default function SquareCard({
    *  can't be shown or is taken away. */
   onReady: (handle: CardHandle | null) => void;
 }) {
+  const site = useSite();
   const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<State>("loading");
   const [testMode, setTestMode] = useState(false);
@@ -192,8 +193,8 @@ export default function SquareCard({
             ? "Online payment isn't available right now."
             : "The card form couldn't load."}{" "}
           Please text Dionna at{" "}
-          <a href={CONTACT.sms} className={styles.policyLink}>
-            {CONTACT.phoneDisplay}
+          <a href={site.sms} className={styles.policyLink}>
+            {site.phone}
           </a>{" "}
           to book{state === "broken" ? ", or refresh the page" : ""}.
         </p>

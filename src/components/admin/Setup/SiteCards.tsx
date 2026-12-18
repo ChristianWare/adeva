@@ -1,0 +1,241 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { SiteInfo } from "@/lib/siteInfo";
+import { useAdmin } from "../store";
+import { Card, Field } from "../ui";
+import ui from "../ui.module.css";
+
+/** Settings > Business details and Booking policy. What Dionna saves here
+ *  shows across the whole site at once: the pages, every email, receipts
+ *  and signed forms (see lib/siteSettings.ts). */
+
+type Editable = "phone" | "email" | "area" | "policy" | "fullPolicy";
+
+/** The saved details, and saving some of them. */
+function useSiteSettings(keys: Editable[]) {
+  const { toast, user } = useAdmin();
+  const [saved, setSaved] = useState<SiteInfo | null>(null);
+  const [v, setV] = useState<Partial<Record<Editable, string>>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/admin/site", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { site: SiteInfo } | null) => {
+        if (!live || !data) return;
+        setSaved(data.site);
+        setV(Object.fromEntries(keys.map((k) => [k, data.site[k]])));
+      })
+      .catch(() => null);
+    return () => {
+      live = false;
+    };
+    // The keys are fixed for each card.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const set = (key: Editable, value: string) => {
+    setV((prev) => ({ ...prev, [key]: value }));
+    setError("");
+  };
+  const changed = saved !== null && keys.some((k) => (v[k] ?? "") !== saved[k]);
+
+  const save = async (done: string) => {
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/admin/site", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(v),
+    }).catch(() => null);
+    const data = (await res?.json().catch(() => null)) as {
+      site?: SiteInfo;
+      error?: string;
+    } | null;
+    setBusy(false);
+    if (!res?.ok || !data?.site) {
+      const why = data?.error ?? "That couldn't be saved. Please try again.";
+      setError(why);
+      toast(why, "error");
+      return;
+    }
+    const site = data.site;
+    setSaved(site);
+    setV(Object.fromEntries(keys.map((k) => [k, site[k]])));
+    toast(`${done} · updated across the site`);
+  };
+
+  return {
+    owner: user.role === "owner",
+    saved,
+    v,
+    set,
+    changed,
+    busy,
+    error,
+    save,
+  };
+}
+
+function Foot({
+  owner,
+  busy,
+  changed,
+  error,
+  label,
+  onSave,
+}: {
+  owner: boolean;
+  busy: boolean;
+  changed: boolean;
+  error: string;
+  label: string;
+  onSave: () => void;
+}) {
+  return (
+    <>
+      {error && (
+        <p className={ui.muted} role='alert' style={{ color: "#9b3b2a" }}>
+          {error}
+        </p>
+      )}
+      <div className={ui.formFoot}>
+        {owner ? (
+          <button
+            type='button'
+            className={ui.btn}
+            disabled={busy || !changed}
+            onClick={onSave}
+          >
+            {busy ? "Saving…" : label}
+          </button>
+        ) : (
+          <p className={ui.muted}>Only Dionna can change these.</p>
+        )}
+      </div>
+    </>
+  );
+}
+
+export function BusinessCard() {
+  const s = useSiteSettings(["phone", "email", "area"]);
+  return (
+    <Card title='Business details'>
+      {s.saved === null ? (
+        <p className={ui.muted}>Loading…</p>
+      ) : (
+        <div className={ui.fields}>
+          <Field
+            label='Business name'
+            hint='Your legal name, on receipts and signed forms. Site support can change it.'
+            wide
+          >
+            <input
+              className={ui.input}
+              value='Adeva4Wellness LLC'
+              readOnly
+              aria-readonly='true'
+            />
+          </Field>
+          <Field
+            label='Text line'
+            hint='Texts only. On the site, in emails and on receipts.'
+          >
+            <input
+              className={ui.input}
+              type='tel'
+              inputMode='tel'
+              value={s.v.phone ?? ""}
+              onChange={(e) => s.set("phone", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+          <Field label='Email' hint='On the site, in emails and on receipts.'>
+            <input
+              className={ui.input}
+              type='email'
+              value={s.v.email ?? ""}
+              onChange={(e) => s.set("email", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+          <Field
+            label='Shown on the site'
+            hint='Where the studio is. The public pages only ever show the area, never the address.'
+            wide
+          >
+            <input
+              className={ui.input}
+              value={s.v.area ?? ""}
+              onChange={(e) => s.set("area", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+        </div>
+      )}
+      <Foot
+        owner={s.owner}
+        busy={s.busy}
+        changed={s.changed}
+        error={s.error}
+        label='Save business details'
+        onSave={() => s.save("Business details saved")}
+      />
+    </Card>
+  );
+}
+
+export function PolicyCard() {
+  const s = useSiteSettings(["policy", "fullPolicy"]);
+  return (
+    <Card title='Booking policy'>
+      {s.saved === null ? (
+        <p className={ui.muted}>Loading…</p>
+      ) : (
+        <div className={ui.fields}>
+          <Field
+            label='Shown before paying, in every confirmation and reminder, and on the Policies page'
+            wide
+          >
+            <textarea
+              className={ui.input}
+              style={{ minHeight: "14rem" }}
+              value={s.v.policy ?? ""}
+              onChange={(e) => s.set("policy", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+          <Field
+            label='Added for sessions paid in full'
+            hint='Shown when someone pays in full (and for Zoom sessions).'
+            wide
+          >
+            <textarea
+              className={ui.input}
+              style={{ minHeight: "9rem" }}
+              value={s.v.fullPolicy ?? ""}
+              onChange={(e) => s.set("fullPolicy", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+        </div>
+      )}
+      <p className={ui.muted} style={{ marginTop: "1.2rem" }}>
+        This changes the words clients see, not how refunds work. The rules
+        themselves (24 hours, the deposit kept, what&apos;s refunded) are built
+        in, so ask site support if those need to change.
+      </p>
+      <Foot
+        owner={s.owner}
+        busy={s.busy}
+        changed={s.changed}
+        error={s.error}
+        label='Save booking policy'
+        onSave={() => s.save("Booking policy saved")}
+      />
+    </Card>
+  );
+}

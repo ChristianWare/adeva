@@ -2,11 +2,12 @@ import Link from "next/link";
 import Button from "@/components/shared/Button/Button";
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
-import { CONTACT } from "@/lib/contact";
 import type { ServiceContent } from "@/lib/serviceContent";
 import PageToc, { type TocItem } from "./PageToc";
 import About from "./About";
 import styles from "./Overview.module.css";
+import { linkFor } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 type Props = {
   id: string;
@@ -21,13 +22,14 @@ type Props = {
 /** "On this page" on the left; the overview, Dionna's longer write-up
  *  where a service has one, the "Good for" cards and the two fit boxes on
  *  the right. */
-export default function Overview({
+export default async function Overview({
   id,
   content: c,
   toc,
   numbers,
   showNote,
 }: Props) {
+  const site = await getSite();
   return (
     <section className={styles.section}>
       <LayoutWrapper>
@@ -36,7 +38,7 @@ export default function Overview({
             <div className={styles.sticky}>
               <PageToc items={toc} />
               <Button
-                href={c.cta.href}
+                href={linkFor(c.cta.href, site)}
                 text={c.cta.text}
                 className={styles.tocButton}
               />
@@ -93,7 +95,7 @@ export default function Overview({
                       <li key={t}>{t}</li>
                     ))}
                   </ul>
-                  <Link href={CONTACT.sms} className={styles.fitLink}>
+                  <Link href={site.sms} className={styles.fitLink}>
                     Not sure? Text Dionna →
                   </Link>
                 </div>

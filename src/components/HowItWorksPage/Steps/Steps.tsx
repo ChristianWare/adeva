@@ -7,9 +7,10 @@ import Chat from "@/components/shared/icons/Chat/Chat";
 import Leaf from "@/components/shared/icons/Leaf/Leaf";
 import Magnet from "@/components/shared/icons/Magnet/Magnet";
 import { BOOK_HREF } from "@/lib/booking";
-import { CONTACT } from "@/lib/contact";
 import StepsList from "./StepsList";
 import styles from "./Steps.module.css";
+import { linkFor, TEXT_DIONNA } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 /** From Dionna's booking rules, her session description and her list. */
 const STEPS = [
@@ -37,7 +38,7 @@ const STEPS = [
       "Comfortable cotton clothes, socks, dry hair",
       "Up to 10 daily items for Biomagnetic sessions",
     ],
-    button: { text: "Questions? Text Dionna", href: CONTACT.sms },
+    button: { text: "Questions? Text Dionna", href: TEXT_DIONNA },
     Icon: Chat,
     image: "/images/d2.jpg",
     alt: "Dionna sitting on the session table in her studio",
@@ -80,7 +81,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /** The steps as cards that stack on top of each other while scrolling.
  *  Each card has a tab on top, set a little further along than the one
  *  before, so when the cards stack the tabs line up side by side. */
-export default function Steps() {
+export default async function Steps() {
+  const site = await getSite();
   return (
     <section className={styles.section}>
       <LayoutWrapper>
@@ -121,7 +123,7 @@ export default function Steps() {
                       ))}
                     </ul>
                     <Button
-                      href={s.button.href}
+                      href={linkFor(s.button.href, site)}
                       text={s.button.text}
                       className={styles.button}
                     />

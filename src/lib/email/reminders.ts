@@ -1,11 +1,9 @@
 import "server-only";
-import { policyFor } from "@/lib/bookingConfig";
 import { formatDate, formatTime } from "@/lib/bookingTimes";
-import { CONTACT } from "@/lib/contact";
 import { PREP } from "@/lib/serviceContent";
 import {
   C,
-  CLIENT_FOOTER,
+  clientFooter,
   emailPhoto,
   esc,
   formSection,
@@ -22,6 +20,8 @@ import {
 } from "./booking";
 import type { ChangeEmailData } from "./changes";
 import type { Email } from "./send";
+import { site as business } from "@/lib/siteSettings";
+import { sitePolicyFor } from "@/lib/siteInfo";
 
 /** The emails sent on their own before and after a session (see
  *  lib/reminders.ts): a reminder 3 days before, another the day before,
@@ -37,8 +37,8 @@ const site = (d: ReminderData) =>
   emailPhoto(d.origin).replace(/\/email\/.*$/, "");
 const text = (sms: boolean) =>
   sms
-    ? `<a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a>`
-    : CONTACT.phoneDisplay;
+    ? `<a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a>`
+    : business().phone;
 
 const isBio = (d: ReminderData) => d.session.id.startsWith("bio-");
 
@@ -129,7 +129,7 @@ export function reminderSoonEmail(d: ReminderData): Email {
     p(
       `Text Dionna at ${text(true)} (texts only) by ${esc(deadline(d))}${carries}.`,
     ),
-    p(esc(policyFor(d.paid, d.price)), true),
+    p(esc(sitePolicyFor(business(), d.paid, d.price)), true),
     p(`See you soon,<br>Dionna`),
   ].join("");
   return {
@@ -138,7 +138,7 @@ export function reminderSoonEmail(d: ReminderData): Email {
     html: layout(
       `Your session is coming up, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text: plain([
@@ -151,12 +151,12 @@ export function reminderSoonEmail(d: ReminderData): Email {
       ...(hasPrep(d) ? prepList(d).map((i) => `- ${i}`) : []),
       "",
       `Need to change your time? Text Dionna at ${text(false)} by ${deadline(d)}${carries}.`,
-      policyFor(d.paid, d.price),
+      sitePolicyFor(business(), d.paid, d.price),
       "",
       "See you soon,",
       "Dionna",
     ]),
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }
 
@@ -181,7 +181,7 @@ export function reminderTomorrowEmail(d: ReminderData): Email {
     nudge ? h2("A quick reminder") + p(esc(nudge)) : "",
     h2("Running late or can't make it?"),
     p(`Text Dionna at ${text(true)} (texts only).`),
-    p(esc(policyFor(d.paid, d.price)), true),
+    p(esc(sitePolicyFor(business(), d.paid, d.price)), true),
     p(`See you tomorrow,<br>Dionna`),
   ].join("");
   return {
@@ -190,7 +190,7 @@ export function reminderTomorrowEmail(d: ReminderData): Email {
     html: layout(
       `See you tomorrow, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text: plain([
@@ -201,12 +201,12 @@ export function reminderTomorrowEmail(d: ReminderData): Email {
       formText(d.formLink),
       nudge || "",
       `Running late or can't make it? Text Dionna at ${text(false)}.`,
-      policyFor(d.paid, d.price),
+      sitePolicyFor(business(), d.paid, d.price),
       "",
       "See you tomorrow,",
       "Dionna",
     ]),
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }
 
@@ -239,7 +239,7 @@ export function thankYouEmail(d: ReminderData): Email {
     html: layout(
       `Thank you, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text: plain([
@@ -250,6 +250,6 @@ export function thankYouEmail(d: ReminderData): Email {
       "With gratitude,",
       "Dionna",
     ]),
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }

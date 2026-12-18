@@ -1,11 +1,10 @@
 import "server-only";
-import { policyFor, type Session } from "@/lib/bookingConfig";
+import type { Session } from "@/lib/bookingConfig";
 import { formatDate, formatTime } from "@/lib/bookingTimes";
-import { CONTACT } from "@/lib/contact";
 import type { Venue } from "@/lib/venue";
 import {
   C,
-  CLIENT_FOOTER,
+  clientFooter,
   emailPhoto,
   esc,
   h2,
@@ -20,6 +19,8 @@ import {
   type FormLink,
 } from "./booking";
 import type { Email } from "./send";
+import { site as business } from "@/lib/siteSettings";
+import { sitePolicyFor } from "@/lib/siteInfo";
 
 /** The emails a client gets when Dionna changes their booking in the
  *  admin: moved to a new time, cancelled, back on after a cancel, and
@@ -94,9 +95,9 @@ function paymentRows(d: ChangeEmailData): Row[] {
 const changeTime = (d: ChangeEmailData) =>
   h2("Need to change your time?") +
   p(
-    `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only) at least 24 hours ahead.`,
+    `Text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a> (texts only) at least 24 hours ahead.`,
   ) +
-  p(esc(policyFor(d.paid, d.price)), true);
+  p(esc(sitePolicyFor(business(), d.paid, d.price)), true);
 
 const testLine = (d: ChangeEmailData) =>
   d.testMode
@@ -156,8 +157,8 @@ export function movedEmail(
       ? `Your ${d.paid >= d.price ? "payment" : "deposit"} carries over to the new time.`
       : "",
     "",
-    `Need to change your time? Text Dionna at ${CONTACT.phoneDisplay} at least 24 hours ahead.`,
-    policyFor(d.paid, d.price),
+    `Need to change your time? Text Dionna at ${business().phone} at least 24 hours ahead.`,
+    sitePolicyFor(business(), d.paid, d.price),
     "",
     "See you soon,",
     "Dionna",
@@ -168,11 +169,11 @@ export function movedEmail(
     html: layout(
       `Your session has moved, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text,
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }
 
@@ -204,7 +205,7 @@ export function cancelledEmail(d: ChangeEmailData): Email {
       : "",
     h2("Questions?"),
     p(
-      `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only)${d.paid > 0 ? `, including about your ${paidWord}` : ""}.`,
+      `Text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a> (texts only)${d.paid > 0 ? `, including about your ${paidWord}` : ""}.`,
     ),
     p(
       `Whenever you're ready, you can <a href="${esc(site)}/book" style="color:${C.green}">book a new time online</a>.`,
@@ -220,7 +221,7 @@ export function cancelledEmail(d: ChangeEmailData): Email {
       ? `A refund of ${money(d.refunded)} is on its way to your card. It can take a few business days to show.`
       : "",
     "",
-    `Questions? Text Dionna at ${CONTACT.phoneDisplay}${d.paid > 0 ? `, including about your ${paidWord}` : ""}.`,
+    `Questions? Text Dionna at ${business().phone}${d.paid > 0 ? `, including about your ${paidWord}` : ""}.`,
     `Book a new time: ${site}/book`,
     "",
     "Take care,",
@@ -232,11 +233,11 @@ export function cancelledEmail(d: ChangeEmailData): Email {
     html: layout(
       "Your session is cancelled.",
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text,
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }
 
@@ -273,8 +274,8 @@ export function restoredEmail(d: ChangeEmailData): Email {
     `Where: ${whereText(d)}`,
     "",
     d.session.note ? `Before you come: ${d.session.note}` : "",
-    `Need to change your time? Text Dionna at ${CONTACT.phoneDisplay} at least 24 hours ahead.`,
-    policyFor(d.paid, d.price),
+    `Need to change your time? Text Dionna at ${business().phone} at least 24 hours ahead.`,
+    sitePolicyFor(business(), d.paid, d.price),
     "",
     "See you soon,",
     "Dionna",
@@ -285,10 +286,10 @@ export function restoredEmail(d: ChangeEmailData): Email {
     html: layout(
       `You're back on, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text,
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }

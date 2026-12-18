@@ -1,13 +1,11 @@
 import "server-only";
-import { policyFor } from "@/lib/bookingConfig";
 import { formatDate, formatTime } from "@/lib/bookingTimes";
-import { CONTACT } from "@/lib/contact";
 import type { PayKind } from "@/lib/payments";
 import {
   attachedText,
   button,
   C,
-  CLIENT_FOOTER,
+  clientFooter,
   emailPhoto,
   esc,
   h2,
@@ -20,6 +18,8 @@ import {
 } from "./booking";
 import type { ChangeEmailData } from "./changes";
 import type { Email } from "./send";
+import { site as business } from "@/lib/siteSettings";
+import { sitePolicyFor } from "@/lib/siteInfo";
 
 /** Emails about paying for a booking after it's made: a link to pay
  *  (sent by Dionna), the receipt once a payment is in, and an alert to
@@ -91,7 +91,7 @@ export function payLinkEmail(
     ),
     h2("Questions?"),
     p(
-      `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only).`,
+      `Text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a> (texts only).`,
     ),
     p(`See you soon,<br>Dionna`),
   ].join("");
@@ -101,7 +101,7 @@ export function payLinkEmail(
     html: layout(
       `Your ${what === "session" ? "payment" : what} link, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text: plain([
@@ -113,12 +113,12 @@ export function payLinkEmail(
       `To pay now: ${money(link.amount)}`,
       left > 0 ? `At your visit: ${money(left)}` : "",
       "",
-      `Questions? Text Dionna at ${CONTACT.phoneDisplay}.`,
+      `Questions? Text Dionna at ${business().phone}.`,
       "",
       "See you soon,",
       "Dionna",
     ]),
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }
 
@@ -213,13 +213,13 @@ export function paymentEmail(d: ChangeEmailData, pay: PaymentDone): Email {
     pay.after
       ? h2("Your next visit") +
         p(
-          `When you're ready, <a href="${esc(site)}/book" style="color:${C.green}">book online</a> or text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a>.`,
+          `When you're ready, <a href="${esc(site)}/book" style="color:${C.green}">book online</a> or text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a>.`,
         )
       : h2("Need to change your time?") +
         p(
-          `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only) at least 24 hours ahead.`,
+          `Text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a> (texts only) at least 24 hours ahead.`,
         ) +
-        p(esc(policyFor(totalPaid, d.price)), true),
+        p(esc(sitePolicyFor(business(), totalPaid, d.price)), true),
     p(pay.after ? `With gratitude,<br>Dionna` : `See you soon,<br>Dionna`),
   ].join("");
 
@@ -240,7 +240,7 @@ export function paymentEmail(d: ChangeEmailData, pay: PaymentDone): Email {
     "",
     pay.after
       ? `Book your next visit: ${site}/book`
-      : `Need to change your time? Text Dionna at ${CONTACT.phoneDisplay} at least 24 hours ahead.\n${policyFor(totalPaid, d.price)}`,
+      : `Need to change your time? Text Dionna at ${business().phone} at least 24 hours ahead.\n${sitePolicyFor(business(), totalPaid, d.price)}`,
     "",
     pay.after ? "With gratitude," : "See you soon,",
     "Dionna",
@@ -254,11 +254,11 @@ export function paymentEmail(d: ChangeEmailData, pay: PaymentDone): Email {
         ? `Thank you, ${first}.`
         : `Thank you for your payment, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text,
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }
 

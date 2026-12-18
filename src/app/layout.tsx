@@ -6,6 +6,8 @@ import { siteUrl } from "@/lib/siteUrl";
 import Footer from "@/components/shared/Footer/Footer";
 import PageTransition from "@/components/shared/PageTransition/PageTransition";
 import SmoothScroll from "@/components/shared/SmoothScroll/SmoothScroll";
+import { SiteInfoProvider } from "@/components/shared/SiteInfo/SiteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 const HedvigLettersSerif = localFont({
   src: "../../public/fonts/HedvigLettersSerif.ttf",
@@ -51,7 +53,10 @@ export const metadata: Metadata = {
     "Gentle, non-invasive Biomagnetic Adjustment Therapy, fascia maneuvers and emotional release with Dionna in Central Phoenix. Book a session or join an event.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Dionna's details from the admin, for the parts of pages that run in
+  // the browser (cached; refreshed when she saves).
+  const site = await getSite();
   return (
     <html
       lang='en'
@@ -61,10 +66,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${HedvigLettersSerif.variable} ${InterTight.variable} ${InterTight600.variable} ${InterTight700.variable} ${GeneralSans.variable}`}
     >
       <body>
-        <SmoothScroll>
-          <PageTransition>{children}</PageTransition>
-          <Footer />
-        </SmoothScroll>
+        <SiteInfoProvider value={site}>
+          <SmoothScroll>
+            <PageTransition>{children}</PageTransition>
+            <Footer />
+          </SmoothScroll>
+        </SiteInfoProvider>
       </body>
     </html>
   );

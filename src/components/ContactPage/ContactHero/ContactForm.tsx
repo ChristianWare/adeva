@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Button from "@/components/shared/Button/Button";
-import { CONTACT } from "@/lib/contact";
 import styles from "./ContactHero.module.css";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 const TOPICS = [
   "Biomagnetic Adjustment Therapy",
@@ -20,6 +20,7 @@ const TOPICS = [
  *  later), so on submit it checks the fields and then points people to
  *  text or email instead of pretending the message went out. */
 export default function ContactForm() {
+  const site = useSite();
   const [sent, setSent] = useState<string | null>(null);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -42,9 +43,9 @@ export default function ContactForm() {
             reach Dionna is a text or an email.
           </p>
           <div className={styles.doneActions}>
-            <Button href={CONTACT.sms} text={`Text ${CONTACT.phoneDisplay}`} />
+            <Button href={site.sms} text={`Text ${site.phone}`} />
             <Button
-              href={`mailto:${CONTACT.email}`}
+              href={`mailto:${site.email}`}
               text='Email Dionna'
               variant='outline'
             />

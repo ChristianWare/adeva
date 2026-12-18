@@ -2,22 +2,29 @@ import Image from "next/image";
 import Breadcrumbs from "@/components/shared/Breadcrumbs/Breadcrumbs";
 import Button from "@/components/shared/Button/Button";
 import Nav from "@/components/shared/Nav/Nav";
-import { CONTACT } from "@/lib/contact";
 import { servicePath, type ServicePage } from "@/lib/servicePages";
 import styles from "./ServiceHero.module.css";
+import { linkFor, TEXT_DIONNA } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 /** The top of each service page: inside the same 2rem border as the
  *  Services hero, words on the left, a 5:6 photo on the right, and a row of
  *  facts underneath. */
-export default function ServiceHero({ service: s }: { service: ServicePage }) {
+export default async function ServiceHero({
+  service: s,
+}: {
+  service: ServicePage;
+}) {
+  const site = await getSite();
   // The service's own buttons; one with no second option gets "Text Dionna"
   // beside it, unless it already opens a text.
-  const [primary, second] = s.buttons;
-  const secondary =
-    second ??
-    (primary.href === CONTACT.sms
+  const [first, second] = s.buttons;
+  const primary = { ...first, href: linkFor(first.href, site) };
+  const secondary = second
+    ? { ...second, href: linkFor(second.href, site) }
+    : first.href === TEXT_DIONNA
       ? null
-      : { text: "Text Dionna", href: CONTACT.sms });
+      : { text: "Text Dionna", href: site.sms };
 
   return (
     <section className={styles.hero}>

@@ -16,9 +16,9 @@ import {
   WAIVER_PARTIES,
   WAIVER_TITLE,
 } from "@/lib/consent";
-import { CONTACT } from "@/lib/contact";
 import styles from "@/components/BookPage/BookWizard/BookWizard.module.css";
 import { DateSelect, Field } from "./fields";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 /** Dionna's Intake, Consent & Release form: about you, goals, health,
  *  emergency contact, the full waiver, the photo release and a typed
@@ -139,6 +139,7 @@ export default function IntakeFields({
   /** After a Continue that couldn't go on: rings what's still needed. */
   tried: boolean;
 }) {
+  const site = useSite();
   const bad = intakeMissing(v, signer);
   const miss = (b: boolean) => (tried && b ? styles.missing : "");
   const stopped = intakeStops(v, biomagnetic);
@@ -239,8 +240,8 @@ export default function IntakeFields({
               chemotherapy or a heart bypass. Dionna can talk through what might
               suit you instead.
             </p>
-            <a href={CONTACT.sms} className={styles.stopLink}>
-              Text {CONTACT.phoneDisplay} →
+            <a href={site.sms} className={styles.stopLink}>
+              Text {site.phone} →
             </a>
           </div>
         )}

@@ -4,6 +4,7 @@ import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import { BOOK_HREF } from "@/lib/booking";
 import styles from "./Visit.module.css";
+import { getSite } from "@/lib/siteSettings";
 
 const HOURS = [
   { day: "Monday – Tuesday", time: "Closed" },
@@ -19,7 +20,8 @@ const WHERE = [
 
 /** Where and when. The studio address is only shared after booking, so a
  *  photo of the studio takes the place of a map. */
-export default function Visit() {
+export default async function Visit() {
+  const site = await getSite();
   return (
     <section className={styles.section}>
       <LayoutWrapper>
@@ -30,7 +32,7 @@ export default function Visit() {
               Find the studio in Central Phoenix
             </h2>
             <p className={styles.address}>
-              Central Phoenix studio (85012)
+              {site.area}
               <span>Full address and parking directions when you book.</span>
             </p>
 
@@ -67,7 +69,7 @@ export default function Visit() {
             <div className={styles.card}>
               <span className={styles.cardName}>Adeva4Wellness</span>
               <span className={styles.cardText}>
-                Central Phoenix (85012) · address when you book
+                {site.area} · address when you book
               </span>
             </div>
             <Button

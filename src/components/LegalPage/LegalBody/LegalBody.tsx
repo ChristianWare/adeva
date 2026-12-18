@@ -1,9 +1,10 @@
 import Button from "@/components/shared/Button/Button";
 import Chat from "@/components/shared/icons/Chat/Chat";
-import { CONTACT } from "@/lib/contact";
 import type { LegalSection } from "@/lib/legal";
 import LegalToc from "./LegalToc";
 import styles from "./LegalBody.module.css";
+import { fillSite } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 type Props = {
   sections: LegalSection[];
@@ -12,7 +13,8 @@ type Props = {
 };
 
 /** "On this page" on the left, numbered sections on the right. */
-export default function LegalBody({ sections, other }: Props) {
+export default async function LegalBody({ sections, other }: Props) {
+  const site = await getSite();
   return (
     <section className={styles.section}>
       <div className={styles.grid}>
@@ -27,8 +29,8 @@ export default function LegalBody({ sections, other }: Props) {
               <p className={styles.helpText}>
                 Text Dionna before you book. Texts only.
               </p>
-              <a href={CONTACT.sms} className={styles.helpLink}>
-                {CONTACT.phoneDisplay}
+              <a href={site.sms} className={styles.helpLink}>
+                {site.phone}
               </a>
             </div>
             <Button href={other.href} text={other.text} variant='link' />
@@ -44,17 +46,17 @@ export default function LegalBody({ sections, other }: Props) {
                 {s.blocks.map((b, j) =>
                   "p" in b ? (
                     <p key={j} className={styles.p}>
-                      {b.p}
+                      {fillSite(b.p, site)}
                     </p>
                   ) : "list" in b ? (
                     <ul key={j} className={styles.list}>
                       {b.list.map((li) => (
-                        <li key={li}>{li}</li>
+                        <li key={li}>{fillSite(li, site)}</li>
                       ))}
                     </ul>
                   ) : (
                     <p key={j} className={styles.note}>
-                      {b.note}
+                      {fillSite(b.note, site)}
                     </p>
                   ),
                 )}

@@ -8,15 +8,20 @@ import Leaf from "@/components/shared/icons/Leaf/Leaf";
 import Location from "@/components/shared/icons/Location/Location";
 import Money from "@/components/shared/icons/Money/Money";
 import Together from "@/components/shared/icons/Together/Together";
-import { CONTACT } from "@/lib/contact";
 import type { ListedEvent } from "@/lib/events";
 import styles from "./EventDetails.module.css";
 import TicketButton from "./TicketButton";
 import VenueMap from "./VenueMap";
+import { getSite } from "@/lib/siteSettings";
 
 /** The event's details on the left; the ticket card and host card on the
  *  right, staying on screen while the details scroll. */
-export default function EventDetails({ event: e }: { event: ListedEvent }) {
+export default async function EventDetails({
+  event: e,
+}: {
+  event: ListedEvent;
+}) {
+  const site = await getSite();
   const rows = [
     { label: "Type", value: e.kindName, Icon: Leaf },
     { label: "Date", value: e.date, Icon: Calendar },
@@ -145,7 +150,7 @@ export default function EventDetails({ event: e }: { event: ListedEvent }) {
                   />
                 ) : (
                   <Button
-                    href={CONTACT.sms}
+                    href={site.sms}
                     text='Ask Dionna'
                     className={styles.button}
                   />
@@ -179,7 +184,7 @@ export default function EventDetails({ event: e }: { event: ListedEvent }) {
                   instructor, leading Human Garage Fascia Maneuvers classes
                   across the Valley. Working with clients since 2020.
                 </p>
-                <Link href={CONTACT.sms} className={styles.hostLink}>
+                <Link href={site.sms} className={styles.hostLink}>
                   Questions? Text Dionna →
                 </Link>
               </div>

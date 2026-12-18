@@ -3,16 +3,17 @@ import Link from "next/link";
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import Phone from "@/components/shared/icons/Phone/Phone";
-import { CONTACT } from "@/lib/contact";
 import { FAQS } from "@/lib/faqs";
 import FaqList from "./FaqList";
 import styles from "./Faq.module.css";
+import { getSite } from "@/lib/siteSettings";
 
 type FaqItem = { q: string; a: string };
 
 /** `items` defaults to the home page questions; the Services page passes
  *  its own. */
-export default function Faq({ items = FAQS }: { items?: FaqItem[] }) {
+export default async function Faq({ items = FAQS }: { items?: FaqItem[] }) {
+  const site = await getSite();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -52,7 +53,7 @@ export default function Faq({ items = FAQS }: { items?: FaqItem[] }) {
                   Text Dionna and she&apos;ll get back to you personally.
                 </p>
               </div>
-              <Link href={CONTACT.sms} className={styles.helpButton}>
+              <Link href={site.sms} className={styles.helpButton}>
                 <span className={styles.helpIcon}>
                   <Phone />
                 </span>

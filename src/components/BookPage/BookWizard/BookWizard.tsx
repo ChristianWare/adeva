@@ -14,9 +14,7 @@ import { useLenis } from "lenis/react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import BookCalendar from "@/components/BookPage/BookCalendar/BookCalendar";
 import {
-  FULL_PAYMENT_POLICY,
   GROUP_BLURB,
-  POLICY,
   SESSIONS,
   ZOOM_PAID_IN_FULL,
   sessionById,
@@ -37,9 +35,9 @@ import IntakeFields, {
 } from "@/components/Intake/IntakeFields";
 import { DateSelect, Field } from "@/components/Intake/fields";
 import { formatDay, formatTime, pad, type Busy } from "@/lib/bookingTimes";
-import { CONTACT } from "@/lib/contact";
 import SquareCard, { type CardHandle } from "./SquareCard";
 import styles from "./BookWizard.module.css";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 /** The booking tool. The last step charges the deposit (or a Zoom
  *  session in full) through Square, then the booking is saved and the
@@ -100,6 +98,7 @@ export default function BookWizard({
 }: {
   initialSession?: string;
 }) {
+  const site = useSite();
   // The calendar depends on today's date, so it waits for the browser.
   const mounted = useSyncExternalStore(
     noop,
@@ -440,7 +439,7 @@ export default function BookWizard({
       `DTSTART;TZID=America/Phoenix:${start}`,
       `DTEND;TZID=America/Phoenix:${end}`,
       `SUMMARY:${session.group}: ${session.name} with Dionna`,
-      `LOCATION:${isZoom ? "Zoom (link in your confirmation)" : "Central Phoenix studio (address in your confirmation)"}`,
+      `LOCATION:${isZoom ? "Zoom (link in your confirmation)" : `${site.area} (address in your confirmation)`}`,
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");
@@ -490,7 +489,7 @@ export default function BookWizard({
             <div className={styles.row}>
               <dt>Where</dt>
               <dd>
-                {session ? (isZoom ? "Zoom" : "Central Phoenix studio") : "—"}
+                {session ? (isZoom ? "Zoom" : site.area) : "—"}
               </dd>
             </div>
             <div className={styles.row}>
@@ -524,8 +523,8 @@ export default function BookWizard({
           )}
         </div>
 
-        <a href={CONTACT.sms} className={styles.help}>
-          Questions? Text Dionna at {CONTACT.phoneDisplay}
+        <a href={site.sms} className={styles.help}>
+          Questions? Text Dionna at {site.phone}
         </a>
       </div>
     </aside>
@@ -566,7 +565,7 @@ export default function BookWizard({
                   <>
                     <strong>Your booking is saved.</strong> Your confirmation
                     email didn&apos;t go out, so text Dionna at{" "}
-                    {CONTACT.phoneDisplay} for the{" "}
+                    {site.phone} for the{" "}
                     {isZoom ? "Zoom link" : "studio address"}.
                   </>
                 )}
@@ -592,7 +591,7 @@ export default function BookWizard({
               )}
               <li>
                 <strong>Need to change it?</strong> Text Dionna at{" "}
-                {CONTACT.phoneDisplay} at least 24 hours ahead.
+                {site.phone} at least 24 hours ahead.
               </li>
               {atVisit > 0 && (
                 <li>
@@ -1058,12 +1057,12 @@ export default function BookWizard({
 
                     <div className={styles.block}>
                       <p className={styles.policy}>
-                        {POLICY}
+                        {site.policy}
                         {fullNow && (
                           <>
                             <br />
                             <br />
-                            {FULL_PAYMENT_POLICY}
+                            {site.fullPolicy}
                           </>
                         )}
                       </p>

@@ -1,11 +1,12 @@
 import "server-only";
-import { policyFor, type Session } from "@/lib/bookingConfig";
+import type { Session } from "@/lib/bookingConfig";
 import type { IntakeForm } from "@/lib/bookingRequest";
 import { formatDate, formatTime } from "@/lib/bookingTimes";
-import { CONTACT } from "@/lib/contact";
 import { formAskReason, type FormState } from "@/lib/intake";
 import type { Venue } from "@/lib/venue";
 import type { Email } from "./send";
+import { site as business } from "@/lib/siteSettings";
+import { sitePolicyFor } from "@/lib/siteInfo";
 
 /** The two emails sent when someone books: their confirmation, and the
  *  alert to Dionna. Plain, warm and short, in the site's colours. */
@@ -85,9 +86,9 @@ export const h2 = (text: string) =>
 export const p = (html: string, muted = false) =>
   `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:${muted ? C.muted : C.text}">${html}</p>`;
 
-/** The footer on every email to a client. */
-export const CLIENT_FOOTER =
-  "Adeva4Wellness &middot; Central Phoenix. Wellness support, not medical care. Results are based on each individual.";
+/** The footer on every email to a client, with the area from Settings. */
+export const clientFooter = () =>
+  `Adeva4Wellness &middot; ${esc(business().area)}. Wellness support, not medical care. Results are based on each individual.`;
 
 /** Where Dionna's round photo (public/email/dionna.png) is served from.
  *  Email apps fetch it from the web, so a link to this computer
@@ -204,7 +205,7 @@ export function whereHtml(d: { location: "studio" | "zoom"; venue?: Venue }) {
       .join("<br>");
   }
   if (!v.address) {
-    return `${esc(CONTACT.area)}. Text Dionna at ${esc(CONTACT.phoneDisplay)} for the full address.`;
+    return `${esc(business().area)}. Text Dionna at ${esc(business().phone)} for the full address.`;
   }
   return `${esc(v.address)}${v.directions ? `<br>${muted(v.directions)}` : ""}`;
 }
@@ -264,9 +265,9 @@ export function clientEmail(d: BookingEmailData): Email {
     d.session.note ? h2("Before you come") + p(esc(d.session.note)) : "",
     h2("Need to change your time?"),
     p(
-      `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only) at least 24 hours ahead.`,
+      `Text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a> (texts only) at least 24 hours ahead.`,
     ),
-    p(esc(policyFor(d.paid, d.price)), true),
+    p(esc(sitePolicyFor(business(), d.paid, d.price)), true),
     p(`See you soon,<br>Dionna`),
   ].join("");
 
@@ -290,8 +291,8 @@ export function clientEmail(d: BookingEmailData): Email {
     "",
     formText(d.formLink),
     d.session.note ? `Before you come: ${d.session.note}` : "",
-    `Need to change your time? Text Dionna at ${CONTACT.phoneDisplay} at least 24 hours ahead.`,
-    policyFor(d.paid, d.price),
+    `Need to change your time? Text Dionna at ${business().phone} at least 24 hours ahead.`,
+    sitePolicyFor(business(), d.paid, d.price),
     "",
     "See you soon,",
     "Dionna",
@@ -305,11 +306,11 @@ export function clientEmail(d: BookingEmailData): Email {
     html: layout(
       `You're booked, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text,
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }
 

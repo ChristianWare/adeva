@@ -17,6 +17,7 @@ import {
   type TicketRequest,
   type TicketStatus,
 } from "@/lib/tickets";
+import { primeSite } from "@/lib/siteSettings";
 
 /** Selling event tickets: what's left, buying (or saving a free spot),
  *  and the orders as the admin shows them. */
@@ -103,6 +104,8 @@ export async function buyTickets(
   r: TicketRequest,
   origin: string,
 ): Promise<TicketResult> {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   if (!Number.isInteger(r.quantity) || r.quantity < 1 || r.quantity > MAX_PER_ORDER) {
     return { ok: false, status: 400, error: `Choose 1 to ${MAX_PER_ORDER} tickets.` };
   }

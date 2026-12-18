@@ -1,5 +1,5 @@
 import { BOOK_HREF } from "@/lib/booking";
-import { CONTACT } from "@/lib/contact";
+import { TEXT_DIONNA } from "@/lib/siteInfo";
 
 /** Every service on the Services page, in order: the four main sessions,
  *  then the ones also offered. Words are from the services copy doc. */
@@ -173,7 +173,7 @@ export const SERVICES: ServiceItem[] = [
       title: "Good to know",
       rows: ["Part of your sessions", "Ideas for home"],
     },
-    buttons: [{ text: "Ask Dionna", href: CONTACT.sms }],
+    buttons: [{ text: "Ask Dionna", href: TEXT_DIONNA }],
   },
   {
     id: "classes",
@@ -213,6 +213,6 @@ export const SERVICES: ServiceItem[] = [
       title: "Training",
       rows: ["Advanced and continuing", "For certified practitioners"],
     },
-    buttons: [{ text: "Ask about the next training", href: CONTACT.sms }],
+    buttons: [{ text: "Ask about the next training", href: TEXT_DIONNA }],
   },
 ];

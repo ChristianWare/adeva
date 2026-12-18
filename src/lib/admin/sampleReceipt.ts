@@ -10,6 +10,8 @@ export function sampleReceipt(
   b: AdminBooking,
   cl: Client | undefined,
   today: string,
+  // The studio's area, as set in Settings.
+  area: string,
 ): Receipt {
   const s = sessionById(b.sessionId);
   const price = priceOf(b);
@@ -41,7 +43,7 @@ export function sampleReceipt(
     forChild: child?.name ?? null,
     when: `${shortDate(b.day, true)} at ${formatTime(b.start)}`,
     location:
-      b.location === "zoom" ? "Online (Zoom)" : "Studio, Central Phoenix",
+      b.location === "zoom" ? "Online (Zoom)" : area,
     status:
       b.status === "cancelled"
         ? "Cancelled"

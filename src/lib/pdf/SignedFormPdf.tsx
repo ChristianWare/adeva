@@ -1,9 +1,9 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import { shortDate } from "@/lib/admin/data";
-import { CONTACT } from "@/lib/contact";
 import { FORM_NAME, PHOTO_NO, PHOTO_YES } from "@/lib/consent";
 import { signedText, type SignedForm } from "@/lib/documents";
 import { COLOR, PdfLogo, Row, s } from "./theme";
+import { site as business } from "@/lib/siteSettings";
 
 /** A client's signed Intake, Consent & Release form as a real PDF: their
  *  answers, the wording they agreed to, and the signature. */
@@ -35,8 +35,10 @@ export default function SignedFormPdf({ f }: { f: SignedForm }) {
           <View>
             <PdfLogo />
             <Text style={s.from}>
-              Adeva4Wellness LLC{"\n"}Central Phoenix, AZ (85012){"\n"}
-              {CONTACT.email}
+              Adeva4Wellness LLC{"\n"}
+              {business().area}
+              {"\n"}
+              {business().email}
             </Text>
           </View>
           <View style={{ maxWidth: "52%" }}>

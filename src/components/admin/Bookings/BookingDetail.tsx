@@ -37,9 +37,11 @@ import { sampleReceipt } from "@/lib/admin/sampleReceipt";
 import FormStatus from "../FormStatus";
 import ReceiptPreview from "./ReceiptPreview";
 import TakePayment from "./TakePayment";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 export default function BookingDetail({ id }: { id: string }) {
   const admin = useAdmin();
+  const site = useSite();
   const { bookings, timeOff, client, now, today, canSeeHealth } = admin;
   const b = bookings.find((x) => x.id === id);
 
@@ -678,7 +680,9 @@ export default function BookingDetail({ id }: { id: string }) {
               (b.online ? (
                 b.receiptPath && <ReceiptPreview path={b.receiptPath} />
               ) : (
-                <ReceiptPreview sample={sampleReceipt(b, cl, today)} />
+                <ReceiptPreview
+                  sample={sampleReceipt(b, cl, today, site.area)}
+                />
               ))}
 
             {!b.online &&

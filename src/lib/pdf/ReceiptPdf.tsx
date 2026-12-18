@@ -1,8 +1,8 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import { money, shortDate } from "@/lib/admin/data";
-import { CONTACT } from "@/lib/contact";
 import type { Receipt } from "@/lib/documents";
 import { COLOR, PdfLogo, Row, s } from "./theme";
+import { site as business } from "@/lib/siteSettings";
 
 /** A booking's receipt as a real PDF: the same as the receipt page. */
 export default function ReceiptPdf({ r }: { r: Receipt }) {
@@ -22,8 +22,10 @@ export default function ReceiptPdf({ r }: { r: Receipt }) {
           <View>
             <PdfLogo />
             <Text style={s.from}>
-              Adeva4Wellness LLC{"\n"}Central Phoenix, AZ (85012){"\n"}
-              {CONTACT.email} · Text {CONTACT.phoneDisplay}
+              Adeva4Wellness LLC{"\n"}
+              {business().area}
+              {"\n"}
+              {business().email} · Text {business().phone}
             </Text>
           </View>
           <View>

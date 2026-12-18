@@ -1,10 +1,9 @@
 import "server-only";
 import type { ListedEvent } from "@/lib/events";
-import { CONTACT } from "@/lib/contact";
 import { TICKET_POLICY, centsLabel } from "@/lib/tickets";
 import {
   C,
-  CLIENT_FOOTER,
+  clientFooter,
   emailPhoto,
   esc,
   h2,
@@ -14,6 +13,7 @@ import {
   type Row,
 } from "./booking";
 import type { Email } from "./send";
+import { site as business } from "@/lib/siteSettings";
 
 /** The two emails sent when someone buys tickets (or saves a free spot):
  *  their confirmation, and the alert to Dionna. */
@@ -75,7 +75,7 @@ export function ticketEmail(d: TicketEmailData): Email {
     rows(list),
     h2("Questions?"),
     p(
-      `Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only).`,
+      `Text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a> (texts only).`,
     ),
     free ? "" : p(esc(TICKET_POLICY), true),
     p(`See you there,<br>Dionna`),
@@ -91,7 +91,7 @@ export function ticketEmail(d: TicketEmailData): Email {
     `${free ? "Spots" : "Tickets"}: ${what}`,
     free ? "Price: Free" : `Paid: ${centsLabel(d.totalCents)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`,
     "",
-    `Questions? Text Dionna at ${CONTACT.phoneDisplay}.`,
+    `Questions? Text Dionna at ${business().phone}.`,
     free ? "" : TICKET_POLICY,
     "",
     "See you there,",
@@ -106,11 +106,11 @@ export function ticketEmail(d: TicketEmailData): Email {
     html: layout(
       `You're in, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text,
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }
 

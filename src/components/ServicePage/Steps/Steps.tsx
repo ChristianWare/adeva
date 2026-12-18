@@ -3,6 +3,8 @@ import Button from "@/components/shared/Button/Button";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import type { ServiceContent } from "@/lib/serviceContent";
 import styles from "./Steps.module.css";
+import { linkFor } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 type Props = {
   id: string;
@@ -17,7 +19,15 @@ type Props = {
 /** The session, step by step, built like the About page's Story Timeline:
  *  a staircase of frosted cards over a photo that stays fixed to the
  *  screen. */
-export default function Steps({ id, number, steps, cta, image, focus }: Props) {
+export default async function Steps({
+  id,
+  number,
+  steps,
+  cta,
+  image,
+  focus,
+}: Props) {
+  const site = await getSite();
   const [plain, soft] = steps.heading;
   const count = steps.items.length;
 
@@ -50,7 +60,11 @@ export default function Steps({ id, number, steps, cta, image, focus }: Props) {
                 {plain} {soft}
               </h2>
             </div>
-            <Button href={cta.href} text={cta.text} variant='cream' />
+            <Button
+              href={linkFor(cta.href, site)}
+              text={cta.text}
+              variant='cream'
+            />
           </div>
 
           <div className={styles.bottom}>

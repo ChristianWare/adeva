@@ -2,13 +2,12 @@ import "server-only";
 import type { Session } from "@/lib/bookingConfig";
 import { formatDate, formatTime } from "@/lib/bookingTimes";
 import { FORM_NAME, FORM_VALID_DAYS } from "@/lib/consent";
-import { CONTACT } from "@/lib/contact";
 import { formAskReason, type FormState } from "@/lib/intake";
 import {
   attachedText,
   button,
   C,
-  CLIENT_FOOTER,
+  clientFooter,
   emailPhoto,
   esc,
   h2,
@@ -19,6 +18,7 @@ import {
   type Row,
 } from "./booking";
 import type { Email } from "./send";
+import { site as business } from "@/lib/siteSettings";
 
 /** Emails about Dionna's Intake, Consent & Release form: the link to
  *  fill it in, the client's signed copy, and a note to Dionna when a
@@ -78,7 +78,7 @@ export function formLinkEmail(d: {
     list.length ? rows(list) : "",
     button(d.url, "Fill out your form"),
     p(
-      `Questions? Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only).`,
+      `Questions? Text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a> (texts only).`,
     ),
     p(`See you soon,<br>Dionna`),
   ].join("");
@@ -88,7 +88,7 @@ export function formLinkEmail(d: {
     html: layout(
       `Your intake form, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text: plain([
@@ -100,12 +100,12 @@ export function formLinkEmail(d: {
       "",
       `Fill out your form: ${d.url}`,
       "",
-      `Questions? Text Dionna at ${CONTACT.phoneDisplay}.`,
+      `Questions? Text Dionna at ${business().phone}.`,
       "",
       "See you soon,",
       "Dionna",
     ]),
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }
 
@@ -132,7 +132,7 @@ export function formSignedEmail(d: {
         )
       : "",
     p(
-      `Anything to add or change? Text Dionna at <a href="${CONTACT.sms}" style="color:${C.green}">${esc(CONTACT.phoneDisplay)}</a> (texts only).`,
+      `Anything to add or change? Text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a> (texts only).`,
     ),
     p(`With gratitude,<br>Dionna`),
   ].join("");
@@ -142,7 +142,7 @@ export function formSignedEmail(d: {
     html: layout(
       `Thank you, ${first}.`,
       body,
-      CLIENT_FOOTER,
+      clientFooter(),
       emailPhoto(d.origin),
     ),
     text: plain([
@@ -150,12 +150,12 @@ export function formSignedEmail(d: {
       attached,
       d.booking ? `Your session: ${whenOf(d.booking)} (Arizona time).` : "",
       "",
-      `Anything to add or change? Text Dionna at ${CONTACT.phoneDisplay}.`,
+      `Anything to add or change? Text Dionna at ${business().phone}.`,
       "",
       "With gratitude,",
       "Dionna",
     ]),
-    replyTo: CONTACT.email,
+    replyTo: business().email,
   };
 }
 

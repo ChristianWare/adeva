@@ -1,15 +1,18 @@
+"use client";
+
 import { shortDate } from "@/lib/admin/data";
-import { CONTACT } from "@/lib/contact";
 import { FORM_NAME, PHOTO_NO, PHOTO_YES } from "@/lib/consent";
 import type { SignedForm } from "@/lib/documents";
 import Logo from "@/components/shared/Logo/Logo";
 import PrintBar from "./PrintBar";
 import styles from "./Doc.module.css";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 const AZ = "America/Phoenix";
 
 /** A client's signed intake and consent form, as they filled it in. */
 export default function SignedFormDoc({ f }: { f: SignedForm }) {
+  const site = useSite();
   const i = f.intake;
   const signed = new Date(f.signedAt);
   const signedText = `${signed.toLocaleDateString("en-US", {
@@ -47,7 +50,7 @@ export default function SignedFormDoc({ f }: { f: SignedForm }) {
             <p className={styles.from}>
               Adeva4Wellness LLC
               <br />
-              Central Phoenix, AZ (85012) · {CONTACT.email}
+              {site.area} · {site.email}
             </p>
           </div>
           <div>

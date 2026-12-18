@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import Button from "../Button/Button";
 import LayoutWrapper from "../LayoutWrapper";
 import Logo from "../Logo/Logo";
@@ -15,6 +15,7 @@ import YouTube from "../icons/YouTube/YouTube";
 import Location from "../icons/Location/Location";
 import Clock from "../icons/Clock/Clock";
 import { CONTACT } from "@/lib/contact";
+import { getSite, SITE_TAG } from "@/lib/siteSettings";
 import styles from "./Footer.module.css";
 
 const QUICK = [
@@ -42,8 +43,10 @@ const SOCIAL_ICONS = {
 
 export default async function Footer() {
   "use cache";
-  // Only the year changes.
+  // The year, and Dionna's details when she saves them in Settings.
   cacheLife("days");
+  cacheTag(SITE_TAG);
+  const site = await getSite();
   const year = new Date().getFullYear();
 
   return (
@@ -156,8 +159,8 @@ export default async function Footer() {
                   <span className={styles.contactIcon}>
                     <Phone />
                   </span>
-                  <a href={CONTACT.sms} className={styles.link}>
-                    Text {CONTACT.phoneDisplay}
+                  <a href={site.sms} className={styles.link}>
+                    Text {site.phone}
                     <span className={styles.small}>Texts only, please</span>
                   </a>
                 </li>
@@ -165,8 +168,8 @@ export default async function Footer() {
                   <span className={styles.contactIcon}>
                     <Mail />
                   </span>
-                  <a href={`mailto:${CONTACT.email}`} className={styles.link}>
-                    {CONTACT.email}
+                  <a href={`mailto:${site.email}`} className={styles.link}>
+                    {site.email}
                   </a>
                 </li>
                 <li>
@@ -174,7 +177,7 @@ export default async function Footer() {
                     <Location />
                   </span>
                   <span>
-                    {CONTACT.area}
+                    {site.area}
                     <span className={styles.small}>{CONTACT.areaNote}</span>
                   </span>
                 </li>

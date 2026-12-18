@@ -151,6 +151,8 @@ export const OTHER_CONDITIONS = [
 
 export const DIAGNOSES = ["Depression", "Diabetes"];
 
+/** The booking policy's wording, until Dionna changes it in Settings
+ *  (see lib/siteInfo.ts). The rules themselves are in the code. */
 export const POLICY =
   "Deposits are non-refundable and go toward your session. Reschedule up to 24 hours ahead and your deposit carries over. You can cancel any time, but the deposit isn't refunded. Within 24 hours, deposits and payments aren't refunded.";
 
@@ -161,11 +163,7 @@ export const isTestEnv = (env: string) => env.endsWith("sandbox");
 export const isAdminAdded = (env: string) => env.startsWith("admin");
 
 /** For sessions paid in full ahead (by choice, or on Zoom): what's
- *  refunded if they cancel. A default until Dionna confirms it. */
+ *  refunded if they cancel. The wording, until Dionna changes it in
+ *  Settings. */
 export const FULL_PAYMENT_POLICY =
   "Paid in full? Cancel 24 hours or more ahead and everything except the deposit is refunded to your card. Within 24 hours, payments aren't refunded.";
-
-/** The policy for a booking, with the full-payment line once it's paid
- *  in full. */
-export const policyFor = (paid: number, price: number) =>
-  paid > 0 && paid >= price ? `${POLICY} ${FULL_PAYMENT_POLICY}` : POLICY;

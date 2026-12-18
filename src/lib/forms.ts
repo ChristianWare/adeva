@@ -20,6 +20,7 @@ import {
   type SignedFrom,
 } from "@/lib/intake";
 import { formAttachment } from "@/lib/pdf/render";
+import { primeSite } from "@/lib/siteSettings";
 
 /** The form link: what its page shows, signing from it, and sending it
  *  (Dionna, from a booking or a client). */
@@ -100,6 +101,8 @@ export async function signFromLink(p: {
   origin: string;
   from: SignedFrom;
 }): Promise<Result> {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   const c = await db.client.findUnique({ where: { id: p.clientId } });
   if (!c) return { ok: false, status: 404, error: "This link isn't working." };
   const raw =
@@ -164,6 +167,8 @@ export async function sendFormLink(p: {
   origin: string;
   message: string;
 }): Promise<Result & { emailed?: boolean }> {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   const c = await db.client.findUnique({ where: { id: p.clientId } });
   if (!c) return { ok: false, status: 404, error: "That client wasn't found." };
   if (!c.email) {

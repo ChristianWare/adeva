@@ -1,6 +1,8 @@
 import Button from "@/components/shared/Button/Button";
 import type { AboutSection, ServiceContent } from "@/lib/serviceContent";
 import styles from "./Overview.module.css";
+import { linkFor } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 type About = NonNullable<ServiceContent["about"]>;
 
@@ -45,7 +47,8 @@ function Part({ part }: { part: AboutSection }) {
 
 /** Dionna's longer write-up: a few parts with a heading each, then a
  *  closing card with the button and her disclaimer. */
-export default function About({ about }: { about: About }) {
+export default async function About({ about }: { about: About }) {
+  const site = await getSite();
   const { closing } = about;
   return (
     <div className={styles.about}>
@@ -56,7 +59,10 @@ export default function About({ about }: { about: About }) {
       ))}
       <div className={`${styles.aboutPart} ${styles.aboutClosing}`}>
         <Part part={closing} />
-        <Button href={closing.cta.href} text={closing.cta.text} />
+        <Button
+          href={linkFor(closing.cta.href, site)}
+          text={closing.cta.text}
+        />
         <p className={styles.aboutDisclaimer}>{closing.disclaimer}</p>
       </div>
     </div>

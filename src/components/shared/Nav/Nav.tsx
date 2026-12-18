@@ -19,6 +19,7 @@ import TikTok from "../icons/TikTok/TikTok";
 import YouTube from "../icons/YouTube/YouTube";
 import { CONTACT } from "@/lib/contact";
 import styles from "./Nav.module.css";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 const LINKS = [
   { label: "Services", href: "/services" },
@@ -70,6 +71,7 @@ type NavProps = {
 };
 
 export default function Nav({ tone = "page" }: NavProps) {
+  const site = useSite();
   const pathname = usePathname() ?? "/";
   const lenis = useLenis();
   // The menu remembers the page it was opened on, so it closes by itself
@@ -184,8 +186,8 @@ export default function Nav({ tone = "page" }: NavProps) {
           className={styles.menuBook}
         />
         <div className={styles.menuContact}>
-          <a href={CONTACT.sms} className={styles.menuText} tabIndex={tab}>
-            Text Dionna · {CONTACT.phoneDisplay}
+          <a href={site.sms} className={styles.menuText} tabIndex={tab}>
+            Text Dionna · {site.phone}
           </a>
           <span className={styles.menuHours}>{CONTACT.hours}</span>
         </div>

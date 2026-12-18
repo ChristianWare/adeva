@@ -1,9 +1,11 @@
+"use client";
+
 import { money, shortDate } from "@/lib/admin/data";
-import { CONTACT } from "@/lib/contact";
 import type { Receipt } from "@/lib/documents";
 import Logo from "@/components/shared/Logo/Logo";
 import PrintBar from "./PrintBar";
 import styles from "./Doc.module.css";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 /** A receipt for one booking: every payment on it, whatever the method,
  *  so a client paying by cash or Zelle has one too (card payments also
@@ -19,6 +21,7 @@ export default function ReceiptDoc({
   /** Shown inside the admin's preview: the sheet alone. */
   embed?: boolean;
 }) {
+  const site = useSite();
   return (
     <main className={`${styles.page} ${embed ? styles.embed : ""}`}>
       <PrintBar pdf={pdf} hidePrint={embed} />
@@ -29,9 +32,9 @@ export default function ReceiptDoc({
             <p className={styles.from}>
               Adeva4Wellness LLC
               <br />
-              Central Phoenix, AZ (85012)
+              {site.area}
               <br />
-              {CONTACT.email} · Text {CONTACT.phoneDisplay}
+              {site.email} · Text {site.phone}
             </p>
           </div>
           <div>

@@ -6,7 +6,7 @@ import Baby from "@/components/shared/icons/Baby/Baby";
 import Chat from "@/components/shared/icons/Chat/Chat";
 import Leaf from "@/components/shared/icons/Leaf/Leaf";
 import Magnet from "@/components/shared/icons/Magnet/Magnet";
-import { CONTACT } from "@/lib/contact";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 import styles from "./BeforeYouBook.module.css";
 
 /** From the services copy doc, "Who shouldn't book". */
@@ -30,15 +30,7 @@ const ITEMS = [
   {
     title: "Not sure? Ask first",
     Icon: Chat,
-    body: (
-      <>
-        Not sure if a session is right for you?{" "}
-        <Link href={CONTACT.sms} className={styles.link}>
-          Text Dionna at {CONTACT.phoneDisplay}
-        </Link>{" "}
-        before you book.
-      </>
-    ),
+    body: <AskFirst />,
   },
   {
     title: "Wellness, alongside your doctor",
@@ -56,6 +48,20 @@ const ITEMS = [
 /** One item is always open; the first starts open. Every answer is as tall
  *  as the longest one, so the list (and the photo beside it, which matches
  *  its height) stays the same size whichever item is open. */
+/** "Text Dionna", with her current number. */
+function AskFirst() {
+  const site = useSite();
+  return (
+    <>
+      Not sure if a session is right for you?{" "}
+      <Link href={site.sms} className={styles.link}>
+        Text Dionna at {site.phone}
+      </Link>{" "}
+      before you book.
+    </>
+  );
+}
+
 export default function CheckList() {
   const [open, setOpen] = useState(0);
   const base = useId();

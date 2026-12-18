@@ -7,6 +7,7 @@ import { asChild } from "@/lib/bookings";
 import { LEGACY_CONSENT } from "@/lib/consent";
 import { asStoredIntake, type StoredIntake } from "@/lib/intake";
 import { db } from "@/lib/db";
+import { primeSite, site as business } from "@/lib/siteSettings";
 
 /** The papers the site makes: a receipt for each booking, and the signed
  *  intake and consent form for each client. */
@@ -39,6 +40,8 @@ export type Receipt = {
 const AZ_DAY = (d: Date) => todayAZ(d);
 
 export async function loadReceipt(id: string): Promise<Receipt | null> {
+  // The studio's area, as set in Settings.
+  await primeSite();
   const b = await db.booking.findUnique({
     where: { id },
     include: { client: true },
@@ -84,7 +87,7 @@ export async function loadReceipt(id: string): Promise<Receipt | null> {
     forChild: child?.name ?? null,
     when: `${shortDate(b.day, true)} at ${formatTime(b.start)}`,
     location:
-      b.location === "zoom" ? "Online (Zoom)" : "Studio, Central Phoenix",
+      b.location === "zoom" ? "Online (Zoom)" : business().area,
     status:
       b.status === "cancelled"
         ? "Cancelled"

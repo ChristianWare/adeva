@@ -4,6 +4,7 @@ import { currentAdmin } from "@/lib/admin/session";
 import { emailPreviews } from "@/lib/email/previews";
 import { emailConfigured, sendEmail } from "@/lib/email/send";
 import { getVenue } from "@/lib/venue";
+import { primeSite } from "@/lib/siteSettings";
 
 /** Every email the site sends, with sample details, for the admin's
  *  Emails page. POST sends one to the booking-alert address
@@ -17,6 +18,8 @@ const forBrowser = (html: string, origin: string) =>
     : html;
 
 export async function GET(request: Request) {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   await connection();
   const me = await currentAdmin();
   if (!me) return fail(401, "Not signed in.");
@@ -36,6 +39,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  // Dionna's current details (Settings), for the emails and PDFs.
+  await primeSite();
   await connection();
   if (!sameOrigin(request)) return fail(403, "That request was refused.");
   const me = await currentAdmin();

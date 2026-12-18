@@ -4,9 +4,10 @@ import Breadcrumbs from "@/components/shared/Breadcrumbs/Breadcrumbs";
 import Nav from "@/components/shared/Nav/Nav";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import { BOOK_HREF } from "@/lib/booking";
-import { CONTACT } from "@/lib/contact";
 import ContactForm from "./ContactForm";
 import styles from "./ContactHero.module.css";
+import { fillSite, linkFor, TEXT_DIONNA } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 const WAYS = [
   {
@@ -17,15 +18,15 @@ const WAYS = [
   },
   {
     label: "Text",
-    value: CONTACT.phoneDisplay,
+    value: "{phone}",
     note: "Texts only",
-    href: CONTACT.sms,
+    href: TEXT_DIONNA,
   },
   {
     label: "Email",
-    value: CONTACT.email,
+    value: "{email}",
     note: "Any time",
-    href: `mailto:${CONTACT.email}`,
+    href: "mailto:{email}",
   },
   {
     label: "Events",
@@ -37,7 +38,8 @@ const WAYS = [
 
 /** Inside the same 2rem border as the other heroes: the ways to reach
  *  Dionna on the left, the message form on the right. */
-export default function ContactHero() {
+export default async function ContactHero() {
+  const site = await getSite();
   return (
     <section className={styles.hero}>
       <div className={styles.frame}>
@@ -61,9 +63,14 @@ export default function ContactHero() {
             <ul className={styles.ways}>
               {WAYS.map((w) => (
                 <li key={w.label}>
-                  <Link href={w.href} className={styles.way}>
+                  <Link
+                    href={fillSite(linkFor(w.href, site), site)}
+                    className={styles.way}
+                  >
                     <span className={styles.wayLabel}>{w.label}</span>
-                    <span className={styles.wayValue}>{w.value}</span>
+                    <span className={styles.wayValue}>
+                      {fillSite(w.value, site)}
+                    </span>
                     <span className={styles.wayNote}>{w.note}</span>
                     <span className={styles.circle} aria-hidden='true'>
                       <Arrow className={styles.arrow} />
