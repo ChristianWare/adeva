@@ -74,6 +74,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Sessions count as done on their own once they're over. If someone didn't come, open the booking and tap No-show.",
       "Needs attention lists what's left for you: balances to collect, health notes to review and unsigned forms.",
       "Use Add booking for a session someone booked by text or phone. You can send them a payment link or take their card right there.",
+      "You can book any day and time that's free, even on your day off: times clients can't book online are under Other times, with a note saying why.",
       "Use Block this day to keep a day from being booked online.",
     ],
   },
@@ -193,9 +194,11 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     path: "/admin/hours",
     title: "Hours & time off",
     tips: [
-      "Studio hours are the days and times clients can book you. Save them and the booking page and the website's hours update.",
+      "Studio hours are the days and times clients can book you. Each open day has its own times, like Monday 12pm to 2pm and Wednesday to Friday 11am to 5pm. Save them and the booking page and the website's hours update.",
       "Notice to book and How far ahead set how soon, and how far out, people can book online.",
-      "Add time off for holidays and trips: those days can't be booked online. Bookings you already have stay.",
+      "Add time off for holidays and trips with Whole days. For a meeting or appointment, choose Part of a day and the times: clients can't book anything that runs into it.",
+      "Time off only stops online booking. You can still book a client then, or on a day you're closed, from Add booking: those times are under Other times.",
+      "Bookings you already have stay when you add time off or change your hours.",
     ],
   },
   {

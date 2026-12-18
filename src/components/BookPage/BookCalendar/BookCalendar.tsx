@@ -11,7 +11,7 @@ import {
   slotsFor,
   todayAZ,
 } from "@/lib/bookingTimes";
-import { daysText, type StudioHours } from "@/lib/hours";
+import { daysText, type OffSpan, type StudioHours } from "@/lib/hours";
 import styles from "./BookCalendar.module.css";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -25,7 +25,7 @@ type Props = {
   /** Times already booked, so they show as taken. */
   busy?: Busy[];
   /** Days Dionna is away: no times. */
-  off?: { from: string; to: string }[];
+  off?: OffSpan[];
   /** Her hours (Hours & time off in the admin). */
   hours: StudioHours;
 };

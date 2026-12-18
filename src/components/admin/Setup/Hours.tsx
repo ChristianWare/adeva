@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { shortDate } from "@/lib/admin/data";
-import { formatTime } from "@/lib/bookingTimes";
+import { shortDate, spanText } from "@/lib/admin/data";
+import { formatDay, formatTime } from "@/lib/bookingTimes";
 import {
   AHEAD_CHOICES,
+  BLOCK_TIME_CHOICES,
   GAP_CHOICES,
   hoursText,
   NOTICE_CHOICES,
   TIME_CHOICES,
+  type DayTimes,
   type StudioHours,
 } from "@/lib/hours";
 import { useAdmin } from "../store";
@@ -18,10 +20,22 @@ import styles from "./Setup.module.css";
 import DateField from "../DateField/DateField";
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+/** Rows read Monday first. */
+const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
-/** Studio hours and time off. Saved hours change the times the booking
+/** Studio hours (each open day with its own times) and time off (whole
+ *  days, or part of one day). Saved hours change the times the booking
  *  page offers and the hours the website shows; time off blocks those
- *  days from online booking. Bookings already made are kept. */
+ *  times from online booking. Bookings already made are kept. */
 export default function Hours() {
   const admin = useAdmin();
   const { timeOff, today, user } = admin;
@@ -38,6 +52,10 @@ export default function Hours() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [label, setLabel] = useState("");
+  // Part of a day: the day is `from`, between these times.
+  const [part, setPart] = useState(false);
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
   const [adding, setAdding] = useState(false);
   const [offError, setOffError] = useState("");
   const [removing, setRemoving] = useState<string | null>(null);
@@ -46,13 +64,54 @@ export default function Hours() {
     setEdit({ ...h, [k]: v });
     setError("");
   };
-  const flip = (d: number) =>
-    set(
-      "days",
-      h.days.includes(d)
-        ? h.days.filter((x) => x !== d)
-        : [...h.days, d].sort((a, z) => a - z),
-    );
+  /** A day's times: its own, or the usual ones. */
+  const timesFor = (d: number): DayTimes =>
+    h.byDay[d] ?? { open: h.open, close: h.close };
+  const setTimes = (d: number, k: keyof DayTimes, n: number) => {
+    setEdit({ ...h, byDay: { ...h.byDay, [d]: { ...timesFor(d), [k]: n } } });
+    setError("");
+  };
+  // A day turned on starts with the times of the open day before it.
+  const flip = (d: number) => {
+    if (h.days.includes(d)) {
+      set(
+        "days",
+        h.days.filter((x) => x !== d),
+      );
+      return;
+    }
+    const open = WEEK.filter((x) => h.days.includes(x));
+    const before = [...open]
+      .reverse()
+      .find((x) => WEEK.indexOf(x) < WEEK.indexOf(d));
+    const like = before ?? open[0];
+    setEdit({
+      ...h,
+      days: [...h.days, d].sort((a, z) => a - z),
+      byDay: {
+        ...h.byDay,
+        [d]:
+          like === undefined
+            ? { open: h.open, close: h.close }
+            : timesFor(like),
+      },
+    });
+    setError("");
+  };
+  const openDays = WEEK.filter((d) => h.days.includes(d));
+  const allSame = openDays.every(
+    (d) =>
+      timesFor(d).open === timesFor(openDays[0]).open &&
+      timesFor(d).close === timesFor(openDays[0]).close,
+  );
+  const copyFirst = () => {
+    const t = timesFor(openDays[0]);
+    setEdit({
+      ...h,
+      byDay: Object.fromEntries(openDays.map((d) => [d, { ...t }])),
+    });
+    setError("");
+  };
 
   const save = async () => {
     setBusy(true);
@@ -66,11 +125,21 @@ export default function Hours() {
     if (!from || adding) return;
     setAdding(true);
     setOffError("");
-    const done = await admin.addTimeOff({
-      from,
-      to: to && to >= from ? to : from,
-      label: label.trim() || "Time off",
-    });
+    const done = await admin.addTimeOff(
+      part
+        ? {
+            from,
+            to: from,
+            label: label.trim() || "Time off",
+            start: Number(start),
+            end: Number(end),
+          }
+        : {
+            from,
+            to: to && to >= from ? to : from,
+            label: label.trim() || "Time off",
+          },
+    );
     setAdding(false);
     if (!done.ok) {
       setOffError(done.error);
@@ -79,6 +148,8 @@ export default function Hours() {
     setFrom("");
     setTo("");
     setLabel("");
+    setStart("");
+    setEnd("");
   };
 
   const remove = async (id: string) => {
@@ -139,21 +210,63 @@ export default function Hours() {
                 ))}
               </div>
             </div>
+            {openDays.length > 0 && (
+              <div className={ui.field}>
+                <span className={ui.label}>Hours each day</span>
+                <span className={ui.hint}>
+                  First session starts, and last session ends by.
+                </span>
+                <div className={styles.dayRows}>
+                  {openDays.map((d) => (
+                    <div key={d} className={styles.dayRow}>
+                      <span className={styles.dayName}>{DAY_NAMES[d]}</span>
+                      <select
+                        className={ui.input}
+                        aria-label={`${DAY_NAMES[d]}: first session starts`}
+                        value={timesFor(d).open}
+                        disabled={!owner}
+                        onChange={(e) =>
+                          setTimes(d, "open", Number(e.target.value))
+                        }
+                      >
+                        {TIME_CHOICES.map((n) => (
+                          <option key={n} value={n}>
+                            {formatTime(n)}
+                          </option>
+                        ))}
+                      </select>
+                      <span className={styles.dayTo}>to</span>
+                      <select
+                        className={ui.input}
+                        aria-label={`${DAY_NAMES[d]}: last session ends by`}
+                        value={timesFor(d).close}
+                        disabled={!owner}
+                        onChange={(e) =>
+                          setTimes(d, "close", Number(e.target.value))
+                        }
+                      >
+                        {TIME_CHOICES.map((n) => (
+                          <option key={n} value={n}>
+                            {formatTime(n)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ))}
+                </div>
+                {owner && openDays.length > 1 && !allSame && (
+                  <button
+                    type='button'
+                    className={ui.link}
+                    style={{ alignSelf: "flex-start" }}
+                    onClick={copyFirst}
+                  >
+                    Use {DAY_NAMES[openDays[0]]}&apos;s hours for every day
+                  </button>
+                )}
+              </div>
+            )}
             <div className={ui.fields}>
-              {pick(
-                "First session starts",
-                h.open,
-                TIME_CHOICES,
-                formatTime,
-                (n) => set("open", n),
-              )}
-              {pick(
-                "Last session ends by",
-                h.close,
-                TIME_CHOICES,
-                formatTime,
-                (n) => set("close", n),
-              )}
               {pick(
                 "Gap between sessions",
                 h.gap,
@@ -214,9 +327,11 @@ export default function Hours() {
                   <span className={ui.todoText}>
                     <span className={ui.todoTitle}>{t.label}</span>
                     <span className={ui.todoNote}>
-                      {t.from === t.to
-                        ? shortDate(t.from, true)
-                        : `${shortDate(t.from)} to ${shortDate(t.to, true)}`}
+                      {t.start !== undefined && t.end !== undefined
+                        ? `${formatDay(t.from)}, ${spanText(t.start, t.end)}`
+                        : t.from === t.to
+                          ? shortDate(t.from, true)
+                          : `${shortDate(t.from)} to ${shortDate(t.to, true)}`}
                     </span>
                   </span>
                   {owner && (
@@ -236,26 +351,94 @@ export default function Hours() {
 
           {owner && (
             <>
-              <div className={ui.fields} style={{ marginTop: "2.4rem" }}>
-                <DateField
-                  label='From'
-                  min={today}
-                  value={from}
-                  onChange={setFrom}
-                />
-                <DateField
-                  label='To (optional)'
-                  min={from || today}
-                  value={to}
-                  onChange={setTo}
-                  optional
-                />
+              <div
+                className={ui.chips}
+                role='group'
+                aria-label='How long'
+                style={{ marginTop: "2.4rem" }}
+              >
+                {(
+                  [
+                    [false, "Whole days"],
+                    [true, "Part of a day"],
+                  ] as const
+                ).map(([p, text]) => (
+                  <button
+                    key={text}
+                    type='button'
+                    className={`${ui.chip} ${part === p ? ui.chipOn : ""}`}
+                    aria-pressed={part === p}
+                    onClick={() => {
+                      setPart(p);
+                      setOffError("");
+                    }}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+              <div className={ui.fields} style={{ marginTop: "1.6rem" }}>
+                {part ? (
+                  <>
+                    <DateField
+                      label='Day'
+                      min={today}
+                      value={from}
+                      onChange={setFrom}
+                    />
+                    <span />
+                    {(
+                      [
+                        ["From", start, setStart],
+                        ["To", end, setEnd],
+                      ] as const
+                    ).map(([text, value, setValue]) => (
+                      <Field key={text} label={text}>
+                        <select
+                          className={ui.input}
+                          value={value}
+                          onChange={(e) => {
+                            setValue(e.target.value);
+                            setOffError("");
+                          }}
+                        >
+                          <option value=''>Choose a time</option>
+                          {BLOCK_TIME_CHOICES.map((n) => (
+                            <option key={n} value={n}>
+                              {formatTime(n)}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    <DateField
+                      label='From'
+                      min={today}
+                      value={from}
+                      onChange={setFrom}
+                    />
+                    <DateField
+                      label='To (optional)'
+                      min={from || today}
+                      value={to}
+                      onChange={setTo}
+                      optional
+                    />
+                  </>
+                )}
                 <Field label='What for (only you see this)' wide>
                   <input
                     className={ui.input}
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
-                    placeholder='Vacation, training, family'
+                    placeholder={
+                      part
+                        ? "Meeting, appointment"
+                        : "Vacation, training, family"
+                    }
                   />
                 </Field>
               </div>
@@ -272,17 +455,22 @@ export default function Hours() {
                 <button
                   type='button'
                   className={`${ui.btn} ${ui.green}`}
-                  disabled={!from || adding}
+                  disabled={!from || adding || (part && (!start || !end))}
                   onClick={add}
                 >
-                  {adding ? "Saving…" : "Block these days"}
+                  {adding
+                    ? "Saving…"
+                    : part
+                      ? "Block this time"
+                      : "Block these days"}
                 </button>
               </div>
             </>
           )}
           <p className={ui.muted} style={{ marginTop: "1.6rem" }}>
-            Clients can&apos;t book these days online. Bookings you already have
-            on them stay, so move or cancel those yourself.
+            Clients can&apos;t book these times online. You still can, from Add
+            booking. Bookings you already have then stay, so move or cancel
+            those yourself.
           </p>
         </Card>
       </div>

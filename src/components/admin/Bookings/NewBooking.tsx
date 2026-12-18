@@ -8,9 +8,10 @@ import SquareCard, {
 import {
   PAY_METHODS,
   addDays,
-  freeTimes,
-  isOff,
+  adminTimes,
   money,
+  offDayOf,
+  spanText,
   type PayMethod,
 } from "@/lib/admin/data";
 import {
@@ -18,8 +19,8 @@ import {
   sessionById,
   type SessionId,
 } from "@/lib/bookingConfig";
-import { formatDay, formatTime, weekday } from "@/lib/bookingTimes";
-import { daysText } from "@/lib/hours";
+import { formatDay, weekday } from "@/lib/bookingTimes";
+import { blocksOn, daysText, timesOn } from "@/lib/hours";
 import { useAdmin } from "../store";
 import { sessionTotals } from "@/lib/discounts";
 import DiscountCodeField, {
@@ -28,6 +29,7 @@ import DiscountCodeField, {
 import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
+import TimePick from "./TimePick";
 import LeaveGuard, {
   releaseLeaveGuard,
 } from "@/components/shared/LeaveGuard/LeaveGuard";
@@ -81,16 +83,21 @@ export default function NewBooking() {
 
   const s = sessionById(sessionId)!;
   const zoom = Boolean(s.zoom) && location === "zoom";
-  const times = day ? freeTimes(day, s.length, bookings, timeOff, hours) : [];
+  const times = day ? adminTimes(day, s.length, bookings, timeOff, hours) : [];
+  const usual = times.filter((t) => !t.why).length;
+  const dayOff = day ? offDayOf(day, timeOff) : undefined;
+  const blocks = day ? blocksOn(day, timeOff) : [];
   const dayHint = !day
-    ? `Open days are ${daysText(hours.days)}.`
-    : isOff(day, timeOff)
-      ? "That day is blocked as time off."
-      : !hours.days.includes(weekday(day))
-        ? "The studio is closed that day."
-        : times.length === 0
-          ? "That day is full."
-          : `${formatDay(day, true)}: ${times.length} open time${times.length === 1 ? "" : "s"}.`;
+    ? `Open days are ${daysText(hours.days)}. You can book any day.`
+    : dayOff
+      ? `Time off (${dayOff.label}). You can still book it.`
+      : !timesOn(hours, weekday(day))
+        ? "You're closed that day. You can still book it."
+        : blocks.length
+          ? `Time off ${blocks.map((b) => `${spanText(b.start, b.end)} (${b.label})`).join(", ")}. ${usual} open time${usual === 1 ? "" : "s"}.`
+          : usual === 0
+            ? "Your hours are full that day. Other times are under the time."
+            : `${formatDay(day, true)}: ${usual} open time${usual === 1 ? "" : "s"}.`;
 
   // Anything filled in yet? Then leaving the page asks first.
   const started =
@@ -317,24 +324,14 @@ export default function NewBooking() {
                   setTime("");
                 }}
               />
-              <Field
+              <TimePick
                 label='Time'
                 hint='You can book inside the 24-hour notice; clients can’t.'
-              >
-                <select
-                  className={ui.input}
-                  value={time}
-                  disabled={times.length === 0}
-                  onChange={(e) => setTime(e.target.value)}
-                >
-                  <option value=''>Choose a time</option>
-                  {times.map((t) => (
-                    <option key={t} value={t}>
-                      {formatTime(t)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+                day={day}
+                choices={times}
+                value={time}
+                onChange={setTime}
+              />
               <Field label='Note for yourself (optional)' wide>
                 <textarea
                   className={ui.input}

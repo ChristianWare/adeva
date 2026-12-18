@@ -83,3 +83,39 @@
   height: 1.6rem;
   accent-color: var(--pineGreen);
 }
+
+/* Hours & time off: each open day's times. */
+.dayRows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 0.4rem;
+}
+
+.dayRow {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.dayName {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--secondary3);
+}
+
+.dayTo {
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+@media screen and (max-width: 568px) {
+  .dayRow {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .dayName {
+    grid-column: 1 / -1;
+  }
+}

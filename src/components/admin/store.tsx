@@ -590,7 +590,11 @@ export function AdminStore({
       );
       if (!got.ok) return got;
       setTimeOff(got.data.timeOff);
-      toast("Time off added · those days can't be booked online");
+      toast(
+        t.start === undefined
+          ? "Time off added · those days can't be booked online"
+          : "Time off added · clients can't book then",
+      );
       return { ok: true };
     },
     removeTimeOff: async (id) => {

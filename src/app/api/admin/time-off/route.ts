@@ -8,6 +8,8 @@ import {
   readTimeOffInput,
   removeTimeOff,
 } from "@/lib/timeOff";
+import { spanText } from "@/lib/admin/data";
+import type { TimeOff } from "@/lib/hours";
 import { daysText, record } from "@/lib/history";
 
 /** Adding and removing Dionna's time off. Online booking offers no times
@@ -24,6 +26,12 @@ async function check(request: Request) {
   if (!dbConfigured()) return fail(503, DB_DOWN);
   return null;
 }
+
+/** "Wed, Feb 10 – Fri, Feb 12", or "Thu, Jan 7, 1:00–2:00 pm (Meeting)". */
+const offText = (t: Omit<TimeOff, "id">) =>
+  t.start !== undefined && t.end !== undefined
+    ? `${daysText(t.from, t.to)}, ${spanText(t.start, t.end)} (${t.label})`
+    : daysText(t.from, t.to);
 
 /** Written in the change history, under Hours. */
 async function note(action: string) {
@@ -45,7 +53,7 @@ export async function POST(request: Request) {
   if (!read.ok) return fail(400, read.error);
   try {
     const timeOff = await addTimeOff(read.t);
-    await note(`Added time off: ${daysText(read.t.from, read.t.to)}`);
+    await note(`Added time off: ${offText(read.t)}`);
     return json({ timeOff });
   } catch (error) {
     console.error("[time off]", error);
@@ -61,7 +69,7 @@ export async function DELETE(request: Request) {
   try {
     const gone = (await readTimeOff()).find((t) => t.id === id);
     const timeOff = await removeTimeOff(id);
-    if (gone) await note(`Removed time off: ${daysText(gone.from, gone.to)}`);
+    if (gone) await note(`Removed time off: ${offText(gone)}`);
     return json({ timeOff });
   } catch (error) {
     console.error("[time off]", error);

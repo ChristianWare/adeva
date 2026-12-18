@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { byWhen, isOff } from "@/lib/admin/data";
+import { byWhen, isOff, offDayOf, spanText } from "@/lib/admin/data";
 import { dayKey, formatDay, weekday } from "@/lib/bookingTimes";
-import { hoursText } from "@/lib/hours";
+import { blocksOn, hoursText, timesOn } from "@/lib/hours";
 import { IconChevron, IconPlus } from "../icons";
 import { useAdmin } from "../store";
 import { BookingRow, Card, PageHead } from "../ui";
@@ -43,8 +43,9 @@ export default function AdminCalendar() {
     });
 
   const list = live.filter((b) => b.day === picked).sort(byWhen);
-  const off = timeOff.find((t) => picked >= t.from && picked <= t.to);
-  const openDay = hours.days.includes(weekday(picked));
+  const off = offDayOf(picked, timeOff);
+  const blocks = blocksOn(picked, timeOff);
+  const openDay = Boolean(timesOn(hours, weekday(picked)));
 
   return (
     <div>
@@ -92,6 +93,7 @@ export default function AdminCalendar() {
               const n = live.filter((b) => b.day === day).length;
               const closed = !hours.days.includes(weekday(day));
               const blocked = isOff(day, timeOff);
+              const partOff = !blocked && blocksOn(day, timeOff).length > 0;
               return (
                 <button
                   key={day}
@@ -100,11 +102,12 @@ export default function AdminCalendar() {
                     styles.day,
                     closed ? styles.closed : "",
                     blocked ? styles.blocked : "",
+                    partOff ? styles.partOff : "",
                     day === today ? styles.today : "",
                     day === picked ? styles.picked : "",
                   ].join(" ")}
                   aria-pressed={day === picked}
-                  aria-label={`${formatDay(day, true)}${n ? `, ${n} sessions` : ""}${blocked ? ", time off" : ""}`}
+                  aria-label={`${formatDay(day, true)}${n ? `, ${n} sessions` : ""}${blocked ? ", time off" : partOff ? ", time off part of the day" : ""}`}
                   onClick={() => setPicked(day)}
                 >
                   <span className={styles.num}>{Number(day.slice(8))}</span>
@@ -130,6 +133,9 @@ export default function AdminCalendar() {
             </span>
             <span>
               <i className={styles.keyOff} /> Time off
+            </span>
+            <span>
+              <i className={styles.keyPart} /> Part of the day off
             </span>
           </p>
         </Card>
@@ -158,6 +164,28 @@ export default function AdminCalendar() {
             ) : undefined
           }
         >
+          {!off &&
+            blocks.map((t) => (
+              <p
+                key={t.id}
+                className={ui.locked}
+                style={{ marginBottom: "1.2rem" }}
+              >
+                <span>
+                  <b className={ui.strong} style={{ fontSize: "inherit" }}>
+                    Time off {spanText(t.start, t.end)}: {t.label}.
+                  </b>{" "}
+                  Clients can&apos;t book then.{" "}
+                  <button
+                    type='button'
+                    className={ui.link}
+                    onClick={() => removeTimeOff(t.id)}
+                  >
+                    Remove
+                  </button>
+                </span>
+              </p>
+            ))}
           {off && (
             <p className={ui.locked} style={{ marginBottom: "1.6rem" }}>
               <span>
@@ -182,6 +210,14 @@ export default function AdminCalendar() {
                   : "The studio is closed this day."}
               </p>
             )
+          )}
+          {!off && (
+            <p className={ui.muted} style={{ marginTop: "1.6rem" }}>
+              Need part of this day for something else?{" "}
+              <Link href='/admin/hours' className={ui.link}>
+                Block some hours
+              </Link>
+            </p>
           )}
         </Card>
       </div>

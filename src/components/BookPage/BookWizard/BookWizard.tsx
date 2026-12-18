@@ -13,7 +13,7 @@ import {
 import { useLenis } from "lenis/react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import BookCalendar from "@/components/BookPage/BookCalendar/BookCalendar";
-import { hoursText, type StudioHours } from "@/lib/hours";
+import { hoursText, type OffSpan, type StudioHours } from "@/lib/hours";
 import {
   GROUP_BLURB,
   SESSIONS,
@@ -72,7 +72,7 @@ const money = (n: number) => `$${n.toLocaleString("en-US")}`;
  *  away, and her hours right now. */
 type CalendarData = {
   busy: Busy[];
-  off: { from: string; to: string }[];
+  off: OffSpan[];
   hours: StudioHours | null;
 };
 

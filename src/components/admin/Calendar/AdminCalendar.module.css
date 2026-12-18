@@ -186,3 +186,27 @@
     font-size: 9px;
   }
 }
+
+/* Part of the day off: a striped band along the bottom. */
+.partOff {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(99, 59, 44, 0.22) 0 4px,
+    transparent 4px 8px
+  );
+  background-size: 100% 0.7rem;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+}
+
+.keyPart {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(99, 59, 44, 0.25) 0 3px,
+    transparent 3px 6px
+  );
+  background-size: 100% 40%;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(99, 59, 44, 0.2);
+}

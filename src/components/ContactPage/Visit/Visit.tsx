@@ -6,7 +6,7 @@ import { BOOK_HREF } from "@/lib/booking";
 import styles from "./Visit.module.css";
 import { getSite } from "@/lib/siteSettings";
 import { formatTime } from "@/lib/bookingTimes";
-import { daysText, type StudioHours } from "@/lib/hours";
+import { daysText, timesOn, type StudioHours } from "@/lib/hours";
 
 const DAY_NAMES = [
   "Sunday",
@@ -21,10 +21,12 @@ const DAY_NAMES = [
 /** The week, Monday first, as runs of open and closed days:
  *  "Monday – Tuesday: Closed", "Wednesday – Friday: 11:00 am – 5:00 pm". */
 function weekRows(h: StudioHours) {
-  const open = `${formatTime(h.open)} – ${formatTime(h.close)}`;
   const rows: { from: number; to: number; time: string }[] = [];
   for (const d of [1, 2, 3, 4, 5, 6, 0]) {
-    const time = h.days.includes(d) ? open : "Closed";
+    const t = timesOn(h, d);
+    const time = t
+      ? `${formatTime(t.open)} – ${formatTime(t.close)}`
+      : "Closed";
     const last = rows.at(-1);
     if (last && last.time === time) last.to = d;
     else rows.push({ from: d, to: d, time });

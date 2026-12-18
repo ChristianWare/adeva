@@ -3,10 +3,18 @@ import {
   TZ_OFFSET,
   type SessionId,
 } from "@/lib/bookingConfig";
-import { BUFFER, pad, todayAZ, weekday } from "@/lib/bookingTimes";
 import {
+  BUFFER,
+  formatTime,
+  pad,
+  todayAZ,
+  weekday,
+} from "@/lib/bookingTimes";
+import {
+  blocksOn,
   isOffDay,
   SLOT_STEP,
+  timesOn,
   type StudioHours,
   type TimeOff,
 } from "@/lib/hours";
@@ -230,26 +238,42 @@ export function addDays(day: string, n: number) {
 /** Minutes kept clear between sessions. */
 export { BUFFER };
 
+/** A whole day off (not part-day time off). */
 export const isOff = (day: string, timeOff: TimeOff[]) =>
   isOffDay(day, timeOff);
 
-export const isOpenDay = (
-  day: string,
-  timeOff: TimeOff[],
-  hours: StudioHours,
-) => hours.days.includes(weekday(day)) && !isOff(day, timeOff);
+/** A start time Dionna can pick in the admin. `why` says when it's
+ *  outside what clients can book online (she can still book it). */
+export type TimeChoice = { t: number; why?: string };
 
-/** Start times still free on a day for a session of `length` minutes,
- *  in Dionna's hours and keeping her gap between sessions. */
-export function freeTimes(
+/** Admin times run 6am to 10pm, every 15 minutes. */
+const ADMIN_FIRST = 6 * 60;
+const ADMIN_LAST = 22 * 60;
+const ADMIN_STEP = 15;
+
+/** "1:00–2:00 pm" */
+export const spanText = (start: number, end: number) => {
+  const a = formatTime(start);
+  const z = formatTime(end);
+  return a.slice(-2) === z.slice(-2) ? `${a.slice(0, -3)}–${z}` : `${a}–${z}`;
+};
+
+/** The whole day off covering `day`, if any. */
+export const offDayOf = (day: string, timeOff: TimeOff[]) =>
+  timeOff.find((t) => t.start === undefined && day >= t.from && day <= t.to);
+
+/** Start times Dionna can book on a day for a session of `length`
+ *  minutes: any time that doesn't run into another booking (keeping her
+ *  gap), on any day. Times clients couldn't book online (closed days,
+ *  time off, outside that day's hours) come with the reason. */
+export function adminTimes(
   day: string,
   length: number,
   bookings: AdminBooking[],
   timeOff: TimeOff[],
   hours: StudioHours,
   skipId?: string,
-) {
-  if (!isOpenDay(day, timeOff, hours)) return [];
+): TimeChoice[] {
   const taken = bookings
     .filter(
       (bk) =>
@@ -259,9 +283,27 @@ export function freeTimes(
         bk.status !== "no-show",
     )
     .map((bk) => [bk.start - hours.gap, endOf(bk) + hours.gap]);
-  const out: number[] = [];
-  for (let t = hours.open; t + length <= hours.close; t += SLOT_STEP) {
-    if (!taken.some(([s, e]) => t < e && t + length > s)) out.push(t);
+  const dayOff = offDayOf(day, timeOff);
+  const times = timesOn(hours, weekday(day));
+  const blocks = blocksOn(day, timeOff);
+  const out: TimeChoice[] = [];
+  for (let t = ADMIN_FIRST; t + length <= ADMIN_LAST; t += ADMIN_STEP) {
+    if (taken.some(([s, e]) => t < e && t + length > s)) continue;
+    const block = blocks.find(
+      (b) => t < b.end + hours.gap && t + length > b.start - hours.gap,
+    );
+    const why = dayOff
+      ? `That day is time off (${dayOff.label})`
+      : !times
+        ? "You're closed that day"
+        : block
+          ? `It runs into your time off, ${spanText(block.start, block.end)} (${block.label})`
+          : t < times.open || t + length > times.close
+            ? "It's outside your hours that day"
+            : t % SLOT_STEP
+              ? "Clients only see times on the hour and half hour"
+              : undefined;
+    out.push(why ? { t, why } : { t });
   }
   return out;
 }

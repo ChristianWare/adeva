@@ -7,8 +7,8 @@ import { freshSite } from "@/lib/siteSettings";
 import { readTimeOff } from "@/lib/timeOff";
 
 /** For the booking page's calendar: times already booked (days and
- *  minutes only, never who booked), the days Dionna is away (without her
- *  notes) and her hours as they are right now. */
+ *  minutes only, never who booked), the days and times Dionna is away
+ *  (without her notes) and her hours as they are right now. */
 export async function GET() {
   await connection();
   if (!dbConfigured()) return json({ busy: [], off: [], hours: null });
@@ -24,7 +24,7 @@ export async function GET() {
     ]);
     return json({
       busy,
-      off: off.map(({ from, to }) => ({ from, to })),
+      off: off.map(({ from, to, start, end }) => ({ from, to, start, end })),
       hours,
     });
   } catch (error) {

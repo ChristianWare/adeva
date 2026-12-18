@@ -1,10 +1,12 @@
 import { TZ_OFFSET } from "@/lib/bookingConfig";
 import {
+  blocksOn,
   DEFAULT_HOURS,
   isOffDay,
   SLOT_STEP,
+  timesOn,
+  type OffSpan,
   type StudioHours,
-  type TimeOff,
 } from "@/lib/hours";
 
 /** Dates are "YYYY-MM-DD" strings in Arizona time. */
@@ -96,23 +98,31 @@ export function lastDay(now: number, monthsAhead = DEFAULT_HOURS.monthsAhead) {
   return dayKey(year, month, days);
 }
 
-/** Start times for a session of `length` minutes on `day`, with Dionna's
- *  hours. Closed days and time off have none; times inside the notice
- *  window are left out; times that run into a booked session are shown
- *  as taken. */
+/** Start times for a session of `length` minutes on `day`, with that
+ *  day's hours. Closed days and whole days off have none; times inside the
+ *  notice window are left out; times that run into a booked session or
+ *  part-day time off (with the gap around it) are shown as taken. */
 export function slotsFor(
   day: string,
   length: number,
   now = Date.now(),
   busy: Busy[] = [],
   hours: StudioHours = DEFAULT_HOURS,
-  off: Pick<TimeOff, "from" | "to">[] = [],
+  off: OffSpan[] = [],
 ) {
-  if (!hours.days.includes(weekday(day)) || isOffDay(day, off)) return [];
+  const times = timesOn(hours, weekday(day));
+  if (!times || isOffDay(day, off)) return [];
   const earliest = now + hours.noticeHours * 3_600_000;
-  const taken = busy.filter((b) => b.day === day);
+  const taken = [
+    ...busy.filter((b) => b.day === day),
+    ...blocksOn(day, off).map((t) => ({
+      day,
+      start: t.start - hours.gap,
+      end: t.end + hours.gap,
+    })),
+  ];
   const slots: Slot[] = [];
-  for (let t = hours.open; t + length <= hours.close; t += SLOT_STEP) {
+  for (let t = times.open; t + length <= times.close; t += SLOT_STEP) {
     if (startsAt(day, t) < earliest) continue;
     slots.push({ minutes: t, open: !taken.some((b) => overlaps(t, length, b)) });
   }
@@ -125,26 +135,27 @@ export const hasOpenSlot = (
   now?: number,
   busy?: Busy[],
   hours?: StudioHours,
-  off?: Pick<TimeOff, "from" | "to">[],
+  off?: OffSpan[],
 ) => slotsFor(day, length, now, busy, hours, off).some((s) => s.open);
 
 /** True when `minutes` on `day` is a start time the booking page offers
- *  (open hours and not time off, on the half hour, with enough notice and
- *  not too far ahead), ignoring what's already booked. The server checks
- *  this before taking a booking. */
+ *  (that day's hours and not time off, on the half hour, with enough
+ *  notice and not too far ahead), ignoring what's already booked. The
+ *  server checks this before taking a booking. */
 export function isOfferedTime(
   day: string,
   minutes: number,
   length: number,
   now = Date.now(),
   hours: StudioHours = DEFAULT_HOURS,
-  off: Pick<TimeOff, "from" | "to">[] = [],
+  off: OffSpan[] = [],
 ) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(minutes)) {
     return false;
   }
   if (day > lastDay(now, hours.monthsAhead)) return false;
+  // With nothing booked, only part-day time off makes a time taken.
   return slotsFor(day, length, now, [], hours, off).some(
-    (s) => s.minutes === minutes,
+    (s) => s.minutes === minutes && s.open,
   );
 }

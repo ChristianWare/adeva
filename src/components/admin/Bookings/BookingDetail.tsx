@@ -9,7 +9,7 @@ import {
   atMs,
   endOf,
   flagsOf,
-  freeTimes,
+  adminTimes,
   lengthOf,
   money,
   owed,
@@ -35,6 +35,7 @@ import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
 import ReminderRows from "./ReminderRows";
 import ItemHistory from "../History/ItemHistory";
+import TimePick from "./TimePick";
 import FormStatus from "../FormStatus";
 import ReceiptPreview from "./ReceiptPreview";
 import TakePayment from "./TakePayment";
@@ -99,7 +100,7 @@ export default function BookingDetail({ id }: { id: string }) {
   const start = atMs(b.day, b.start);
   const over = atMs(b.day, endOf(b)) < now;
   const times = moveDay
-    ? freeTimes(moveDay, lengthOf(b), bookings, timeOff, hours, b.id)
+    ? adminTimes(moveDay, lengthOf(b), bookings, timeOff, hours, b.id)
     : [];
 
   const first = cl?.name.split(" ")[0] ?? "the client";
@@ -529,28 +530,18 @@ export default function BookingDetail({ id }: { id: string }) {
                       setMoveTime("");
                     }}
                   />
-                  <Field
+                  <TimePick
                     label='New time'
                     hint={
-                      moveDay && times.length === 0
-                        ? "Nothing open that day. Try another date."
-                        : "Open times, with 15 minutes between sessions."
+                      hours.gap
+                        ? `Free times, keeping ${hours.gap} minutes between sessions.`
+                        : "Free times."
                     }
-                  >
-                    <select
-                      className={ui.input}
-                      value={moveTime}
-                      disabled={times.length === 0}
-                      onChange={(e) => setMoveTime(e.target.value)}
-                    >
-                      <option value=''>Choose a time</option>
-                      {times.map((t) => (
-                        <option key={t} value={t}>
-                          {formatTime(t)}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
+                    day={moveDay}
+                    choices={times}
+                    value={moveTime}
+                    onChange={setMoveTime}
+                  />
                 </div>
                 {emailChoice(`Email ${first} the new time`)}
                 {errorFor("session")}

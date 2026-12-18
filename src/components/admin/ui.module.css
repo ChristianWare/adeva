@@ -710,6 +710,16 @@ a.row:hover .rowName {
   color: var(--gray1);
 }
 
+/* Under a time picked outside her hours: she can book it, clients can't. */
+.offNote {
+  padding: 0.8rem 1.2rem;
+  border-radius: 1rem;
+  background-color: #f8ecd6;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #7a4b12;
+}
+
 .input {
   width: 100%;
   min-height: 4.8rem;
