@@ -37,8 +37,34 @@ model AdminUser {
   tourSeenAt     DateTime?
   /// Setup checklist steps this person ticked off by hand (step ids).
   setupDone      String[]  @default([])
+  /// Where codes for changing the password, and "Forgot password?" links,
+  /// are emailed. Always lowercase. Saved only once a code sent to it is
+  /// entered (lib/admin/account.ts).
+  email          String?   @unique
+  codes          AdminCode[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+}
+
+/// A code emailed to a login: to confirm its email, to change its
+/// password, or a "Forgot password?" link. Used once, then deleted.
+model AdminCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// "email", "password" or "reset"
+  purpose   String
+  /// The code or link key, hashed: never stored as sent.
+  hash      String
+  /// What it confirms: the new email, or the new password's hash.
+  payload   String?
+  /// Wrong codes typed for it. After 5 it stops working.
+  tries     Int       @default(0)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([userId, purpose])
+  @@index([hash])
 }
 
 /// Wrong-password counts, kept per username typed, to slow down guessing.
@@ -232,10 +258,15 @@ model TicketOrder {
   /// "holding", "paid" or "cancelled"
   status          String    @default("holding")
   holdUntil       DateTime?
-  /// "sandbox" or "production"
+  /// "sandbox" or "production", or "admin" for people Dionna added
   environment     String
   squarePaymentId String?   @unique
   receiptUrl      String?
+  /// Who's coming with the buyer, one name each (quantity - 1 of them).
+  guests          String[]  @default([])
+  /// Added by Dionna in the admin (environment "admin"): how they paid
+  /// her, if they did. Null for orders paid online.
+  payMethod       String?
   emailedAt       DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt

@@ -33,3 +33,53 @@
     font-size: 12px;
   }
 }
+
+/* Settings > Your login. */
+.accountNote {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 13px;
+  color: var(--gray1);
+}
+
+.accountBox {
+  margin-top: 1.4rem;
+  padding: 1.6rem;
+  border-radius: 1.2rem;
+  background-color: var(--primary2);
+}
+
+.accountSection {
+  margin-top: 2rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--secondary4);
+}
+
+.accountTitle {
+  margin-bottom: 0.6rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 15px;
+  color: var(--secondary3);
+}
+
+.code {
+  max-width: 18rem;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 20px;
+  letter-spacing: 0.4em;
+}
+
+.showPass {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 14px;
+  color: var(--secondary3);
+  cursor: pointer;
+}
+
+.showPass input {
+  width: 1.6rem;
+  height: 1.6rem;
+  accent-color: var(--pineGreen);
+}

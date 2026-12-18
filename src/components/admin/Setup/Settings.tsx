@@ -11,6 +11,7 @@ import styles from "./Setup.module.css";
 import SquareCard from "./SquareCard";
 import { BusinessCard, PolicyCard, PrepCard } from "./SiteCards";
 import StudioZoomCard from "./StudioZoomCard";
+import AccountCard from "./AccountCard";
 
 export default function Settings() {
   const { toast, user } = useAdmin();
@@ -132,9 +133,12 @@ export default function Settings() {
               </div>
             ))}
             <p className={`${ui.hint} ${styles.loginsNote}`}>
-              Logins and passwords are set up by site support.
+              Logins are set up by site support. You can change your own
+              password under Your login.
             </p>
           </Card>
+
+          <AccountCard />
         </div>
 
         <div className={ui.stack}>

@@ -4,10 +4,10 @@
 /** The most tickets one order can have. */
 export const MAX_PER_ORDER = 4;
 
-/** Shown at checkout and in the confirmation email. PLACEHOLDER until
- *  Dionna confirms it. Refunds are made by hand in Square for now. */
-export const TICKET_POLICY =
-  "Full refund up to 48 hours before. After that, your ticket can be transferred to someone else.";
+/** The ticket policy until Dionna saves her own (Settings > Booking
+ *  policy). Shown at checkout and in the ticket email, for paid events.
+ *  Refunds, if she gives one, are made by hand in Square. */
+export const TICKET_POLICY = "No refunds on event tickets.";
 
 /** "$75", "$75.50", or "Free". */
 export function centsLabel(cents: number) {
@@ -39,5 +39,7 @@ export type TicketRequest = {
   name: string;
   email: string;
   phone: string;
+  /** Who's coming with them: one name for each ticket after the first. */
+  guests: string[];
   agree: boolean;
 };

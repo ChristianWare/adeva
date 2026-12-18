@@ -116,6 +116,7 @@ export function emailPreviews(origin: string, venue?: Venue): EmailPreview[] {
     name: "Maya Rivera",
     email: sample,
     phone: "(602) 555-0142",
+    guests: ["Jordan Rivera"],
     receiptUrl: `${origin}/events`,
     paymentId: "SAMPLE-PAYMENT-ID",
     testMode: false,
@@ -335,6 +336,7 @@ export function emailPreviews(origin: string, venue?: Venue): EmailPreview[] {
       email: ticketEmail(
         tickets({
           quantity: 1,
+          guests: [],
           unitCents: 0,
           totalCents: 0,
           receiptUrl: null,

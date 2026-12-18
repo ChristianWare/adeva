@@ -156,9 +156,11 @@ export default function BookingsList() {
             <small className={due > 0 ? ui.owed : undefined}>
               {due > 0
                 ? `${money(due)} due`
-                : b.status === "cancelled" || b.status === "no-show"
-                  ? "Nothing due"
-                  : "Paid in full"}
+                : priceOf(b) === 0
+                  ? "No charge"
+                  : b.status === "cancelled" || b.status === "no-show"
+                    ? "Nothing due"
+                    : "Paid in full"}
             </small>
           </span>
         );

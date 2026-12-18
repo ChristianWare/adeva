@@ -223,3 +223,35 @@
     font-size: 40px;
   }
 }
+
+/* The password's label, with "Forgot password?" beside it. */
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.forgot {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--primary1);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* "Check your email" and other notes in place of a form. */
+.note {
+  padding: 1.4rem 1.6rem;
+  border-radius: 1.2rem;
+  background-color: rgba(36, 68, 47, 0.08);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--pineGreen);
+}
+
+.hint {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gray1);
+}

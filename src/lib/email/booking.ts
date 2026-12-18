@@ -296,6 +296,8 @@ export function clientEmail(d: BookingEmailData): Email {
           ],
         ] as Row[])
       : []),
+    // A booking Dionna added at no charge.
+    ...(d.price === 0 ? ([["Price", "No charge"]] as Row[]) : []),
   ];
 
   const body = [
@@ -331,6 +333,7 @@ export function clientEmail(d: BookingEmailData): Email {
       ? `${paidLabel}: ${money(d.paid)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`
       : "",
     atVisit > 0 ? `At your visit: ${money(atVisit)}` : "",
+    d.price === 0 ? "Price: No charge" : "",
     attachedText(d.attached),
     d.payLink
       ? `Pay your ${d.payLink.label} online (${money(d.payLink.amount)}): ${d.payLink.url}`
@@ -387,10 +390,12 @@ export function ownerEmail(d: BookingEmailData, to: string): Email {
           ? "Not on file yet. They were sent a link to fill it in."
           : "On file",
     ],
-    [
-      d.paid >= d.price ? "Paid in full" : "Deposit paid",
-      `${money(d.paid)} of ${money(d.price)}${d.testMode ? " (test card)" : ""}`,
-    ],
+    d.price === 0
+      ? ["Price", "No charge"]
+      : [
+          d.paid >= d.price ? "Paid in full" : "Deposit paid",
+          `${money(d.paid)} of ${money(d.price)}${d.testMode ? " (test card)" : ""}`,
+        ],
     ["Square payment", esc(d.paymentId)],
   ];
 
@@ -465,7 +470,7 @@ export function ownerEmail(d: BookingEmailData, to: string): Email {
     `${d.name} · ${d.email} · ${d.phone}`,
     d.child ? `Child: ${d.child.name}, born ${d.child.dob}` : "",
     `First visit: ${yesNo(d.firstVisit)}`,
-    `Paid: ${money(d.paid)} of ${money(d.price)}`,
+    d.price === 0 ? "No charge" : `Paid: ${money(d.paid)} of ${money(d.price)}`,
     f ? "Their intake form is in the HTML version of this email and in the admin." : "",
     d.notes.trim() ? `Their note: ${d.notes.trim()}` : "",
     `${d.origin}/admin/bookings/${d.id}`,

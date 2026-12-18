@@ -61,6 +61,8 @@ export default function NewBooking() {
   const [day, setDay] = useState("");
   const [time, setTime] = useState("");
   const [deposit, setDeposit] = useState<Deposit>("skip");
+  // Family or a favor: nothing to pay.
+  const [noCharge, setNoCharge] = useState(false);
   const [method, setMethod] = useState<PayMethod | "">("");
   // For a link or a card: the deposit, or all of it.
   const [payKind, setPayKind] = useState<"deposit" | "full">("deposit");
@@ -103,6 +105,7 @@ export default function NewBooking() {
     sessionId !== "bio-first" ||
     location !== "studio" ||
     deposit !== "skip" ||
+    noCharge ||
     !notify;
 
   // Zoom sessions are always paid in full.
@@ -111,8 +114,8 @@ export default function NewBooking() {
 
   const ready =
     Boolean(day && time) &&
-    (deposit !== "paid" || Boolean(method)) &&
-    (deposit !== "card" || cardReady) &&
+    (noCharge || deposit !== "paid" || Boolean(method)) &&
+    (noCharge || deposit !== "card" || cardReady) &&
     (who !== "new" ||
       (name.trim().length > 1 &&
         phone.replace(/\D/g, "").length === 10 &&
@@ -126,7 +129,7 @@ export default function NewBooking() {
     // A card typed in now is turned into a one-time token first; the
     // booking is only saved if the card goes through.
     let cardToken = "";
-    if (deposit === "card") {
+    if (deposit === "card" && !noCharge) {
       const contact = who === "new" ? { name, email, phone } : picked;
       const [givenName, ...rest] = (contact?.name ?? "").trim().split(/\s+/);
       const tokenized = await card.current!.tokenize({
@@ -160,12 +163,13 @@ export default function NewBooking() {
       location: zoom ? "zoom" : "studio",
       day,
       time: Number(time),
-      deposit: deposit === "skip" ? "none" : deposit,
+      deposit: noCharge || deposit === "skip" ? "none" : deposit,
       payKind: kind,
       cardToken,
       payMethod: deposit === "paid" && method ? method : null,
       note: note.trim(),
       notify: notify && canEmail,
+      noCharge,
     });
     setSaving(false);
     if (!result.ok) {
@@ -175,8 +179,9 @@ export default function NewBooking() {
     admin.toast(
       [
         "Booking added",
-        deposit === "card" ? `$${amount} charged` : "",
-        deposit === "link" ? "payment link made" : "",
+        noCharge ? "no charge" : "",
+        !noCharge && deposit === "card" ? `$${amount} charged` : "",
+        !noCharge && deposit === "link" ? "payment link made" : "",
         result.emailed ? "confirmation emailed" : "",
       ]
         .filter(Boolean)
@@ -340,10 +345,27 @@ export default function NewBooking() {
         <div className={ui.stack}>
           <Card title='Payment'>
             <p className={ui.muted} style={{ marginBottom: "1.6rem" }}>
-              {zoom
-                ? `Zoom sessions are paid in full: ${money(s.price)}.`
-                : `${money(s.deposit)} deposit toward the ${money(s.price)} session.`}
+              {noCharge
+                ? `Usually ${money(s.price)}. This one is free: nothing is due now or at the visit.`
+                : zoom
+                  ? `Zoom sessions are paid in full: ${money(s.price)}.`
+                  : `${money(s.deposit)} deposit toward the ${money(s.price)} session.`}
             </p>
+            <label className={ui.toggle} style={{ marginBottom: "0.8rem" }}>
+              <span className={ui.toggleText}>
+                No charge
+                <small>
+                  For family or a favor. Their confirmation says No charge.
+                </small>
+              </span>
+              <input
+                type='checkbox'
+                checked={noCharge}
+                onChange={(e) => setNoCharge(e.target.checked)}
+              />
+              <span className={ui.switch} aria-hidden='true' />
+            </label>
+            {!noCharge && (
             <div className={ui.stack} style={{ gap: "0.8rem" }}>
               {(
                 [
@@ -438,6 +460,7 @@ export default function NewBooking() {
                 </div>
               )}
             </div>
+            )}
 
             <label className={ui.toggle} style={{ marginTop: "1.6rem" }}>
               <span className={ui.toggleText}>
@@ -470,10 +493,10 @@ export default function NewBooking() {
                 onClick={save}
               >
                 {saving
-                  ? deposit === "card"
+                  ? deposit === "card" && !noCharge
                     ? "Charging…"
                     : "Adding…"
-                  : deposit === "card"
+                  : deposit === "card" && !noCharge
                     ? `Charge ${money(amount)} and add booking`
                     : "Add booking"}
               </button>

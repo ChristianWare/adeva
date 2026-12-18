@@ -87,8 +87,9 @@ export function orderRow(
     type: "Event tickets",
     client: o.name,
     item: `${o.quantity} × ${o.event.title}`,
-    method: "Card",
-    where: "Online (Square)",
+    // Added by Dionna and paid to her in person, or bought online.
+    method: o.environment === "admin" ? (o.payMethod ?? "Cash") : "Card",
+    where: o.environment === "admin" ? "In person" : "Online (Square)",
     amount: o.amountCents / 100,
     reference: o.squarePaymentId ?? o.id,
     test: o.environment === "sandbox",

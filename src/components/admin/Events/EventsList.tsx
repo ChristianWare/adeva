@@ -11,6 +11,7 @@ import DataTable, { type Column } from "../DataTable/DataTable";
 import tbl from "../DataTable/DataTable.module.css";
 import { IconExternal, IconPlus } from "../icons";
 import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
+import AddAttendee from "./AddAttendee";
 import { useAdmin } from "../store";
 import { PageHead } from "../ui";
 import ui from "../ui.module.css";
@@ -30,7 +31,15 @@ const ATTENDEE_COLUMNS: Column<Attendee>[] = [
     width: "minmax(0, 1.2fr)",
     phoneOrder: 1,
     sort: (a) => a.name.toLowerCase(),
-    cell: (a) => a.name,
+    cell: (a) =>
+      a.guests.length ? (
+        <span className={tbl.two}>
+          {a.name}
+          <small>With {a.guests.join(", ")}</small>
+        </span>
+      ) : (
+        a.name
+      ),
   },
   {
     key: "contact",
@@ -39,12 +48,17 @@ const ATTENDEE_COLUMNS: Column<Attendee>[] = [
     phone: "main",
     phoneOrder: 3,
     sort: (a) => a.email,
-    cell: (a) => (
-      <span className={tbl.two}>
-        {a.email}
-        <small>{a.phone}</small>
-      </span>
-    ),
+    cell: (a) =>
+      a.email || a.phone ? (
+        <span className={tbl.two}>
+          {a.email}
+          <small>{a.phone}</small>
+        </span>
+      ) : (
+        <span className={tbl.two}>
+          <small>Added by you</small>
+        </span>
+      ),
   },
   {
     key: "spots",
@@ -89,18 +103,14 @@ export default function EventsList() {
   const [open, setOpen] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  // The event someone is being added to (Add someone).
+  const [adding, setAdding] = useState<string | null>(null);
   // Real attendee lists, loaded when opened.
   const [people, setPeople] = useState<Record<string, Attendee[] | "error">>(
     {},
   );
 
-  const toggleAttendees = async (e: AdminEvent) => {
-    if (open === e.id) {
-      setOpen(null);
-      return;
-    }
-    setOpen(e.id);
-    if (!e.saved) return;
+  const loadAttendees = async (e: AdminEvent) => {
     const res = await fetch(
       `/api/admin/events/${encodeURIComponent(e.id)}/attendees`,
       { cache: "no-store" },
@@ -109,6 +119,14 @@ export default function EventsList() {
       attendees?: Attendee[];
     } | null;
     setPeople((p) => ({ ...p, [e.id]: data?.attendees ?? "error" }));
+  };
+  const toggleAttendees = async (e: AdminEvent) => {
+    if (open === e.id) {
+      setOpen(null);
+      return;
+    }
+    setOpen(e.id);
+    if (e.saved) await loadAttendees(e);
   };
 
   const isUpcoming = (e: AdminEvent) => new Date(e.end).getTime() > now;
@@ -261,7 +279,28 @@ export default function EventsList() {
                       {open === e.id ? "Hide attendees" : "See attendees"}
                     </button>
                   )}
+                  {e.mode === "tickets" && e.saved && adding !== e.id && (
+                    <button
+                      type='button'
+                      className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+                      onClick={() => setAdding(e.id)}
+                    >
+                      <IconPlus /> Add someone
+                    </button>
+                  )}
                 </div>
+
+                {adding === e.id && (
+                  <AddAttendee
+                    event={e}
+                    onCancel={() => setAdding(null)}
+                    onDone={() => {
+                      setAdding(null);
+                      setOpen(e.id);
+                      void loadAttendees(e);
+                    }}
+                  />
+                )}
 
                 {open === e.id && e.saved && (
                   <div className={styles.attendeeTable}>

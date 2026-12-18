@@ -42,6 +42,8 @@ export async function GET() {
         status: "paid",
         createdAt: { gt: since },
         event: { deletedAt: null },
+        // People Dionna added herself aren't news to her.
+        environment: { not: "admin" },
       },
       include: { event: { select: { title: true } } },
       orderBy: { createdAt: "desc" },

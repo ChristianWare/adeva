@@ -9,7 +9,6 @@ import SquareCard, {
 import { eventPath, type ListedEvent } from "@/lib/events";
 import {
   MAX_PER_ORDER,
-  TICKET_POLICY,
   centsLabel,
   type TicketRequest,
   type TicketStatus,
@@ -49,6 +48,9 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
   const [failed, setFailed] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [f, setF] = useState({ name: "", email: "", phone: "" });
+  // A name for each ticket after the buyer's own (kept if the count
+  // goes down and back up).
+  const [guestNames, setGuestNames] = useState<string[]>([]);
   const [agree, setAgree] = useState(false);
   const cardHandle = useRef<CardHandle | null>(null);
   const [cardReady, setCardReady] = useState(false);
@@ -89,7 +91,18 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
     f.name.trim().length > 1 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()) &&
     f.phone.replace(/\D/g, "").length >= 10;
-  const ready = okContact && agree && (free || cardReady);
+  const guests = Array.from(
+    { length: quantity - 1 },
+    (_, i) => guestNames[i] ?? "",
+  );
+  const okGuests = guests.every((g) => g.trim().length > 1);
+  const ready = okContact && okGuests && agree && (free || cardReady);
+  const setGuest = (i: number, v: string) =>
+    setGuestNames((list) => {
+      const next = [...list];
+      next[i] = v;
+      return next;
+    });
 
   const set = (k: keyof typeof f, v: string) =>
     setF((prev) => ({ ...prev, [k]: v }));
@@ -132,6 +145,7 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
       name: f.name,
       email: f.email,
       phone: f.phone,
+      guests: guests.map((g) => g.trim()),
       agree,
     };
     try {
@@ -215,6 +229,12 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
                   </>
                 )}
               </li>
+              {guests.length > 0 && (
+                <li>
+                  <strong>Coming with you:</strong>{" "}
+                  {guests.map((g) => g.trim()).join(", ")}
+                </li>
+              )}
               <li>
                 <strong>Where:</strong> {e.venue}
                 {e.address ? `, ${e.address}` : ""}
@@ -363,6 +383,34 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
               </div>
             </div>
 
+            {guests.length > 0 && (
+              <div className={styles.block}>
+                <p className={styles.blockTitle}>Who&apos;s coming with you?</p>
+                <p className={own.guestLead}>
+                  Their {guests.length === 1 ? "name" : "names"}, so Dionna
+                  knows who to expect.
+                </p>
+                <div className={styles.fields}>
+                  {guests.map((g, i) => (
+                    <label key={i} className={`${styles.field} ${styles.wide}`}>
+                      <span className={styles.label}>
+                        Guest {i + 2}&apos;s full name
+                      </span>
+                      <input
+                        className={styles.input}
+                        value={g}
+                        aria-invalid={
+                          (tried && g.trim().length < 2) || undefined
+                        }
+                        onChange={(ev) => setGuest(i, ev.target.value)}
+                        autoComplete='off'
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {!free && (
               <div className={styles.block}>
                 <p className={styles.blockTitle}>Payment</p>
@@ -375,7 +423,7 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
             )}
 
             <div className={styles.block}>
-              {!free && <p className={styles.policy}>{TICKET_POLICY}</p>}
+              {!free && <p className={styles.policy}>{site.ticketPolicy}</p>}
               <label className={styles.check}>
                 <input
                   type='checkbox'
@@ -425,7 +473,9 @@ export default function TicketCheckout({ event: e }: { event: ListedEvent }) {
               <p className={styles.error} role='alert'>
                 {!okContact
                   ? "Please check your name, email and phone."
-                  : !agree
+                  : !okGuests
+                    ? "Please add each guest's name."
+                    : !agree
                     ? free
                       ? "Please tick the box above."
                       : "Please agree to the refund policy."

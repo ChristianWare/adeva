@@ -39,7 +39,8 @@ export function kindsFor(b: AdminBooking): PayKind[] {
   }
   const s = sessionById(b.sessionId);
   const price = priceOf(b);
-  if (!s) return [];
+  // No charge: nothing to take.
+  if (!s || price <= 0) return [];
   if (b.depositPaid === 0) {
     const zoomFull = b.location === "zoom" && ZOOM_PAID_IN_FULL;
     return zoomFull || s.deposit >= price ? ["full"] : ["deposit", "full"];

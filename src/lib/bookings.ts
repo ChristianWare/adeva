@@ -575,6 +575,8 @@ export function toAdminBooking(
     bookedAt: row.createdAt.toISOString(),
     firstVisit: row.firstVisit,
     source: isAdminAdded(row.environment) ? "Added by Dionna" : "Online",
+    // The session's price for this booking: 0 for no charge.
+    price: row.price,
     depositPaid: row.paid,
     depositMethod: asPayMethod(row.payMethod),
     depositLinkSent: Boolean(link && link.kind !== "balance") || undefined,
@@ -651,6 +653,8 @@ export type AdminBookingInput = {
   note: string;
   /** Email the client their confirmation. */
   notify: boolean;
+  /** No charge (family, a favor): the price is $0, nothing is due. */
+  noCharge: boolean;
 };
 
 /** Tidies what the admin sent, without trusting any of it. */
@@ -686,6 +690,7 @@ export function readAdminBooking(body: unknown): AdminBookingInput | null {
       : null,
     note: pick(b.note, 2000),
     notify: b.notify !== false,
+    noCharge: b.noCharge === true,
   };
 }
 
@@ -718,6 +723,8 @@ export async function addAdminBooking(
   ) {
     return bad("Please choose a time.");
   }
+  // No charge: nothing to pay, now or at the visit.
+  if (r.noCharge) r = { ...r, deposit: "none" };
   if (r.deposit === "paid" && !r.payMethod) {
     return bad("Please say how the deposit was paid.");
   }
@@ -793,7 +800,7 @@ export async function addAdminBooking(
         location,
         status: "confirmed",
         firstVisit,
-        price: session.price,
+        price: r.noCharge ? 0 : session.price,
         paid,
         payMethod: paid > 0 ? r.payMethod : null,
         environment: "admin",
@@ -880,7 +887,7 @@ export async function addAdminBooking(
       phone: client.phone,
       child: null,
       firstVisit,
-      price: session.price,
+      price: final.price,
       paid: paidNow,
       receiptUrl,
       paymentId: final.squarePaymentId ?? "",

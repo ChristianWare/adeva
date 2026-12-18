@@ -687,11 +687,11 @@ export default function Analytics() {
                 />
               </div>
 
-              <p className={`${ui.muted} ${styles.foot}`}>
+              {/* <p className={`${ui.muted} ${styles.foot}`}>
                 From Plausible, for {reply?.site}. Numbers can be up to 5
                 minutes behind. Your own visits to the admin aren&apos;t
                 counted.
-              </p>
+              </p> */}
             </>
           )}
         </div>

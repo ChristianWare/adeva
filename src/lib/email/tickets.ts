@@ -1,6 +1,6 @@
 import "server-only";
 import type { ListedEvent } from "@/lib/events";
-import { TICKET_POLICY, centsLabel } from "@/lib/tickets";
+import { centsLabel } from "@/lib/tickets";
 import {
   C,
   clientFooter,
@@ -27,6 +27,8 @@ export type TicketEmailData = {
   name: string;
   email: string;
   phone: string;
+  /** Who's coming with them. */
+  guests: string[];
   receiptUrl: string | null;
   paymentId: string | null;
   testMode: boolean;
@@ -59,6 +61,9 @@ export function ticketEmail(d: TicketEmailData): Email {
     ["When", `${esc(e.longDate)}, ${esc(e.time)} <span style="color:${C.muted}">(Arizona time)</span>`],
     ["Where", where ? where.split("<br>").map(esc).join("<br>") : "Details coming soon"],
     [free ? "Spots" : "Tickets", esc(what)],
+    ...(d.guests.length
+      ? ([["Coming with you", d.guests.map(esc).join("<br>")]] as Row[])
+      : []),
     free
       ? ["Price", "Free"]
       : [
@@ -77,7 +82,7 @@ export function ticketEmail(d: TicketEmailData): Email {
     p(
       `Text Dionna at <a href="${business().sms}" style="color:${C.green}">${esc(business().phone)}</a> (texts only).`,
     ),
-    free ? "" : p(esc(TICKET_POLICY), true),
+    free ? "" : p(esc(business().ticketPolicy), true),
     p(`See you there,<br>Dionna`),
   ].join("");
 
@@ -89,10 +94,11 @@ export function ticketEmail(d: TicketEmailData): Email {
     `When: ${e.longDate}, ${e.time} (Arizona time)`,
     `Where: ${[e.venue, e.address].filter(Boolean).join(", ") || "Details coming soon"}`,
     `${free ? "Spots" : "Tickets"}: ${what}`,
+    d.guests.length ? `Coming with you: ${d.guests.join(", ")}` : "",
     free ? "Price: Free" : `Paid: ${centsLabel(d.totalCents)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`,
     "",
     `Questions? Text Dionna at ${business().phone}.`,
-    free ? "" : TICKET_POLICY,
+    free ? "" : business().ticketPolicy,
     "",
     "See you there,",
     "Dionna",
@@ -126,6 +132,9 @@ export function ownerTicketEmail(d: TicketEmailData, to: string): Email {
       `<a href="mailto:${esc(d.email)}" style="color:${C.green}">${esc(d.email)}</a><br>${esc(d.phone)}`,
     ],
     [free ? "Spots" : "Tickets", String(d.quantity)],
+    ...(d.guests.length
+      ? ([["Guests", d.guests.map(esc).join("<br>")]] as Row[])
+      : []),
     [
       "Paid",
       free
@@ -147,6 +156,7 @@ export function ownerTicketEmail(d: TicketEmailData, to: string): Email {
     `${e.title} · ${e.longDate}, ${e.time}`,
     `${d.name} · ${d.email} · ${d.phone}`,
     `${free ? "Spots" : "Tickets"}: ${d.quantity} · ${free ? "Free" : centsLabel(d.totalCents)}`,
+    d.guests.length ? `Guests: ${d.guests.join(", ")}` : "",
     `Spots taken: ${d.sold} of ${d.spots}`,
     `${d.origin}/admin/events`,
   ]

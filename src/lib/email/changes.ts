@@ -91,6 +91,7 @@ function paymentRows(d: ChangeEmailData): Row[] {
           ],
         ] as Row[])
       : []),
+    ...(d.price === 0 ? ([["Price", "No charge"]] as Row[]) : []),
   ];
 }
 

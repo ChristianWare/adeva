@@ -434,3 +434,18 @@
   padding: 0;
   border: none;
 }
+
+/* Add someone, under an event. */
+.addBox {
+  margin-top: 1.6rem;
+  padding: 1.8rem;
+  border-radius: 1.6rem;
+  background-color: var(--primary2);
+}
+
+.addTitle {
+  margin-bottom: 1.2rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--secondary3);
+}

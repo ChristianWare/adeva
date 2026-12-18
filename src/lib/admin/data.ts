@@ -81,6 +81,9 @@ export type AdminBooking = {
   /** Their first visit with Dionna (saved bookings). */
   firstVisit?: boolean;
   source: "Online" | "Added by Dionna";
+  /** What the session costs for this booking (0: no charge). Left out,
+   *  the session's own price. */
+  price?: number;
   /** Paid online through Square when booking, or taken in person when
    *  Dionna added the booking (then depositMethod says how). */
   depositPaid: number;
@@ -143,7 +146,8 @@ const SHORT: Record<SessionId, string> = {
 };
 
 export const sessionShort = (id: SessionId) => SHORT[id];
-export const priceOf = (bk: AdminBooking) => sessionById(bk.sessionId)!.price;
+export const priceOf = (bk: AdminBooking) =>
+  bk.price ?? sessionById(bk.sessionId)!.price;
 export const lengthOf = (bk: AdminBooking) => sessionById(bk.sessionId)!.length;
 export const endOf = (bk: AdminBooking) => bk.start + lengthOf(bk);
 

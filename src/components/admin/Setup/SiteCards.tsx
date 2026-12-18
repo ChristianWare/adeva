@@ -17,6 +17,7 @@ type Editable =
   | "area"
   | "policy"
   | "fullPolicy"
+  | "ticketPolicy"
   | "prepSteps"
   | "prepBring"
   | "prepSkip";
@@ -198,7 +199,7 @@ export function BusinessCard() {
 }
 
 export function PolicyCard() {
-  const s = useSiteSettings(["policy", "fullPolicy"]);
+  const s = useSiteSettings(["policy", "fullPolicy", "ticketPolicy"]);
   return (
     <Card title='Booking policy'>
       {s.saved === null ? (
@@ -230,12 +231,26 @@ export function PolicyCard() {
               disabled={!s.owner}
             />
           </Field>
+          <Field
+            label='Event tickets'
+            hint='Shown at checkout and in the ticket email, for paid events.'
+            wide
+          >
+            <textarea
+              className={ui.input}
+              style={{ minHeight: "7rem" }}
+              value={s.v.ticketPolicy ?? ""}
+              onChange={(e) => s.set("ticketPolicy", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
         </div>
       )}
       <p className={ui.muted} style={{ marginTop: "1.2rem" }}>
         This changes the words clients see, not how refunds work. The rules
         themselves (24 hours, the deposit kept, what&apos;s refunded) are built
-        in, so ask site support if those need to change.
+        in, so ask site support if those need to change. Event tickets are never
+        refunded by the site: refunds are yours to give in Square.
       </p>
       <Foot
         owner={s.owner}

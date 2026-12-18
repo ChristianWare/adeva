@@ -1,5 +1,6 @@
 import { FULL_PAYMENT_POLICY, POLICY } from "@/lib/bookingConfig";
 import { CONTACT } from "@/lib/contact";
+import { TICKET_POLICY } from "@/lib/tickets";
 import { PREP } from "@/lib/prep";
 import {
   DEFAULT_HOURS,
@@ -26,6 +27,9 @@ export type SiteInfo = {
   policy: string;
   /** The extra line for sessions paid in full. */
   fullPolicy: string;
+  /** The policy for event tickets (paid events): at checkout and in the
+   *  ticket email. */
+  ticketPolicy: string;
   /** Studio hours (Hours & time off). */
   hours: StudioHours;
   /** "Before you come" in emails (Settings): what to do, one per line. */
@@ -43,6 +47,7 @@ export const DEFAULT_SITE: SiteInfo = {
   area: CONTACT.area,
   policy: POLICY,
   fullPolicy: FULL_PAYMENT_POLICY,
+  ticketPolicy: TICKET_POLICY,
   hours: DEFAULT_HOURS,
   prepSteps: PREP.do.join("\n"),
   prepBring:

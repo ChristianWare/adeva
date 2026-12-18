@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import type { Payment } from "@/lib/admin/data";
+import type { Payment, PayMethod } from "@/lib/admin/data";
 import { digits, isEmail } from "@/lib/bookingRequest";
 import { todayAZ } from "@/lib/bookingTimes";
 import { db } from "@/lib/db";
@@ -81,6 +81,9 @@ export function readTicketRequest(body: unknown): TicketRequest | null {
     name: pick(b.name, 120),
     email: pick(b.email, 200).toLowerCase(),
     phone: pick(b.phone, 40),
+    guests: Array.isArray(b.guests)
+      ? b.guests.slice(0, MAX_PER_ORDER).map((g) => pick(g, 120))
+      : [],
     agree: b.agree === true,
   };
 }
@@ -111,6 +114,11 @@ export async function buyTickets(
   }
   if (r.name.length < 2 || !isEmail(r.email) || digits(r.phone).length < 10) {
     return { ok: false, status: 400, error: "Please check your name, email and phone." };
+  }
+  // One name for each ticket after the buyer's own.
+  const guests = r.guests.slice(0, r.quantity - 1);
+  if (guests.length !== r.quantity - 1 || guests.some((g) => g.length < 2)) {
+    return { ok: false, status: 400, error: "Please add each guest's name." };
   }
   if (!r.agree) {
     return { ok: false, status: 400, error: "Please agree to the refund policy." };
@@ -154,6 +162,7 @@ export async function buyTickets(
         email: r.email,
         phone: r.phone,
         quantity: r.quantity,
+        guests,
         amountCents: total,
         status: free ? "paid" : "holding",
         holdUntil: free ? null : new Date(now.getTime() + HOLD_MS),
@@ -233,6 +242,7 @@ export async function buyTickets(
     name: r.name,
     email: r.email,
     phone: r.phone,
+    guests,
     receiptUrl: payment?.receiptUrl ?? null,
     paymentId: payment?.id ?? null,
     testMode: !free && environment === "sandbox",
@@ -273,10 +283,18 @@ export type Attendee = {
   email: string;
   phone: string;
   quantity: number;
+  /** Who's coming with them. */
+  guests: string[];
   paid: string;
   on: string;
   testMode: boolean;
+  /** Added by Dionna in the admin. */
+  added: boolean;
 };
+
+/** An order Dionna added herself (Add someone), not one bought online. */
+export const isAdded = (o: { environment: string }) =>
+  o.environment === "admin";
 
 /** Who's coming to an event: paid orders, oldest first. */
 export async function attendees(eventId: string): Promise<Attendee[]> {
@@ -290,9 +308,15 @@ export async function attendees(eventId: string): Promise<Attendee[]> {
     email: o.email,
     phone: o.phone,
     quantity: o.quantity,
-    paid: centsLabel(o.amountCents),
+    guests: o.guests,
+    paid: isAdded(o)
+      ? o.amountCents > 0
+        ? `${centsLabel(o.amountCents)} · ${o.payMethod ?? "Cash"}`
+        : "No charge"
+      : centsLabel(o.amountCents),
     on: todayAZ(o.createdAt),
     testMode: o.environment === "sandbox" && o.amountCents > 0,
+    added: isAdded(o),
   }));
 }
 
@@ -310,9 +334,10 @@ export async function ticketPayments(): Promise<Payment[]> {
     clientId: "",
     on: todayAZ(o.createdAt),
     kind: "Tickets",
-    method: "Card",
+    // Paid to Dionna in person (Add someone), or online by card.
+    method: (isAdded(o) ? (o.payMethod ?? "Cash") : "Card") as PayMethod,
     amount: o.amountCents / 100,
-    online: true,
+    online: !isAdded(o),
     ticket: {
       eventId: o.eventId,
       title: o.event.title,
@@ -320,4 +345,133 @@ export async function ticketPayments(): Promise<Payment[]> {
       quantity: o.quantity,
     },
   }));
+}
+
+/* ---------- Adding someone (the admin) ---------- */
+
+export type NewAttendee = {
+  name: string;
+  email: string;
+  phone: string;
+  quantity: number;
+  guests: string[];
+  /** Cents they paid Dionna; 0 for no charge. */
+  amountCents: number;
+  method: PayMethod | null;
+  /** Email them the "You're in" confirmation. */
+  notify: boolean;
+};
+
+const ADD_MAX = 20;
+const METHODS: PayMethod[] = ["Card", "Cash", "Zelle", "HSA/FSA"];
+
+/** Tidies what the admin sent, without trusting any of it. */
+export function readNewAttendee(body: unknown): NewAttendee | null {
+  if (!body || typeof body !== "object") return null;
+  const b = body as Record<string, unknown>;
+  const cents =
+    typeof b.amount === "string" && b.amount.trim()
+      ? Math.round(Number(b.amount.replace(/[$,\s]/g, "")) * 100)
+      : 0;
+  return {
+    name: pick(b.name, 120),
+    email: pick(b.email, 200).toLowerCase(),
+    phone: pick(b.phone, 40),
+    quantity: typeof b.quantity === "number" ? b.quantity : NaN,
+    guests: Array.isArray(b.guests)
+      ? b.guests
+          .slice(0, ADD_MAX)
+          .map((g) => pick(g, 120))
+          .filter(Boolean)
+      : [],
+    amountCents: Number.isFinite(cents) ? cents : NaN,
+    method: METHODS.includes(b.method as PayMethod)
+      ? (b.method as PayMethod)
+      : null,
+    notify: b.notify === true,
+  };
+}
+
+/** Puts someone on an event's list that Dionna adds herself: family, a
+ *  friend, someone who paid her in person. No card is charged. They take
+ *  spots like anyone else (she may go over the spots on purpose), and
+ *  get the "You're in" email if she asks. */
+export async function addAttendee(
+  eventId: string,
+  a: NewAttendee,
+  origin: string,
+): Promise<
+  { ok: true; emailed: boolean } | { ok: false; status: number; error: string }
+> {
+  await primeSite();
+  const bad = (error: string, status = 400) =>
+    ({ ok: false, status, error }) as const;
+  if (a.name.length < 2) return bad("Please add their name.");
+  if (!Number.isInteger(a.quantity) || a.quantity < 1 || a.quantity > ADD_MAX) {
+    return bad(`Choose 1 to ${ADD_MAX} spots.`);
+  }
+  if (a.email && !isEmail(a.email))
+    return bad("That email doesn't look right.");
+  if (a.phone && digits(a.phone).length < 10) {
+    return bad("Please check the phone number.");
+  }
+  if (
+    !Number.isInteger(a.amountCents) ||
+    a.amountCents < 0 ||
+    a.amountCents > 10_000_000
+  ) {
+    return bad("Please check the amount.");
+  }
+  if (a.amountCents > 0 && !a.method) return bad("Please say how they paid.");
+  if (a.notify && !a.email)
+    return bad("Add their email to send a confirmation.");
+
+  const event = await db.event.findUnique({ where: { id: eventId } });
+  if (!event || event.deletedAt || !event.sellTickets) {
+    return bad("This event doesn't take sign-ups here.", 404);
+  }
+  const guests = a.guests.slice(0, a.quantity - 1);
+  const order = await db.ticketOrder.create({
+    data: {
+      eventId,
+      name: a.name,
+      email: a.email,
+      phone: a.phone,
+      quantity: a.quantity,
+      guests,
+      amountCents: a.amountCents,
+      payMethod: a.amountCents > 0 ? a.method : null,
+      status: "paid",
+      environment: "admin",
+    },
+  });
+
+  let emailed = false;
+  if (a.notify && a.email) {
+    emailed = await sendEmail(
+      ticketEmail({
+        id: order.id,
+        event: toListed(rowToSite(event)),
+        quantity: a.quantity,
+        unitCents: Math.round(a.amountCents / a.quantity),
+        totalCents: a.amountCents,
+        name: a.name,
+        email: a.email,
+        phone: a.phone,
+        guests,
+        receiptUrl: null,
+        paymentId: null,
+        testMode: false,
+        sold: await used(db, eventId),
+        spots: event.spots ?? 0,
+        origin,
+      }),
+    );
+    if (emailed) {
+      await db.ticketOrder
+        .update({ where: { id: order.id }, data: { emailedAt: new Date() } })
+        .catch(() => null);
+    }
+  }
+  return { ok: true, emailed };
 }

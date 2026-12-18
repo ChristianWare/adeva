@@ -28,6 +28,7 @@ export type SiteEdit = Pick<
   | "area"
   | "policy"
   | "fullPolicy"
+  | "ticketPolicy"
   | "prepSteps"
   | "prepBring"
   | "prepSkip"
@@ -66,6 +67,7 @@ function merge(saved: Saved): SiteInfo {
     area: pick("area"),
     policy: pick("policy"),
     fullPolicy: pick("fullPolicy"),
+    ticketPolicy: pick("ticketPolicy"),
     hours: asHours(saved.hours),
     prepSteps: pick("prepSteps"),
     // These two may be saved empty, to leave them out.
@@ -108,6 +110,7 @@ const LIMITS: Record<keyof SiteEdit, number> = {
   area: 80,
   policy: 1500,
   fullPolicy: 800,
+  ticketPolicy: 600,
   prepSteps: 1200,
   prepBring: 300,
   prepSkip: 800,

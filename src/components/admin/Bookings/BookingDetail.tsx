@@ -694,8 +694,14 @@ export default function BookingDetail({ id }: { id: string }) {
             <dl className={ui.dl}>
               <div>
                 <dt>Session price</dt>
-                <dd className={ui.strong}>{money(price)}</dd>
+                <dd className={ui.strong}>
+                  {price === 0
+                    ? `No charge (usually ${money(s.price)})`
+                    : money(price)}
+                </dd>
               </div>
+              {price > 0 && (
+              <>
               <div>
                 <dt>
                   {b.depositPaid > 0 && b.depositPaid >= price
@@ -739,6 +745,8 @@ export default function BookingDetail({ id }: { id: string }) {
                   )}
                 </dd>
               </div>
+              </>
+              )}
               {b.refund && (
                 <div>
                   <dt>Refunded</dt>

@@ -50,6 +50,8 @@ export type NewBookingInput = {
   payMethod: PayMethod | null;
   note: string;
   notify: boolean;
+  /** No charge: the price is $0. */
+  noCharge?: boolean;
 };
 type Created =
   | { ok: true; id: string; emailed: boolean }
@@ -149,6 +151,8 @@ type Store = {
   deleteForGood: (ids: Partial<TrashIds>) => Promise<Done>;
   /** Deletes everything in Trash for good. */
   emptyTrash: () => Promise<Done>;
+  /** Loads everything from the database again. */
+  refresh: () => Promise<void>;
   /** A notice, bottom right: "Booking moved", or "Booking added · $175
    *  charged" (the part after " · " shows smaller). Success unless said. */
   toast: (message: string, kind?: ToastKind) => void;
@@ -664,6 +668,7 @@ export function AdminStore({
         n === 1 ? "Deleted for good" : `${n} deleted for good`,
       ),
     emptyTrash: () => trashAction("empty", {}, () => "Trash emptied"),
+    refresh: async () => apply(await loadLive()),
     toast,
   };
 

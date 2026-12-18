@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import Logo from "@/components/shared/Logo/Logo";
 import { IconEye, IconLock } from "../icons";
 import { useAppPage } from "../useAppPage";
@@ -48,22 +48,10 @@ export default function Login() {
   };
 
   return (
-    <main className={styles.page}>
-      <div className={styles.panel}>
-        <div className={styles.formSide}>
-          <Link href='/' aria-label='Adeva4Wellness home'>
-            <Logo className={styles.logo} />
-          </Link>
-
-          <div className={styles.box}>
-            <p className={styles.eyebrow}>
-              <IconLock /> Admin
-            </p>
-            <h1 className={styles.title}>Welcome back</h1>
-            <p className={styles.lead}>
-              Sign in to see your bookings, clients and events.
-            </p>
-
+    <LoginFrame
+      title='Welcome back'
+      lead='Sign in to see your bookings, clients and events.'
+    >
             <form className={styles.form} onSubmit={submit} noValidate>
               <label className={styles.field}>
                 <span className={styles.label}>Username</span>
@@ -81,7 +69,12 @@ export default function Login() {
                 />
               </label>
               <label className={styles.field}>
-                <span className={styles.label}>Password</span>
+                <span className={styles.labelRow}>
+                  <span className={styles.label}>Password</span>
+                  <Link href='/login/forgot' className={styles.forgot}>
+                    Forgot password?
+                  </Link>
+                </span>
                 <span className={styles.passWrap}>
                   <input
                     className={styles.input}
@@ -120,10 +113,41 @@ export default function Login() {
                 {busy ? "Signing in…" : "Sign in"}
               </button>
             </form>
+    </LoginFrame>
+  );
+}
+
+/** The sign-in pages' frame: the logo, a heading and the photo beside. */
+export function LoginFrame({
+  title,
+  lead,
+  back = { href: "/", text: "Back to the site" },
+  children,
+}: {
+  title: string;
+  lead: ReactNode;
+  back?: { href: string; text: string };
+  children: ReactNode;
+}) {
+  return (
+    <main className={styles.page}>
+      <div className={styles.panel}>
+        <div className={styles.formSide}>
+          <Link href='/' aria-label='Adeva4Wellness home'>
+            <Logo className={styles.logo} />
+          </Link>
+
+          <div className={styles.box}>
+            <p className={styles.eyebrow}>
+              <IconLock /> Admin
+            </p>
+            <h1 className={styles.title}>{title}</h1>
+            <p className={styles.lead}>{lead}</p>
+            {children}
           </div>
 
-          <Link href='/' className={styles.back}>
-            Back to the site
+          <Link href={back.href} className={styles.back}>
+            {back.text}
           </Link>
         </div>
 
