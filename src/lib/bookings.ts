@@ -52,6 +52,7 @@ import { getSquareAccess } from "@/lib/square/connection";
 import { SquareError } from "@/lib/square/http";
 import { readTimeOff } from "@/lib/timeOff";
 import { primeSite, site as business } from "@/lib/siteSettings";
+import { purgeDeleted } from "@/lib/deletedBookings";
 
 /** Online bookings: what's taken, booking and paying in one step, and the
  *  saved bookings as the admin shows them. */
@@ -63,6 +64,8 @@ const HOLD_MS = 5 * 60_000;
 const TAKEN = ["confirmed", "completed", "no-show"];
 
 export const takenWhere = (now: Date): Prisma.BookingWhereInput => ({
+  // A deleted booking frees its time.
+  deletedAt: null,
   OR: [
     { status: { in: TAKEN } },
     { status: "holding", holdUntil: { gt: now } },
@@ -408,6 +411,8 @@ const PAY_METHODS: PayMethod[] = ["Card", "Cash", "Zelle", "HSA/FSA"];
  *  own data so every page shows them. Health details are left out unless
  *  the person signed in may see them. */
 export async function adminBookings(canSeeHealth: boolean) {
+  // Deleted more than 30 days ago: gone for good first.
+  await purgeDeleted();
   const [rows, people] = await Promise.all([
     db.booking.findMany({
       where: { status: { in: STATUSES } },
@@ -433,13 +438,18 @@ export async function adminBookings(canSeeHealth: boolean) {
     }),
   ]);
 
+  // Deleted ones are listed apart, under Bookings > Deleted only.
   const bookings: AdminBooking[] = [];
+  const deleted: AdminBooking[] = [];
   for (const row of rows) {
     if (!sessionById(row.sessionId)) continue;
-    bookings.push(toAdminBooking(row, row.payLinks[0]));
+    (row.deletedAt ? deleted : bookings).push(
+      toAdminBooking(row, row.payLinks[0]),
+    );
   }
   return {
     bookings,
+    deleted,
     clients: people.map((c) => toAdminClient(c, canSeeHealth)),
   };
 }
@@ -544,6 +554,7 @@ export function toAdminBooking(
     clientId: row.clientId,
     sessionId: row.sessionId as SessionId,
     day: row.day,
+    deletedAt: row.deletedAt ? row.deletedAt.toISOString() : undefined,
     start: row.start,
     location: row.location === "zoom" ? "zoom" : "studio",
     status: row.status as BookingStatus,
@@ -745,7 +756,7 @@ export async function addAdminBooking(
     // A first visit unless the session is for returning clients, they
     // said they've had one, or this client has been before.
     const before = await tx.booking.count({
-      where: { clientId: client.id, status: { in: TAKEN } },
+      where: { clientId: client.id, status: { in: TAKEN }, deletedAt: null },
     });
     const firstVisit =
       !session.returningOnly &&

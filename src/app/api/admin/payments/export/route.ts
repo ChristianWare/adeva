@@ -52,6 +52,8 @@ export async function GET(request: Request) {
   const [bookings, orders] = await Promise.all([
     db.booking.findMany({
       where: {
+        // Deleted bookings are left out, as on the Payments page.
+        deletedAt: null,
         OR: [
           { paid: { gt: 0 }, createdAt: { gte: from, lt: to } },
           { balancePaidAt: { gte: from, lt: to } },

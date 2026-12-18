@@ -131,6 +131,9 @@ export async function changeBooking(
   if (!row || row.status === "holding") {
     return bad("That booking couldn't be found.", 404);
   }
+  if (row.deletedAt) {
+    return bad("This booking is in Deleted. Restore it first.", 409);
+  }
   const session = sessionById(row.sessionId);
   if (!session) return bad("That booking's session no longer exists.", 404);
 

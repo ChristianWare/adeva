@@ -132,7 +132,7 @@ export async function createPayLink(
     where: { id: bookingId },
     include: { client: true },
   });
-  if (!row)
+  if (!row || row.deletedAt)
     return {
       ok: false as const,
       status: 404,
@@ -253,7 +253,7 @@ export async function chargeBooking(p: {
     where: { id: p.bookingId },
     include: { client: true },
   });
-  if (!row) return bad("That booking couldn't be found.", 404);
+  if (!row || row.deletedAt) return bad("That booking couldn't be found.", 404);
   const amount = amountFor(row, p.kind);
   if (amount === null) return bad("This is already paid, or no longer due.");
 

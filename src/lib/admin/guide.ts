@@ -84,6 +84,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Open a booking to see the client, the session, the payment and their forms.",
       "Bookings made on your website arrive here on their own, with the deposit already paid.",
       "Tap a column heading to sort by it, and tap it again to flip the order. Ten bookings show per page.",
+      "Deleted bookings wait under Deleted for 30 days, where you can restore them, then they're deleted for good.",
       "Inside a booking you can move it to a new time, mark a no-show, or take a payment: send a payment link, take a card over the phone, or mark it paid in person.",
       "A payment link stays open until it's paid. Copy link puts it on your clipboard to text them; it can also be emailed.",
       "Cancelling a booking that was paid in full can refund everything except the deposit to their card, through Square.",

@@ -67,6 +67,9 @@ type Store = {
   now: number;
   today: string;
   bookings: AdminBooking[];
+  /** Deleted bookings, under Bookings > Deleted until they're removed for
+   *  good. Everything else uses `bookings`, which leaves them out. */
+  deletedBookings: AdminBooking[];
   clients: Client[];
   timeOff: TimeOff[];
   /** Studio hours (Hours & time off). */
@@ -119,8 +122,12 @@ type Store = {
   publishEvent: (id: string, published: boolean) => Promise<void>;
   /** Deletes an event for good, with its ticket orders. */
   deleteEvent: (id: string) => Promise<Done>;
-  /** Deletes a booking for good. */
+  /** Moves a booking to Deleted (restorable for 30 days). */
   deleteBooking: (id: string) => Promise<Done>;
+  /** Puts a deleted booking back. */
+  restoreBooking: (id: string) => Promise<Done>;
+  /** Removes a deleted booking for good. */
+  deleteForever: (id: string) => Promise<Done>;
   /** A notice, bottom right: "Booking moved", or "Booking added · $175
    *  charged" (the part after " · " shows smaller). Success unless said. */
   toast: (message: string, kind?: ToastKind) => void;
@@ -143,6 +150,7 @@ export function AdminStore({
 }) {
   const [now, setNow] = useState(() => Date.now());
   const [bookings, setBookings] = useState<AdminBooking[]>([]);
+  const [deletedBookings, setDeleted] = useState<AdminBooking[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [timeOff, setTimeOff] = useState<TimeOff[]>([]);
   const site = useSite();
@@ -161,6 +169,7 @@ export function AdminStore({
       if (!live) return;
       if (got.bookings) {
         setBookings(got.bookings.bookings);
+        setDeleted(got.bookings.deleted ?? []);
         setClients(got.bookings.clients);
       }
       if (got.events) {
@@ -224,15 +233,9 @@ export function AdminStore({
       const data = (await res.json().catch(() => null)) as
         (T & { error?: string }) | null;
       if (!res.ok || !data) {
-        // No reason given: 404 or 405 means the site doesn't have this
-        // action yet (an update that hasn't finished, or a dev server that
-        // needs restarting).
-        const missing = !data && (res.status === 404 || res.status === 405);
         return failed(
           data?.error ??
-            (missing
-              ? "The site isn't ready for that yet. Refresh the page and try again. If it keeps happening, the site needs restarting."
-              : "That couldn't be saved. Please try again."),
+            noReason(res.status, "That couldn't be saved. Please try again."),
         );
       }
       return { ok: true, data };
@@ -265,7 +268,11 @@ export function AdminStore({
       } | null;
       if (!res.ok || !data?.booking) {
         return failed(
-          data?.error ?? "That change couldn't be saved. Please try again.",
+          data?.error ??
+            noReason(
+              res.status,
+              "That change couldn't be saved. Please try again.",
+            ),
         );
       }
       const saved = data.booking;
@@ -298,6 +305,7 @@ export function AdminStore({
     now,
     today,
     bookings,
+    deletedBookings,
     clients,
     timeOff,
     hours,
@@ -588,13 +596,37 @@ export function AdminStore({
       return { ok: true };
     },
     deleteBooking: async (id) => {
-      const got = await send(
+      const got = await send<{ booking: AdminBooking }>(
         `/api/admin/bookings/${encodeURIComponent(id)}`,
         "DELETE",
       );
       if (!got.ok) return got;
+      const gone = got.data.booking;
       setBookings((list) => list.filter((b) => b.id !== id));
-      toast("Booking deleted");
+      setDeleted((list) => [gone, ...list.filter((b) => b.id !== id)]);
+      toast("Booking deleted · in Deleted for 30 days");
+      return { ok: true };
+    },
+    restoreBooking: async (id) => {
+      const got = await send<{ booking: AdminBooking }>(
+        `/api/admin/bookings/${encodeURIComponent(id)}/restore`,
+        "POST",
+      );
+      if (!got.ok) return got;
+      const back = got.data.booking;
+      setDeleted((list) => list.filter((b) => b.id !== id));
+      setBookings((list) => [back, ...list.filter((b) => b.id !== id)]);
+      toast("Booking restored");
+      return { ok: true };
+    },
+    deleteForever: async (id) => {
+      const got = await send(
+        `/api/admin/bookings/${encodeURIComponent(id)}?forever=1`,
+        "DELETE",
+      );
+      if (!got.ok) return got;
+      setDeleted((list) => list.filter((b) => b.id !== id));
+      toast("Booking deleted for good");
       return { ok: true };
     },
     toast,
@@ -608,8 +640,26 @@ export function AdminStore({
   );
 }
 
+/** What to say when the site replied without a reason (no JSON), by the
+ *  reply's status. */
+function noReason(status: number, fallback: string) {
+  // The site doesn't have this action: an update that hasn't finished.
+  if (status === 404 || status === 405) {
+    return "The site isn't ready for that yet. Refresh the page and try again. If it keeps happening, the site needs restarting.";
+  }
+  // The site itself failed (a crash, not a refusal).
+  if (status >= 500) {
+    return `Something went wrong on the site (error ${status}). Refresh the page to see what was saved, then try again. The details are in the site's log.`;
+  }
+  return fallback;
+}
+
 type Live = {
-  bookings: { bookings: AdminBooking[]; clients: Client[] } | null;
+  bookings: {
+    bookings: AdminBooking[];
+    deleted?: AdminBooking[];
+    clients: Client[];
+  } | null;
   events: AdminEvent[] | null;
   hours: { hours: StudioHours; timeOff: TimeOff[] } | null;
   tickets: Payment[];
@@ -627,7 +677,11 @@ async function loadLive(): Promise<Live> {
     }
   };
   const [bookings, events, tickets, hours] = await Promise.all([
-    read<{ bookings: AdminBooking[]; clients: Client[] }>("/api/admin/bookings"),
+    read<{
+      bookings: AdminBooking[];
+      deleted?: AdminBooking[];
+      clients: Client[];
+    }>("/api/admin/bookings"),
     read<{ events: AdminEvent[] }>("/api/admin/events"),
     read<{ payments: Payment[] }>("/api/admin/tickets"),
     read<{ hours: StudioHours; timeOff: TimeOff[] }>("/api/admin/hours"),

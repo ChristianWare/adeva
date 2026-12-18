@@ -29,13 +29,13 @@ import { primeSite } from "@/lib/siteSettings";
 async function bookingFor(clientId: string, bookingId: string | null) {
   if (!bookingId) return null;
   const b = await db.booking.findUnique({ where: { id: bookingId } });
-  return b && b.clientId === clientId ? b : null;
+  return b && b.clientId === clientId && !b.deletedAt ? b : null;
 }
 
 /** Their next booking, for a link sent from the client page. */
 async function nextBooking(clientId: string) {
   return db.booking.findFirst({
-    where: { clientId, status: "confirmed" },
+    where: { clientId, status: "confirmed", deletedAt: null },
     orderBy: [{ day: "asc" }, { start: "asc" }],
   });
 }

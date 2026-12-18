@@ -19,6 +19,7 @@ import {
 import { sessionById } from "@/lib/bookingConfig";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
 import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
+import DeletedBooking from "./DeletedBooking";
 import { IconCheck } from "../icons";
 import { useAdmin, type Done } from "../store";
 import {
@@ -56,12 +57,12 @@ export default function BookingDetail({ id }: { id: string }) {
   // A change being saved, and why the last one couldn't be.
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ at: string; text: string } | null>(null);
-  // Deleting: the "Are you sure?" card, and once it's gone, back to the
-  // list (without a "not found" in between).
+  // Deleting: the "Are you sure?" card, then back to the list. (Next
+  // keeps this page's state for when it's opened again, so nothing here
+  // may hide the page afterwards.)
   const router = useRouter();
   const [askDelete, setAskDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [deleted, setDeleted] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const closeAsk = () => {
     setAskDelete(false);
@@ -69,7 +70,9 @@ export default function BookingDetail({ id }: { id: string }) {
   };
 
   if (!b) {
-    if (deleted) return null;
+    // In Bookings > Deleted: restore it or delete it for good.
+    const gone = admin.deletedBookings.find((x) => x.id === id);
+    if (gone) return <DeletedBooking b={gone} />;
     return (
       <div>
         <PageHead
@@ -215,12 +218,12 @@ export default function BookingDetail({ id }: { id: string }) {
             setDeleting(true);
             setDeleteError("");
             const done = await admin.deleteBooking(b.id);
+            setDeleting(false);
             if (!done.ok) {
-              setDeleting(false);
               setDeleteError(done.error);
               return;
             }
-            setDeleted(true);
+            setAskDelete(false);
             router.push("/admin/bookings");
           }}
           onCancel={closeAsk}
@@ -230,17 +233,20 @@ export default function BookingDetail({ id }: { id: string }) {
               {cl?.name ?? "This client"}&apos;s {s.group} session on{" "}
               {formatDay(b.day, true)} at {formatTime(b.start)}
             </strong>{" "}
-            is removed for good, and that time opens up on the website again.
-            {cl ? ` ${first} isn't emailed.` : ""}
+            moves to Deleted, and its time opens up on the website. You can
+            restore it from there for 30 days, then it&apos;s deleted for good.
           </p>
           {paidTotal > 0 && (
             <p>
               <strong>{money(paidTotal)} was paid.</strong> Deleting
-              doesn&apos;t refund it. To give money back, cancel the booking
-              instead, or refund it in Square.
+              doesn&apos;t refund it: cancel the booking instead, or refund it
+              in Square.
             </p>
           )}
-          <p>The client and their form stay in Clients.</p>
+          <p>
+            {cl ? `${first} isn't emailed, and stays` : "The client stays"} in
+            Clients with their form.
+          </p>
         </ConfirmDialog>
       )}
 

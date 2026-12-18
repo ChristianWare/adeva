@@ -133,7 +133,7 @@ export async function runReminders(
   // Sessions from before today count as done unless Dionna said
   // otherwise (a no-show, or cancelled).
   const marked = await db.booking.updateMany({
-    where: { status: "confirmed", day: { lt: today } },
+    where: { status: "confirmed", day: { lt: today }, deletedAt: null },
     data: { status: "completed" },
   });
 
@@ -150,6 +150,7 @@ export async function runReminders(
     const where: Prisma.BookingWhereInput = {
       day: { gte: k.from, lte: k.to },
       status: { in: k.statuses },
+      deletedAt: null,
       [k.field]: null,
       client: { email: { not: null } },
     };

@@ -2,6 +2,8 @@ import { connection } from "next/server";
 import { fail, json, sameOrigin, siteOrigin } from "@/lib/admin/http";
 import { currentAdmin } from "@/lib/admin/session";
 import { changeBooking, readChange } from "@/lib/bookingChanges";
+import { deleteForever, softDelete } from "@/lib/deletedBookings";
+import { adminView } from "@/lib/payments";
 import { db, dbConfigured } from "@/lib/db";
 
 /** One change to a saved booking: cancel, restore, done, no-show,
@@ -12,9 +14,9 @@ import { db, dbConfigured } from "@/lib/db";
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: Ctx) {
-  await connection();
-  if (!sameOrigin(request)) return fail(403, "That request was refused.");
   try {
+    await connection();
+    if (!sameOrigin(request)) return fail(403, "That request was refused.");
     const me = await currentAdmin();
     if (!me) return fail(401, "Not signed in.");
     if (!dbConfigured()) return fail(503, "The database isn't set up yet.");
@@ -38,21 +40,29 @@ export async function PATCH(request: Request, { params }: Ctx) {
   }
 }
 
-/** Deletes a booking for good, with its payment links, and frees its
- *  time on the website. The client stays (with their form), nobody is
- *  emailed, and nothing is refunded: money already paid stays in Square. */
+/** Moves a booking to Bookings > Deleted, where it can be restored for
+ *  30 days (lib/deletedBookings.ts). Its time opens up on the website and
+ *  its open payment links stop working. With ?forever=1, a booking that's
+ *  already in Deleted is removed for good. Nobody is emailed and nothing
+ *  is refunded: money already paid stays in Square. */
 export async function DELETE(request: Request, { params }: Ctx) {
-  await connection();
-  if (!sameOrigin(request)) return fail(403, "That request was refused.");
   try {
+    await connection();
+    if (!sameOrigin(request)) return fail(403, "That request was refused.");
     const me = await currentAdmin();
     if (!me) return fail(401, "Not signed in.");
     if (!dbConfigured()) return fail(503, "The database isn't set up yet.");
     const { id } = await params;
-    // Payment links go with it (onDelete: Cascade).
-    const gone = await db.booking.deleteMany({ where: { id } });
-    if (gone.count === 0) return fail(404, "That booking is already gone.");
-    return json({ ok: true });
+    const forever = new URL(request.url).searchParams.get("forever") === "1";
+    if (forever) {
+      const done = await deleteForever(id);
+      if (!done.ok) return fail(done.status, done.error);
+      return json({ ok: true });
+    }
+    const done = await softDelete(id);
+    if (!done.ok) return fail(done.status, done.error);
+    const row = await db.booking.findUniqueOrThrow({ where: { id } });
+    return json({ ok: true, booking: await adminView(row) });
   } catch (error) {
     console.error("[admin delete booking]", error);
     return fail(

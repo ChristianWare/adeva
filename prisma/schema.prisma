@@ -149,6 +149,10 @@ model Booking {
   refunded          Int       @default(0)
   refundIds         String[]  @default([])
   refundedAt        DateTime?
+  /// When it was deleted in the admin. It stays under Bookings > Deleted
+  /// for 30 days (and can be restored), then it's removed for good (see
+  /// lib/deletedBookings.ts). Everything else leaves deleted ones out.
+  deletedAt         DateTime?
   /// Links sent to the client to pay online.
   payLinks          PaymentLink[]
   emailedAt       DateTime?

@@ -357,6 +357,13 @@ a.row:hover .rowName {
   color: var(--gray3);
 }
 
+/* A booking in Bookings > Deleted. */
+.deletedPill {
+  background-color: #fbe9e7;
+  box-shadow: inset 0 0 0 1px rgba(180, 35, 24, 0.3);
+  color: #b42318;
+}
+
 .warn {
   background-color: var(--primary2);
   box-shadow: inset 0 0 0 1px rgba(152, 106, 62, 0.4);

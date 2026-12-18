@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  experimental: {
+    // No dev build cache kept on disk between runs of npm run dev: with
+    // it, a restart after an update could keep serving an old copy of a
+    // route (deleting or cancelling a booking failed that way). A restart
+    // now always builds from the files as they are.
+    turbopackFileSystemCacheForDev: false,
+  },
   // The PDFs (receipts and signed forms) are made on the server in the
   // site's fonts, read from public/fonts: ship them with every function.
   outputFileTracingIncludes: {

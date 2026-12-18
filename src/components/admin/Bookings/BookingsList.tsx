@@ -6,6 +6,9 @@ import {
   atMs,
   endOf,
   flagsOf,
+  goneOn,
+  KEEP_DELETED_DAYS,
+  shortDate,
   money,
   owed,
   priceOf,
@@ -20,10 +23,10 @@ import { useAdmin } from "../store";
 import { Card, PageHead, StatusPill, Where } from "../ui";
 import ui from "../ui.module.css";
 
-type Tab = "upcoming" | "past" | "cancelled" | "all";
+type Tab = "upcoming" | "past" | "cancelled" | "all" | "deleted";
 
 export default function BookingsList() {
-  const { bookings, client, now, canSeeHealth } = useAdmin();
+  const { bookings, deletedBookings, client, now, canSeeHealth } = useAdmin();
   const [tab, setTab] = useState<Tab>("upcoming");
   const [q, setQ] = useState("");
 
@@ -35,6 +38,7 @@ export default function BookingsList() {
     past: bookings.filter((b) => b.status !== "cancelled" && isPast(b)),
     cancelled: bookings.filter((b) => b.status === "cancelled"),
     all: bookings,
+    deleted: deletedBookings,
   };
 
   const needle = q.trim().toLowerCase();
@@ -126,8 +130,16 @@ export default function BookingsList() {
       phoneEnd: true,
       label: "Status",
       width: "8.5rem",
-      sort: (b) => b.status,
-      cell: (b) => <StatusPill status={b.status} />,
+      sort: (b) => (b.deletedAt ? goneOn(b.deletedAt) : b.status),
+      cell: (b) =>
+        b.deletedAt ? (
+          <span className={tbl.two}>
+            <span className={`${ui.pill} ${ui.deletedPill}`}>Deleted</span>
+            <small>Gone {shortDate(goneOn(b.deletedAt))}</small>
+          </span>
+        ) : (
+          <StatusPill status={b.status} />
+        ),
     },
     {
       key: "paid",
@@ -161,6 +173,7 @@ export default function BookingsList() {
     { key: "past", label: "Past" },
     { key: "cancelled", label: "Cancelled" },
     { key: "all", label: "All" },
+    { key: "deleted", label: "Deleted" },
   ];
 
   return (
@@ -197,6 +210,13 @@ export default function BookingsList() {
         </label>
       </div>
 
+      {tab === "deleted" && (
+        <p className={ui.muted} style={{ marginBottom: "1.6rem" }}>
+          Deleted bookings stay here for {KEEP_DELETED_DAYS} days, then
+          they&apos;re deleted for good. Open one to restore it.
+        </p>
+      )}
+
       <Card>
         <DataTable
           key={tab}
@@ -208,7 +228,11 @@ export default function BookingsList() {
           // Upcoming reads soonest first; everything else newest first.
           sort={{ key: "date", dir: tab === "upcoming" ? "asc" : "desc" }}
           resetKey={needle}
-          empty='No bookings match.'
+          empty={
+            tab === "deleted" && !needle
+              ? "Nothing deleted in the last 30 days."
+              : "No bookings match."
+          }
           noun={["booking", "bookings"]}
         />
       </Card>

@@ -60,6 +60,9 @@ export type Client = {
 export type Note = { on: string; text: string };
 
 export type AdminBooking = {
+  /** When it was deleted (ISO): it's under Bookings > Deleted until it's
+   *  removed for good, 30 days on. */
+  deletedAt?: string;
   id: string;
   clientId: string;
   sessionId: SessionId;
@@ -198,6 +201,14 @@ export function ageOf(dob: string, today: string) {
   if (months < 24) return `${months} months old`;
   return `${Math.floor(months / 12)} years old`;
 }
+
+/** How long a deleted booking can still be restored, in days. */
+export const KEEP_DELETED_DAYS = 30;
+
+/** The day (Arizona) a booking deleted at `deletedAt` (ISO) is removed
+ *  for good. */
+export const goneOn = (deletedAt: string) =>
+  addDays(todayAZ(new Date(deletedAt)), KEEP_DELETED_DAYS);
 
 /** A day `n` days after `day`. */
 export function addDays(day: string, n: number) {
