@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -25,7 +26,11 @@ import type { AdminUser } from "@/lib/admin/auth";
 import type { EventInput } from "@/lib/eventInput";
 import { sessionById } from "@/lib/bookingConfig";
 import { todayAZ } from "@/lib/bookingTimes";
-import styles from "./store.module.css";
+import Toasts, {
+  toastMs,
+  type ToastItem,
+  type ToastKind,
+} from "./Toasts/Toasts";
 
 /** The admin's working data. Bookings made on the website or added
  *  here, and events added here, are real and come from the database;
@@ -114,7 +119,9 @@ type Store = {
   saveEvent: (input: EventInput, id?: string) => Promise<Saved>;
   publishEvent: (id: string, published: boolean) => Promise<void>;
   deleteEvent: (id: string) => Promise<void>;
-  toast: (message: string) => void;
+  /** A notice, bottom right: "Booking moved", or "Booking added · $175
+   *  charged" (the part after " · " shows smaller). Success unless said. */
+  toast: (message: string, kind?: ToastKind) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -140,9 +147,8 @@ export function AdminStore({
   const [ticketPayments, setTicketPayments] = useState<Payment[]>([]);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
   const seq = useRef(1000);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // The real bookings and events, added in front of the sample data.
   useEffect(() => {
@@ -175,11 +181,22 @@ export function AdminStore({
 
   const today = todayAZ(new Date(now));
 
-  const toast = (m: string) => {
-    setMessage(m);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMessage(null), 3200);
+  const toast = (m: string, kind: ToastKind = "success") => {
+    seq.current += 1;
+    const item = { id: seq.current, message: m, kind, ms: toastMs(kind) };
+    // At most three on screen: the oldest goes for a new one.
+    setToasts((list) => [...list, item].slice(-3));
   };
+  /** A change that didn't work: an error notice, and the reason for the
+   *  card it came from. */
+  const failed = (error: string) => {
+    toast(error, "error");
+    return { ok: false as const, error };
+  };
+  const toastGone = useCallback(
+    (id: number) => setToasts((list) => list.filter((t) => t.id !== id)),
+    [],
+  );
 
   const patch = (id: string, change: (b: AdminBooking) => AdminBooking) =>
     setBookings((list) => list.map((b) => (b.id === id ? change(b) : b)));
@@ -213,17 +230,15 @@ export function AdminStore({
         error?: string;
       } | null;
       if (!res.ok || !data?.booking) {
-        return {
-          ok: false,
-          error:
-            data?.error ?? "That change couldn't be saved. Please try again.",
-        };
+        return failed(
+          data?.error ?? "That change couldn't be saved. Please try again.",
+        );
       }
       const saved = data.booking;
       patch(id, () => saved);
       if (data.refundError) {
         // Cancelled, but the refund needs a hand.
-        toast(`${done} · ${data.refundError}`);
+        toast(`${done} · ${data.refundError}`, "error");
         return { ok: true };
       }
       toast(
@@ -237,11 +252,9 @@ export function AdminStore({
       );
       return { ok: true };
     } catch {
-      return {
-        ok: false,
-        error:
-          "The admin couldn't reach the site. Check your connection and try again.",
-      };
+      return failed(
+        "The admin couldn't reach the site. Check your connection and try again.",
+      );
     }
   };
 
@@ -327,8 +340,7 @@ export function AdminStore({
         if (!res?.ok) {
           const error =
             data?.error ?? "That couldn't be saved. Please try again.";
-          toast(error);
-          return { ok: false, error };
+          return failed(error);
         }
       }
       setClients((list) =>
@@ -353,7 +365,7 @@ export function AdminStore({
     sendFormLink: async (clientId, bookingId) => {
       const c = clients.find((x) => x.id === clientId);
       if (!c?.online) {
-        toast("Form link sent (sample client)");
+        toast("Form link sent · sample client, so nothing was emailed", "info");
         return { ok: true };
       }
       try {
@@ -371,16 +383,14 @@ export function AdminStore({
         if (!res.ok) {
           const error =
             data?.error ?? "The link couldn't be sent. Please try again.";
-          return { ok: false, error };
+          return failed(error);
         }
         toast(`Form link emailed to ${c.email}`);
         return { ok: true };
       } catch {
-        return {
-          ok: false,
-          error:
-            "The admin couldn't reach the site. Check your connection and try again.",
-        };
+        return failed(
+          "The admin couldn't reach the site. Check your connection and try again.",
+        );
       }
     },
     addNote: async (id, text) => {
@@ -418,11 +428,9 @@ export function AdminStore({
           error?: string;
         } | null;
         if (!res.ok || !data?.url || !data.booking) {
-          return {
-            ok: false,
-            error:
-              data?.error ?? "The link couldn't be made. Please try again.",
-          };
+          return failed(
+            data?.error ?? "The link couldn't be made. Please try again.",
+          );
         }
         const saved = data.booking;
         patch(id, () => saved);
@@ -435,11 +443,9 @@ export function AdminStore({
         );
         return { ok: true, url: data.url, emailed: Boolean(data.emailed) };
       } catch {
-        return {
-          ok: false,
-          error:
-            "The admin couldn't reach the site. Check your connection and try again.",
-        };
+        return failed(
+          "The admin couldn't reach the site. Check your connection and try again.",
+        );
       }
     },
     chargeCard: async (id, kind, token) => {
@@ -459,11 +465,9 @@ export function AdminStore({
           error?: string;
         } | null;
         if (!res.ok || !data?.booking) {
-          return {
-            ok: false,
-            error:
-              data?.error ?? "The card couldn't be charged. Please try again.",
-          };
+          return failed(
+            data?.error ?? "The card couldn't be charged. Please try again.",
+          );
         }
         const saved = data.booking;
         patch(id, () => saved);
@@ -472,11 +476,9 @@ export function AdminStore({
         );
         return { ok: true };
       } catch {
-        return {
-          ok: false,
-          error:
-            "The admin couldn't reach the site. Check your connection and try again.",
-        };
+        return failed(
+          "The admin couldn't reach the site. Check your connection and try again.",
+        );
       }
     },
     addBooking: (b) => {
@@ -495,10 +497,9 @@ export function AdminStore({
           | { booking: AdminBooking; client: Client; emailed: boolean; error?: string }
           | null;
         if (!res.ok || !data?.booking) {
-          return {
-            ok: false,
-            error: data?.error ?? "The booking couldn't be saved. Please try again.",
-          };
+          return failed(
+            data?.error ?? "The booking couldn't be saved. Please try again.",
+          );
         }
         setBookings((list) => [data.booking, ...list]);
         // A client already in the list keeps everything it has.
@@ -509,10 +510,9 @@ export function AdminStore({
         );
         return { ok: true, id: data.booking.id, emailed: data.emailed };
       } catch {
-        return {
-          ok: false,
-          error: "The admin couldn't reach the site. Check your connection and try again.",
-        };
+        return failed(
+          "The admin couldn't reach the site. Check your connection and try again.",
+        );
       }
     },
     addClient: (c) => {
@@ -546,10 +546,7 @@ export function AdminStore({
         error?: string;
       } | null;
       if (!res?.ok || !data?.event) {
-        return {
-          ok: false,
-          error: data?.error ?? "Couldn't save. Check your connection.",
-        };
+        return failed(data?.error ?? "Couldn't save. Check your connection.");
       }
       const saved = data.event;
       setEvents((list) =>
@@ -571,7 +568,7 @@ export function AdminStore({
         error?: string;
       } | null;
       if (!res?.ok || !data?.event) {
-        toast(data?.error ?? "Couldn't change it. Try again.");
+        toast(data?.error ?? "Couldn't change it. Try again.", "error");
         return;
       }
       const saved = data.event;
@@ -586,7 +583,7 @@ export function AdminStore({
         const data = (await res?.json().catch(() => null)) as {
           error?: string;
         } | null;
-        toast(data?.error ?? "Couldn't delete it. Try again.");
+        toast(data?.error ?? "Couldn't delete it. Try again.", "error");
         return;
       }
       setEvents((list) => list.filter((e) => e.id !== id));
@@ -598,9 +595,7 @@ export function AdminStore({
   return (
     <Ctx.Provider value={store}>
       {children}
-      <div className={styles.toast} role='status' aria-live='polite'>
-        {message && <span className={styles.bubble}>{message}</span>}
-      </div>
+      <Toasts items={toasts} onGone={toastGone} />
     </Ctx.Provider>
   );
 }

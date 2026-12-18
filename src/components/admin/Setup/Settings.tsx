@@ -80,7 +80,7 @@ export default function Settings() {
       toast(on ? "Reminder turned on" : "Reminder turned off");
     } else {
       setRemind(before);
-      toast("That couldn't be saved. Please try again.");
+      toast("That couldn't be saved. Please try again.", "error");
     }
   };
 
@@ -99,7 +99,10 @@ export default function Settings() {
     } | null;
     setSending(false);
     if (!res?.ok || !data) {
-      toast(data?.error ?? "The reminders couldn't be sent. Please try again.");
+      toast(
+        data?.error ?? "The reminders couldn't be sent. Please try again.",
+        "error",
+      );
       return;
     }
     const sent = (data.soon ?? 0) + (data.tomorrow ?? 0) + (data.thankYou ?? 0);
@@ -129,7 +132,7 @@ export default function Settings() {
         <button
           type='button'
           className={ui.btn}
-          onClick={() => toast("Saved for this preview")}
+          onClick={() => toast("Saved for this preview", "info")}
         >
           Save changes
         </button>

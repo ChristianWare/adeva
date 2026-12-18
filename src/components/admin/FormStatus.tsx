@@ -104,7 +104,7 @@ export default function FormStatus({
             type='button'
             className={`${ui.btn} ${ui.ghost} ${ui.small}`}
             onClick={() =>
-              admin.toast("Sample clients don't have a signed form")
+              admin.toast("Sample clients don't have a signed form", "info")
             }
           >
             <IconFile /> View form

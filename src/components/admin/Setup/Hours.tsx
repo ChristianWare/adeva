@@ -51,7 +51,7 @@ export default function Hours() {
         <button
           type='button'
           className={ui.btn}
-          onClick={() => toast("Saved for this preview")}
+          onClick={() => toast("Saved for this preview", "info")}
         >
           Save changes
         </button>

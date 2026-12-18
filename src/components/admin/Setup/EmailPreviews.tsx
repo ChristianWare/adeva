@@ -68,8 +68,12 @@ export default function EmailPreviews() {
     } | null;
     setSending(false);
     if (res?.ok) toast("Sent to your inbox");
-    else
-      setError(data?.error ?? "The email couldn't be sent. Please try again.");
+    else {
+      const why =
+        data?.error ?? "The email couldn't be sent. Please try again.";
+      setError(why);
+      toast(why, "error");
+    }
   };
 
   return (

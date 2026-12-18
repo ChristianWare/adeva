@@ -1,0 +1,220 @@
+/* Bottom right, 20px in from the edges (above the tab bar on phones). */
+.stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: min(38rem, calc(100vw - 40px));
+  pointer-events: none;
+}
+
+/* Each notice's row. Once a notice has slid away, its row closes, so
+   the others settle smoothly instead of jumping. */
+.slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  width: 100%;
+  transition:
+    grid-template-rows 0.26s ease,
+    margin-top 0.26s ease;
+}
+
+.slot + .slot {
+  margin-top: 1rem;
+}
+
+.slot[data-state="close"] {
+  grid-template-rows: 0fr;
+  margin-top: 0;
+}
+
+.toast {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 1.4rem;
+  background-color: var(--black);
+  color: var(--gray3);
+  box-shadow: 0 1.2rem 3.2rem rgba(15, 15, 17, 0.28);
+  pointer-events: auto;
+  /* Slides in from the right, and back out the same way. */
+  transform: translateX(0);
+  opacity: 1;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+
+.slot[data-state="enter"] .toast,
+.slot[data-state="out"] .toast,
+.slot[data-state="close"] .toast {
+  transform: translateX(calc(100% + 24px));
+  opacity: 0;
+}
+
+.slot[data-state="out"] .toast {
+  transition:
+    transform 0.38s cubic-bezier(0.55, 0, 0.75, 0.2),
+    opacity 0.38s ease;
+}
+
+.inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  padding: 1.6rem 1.4rem 1.4rem 1.6rem;
+}
+
+/* The bar along the top: shrinks until the notice goes. */
+.bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: var(--secondary1);
+  transform-origin: left center;
+  animation-name: shrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.toast[data-kind="success"] .bar {
+  background-color: #8fb79a;
+}
+
+.toast[data-kind="error"] .bar {
+  background-color: #e08a74;
+}
+
+/* Hover (or focus inside) to keep it on screen while reading. */
+.toast:hover .bar,
+.toast:focus-within .bar {
+  animation-play-state: paused;
+}
+
+@keyframes shrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-top: 0.1rem;
+  border-radius: 50%;
+  background-color: rgba(254, 253, 249, 0.12);
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--gray3);
+}
+
+.icon svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toast[data-kind="success"] .icon {
+  background-color: var(--pineGreen);
+}
+
+.toast[data-kind="error"] .icon {
+  background-color: #9b3b2a;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  padding-top: 0.2rem;
+}
+
+.title {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--gray3);
+}
+
+.detail {
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(254, 253, 249, 0.68);
+}
+
+.close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin: -0.2rem -0.2rem 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: rgba(254, 253, 249, 0.6);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.close:hover {
+  background-color: rgba(254, 253, 249, 0.12);
+  color: var(--gray3);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--secondary1);
+  outline-offset: 2px;
+}
+
+.close svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* Phones and tablets: above the admin's tab bar. */
+@media (max-width: 1068px) {
+  .stack {
+    bottom: 10.5rem;
+  }
+}
+
+/* Less motion: a fade instead of a slide. */
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .toast,
+  .slot[data-state="out"] .toast {
+    transition: opacity 0.2s ease;
+  }
+
+  .slot[data-state="enter"] .toast,
+  .slot[data-state="out"] .toast,
+  .slot[data-state="close"] .toast {
+    transform: none;
+  }
+}

@@ -72,7 +72,9 @@ export default function StudioZoomCard() {
     } | null;
     setBusy(false);
     if (!res?.ok || !data?.venue) {
-      setError(data?.error ?? "That couldn't be saved. Please try again.");
+      const why = data?.error ?? "That couldn't be saved. Please try again.";
+      setError(why);
+      toast(why, "error");
       return;
     }
     setSaved(data.venue);

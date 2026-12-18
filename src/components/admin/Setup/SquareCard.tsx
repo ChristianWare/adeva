@@ -128,7 +128,9 @@ export default function SquareCard() {
     if (reply.ok) toast("Square is connected and working");
     // 409: access is gone. The card says so itself once it reloads.
     else if (reply.status !== 409) {
-      setError(String(reply.data.error ?? "That didn't work."));
+      const why = String(reply.data.error ?? "That didn't work.");
+      setError(why);
+      toast(why, "error");
     }
     await refresh();
     setBusy(null);
@@ -139,7 +141,11 @@ export default function SquareCard() {
     setError("");
     const reply = await send("PATCH", "/api/admin/square", { locationId });
     if (reply.ok) toast("Location saved");
-    else setError(String(reply.data.error ?? "That didn't work."));
+    else {
+      const why = String(reply.data.error ?? "That didn't work.");
+      setError(why);
+      toast(why, "error");
+    }
     await refresh();
     setBusy(null);
   };
@@ -153,7 +159,9 @@ export default function SquareCard() {
       setConfirming(false);
       setNotice(null);
     } else {
-      setError(String(reply.data.error ?? "That didn't work."));
+      const why = String(reply.data.error ?? "That didn't work.");
+      setError(why);
+      toast(why, "error");
     }
     await refresh();
     setBusy(null);

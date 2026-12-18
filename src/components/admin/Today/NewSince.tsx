@@ -107,7 +107,7 @@ export default function NewSince() {
       setSince(data.since);
       toast("All caught up");
     } else {
-      toast("That couldn't be saved. Please try again.");
+      toast("That couldn't be saved. Please try again.", "error");
     }
   };
 
