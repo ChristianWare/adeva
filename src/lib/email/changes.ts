@@ -2,6 +2,7 @@ import "server-only";
 import { policyFor, type Session } from "@/lib/bookingConfig";
 import { formatDate, formatTime } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
+import type { Venue } from "@/lib/venue";
 import {
   C,
   CLIENT_FOOTER,
@@ -14,6 +15,7 @@ import {
   sessionName,
   whenOf,
   whereHtml,
+  whereText,
   type Row,
   type FormLink,
 } from "./booking";
@@ -46,6 +48,8 @@ export type ChangeEmailData = {
   attached?: string[];
   /** A link to fill in the intake form, when it isn't on file. */
   formLink?: FormLink;
+  /** The studio address and Zoom details (Settings > Studio & Zoom). */
+  venue?: Venue;
 };
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -103,10 +107,6 @@ const testLine = (d: ChangeEmailData) =>
 const plain = (lines: string[]) =>
   lines.filter((line, i, all) => line !== "" || all[i - 1] !== "").join("\n");
 
-const whereText = (d: ChangeEmailData) =>
-  whereHtml(d)
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&");
 
 /* ---------- Moved to a new time ---------- */
 

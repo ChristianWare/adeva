@@ -42,6 +42,7 @@ import {
   type SignedFrom,
 } from "@/lib/intake";
 import { formAttachment, receiptAttachment } from "@/lib/pdf/render";
+import { getVenue } from "@/lib/venue";
 import { receiptPath } from "@/lib/receiptKey";
 import { db } from "@/lib/db";
 import { clientEmail, ownerEmail, type BookingEmailData } from "@/lib/email/booking";
@@ -346,6 +347,7 @@ export async function bookAndPay(
       ? { url: `${origin}${formPath(held.clientId, held.id)}`, state: form }
       : undefined,
     attached: attachments.map((a) => a.filename),
+    venue: await getVenue(),
   };
   const alertTo = process.env.BOOKING_ALERT_TO?.trim();
   if (!alertTo) {
@@ -801,6 +803,7 @@ export async function addAdminBooking(
           ? undefined
           : { url: `${origin}${formPath(client.id, booking.id)}`, state: form },
       attached: receipt ? [receipt.filename] : undefined,
+      venue: await getVenue(),
     };
     emailed = await sendEmail({
       ...clientEmail(data),

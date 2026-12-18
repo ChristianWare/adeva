@@ -6,7 +6,6 @@ import {
   IconDollar,
   IconHome,
   IconList,
-  IconSliders,
   IconTicket,
   IconUsers,
 } from "./icons";
@@ -35,11 +34,6 @@ export const NAV: NavGroup[] = [
   {
     label: "Setup",
     items: [
-      {
-        title: "Sessions & prices",
-        href: "/admin/sessions",
-        icon: <IconSliders />,
-      },
       { title: "Hours & time off", href: "/admin/hours", icon: <IconClock /> },
       { title: "Settings", href: "/admin/settings", icon: <IconCog /> },
     ],

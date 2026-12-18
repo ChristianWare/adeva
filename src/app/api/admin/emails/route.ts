@@ -3,6 +3,7 @@ import { fail, json, sameOrigin, siteOrigin } from "@/lib/admin/http";
 import { currentAdmin } from "@/lib/admin/session";
 import { emailPreviews } from "@/lib/email/previews";
 import { emailConfigured, sendEmail } from "@/lib/email/send";
+import { getVenue } from "@/lib/venue";
 
 /** Every email the site sends, with sample details, for the admin's
  *  Emails page. POST sends one to the booking-alert address
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
   const origin = siteOrigin(request);
   return json({
     canSend: emailConfigured() && Boolean(process.env.BOOKING_ALERT_TO?.trim()),
-    emails: emailPreviews(origin).map((p) => ({
+    emails: emailPreviews(origin, await getVenue()).map((p) => ({
       key: p.key,
       group: p.group,
       label: p.label,
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as {
     key?: unknown;
   } | null;
-  const preview = emailPreviews(siteOrigin(request)).find(
+  const preview = emailPreviews(siteOrigin(request), await getVenue()).find(
     (p) => p.key === body?.key,
   );
   if (!preview) return fail(400, "That email couldn't be found.");

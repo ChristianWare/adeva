@@ -9,6 +9,7 @@ import { adminView, refundBooking, voidLinks } from "@/lib/payments";
 import { paymentEmail } from "@/lib/email/payments";
 import { receiptAttachment } from "@/lib/pdf/render";
 import { receiptPath } from "@/lib/receiptKey";
+import { getVenue } from "@/lib/venue";
 import {
   cancelledEmail,
   movedEmail,
@@ -298,6 +299,7 @@ export async function changeBooking(
         receipt: `${opts.origin}${receiptPath(row.id)}`,
         refunded,
         attached: receipt ? [receipt.filename] : undefined,
+        venue: await getVenue(),
       }),
       attachments: receipt ? [receipt] : undefined,
     });

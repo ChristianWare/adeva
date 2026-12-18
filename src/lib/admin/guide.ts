@@ -46,11 +46,6 @@ export const TOUR: TourStep[] = [
     text: "Deposits paid online, balances paid at the visit, and anything still owed. Download a month, or the whole year for your accountant, as a spreadsheet.",
   },
   {
-    target: "/admin/sessions",
-    title: "Sessions & prices",
-    text: "What clients can book: each session's length, price and deposit.",
-  },
-  {
     target: "/admin/hours",
     title: "Hours & time off",
     text: "When clients can book you. Add a holiday, a trip or a few blocked hours here.",
@@ -58,7 +53,7 @@ export const TOUR: TourStep[] = [
   {
     target: "/admin/settings",
     title: "Settings",
-    text: "Your Square connection, which is how deposits reach your bank, plus your business details and notifications.",
+    text: "Your Square connection, which is how deposits reach your bank, plus your studio address and Zoom link for clients' emails, your business details and notifications.",
   },
   {
     target: "help",
@@ -140,15 +135,6 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     ],
   },
   {
-    path: "/admin/sessions",
-    title: "Sessions & prices",
-    tips: [
-      "Each session has a length, a price and a deposit.",
-      "Turn off Can be booked online to keep a session off your website for a while.",
-      "Zoom sessions are paid in full when booking.",
-    ],
-  },
-  {
     path: "/admin/hours",
     title: "Hours & time off",
     tips: [
@@ -162,6 +148,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     title: "Settings",
     tips: [
       "Square payments is how deposits reach your bank. Connect your own Square account here.",
+      "Studio & Zoom: the studio's full address and your Zoom link. Clients only get them in their emails after booking, never on the website.",
       "Tell me when chooses which emails you get when someone books, cancels or reschedules.",
       "Reminders to clients go out by email every morning: 3 days before, the day before, and a thank-you the day after.",
       "Emails > See every email shows each email your website sends.",

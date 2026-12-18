@@ -1,33 +1,3 @@
-.sessions {
-  display: flex;
-  flex-direction: column;
-  gap: 2.4rem;
-}
-
-.session {
-  display: flex;
-  flex-direction: column;
-  gap: 1.6rem;
-}
-
-.session + .session {
-  padding-top: 2.4rem;
-  border-top: 1px solid var(--secondary4);
-}
-
-.sessionHead {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.sessionName {
-  font-family: var(--InterTight600), system-ui, sans-serif;
-  font-size: 17px;
-  color: var(--secondary3);
-}
-
 /* Days of the week as round toggles. */
 .days {
   display: flex;

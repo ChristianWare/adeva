@@ -11,6 +11,7 @@ import { Card, Field, PageHead, Toggle } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Setup.module.css";
 import SquareCard from "./SquareCard";
+import StudioZoomCard from "./StudioZoomCard";
 
 const CONNECTIONS = [
   {
@@ -23,7 +24,7 @@ const CONNECTIONS = [
     name: "Zoom",
     status: "Not connected",
     cls: "",
-    note: "Makes a private link for each online Fascia session. Needs a paid Zoom plan, since free meetings end at 40 minutes.",
+    note: "For now, Zoom clients get the link under Studio & Zoom. Connecting Zoom would make a private link for each session; it needs a paid Zoom plan, since free meetings end at 40 minutes.",
   },
   {
     name: "Email",
@@ -157,19 +158,10 @@ export default function Settings() {
               >
                 <input className={ui.input} defaultValue={CONTACT.area} />
               </Field>
-              <Field
-                label='Studio address'
-                hint='Never on the public pages. It goes out in the booking confirmation.'
-                wide
-              >
-                <input
-                  className={ui.input}
-                  defaultValue='On file · sent only after booking'
-                  readOnly
-                />
-              </Field>
             </div>
           </Card>
+
+          <StudioZoomCard />
 
           <Card title='Booking policy'>
             <Field label='Shown before paying, and in every confirmation' wide>

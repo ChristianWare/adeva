@@ -17,6 +17,7 @@ import {
   reminderTomorrowEmail,
   thankYouEmail,
 } from "./reminders";
+import type { Venue } from "@/lib/venue";
 import type { Email } from "./send";
 import { ownerTicketEmail, ticketEmail, type TicketEmailData } from "./tickets";
 
@@ -45,7 +46,7 @@ function openDay(day: string, step: 1 | -1 = 1) {
   return d;
 }
 
-export function emailPreviews(origin: string): EmailPreview[] {
+export function emailPreviews(origin: string, venue?: Venue): EmailPreview[] {
   const today = todayAZ();
   const soon = openDay(addDays(today, 9));
   const moved = openDay(addDays(soon, 1));
@@ -72,6 +73,7 @@ export function emailPreviews(origin: string): EmailPreview[] {
     intake: null,
     notes: "",
     origin,
+    venue,
     ...over,
   });
 
@@ -88,6 +90,7 @@ export function emailPreviews(origin: string): EmailPreview[] {
     testMode: false,
     origin,
     message: "",
+    venue,
     ...over,
   });
 

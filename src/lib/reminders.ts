@@ -5,6 +5,7 @@ import { isTestEnv, sessionById } from "@/lib/bookingConfig";
 import { todayAZ } from "@/lib/bookingTimes";
 import { asChild } from "@/lib/bookings";
 import { formPath, formState } from "@/lib/intake";
+import { getVenue } from "@/lib/venue";
 import { db } from "@/lib/db";
 import {
   reminderSoonEmail,
@@ -94,6 +95,7 @@ export async function runReminders(
   now = new Date(),
 ): Promise<ReminderRun> {
   const settings = await reminderSettings();
+  const venue = await getVenue();
   const today = todayAZ(now);
 
   const kinds: Kind[] = [
@@ -179,6 +181,7 @@ export async function runReminders(
           paid: b.paid,
           testMode: isTestEnv(b.environment),
           origin,
+          venue,
           // Before the session, a form that isn't on file is asked for.
           formLink:
             k.setting !== "thankYou" && formState(b.client).state !== "valid"

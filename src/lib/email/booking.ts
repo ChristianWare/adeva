@@ -4,6 +4,7 @@ import type { IntakeForm } from "@/lib/bookingRequest";
 import { formatDate, formatTime } from "@/lib/bookingTimes";
 import { CONTACT } from "@/lib/contact";
 import { formAskReason, type FormState } from "@/lib/intake";
+import type { Venue } from "@/lib/venue";
 import type { Email } from "./send";
 
 /** The two emails sent when someone books: their confirmation, and the
@@ -31,6 +32,8 @@ export type BookingEmailData = {
   origin: string;
   /** A link to pay online, when Dionna added the booking with one. */
   payLink?: { url: string; amount: number; label: string };
+  /** The studio address and Zoom details (Settings > Studio & Zoom). */
+  venue?: Venue;
   /** A link to fill in the intake form, when it isn't on file. */
   formLink?: FormLink;
   /** The file names of the PDFs sent with the email. */
@@ -165,22 +168,56 @@ const testLine = (d: BookingEmailData) =>
       )
     : "";
 
-/** Where the session is, as HTML. The studio address is only ever sent
- *  in emails to the client, never shown on the site. */
-export function whereHtml(d: { location: "studio" | "zoom" }) {
+/** Vercel's settings, for an email built without Dionna's saved ones
+ *  (see lib/venue.ts, which fills `venue` in). */
+const envVenue = (): Venue => ({
+  address: process.env.STUDIO_ADDRESS?.trim() ?? "",
+  directions: process.env.STUDIO_DIRECTIONS?.trim() ?? "",
+  zoomLink: process.env.ZOOM_LINK?.trim() ?? "",
+  zoomId: "",
+  zoomPasscode: "",
+  zoomNote: "",
+});
+
+/** Where the session is, as HTML: the studio's address and directions,
+ *  or the Zoom link and details, from Settings > Studio & Zoom. The
+ *  studio address is only ever sent in emails to the client, never shown
+ *  on the site. */
+export function whereHtml(d: { location: "studio" | "zoom"; venue?: Venue }) {
+  const v = d.venue ?? envVenue();
+  const muted = (text: string) =>
+    `<span style="color:${C.muted}">${esc(text).replace(/\n/g, "<br>")}</span>`;
   if (d.location === "zoom") {
-    const link = process.env.ZOOM_LINK?.trim();
-    return link
-      ? `Zoom: <a href="${esc(link)}" style="color:${C.green}">${esc(link)}</a>`
-      : "On Zoom. Dionna will send your link before your session.";
+    if (!v.zoomLink) {
+      return "On Zoom. Dionna will send your link before your session.";
+    }
+    const ids = [
+      v.zoomId && `Meeting ID: ${v.zoomId}`,
+      v.zoomPasscode && `Passcode: ${v.zoomPasscode}`,
+    ].filter(Boolean);
+    return [
+      `Zoom: <a href="${esc(v.zoomLink)}" style="color:${C.green}">${esc(v.zoomLink)}</a>`,
+      ids.length ? esc(ids.join(" · ")) : "",
+      v.zoomNote ? muted(v.zoomNote) : "",
+    ]
+      .filter(Boolean)
+      .join("<br>");
   }
-  const address = process.env.STUDIO_ADDRESS?.trim();
-  const directions = process.env.STUDIO_DIRECTIONS?.trim();
-  if (!address) {
+  if (!v.address) {
     return `${esc(CONTACT.area)}. Text Dionna at ${esc(CONTACT.phoneDisplay)} for the full address.`;
   }
-  return `${esc(address)}${directions ? `<br><span style="color:${C.muted}">${esc(directions)}</span>` : ""}`;
+  return `${esc(v.address)}${v.directions ? `<br>${muted(v.directions)}` : ""}`;
 }
+
+/** whereHtml as plain text, a line each, for the text version. */
+export const whereText = (d: Parameters<typeof whereHtml>[0]) =>
+  whereHtml(d)
+    .replace(/<br>/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
 
 /** The client's confirmation. */
 export function clientEmail(d: BookingEmailData): Email {
@@ -241,7 +278,7 @@ export function clientEmail(d: BookingEmailData): Email {
     d.child ? `For: ${d.child.name}` : "",
     `When: ${whenOf(d)} (Arizona time)`,
     `Length: ${d.session.lengthLabel}`,
-    `Where: ${whereHtml(d).replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&")}`,
+    `Where: ${whereText(d)}`,
     d.paid > 0
       ? `${paidLabel}: ${money(d.paid)}${d.receiptUrl ? ` (receipt: ${d.receiptUrl})` : ""}`
       : "",
@@ -358,7 +395,7 @@ export function ownerEmail(d: BookingEmailData, to: string): Email {
   }
 
   const zoomTodo =
-    d.location === "zoom" && !process.env.ZOOM_LINK?.trim()
+    d.location === "zoom" && !(d.venue ?? envVenue()).zoomLink
       ? p(`<strong>To do:</strong> send them your Zoom link.`)
       : "";
 

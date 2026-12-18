@@ -17,6 +17,7 @@ import {
   sessionName,
   whenOf,
   whereHtml,
+  whereText,
   type Row,
 } from "./booking";
 import type { ChangeEmailData } from "./changes";
@@ -83,10 +84,6 @@ function details(d: ReminderData): Row[] {
   ];
 }
 
-const whereText = (d: ReminderData) =>
-  whereHtml(d)
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&");
 
 const plain = (lines: string[]) =>
   lines.filter((line, i, all) => line !== "" || all[i - 1] !== "").join("\n");
