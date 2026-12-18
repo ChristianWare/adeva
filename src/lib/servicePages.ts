@@ -16,6 +16,9 @@ type PageDetails = {
   highlight: { label: string; value: string };
   /** The row of facts under the hero. */
   facts: { label: string; value: string }[];
+  /** A second photo for "Your session", so the page doesn't show the
+   *  hero's photo twice. */
+  stepsImage?: { src: string; focus: string };
 };
 
 const DETAILS: Record<string, PageDetails> = {
@@ -41,6 +44,7 @@ const DETAILS: Record<string, PageDetails> = {
       { label: "Pace", value: "At your pace" },
       { label: "Group classes", value: "Monthly" },
     ],
+    stepsImage: { src: "/images/fascia-standing.jpg", focus: "45%" },
   },
   "emotional-release": {
     lead: "A quiet, supported space to let go of what your body has been holding onto, with essential oils or Bach flower remedies, at a pace that feels safe for you.",

@@ -32,6 +32,8 @@ const BACKGROUNDS: Record<string, () => URL> = {
   "/images/biomagnetic-session.jpg": () =>
     new URL("./backgrounds/biomagnetic-session.jpg", import.meta.url),
   "/images/breath.jpg": () => new URL("./backgrounds/breath.jpg", import.meta.url),
+  "/images/fascia-table.jpg": () =>
+    new URL("./backgrounds/fascia-table.jpg", import.meta.url),
   "/images/other2.jpg": () => new URL("./backgrounds/other2.jpg", import.meta.url),
   "/images/kids-magnets.jpg": () =>
     new URL("./backgrounds/kids-magnets.jpg", import.meta.url),

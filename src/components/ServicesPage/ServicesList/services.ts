@@ -67,9 +67,9 @@ export const SERVICES: ServiceItem[] = [
       "Mouth and jaw release is part of this work",
       "Group classes each month around the Valley",
     ],
-    image: "/images/breath.jpg",
-    alt: "A hand resting gently on the back of a client's neck",
-    focus: "30%",
+    image: "/images/fascia-table.jpg",
+    alt: "Dionna guiding a fascia maneuver with her hands on a client's ribs and hip as the client rests on the table",
+    focus: "45%",
     card: {
       title: "Session details",
       rows: [

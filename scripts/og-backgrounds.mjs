@@ -30,6 +30,7 @@ const PHOTOS = [
   { src: "d14.jpg", y: 0.7 },
   { src: "biomagnetic-session.jpg", y: 0.48 },
   { src: "breath.jpg", y: 0.33 },
+  { src: "fascia-table.jpg", y: 0.45 },
   { src: "other2.jpg", y: 0.55 },
   { src: "kids-magnets.jpg", y: 0.65 },
   { src: "biomagnetic.jpg", y: 0.45 },

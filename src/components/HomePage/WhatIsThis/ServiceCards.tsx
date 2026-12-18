@@ -22,9 +22,9 @@ const CARDS = [
     title: "Fascia Maneuvers",
     tags: "Movement · Breath · Release",
     href: serviceHref("fascia"),
-    image: "/images/other3.jpg",
-    focus: "18%",
-    alt: "A practitioner's hands resting on a woman's shoulders",
+    image: "/images/fascia-standing.jpg",
+    focus: "45%",
+    alt: "Dionna's hand on a client's back as they stand together, guiding a fascia maneuver",
     about:
       "Human Garage Fascia Maneuvers are slow, gentle movements that help your body let go of tension, pain and the stress and emotion it's been holding. It takes a few simple movements and six breaths, and many people feel the difference in a single session. One-on-one at the studio or on Zoom, or in group classes across the Valley.",
   },

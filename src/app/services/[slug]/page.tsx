@@ -87,8 +87,8 @@ export default async function ServicePageRoute({ params }: Props) {
           number={numbers.steps}
           steps={c.steps}
           cta={c.cta}
-          image={s.image}
-          focus={s.focus}
+          image={s.stepsImage?.src ?? s.image}
+          focus={s.stepsImage?.focus ?? s.focus}
         />
       )}
       {c.options && numbers.options && (
