@@ -17,6 +17,7 @@ import Clock from "../icons/Clock/Clock";
 import { CONTACT } from "@/lib/contact";
 import { getSite, SITE_TAG } from "@/lib/siteSettings";
 import styles from "./Footer.module.css";
+import { hoursText } from "@/lib/hours";
 
 const QUICK = [
   { label: "Home", href: "/" },
@@ -185,7 +186,7 @@ export default async function Footer() {
                   <span className={styles.contactIcon}>
                     <Clock />
                   </span>
-                  <span>{CONTACT.hours}</span>
+                  <span>{hoursText(site.hours)}</span>
                 </li>
               </ul>
             </div>

@@ -50,7 +50,8 @@ import { sendEmail } from "@/lib/email/send";
 import { createPayment, declineMessage } from "@/lib/square/api";
 import { getSquareAccess } from "@/lib/square/connection";
 import { SquareError } from "@/lib/square/http";
-import { primeSite } from "@/lib/siteSettings";
+import { readTimeOff } from "@/lib/timeOff";
+import { primeSite, site as business } from "@/lib/siteSettings";
 
 /** Online bookings: what's taken, booking and paying in one step, and the
  *  saved bookings as the admin shows them. */
@@ -68,14 +69,19 @@ export const takenWhere = (now: Date): Prisma.BookingWhereInput => ({
   ],
 });
 
-/** Everything booked between two days (YYYY-MM-DD), buffer included. No
- *  names or details: this goes to the public booking page. */
-export async function busyBetween(from: string, to: string): Promise<Busy[]> {
+/** Everything booked between two days (YYYY-MM-DD), with Dionna's gap
+ *  around each. No names or details: this goes to the public booking
+ *  page. */
+export async function busyBetween(
+  from: string,
+  to: string,
+  gap: number,
+): Promise<Busy[]> {
   const rows = await db.booking.findMany({
     where: { day: { gte: from, lte: to }, ...takenWhere(new Date()) },
     select: { day: true, start: true, length: true },
   });
-  return rows.map((r) => busyFor(r.day, r.start, r.length));
+  return rows.map((r) => busyFor(r.day, r.start, r.length, gap));
 }
 
 export type BookResult =
@@ -182,7 +188,18 @@ export async function bookAndPay(
   if (!r.token) {
     return { ok: false, status: 400, error: "Please enter your card details." };
   }
-  if (!isOfferedTime(r.day, r.time, session.length)) {
+  // Her hours and time off as they are now, not as the page had them.
+  const hours = business().hours;
+  if (
+    !isOfferedTime(
+      r.day,
+      r.time,
+      session.length,
+      Date.now(),
+      hours,
+      await readTimeOff(),
+    )
+  ) {
     return {
       ok: false,
       status: 409,
@@ -217,7 +234,7 @@ export async function bookAndPay(
       select: { day: true, start: true, length: true },
     });
     const clash = sameDay
-      .map((b) => busyFor(b.day, b.start, b.length))
+      .map((b) => busyFor(b.day, b.start, b.length, hours.gap))
       .some((b) => r.time < b.end && r.time + session.length > b.start);
     if (clash) return null;
 
@@ -391,72 +408,111 @@ const PAY_METHODS: PayMethod[] = ["Card", "Cash", "Zelle", "HSA/FSA"];
  *  own data so every page shows them. Health details are left out unless
  *  the person signed in may see them. */
 export async function adminBookings(canSeeHealth: boolean) {
-  const rows = await db.booking.findMany({
-    where: { status: { in: STATUSES } },
-    include: {
-      client: true,
-      payLinks: {
-        where: { status: "open" },
-        orderBy: { createdAt: "desc" },
-        take: 1,
+  const [rows, people] = await Promise.all([
+    db.booking.findMany({
+      where: { status: { in: STATUSES } },
+      include: {
+        payLinks: {
+          where: { status: "open" },
+          orderBy: { createdAt: "desc" },
+          take: 1,
+        },
       },
-    },
-    orderBy: [{ day: "asc" }, { start: "asc" }],
-  });
+      orderBy: [{ day: "asc" }, { start: "asc" }],
+    }),
+    // Everyone with a booking, and clients added by hand with none yet
+    // (not people whose payment didn't go through).
+    db.client.findMany({
+      where: {
+        OR: [
+          { bookings: { some: { status: { in: STATUSES } } } },
+          { bookings: { none: {} } },
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
 
-  const clients = new Map<string, Client>();
   const bookings: AdminBooking[] = [];
   for (const row of rows) {
-    const session = sessionById(row.sessionId);
-    if (!session) continue;
-    const c = row.client;
-
-    if (!clients.has(c.id)) {
-      const intake = canSeeHealth ? asStoredIntake(c.intake) : null;
-      const form = formState(c);
-      const signed = form.signedAt ? todayAZ(form.signedAt) : undefined;
-      clients.set(c.id, {
-        id: c.id,
-        name: c.name,
-        email: c.email ?? "",
-        phone: c.phone,
-        since: todayAZ(c.createdAt),
-        dob: intake?.dob || undefined,
-        occupation: intake?.occupation || undefined,
-        goals: intake?.goals ?? [],
-        conditions: intake?.conditions ?? [],
-        alsoListed: intake
-          ? [
-              ...(intake.otherCondition ? [intake.otherCondition] : []),
-              ...(intake.diagnoses ?? []),
-              ...(intake.otherDiagnosis ? [intake.otherDiagnosis] : []),
-            ]
-          : [],
-        emergency: intake?.emName
-          ? {
-              name: intake.emName,
-              phone: intake.emPhone,
-              relation: intake.emRelation || undefined,
-            }
-          : undefined,
-        photoRelease: intake?.photo ? intake.photo === "yes" : undefined,
-        intakeSignedOn: form.state === "valid" ? signed : undefined,
-        form: {
-          state: form.state,
-          signedOn: signed,
-          paper: form.paper || undefined,
-          link: formPath(c.id),
-        },
-        medications: intake?.medications?.trim() || undefined,
-        allergies: intake?.allergies?.trim() || undefined,
-        online: true,
-      });
-    }
-
+    if (!sessionById(row.sessionId)) continue;
     bookings.push(toAdminBooking(row, row.payLinks[0]));
   }
+  return {
+    bookings,
+    clients: people.map((c) => toAdminClient(c, canSeeHealth)),
+  };
+}
 
-  return { bookings, clients: [...clients.values()] };
+/** A saved client as the admin shows them. Health details only for the
+ *  owner. */
+export function toAdminClient(
+  c: Prisma.ClientGetPayload<object>,
+  canSeeHealth: boolean,
+): Client {
+  const intake = canSeeHealth ? asStoredIntake(c.intake) : null;
+  const form = formState(c);
+  const signed = form.signedAt ? todayAZ(form.signedAt) : undefined;
+  return {
+    id: c.id,
+    name: c.name,
+    email: c.email ?? "",
+    phone: c.phone,
+    since: todayAZ(c.createdAt),
+    dob: intake?.dob || undefined,
+    occupation: intake?.occupation || undefined,
+    goals: intake?.goals ?? [],
+    conditions: intake?.conditions ?? [],
+    alsoListed: intake
+      ? [
+          ...(intake.otherCondition ? [intake.otherCondition] : []),
+          ...(intake.diagnoses ?? []),
+          ...(intake.otherDiagnosis ? [intake.otherDiagnosis] : []),
+        ]
+      : [],
+    emergency: intake?.emName
+      ? {
+          name: intake.emName,
+          phone: intake.emPhone,
+          relation: intake.emRelation || undefined,
+        }
+      : undefined,
+    photoRelease: intake?.photo ? intake.photo === "yes" : undefined,
+    intakeSignedOn: form.state === "valid" ? signed : undefined,
+    form: {
+      state: form.state,
+      signedOn: signed,
+      paper: form.paper || undefined,
+      link: formPath(c.id),
+    },
+    medications: intake?.medications?.trim() || undefined,
+    allergies: intake?.allergies?.trim() || undefined,
+    online: true,
+  };
+}
+
+/** Adds a client Dionna already sees, before they book anything. With an
+ *  email that's already saved, that client is returned as they are. */
+export async function addAdminClient(
+  v: unknown,
+  canSeeHealth: boolean,
+): Promise<{ ok: true; client: Client } | { ok: false; error: string }> {
+  const b = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const name = pick(b.name, 120);
+  const phone = pick(b.phone, 40);
+  const email = pick(b.email, 200).toLowerCase();
+  if (name.length < 2) return { ok: false, error: "Please add their name." };
+  if (digits(phone).length < 10) {
+    return { ok: false, error: "Please add a 10-digit phone number." };
+  }
+  if (email && !isEmail(email)) {
+    return { ok: false, error: "That email doesn't look right." };
+  }
+  const found = email ? await db.client.findUnique({ where: { email } }) : null;
+  const client =
+    found ??
+    (await db.client.create({ data: { name, phone, email: email || null } }));
+  return { ok: true, client: toAdminClient(client, canSeeHealth) };
 }
 
 const asPayMethod = (v: string | null) =>
@@ -666,7 +722,7 @@ export async function addAdminBooking(
       select: { day: true, start: true, length: true },
     });
     const clash = sameDay
-      .map((b) => busyFor(b.day, b.start, b.length))
+      .map((b) => busyFor(b.day, b.start, b.length, business().hours.gap))
       .some((b) => r.time < b.end && r.time + session.length > b.start);
     if (clash) return "taken" as const;
 

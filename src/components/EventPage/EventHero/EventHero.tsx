@@ -28,7 +28,6 @@ export default function EventHero({ event: e }: { event: ListedEvent }) {
             ]}
           />
 
-          {e.sample && <p className={styles.sample}>Sample event</p>}
           <h1 className={`h2 ${styles.heading}`}>{e.title}</h1>
           <p className={styles.meta}>
             <Location className={styles.metaIcon} />

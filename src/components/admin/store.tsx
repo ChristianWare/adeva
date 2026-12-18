@@ -10,10 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import {
-  BOOKINGS,
-  CLIENTS,
-  TIME_OFF,
-  adminEvents,
+  codeEvents,
   type AdminBooking,
   type AdminEvent,
   type BookingStatus,
@@ -24,18 +21,17 @@ import {
 } from "@/lib/admin/data";
 import type { AdminUser } from "@/lib/admin/auth";
 import type { EventInput } from "@/lib/eventInput";
-import { sessionById } from "@/lib/bookingConfig";
 import { todayAZ } from "@/lib/bookingTimes";
+import type { StudioHours } from "@/lib/hours";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 import Toasts, {
   toastMs,
   type ToastItem,
   type ToastKind,
 } from "./Toasts/Toasts";
 
-/** The admin's working data. Bookings made on the website or added
- *  here, and events added here, are real and come from the database;
- *  changes to them are saved. The rest is sample data, and changes to it
- *  are kept in memory only, so a refresh puts them back. */
+/** The admin's working data: the bookings, clients, events, hours and
+ *  time off, all from the database. Every change is saved there. */
 
 type Saved = { ok: true; id: string } | { ok: false; error: string };
 
@@ -63,6 +59,7 @@ export type PayKind = "deposit" | "full" | "balance";
 type Linked =
   { ok: true; url: string; emailed: boolean } | { ok: false; error: string };
 export type Done = { ok: true } | { ok: false; error: string };
+export type NewClientInput = { name: string; phone: string; email: string };
 type Store = {
   user: AdminUser;
   /** Health details are for the owner only. */
@@ -72,6 +69,8 @@ type Store = {
   bookings: AdminBooking[];
   clients: Client[];
   timeOff: TimeOff[];
+  /** Studio hours (Hours & time off). */
+  hours: StudioHours;
   events: AdminEvent[];
   /** Tickets bought on the site, as payments. */
   ticketPayments: Payment[];
@@ -88,7 +87,6 @@ type Store = {
   /** Marks the balance paid in person. The client's thank-you and
    *  receipt always go (when they have an email). */
   payBalance: (id: string, method: PayMethod) => Promise<Done>;
-  payDeposit: (id: string) => void;
   markReviewed: (id: string) => Promise<Done>;
   /** Marks a client's form as signed on paper. */
   markSigned: (clientId: string) => Promise<Done>;
@@ -109,13 +107,14 @@ type Store = {
   ) => Promise<Linked>;
   /** Charges a card Dionna typed in. */
   chargeCard: (id: string, kind: PayKind, token: string) => Promise<Done>;
-  addBooking: (b: Omit<AdminBooking, "id">) => string;
   /** Saves a booking added by hand and adds it (and a new client) to the
    *  lists. */
   createBooking: (input: NewBookingInput) => Promise<Created>;
-  addClient: (c: Omit<Client, "id">) => string;
-  addTimeOff: (t: Omit<TimeOff, "id">) => void;
-  removeTimeOff: (id: string) => void;
+  /** Saves a new client (no booking yet). */
+  createClient: (c: NewClientInput) => Promise<Saved>;
+  addTimeOff: (t: Omit<TimeOff, "id">) => Promise<Done>;
+  removeTimeOff: (id: string) => Promise<Done>;
+  saveHours: (h: StudioHours) => Promise<Done>;
   saveEvent: (input: EventInput, id?: string) => Promise<Saved>;
   publishEvent: (id: string, published: boolean) => Promise<void>;
   deleteEvent: (id: string) => Promise<void>;
@@ -140,29 +139,34 @@ export function AdminStore({
   children: ReactNode;
 }) {
   const [now, setNow] = useState(() => Date.now());
-  const [bookings, setBookings] = useState<AdminBooking[]>(BOOKINGS);
-  const [clients, setClients] = useState<Client[]>(CLIENTS);
-  const [timeOff, setTimeOff] = useState<TimeOff[]>(TIME_OFF);
-  const [events, setEvents] = useState<AdminEvent[]>(adminEvents);
+  const [bookings, setBookings] = useState<AdminBooking[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [timeOff, setTimeOff] = useState<TimeOff[]>([]);
+  const site = useSite();
+  const [hours, setHours] = useState<StudioHours>(site.hours);
+  const [events, setEvents] = useState<AdminEvent[]>(codeEvents);
   const [ticketPayments, setTicketPayments] = useState<Payment[]>([]);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const seq = useRef(1000);
 
-  // The real bookings and events, added in front of the sample data.
+  // Everything from the database.
   useEffect(() => {
     let live = true;
     loadLive().then((got) => {
       if (!live) return;
       if (got.bookings) {
-        const { bookings: real, clients: people } = got.bookings;
-        setBookings((list) => [...real, ...list.filter((b) => !b.online)]);
-        setClients((list) => [...people, ...list.filter((c) => !c.online)]);
+        setBookings(got.bookings.bookings);
+        setClients(got.bookings.clients);
       }
       if (got.events) {
         const saved = got.events;
         setEvents((list) => [...saved, ...list.filter((e) => !e.saved)]);
+      }
+      if (got.hours) {
+        setHours(got.hours.hours);
+        setTimeOff(got.hours.timeOff);
       }
       setTicketPayments(got.tickets);
       setLoadError(got.error);
@@ -201,13 +205,33 @@ export function AdminStore({
   const patch = (id: string, change: (b: AdminBooking) => AdminBooking) =>
     setBookings((list) => list.map((b) => (b.id === id ? change(b) : b)));
 
-  const nextId = (prefix: string) => {
-    seq.current += 1;
-    return `${prefix}${seq.current}`;
+  /** Sends a change to the admin's API: the reply, or the reason it
+   *  failed (also shown as an error toast). */
+  const send = async <T,>(
+    url: string,
+    method: string,
+    body?: unknown,
+  ): Promise<{ ok: true; data: T } | { ok: false; error: string }> => {
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const data = (await res.json().catch(() => null)) as
+        (T & { error?: string }) | null;
+      if (!res.ok || !data) {
+        return failed(
+          data?.error ?? "That couldn't be saved. Please try again.",
+        );
+      }
+      return { ok: true, data };
+    } catch {
+      return failed(
+        "The admin couldn't reach the site. Check your connection and try again.",
+      );
+    }
   };
-
-  const isSaved = (id: string) =>
-    Boolean(bookings.find((b) => b.id === id)?.online);
 
   /** Saves a change to a real booking, then shows what was saved. With
    *  `notify`, the toast says whether the client's email went out. */
@@ -266,6 +290,7 @@ export function AdminStore({
     bookings,
     clients,
     timeOff,
+    hours,
     events,
     ticketPayments,
     ready,
@@ -280,69 +305,24 @@ export function AdminStore({
             : status === "cancelled"
               ? "Booking cancelled"
               : "Booking restored";
-      if (isSaved(id)) {
-        return save(id, { action: "status", status, ...opts }, done);
-      }
-      patch(id, (b) => ({
-        ...b,
-        status,
-        cancelledOn: status === "cancelled" ? today : undefined,
-      }));
-      toast(done);
-      return { ok: true };
+      return save(id, { action: "status", status, ...opts }, done);
     },
     payBalance: async (id, method) => {
-      const done = `Balance marked paid · ${method}`;
-      if (isSaved(id)) {
-        return save(
-          id,
-          { action: "balance", method, notify: true, message: "" },
-          done,
-        );
-      }
-      patch(id, (b) => ({ ...b, balance: { method, on: today } }));
-      toast(done);
-      return { ok: true };
+      return save(
+        id,
+        { action: "balance", method, notify: true, message: "" },
+        `Balance marked paid · ${method}`,
+      );
     },
-    payDeposit: (id) => {
-      patch(id, (b) => {
-        const s = sessionById(b.sessionId)!;
-        return {
-          ...b,
-          depositLinkSent: false,
-          depositPaid: b.location === "zoom" ? s.price : s.deposit,
-        };
-      });
-      toast("Deposit marked paid");
-    },
-    markReviewed: async (id) => {
-      if (isSaved(id)) {
-        return save(id, { action: "reviewed" }, "Marked as reviewed");
-      }
-      patch(id, (b) => ({ ...b, flagsReviewed: true }));
-      toast("Marked as reviewed");
-      return { ok: true };
-    },
+    markReviewed: async (id) =>
+      save(id, { action: "reviewed" }, "Marked as reviewed"),
     markSigned: async (clientId) => {
-      const c = clients.find((x) => x.id === clientId);
-      if (c?.online) {
-        const res = await fetch(
-          `/api/admin/clients/${encodeURIComponent(clientId)}/form`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "paper" }),
-          },
-        ).catch(() => null);
-        const data = (await res?.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        if (!res?.ok) {
-          const error =
-            data?.error ?? "That couldn't be saved. Please try again.";
-          return failed(error);
-        }
-      }
+      const got = await send(
+        `/api/admin/clients/${encodeURIComponent(clientId)}/form`,
+        "POST",
+        { action: "paper" },
+      );
+      if (!got.ok) return got;
       setClients((list) =>
         list.map((x) =>
           x.id === clientId
@@ -364,10 +344,7 @@ export function AdminStore({
     },
     sendFormLink: async (clientId, bookingId) => {
       const c = clients.find((x) => x.id === clientId);
-      if (!c?.online) {
-        toast("Form link sent · sample client, so nothing was emailed", "info");
-        return { ok: true };
-      }
+      if (!c) return failed("That client couldn't be found.");
       try {
         const res = await fetch(
           `/api/admin/clients/${encodeURIComponent(clientId)}/form`,
@@ -393,24 +370,14 @@ export function AdminStore({
         );
       }
     },
-    addNote: async (id, text) => {
-      if (isSaved(id)) return save(id, { action: "note", text }, "Note added");
-      patch(id, (b) => ({ ...b, notes: [...b.notes, { on: today, text }] }));
-      toast("Note added");
-      return { ok: true };
-    },
-    reschedule: async (id, day, start, opts) => {
-      if (isSaved(id)) {
-        return save(
-          id,
-          { action: "reschedule", day, time: start, ...opts },
-          "Booking moved",
-        );
-      }
-      patch(id, (b) => ({ ...b, day, start, status: "confirmed" }));
-      toast("Booking moved");
-      return { ok: true };
-    },
+    addNote: async (id, text) =>
+      save(id, { action: "note", text }, "Note added"),
+    reschedule: async (id, day, start, opts) =>
+      save(
+        id,
+        { action: "reschedule", day, time: start, ...opts },
+        "Booking moved",
+      ),
     sendPayLink: async (id, kind, opts) => {
       try {
         const res = await fetch(
@@ -481,11 +448,6 @@ export function AdminStore({
         );
       }
     },
-    addBooking: (b) => {
-      const id = nextId("n");
-      setBookings((list) => [...list, { ...b, id }]);
-      return id;
-    },
     createBooking: async (input) => {
       try {
         const res = await fetch("/api/admin/bookings", {
@@ -515,22 +477,51 @@ export function AdminStore({
         );
       }
     },
-    addClient: (c) => {
-      const id = nextId("k");
-      setClients((list) => [...list, { ...c, id }]);
-      return id;
-    },
-    addTimeOff: (t) => {
-      setTimeOff((list) =>
-        [...list, { ...t, id: nextId("t") }].sort((a, z) =>
-          a.from.localeCompare(z.from),
-        ),
+    createClient: async (c) => {
+      const got = await send<{ client: Client }>(
+        "/api/admin/clients",
+        "POST",
+        c,
       );
-      toast("Time off added");
+      if (!got.ok) return got;
+      const saved = got.data.client;
+      setClients((list) =>
+        list.some((x) => x.id === saved.id) ? list : [saved, ...list],
+      );
+      toast(`${saved.name} added`);
+      return { ok: true, id: saved.id };
     },
-    removeTimeOff: (id) => {
-      setTimeOff((list) => list.filter((t) => t.id !== id));
+    addTimeOff: async (t) => {
+      const got = await send<{ timeOff: TimeOff[] }>(
+        "/api/admin/time-off",
+        "POST",
+        t,
+      );
+      if (!got.ok) return got;
+      setTimeOff(got.data.timeOff);
+      toast("Time off added · those days can't be booked online");
+      return { ok: true };
+    },
+    removeTimeOff: async (id) => {
+      const got = await send<{ timeOff: TimeOff[] }>(
+        `/api/admin/time-off?id=${encodeURIComponent(id)}`,
+        "DELETE",
+      );
+      if (!got.ok) return got;
+      setTimeOff(got.data.timeOff);
       toast("Time off removed");
+      return { ok: true };
+    },
+    saveHours: async (h) => {
+      const got = await send<{ hours: StudioHours }>(
+        "/api/admin/hours",
+        "PUT",
+        h,
+      );
+      if (!got.ok) return got;
+      setHours(got.data.hours);
+      toast("Hours saved · updated across the site");
+      return { ok: true };
     },
     saveEvent: async (input, id) => {
       const res = await fetch(
@@ -603,6 +594,7 @@ export function AdminStore({
 type Live = {
   bookings: { bookings: AdminBooking[]; clients: Client[] } | null;
   events: AdminEvent[] | null;
+  hours: { hours: StudioHours; timeOff: TimeOff[] } | null;
   tickets: Payment[];
   error: string | null;
 };
@@ -617,14 +609,16 @@ async function loadLive(): Promise<Live> {
       return null;
     }
   };
-  const [bookings, events, tickets] = await Promise.all([
+  const [bookings, events, tickets, hours] = await Promise.all([
     read<{ bookings: AdminBooking[]; clients: Client[] }>("/api/admin/bookings"),
     read<{ events: AdminEvent[] }>("/api/admin/events"),
     read<{ payments: Payment[] }>("/api/admin/tickets"),
+    read<{ hours: StudioHours; timeOff: TimeOff[] }>("/api/admin/hours"),
   ]);
   return {
     bookings,
     events: events?.events ?? null,
+    hours,
     tickets: tickets?.payments ?? [],
     error:
       bookings && events

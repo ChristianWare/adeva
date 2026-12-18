@@ -1,11 +1,13 @@
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import styles from "./Tips.module.css";
+import { fillSite } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 /** Three things to know, from Dionna's booking rules and her list. */
 const TIPS = [
   {
     title: "Book a day ahead",
-    text: "Sessions are booked at least 24 hours ahead, Wednesday to Friday between 11am and 5pm.",
+    text: "Sessions are booked at least {notice} ahead, {hours}.",
   },
   {
     title: "Come comfortable",
@@ -17,7 +19,8 @@ const TIPS = [
   },
 ];
 
-export default function Tips() {
+export default async function Tips() {
+  const site = await getSite();
   return (
     <section className={styles.section}>
       <LayoutWrapper>
@@ -28,7 +31,7 @@ export default function Tips() {
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h2 className={styles.title}>{t.title}</h2>
-              <p className={styles.text}>{t.text}</p>
+              <p className={styles.text}>{fillSite(t.text, site)}</p>
             </li>
           ))}
         </ol>

@@ -34,8 +34,7 @@ export default function ClientDetail({ id }: { id: string }) {
         />
         {admin.ready && (
           <p className={ui.empty}>
-            This client isn&apos;t here any more. Sample clients added during a
-            visit are cleared when the page is refreshed.
+            This client couldn&apos;t be found. The link may be wrong.
           </p>
         )}
       </div>

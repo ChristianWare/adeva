@@ -411,8 +411,9 @@ export default function SquareCard() {
             )}
 
             <p className={ui.muted}>
-              The card form on the booking page is the next piece to be added,
-              so no card is charged through the site yet.
+              {test
+                ? "Test mode: the booking page takes test cards only, and no real money moves."
+                : "Deposits, payments and ticket sales from the website go to this Square account."}
             </p>
 
             {confirming ? (

@@ -10,10 +10,9 @@ import ui from "../ui.module.css";
 import { useGuide } from "./Guide";
 import styles from "./Guide.module.css";
 
-/** "Get set up" on Today: five first steps, until they're all done.
+/** "Get set up" on Today: the first steps, until they're all done.
  *  Connecting Square, the first event and the first website booking tick
- *  themselves off from real data (the sample bookings and events don't
- *  count). Any step can also be ticked by hand. */
+ *  themselves off. Any step can also be ticked by hand. */
 export default function SetupChecklist() {
   const guide = useGuide();
   const { bookings, events } = useAdmin();
@@ -39,7 +38,7 @@ export default function SetupChecklist() {
     square,
     event: events.some((e) => e.saved),
     // A website booking: ones added here don't count.
-    booking: bookings.some((b) => b.online && b.source === "Online"),
+    booking: bookings.some((b) => b.source === "Online"),
   };
   const steps = SETUP.map((s) => ({
     ...s,

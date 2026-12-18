@@ -20,6 +20,7 @@ import YouTube from "../icons/YouTube/YouTube";
 import { CONTACT } from "@/lib/contact";
 import styles from "./Nav.module.css";
 import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
+import { hoursText } from "@/lib/hours";
 
 const LINKS = [
   { label: "Services", href: "/services" },
@@ -189,7 +190,7 @@ export default function Nav({ tone = "page" }: NavProps) {
           <a href={site.sms} className={styles.menuText} tabIndex={tab}>
             Text Dionna · {site.phone}
           </a>
-          <span className={styles.menuHours}>{CONTACT.hours}</span>
+          <span className={styles.menuHours}>{hoursText(site.hours)}</span>
         </div>
         <ul className={styles.menuSocial}>
           {CONTACT.social.map((s) => {

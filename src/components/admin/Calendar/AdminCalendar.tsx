@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { byWhen, isOff } from "@/lib/admin/data";
-import { HOURS } from "@/lib/bookingConfig";
-import { dayKey, formatDay, formatTime, weekday } from "@/lib/bookingTimes";
+import { dayKey, formatDay, weekday } from "@/lib/bookingTimes";
+import { hoursText } from "@/lib/hours";
 import { IconChevron, IconPlus } from "../icons";
 import { useAdmin } from "../store";
 import { BookingRow, Card, PageHead } from "../ui";
@@ -14,7 +14,8 @@ import styles from "./AdminCalendar.module.css";
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default function AdminCalendar() {
-  const { bookings, timeOff, today, addTimeOff, removeTimeOff } = useAdmin();
+  const { bookings, timeOff, hours, today, addTimeOff, removeTimeOff } =
+    useAdmin();
   const [ym, setYm] = useState(() => {
     const [y, m] = today.split("-").map(Number);
     return { y, m: m - 1 };
@@ -43,13 +44,13 @@ export default function AdminCalendar() {
 
   const list = live.filter((b) => b.day === picked).sort(byWhen);
   const off = timeOff.find((t) => picked >= t.from && picked <= t.to);
-  const openDay = HOURS.days.includes(weekday(picked));
+  const openDay = hours.days.includes(weekday(picked));
 
   return (
     <div>
       <PageHead
         title='Calendar'
-        sub={`Open ${formatTime(HOURS.open)} to ${formatTime(HOURS.close)}, Wednesday to Friday.`}
+        sub={`Open ${hoursText(hours)}.`}
       >
         <Link href='/admin/bookings/new' className={ui.btn}>
           <IconPlus /> Add booking
@@ -89,7 +90,7 @@ export default function AdminCalendar() {
             {cells.map((day, i) => {
               if (!day) return <span key={`x${i}`} />;
               const n = live.filter((b) => b.day === day).length;
-              const closed = !HOURS.days.includes(weekday(day));
+              const closed = !hours.days.includes(weekday(day));
               const blocked = isOff(day, timeOff);
               return (
                 <button

@@ -22,7 +22,7 @@ export default function EventCard({ event: e }: { event: ListedEvent }) {
         />
         <span className={styles.lines} aria-hidden='true' />
         <span className={card.badge}>
-          {e.sample ? `Sample · ${e.kindName}` : e.kindName}
+          {e.kindName}
         </span>
       </span>
       <span className={card.top}>

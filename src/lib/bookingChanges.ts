@@ -17,7 +17,7 @@ import {
   type ChangeEmailData,
 } from "@/lib/email/changes";
 import { sendEmail, type Email } from "@/lib/email/send";
-import { primeSite } from "@/lib/siteSettings";
+import { primeSite, site as business } from "@/lib/siteSettings";
 
 /** Changes Dionna makes to a saved booking in the admin. Each is saved
  *  for real, and the ones the client should know about (moved,
@@ -113,7 +113,7 @@ async function free(
     select: { day: true, start: true, length: true },
   });
   return !sameDay
-    .map((b) => busyFor(b.day, b.start, b.length))
+    .map((b) => busyFor(b.day, b.start, b.length, business().hours.gap))
     .some((b) => start < b.end && start + length > b.start);
 }
 

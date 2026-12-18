@@ -48,17 +48,17 @@ export const TOUR: TourStep[] = [
   {
     target: "/admin/hours",
     title: "Hours & time off",
-    text: "When clients can book you. Add a holiday, a trip or a few blocked hours here.",
+    text: "When clients can book you. Add a holiday or a trip here, so nobody books those days.",
   },
   {
     target: "/admin/settings",
     title: "Settings",
-    text: "Your Square connection, which is how deposits reach your bank, plus your studio address and Zoom link for clients' emails, your business details and notifications.",
+    text: "Your Square connection, which is how deposits reach your bank, plus your studio address and Zoom link for clients' emails, your business details, booking policy and reminders.",
   },
   {
     target: "help",
     title: "Help is always here",
-    text: "Tap Help for tips about the page you're on, or to watch this tour again. The sample bookings and clients are only examples, so click around freely.",
+    text: "Tap Help for tips about the page you're on, or to watch this tour again.",
   },
 ];
 
@@ -74,7 +74,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Sessions count as done on their own once they're over. If someone didn't come, open the booking and tap No-show.",
       "Needs attention lists what's left for you: balances to collect, health notes to review and unsigned forms.",
       "Use Add booking for a session someone booked by text or phone. You can send them a payment link or take their card right there.",
-      "Use Block time to keep a day or a few hours from being booked.",
+      "Use Block this day to keep a day from being booked online.",
     ],
   },
   {
@@ -138,9 +138,9 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     path: "/admin/hours",
     title: "Hours & time off",
     tips: [
-      "Studio hours are the days and times clients can book you.",
-      "Add time off for holidays and trips: those days can't be booked.",
-      "Booking policy sets how much notice you need and how far ahead people can book.",
+      "Studio hours are the days and times clients can book you. Save them and the booking page and the website's hours update.",
+      "Notice to book and How far ahead set how soon, and how far out, people can book online.",
+      "Add time off for holidays and trips: those days can't be booked online. Bookings you already have stay.",
     ],
   },
   {
@@ -177,9 +177,10 @@ export function helpFor(pathname: string) {
   return fits[0] ?? PAGE_HELP[0];
 }
 
-/** The setup checklist on Today. `auto` steps tick themselves off from
- *  real data (never the sample data); the rest she ticks by hand. */
-export type SetupStepId = "square" | "hours" | "timeoff" | "event" | "booking";
+/** The setup checklist on Today. `auto` steps tick themselves off; the
+ *  rest she ticks by hand. */
+export type SetupStepId =
+  "square" | "hours" | "timeoff" | "policy" | "event" | "booking";
 
 export const SETUP: {
   id: SetupStepId;
@@ -210,6 +211,13 @@ export const SETUP: {
     text: "Holidays or trips, so nobody books those days.",
     href: "/admin/hours",
     link: "Open Hours",
+  },
+  {
+    id: "policy",
+    title: "Read your booking policy",
+    text: "The deposit, cancellation and paid-in-full wording clients agree to. Change the words if they're not right.",
+    href: "/admin/settings",
+    link: "Open Settings",
   },
   {
     id: "event",

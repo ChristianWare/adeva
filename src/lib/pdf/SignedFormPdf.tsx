@@ -50,13 +50,6 @@ export default function SignedFormPdf({ f }: { f: SignedForm }) {
           </View>
         </View>
 
-        {f.sample ? (
-          <Text style={{ ...s.tag, marginTop: 0, marginBottom: 18 }}>
-            Sample form: made from the admin&apos;s sample data. No one signed
-            it.
-          </Text>
-        ) : null}
-
         <View style={s.section}>
           <Text style={s.label}>Client</Text>
           <Row label='Name' value={f.name} />
@@ -171,7 +164,7 @@ export default function SignedFormPdf({ f }: { f: SignedForm }) {
             </Text>
           </View>
           <Text style={{ ...s.muted, marginTop: 8 }}>
-            {f.sample ? "Sample: " : ""}Typed by {f.name} {how}, {when}.
+            Typed by {f.name} {how}, {when}.
             {i.signedFrom
               ? ` Signed from ${i.signedFrom.device}${i.signedFrom.ip ? `, network address ${i.signedFrom.ip}` : ""}.`
               : ""}

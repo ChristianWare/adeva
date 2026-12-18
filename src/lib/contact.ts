@@ -6,7 +6,6 @@ export const CONTACT = {
   email: "adeva4wellness@gmail.com",
   area: "Central Phoenix studio (85012)",
   areaNote: "Full address when you book",
-  hours: "Wednesday to Friday, 11am to 5pm",
   social: [
     {
       key: "instagram",

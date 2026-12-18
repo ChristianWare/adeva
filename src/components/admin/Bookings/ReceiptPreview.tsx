@@ -1,24 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import ReceiptDoc from "@/components/Documents/ReceiptDoc";
-import { toBase64Url } from "@/lib/admin/base64url";
-import type { Receipt } from "@/lib/documents";
 import ui from "../ui.module.css";
 import styles from "./ReceiptPreview.module.css";
 
 /** The receipt as a small page, once nothing is owed: the real receipt,
  *  shrunk to fit the card (tap it to open it full size), with a button
- *  to download the PDF. A sample booking (not in the database) shows a
- *  sample receipt made from its details, and its PDF, marked as a test. */
+ *  to download the PDF. */
 
 const PAGE_W = 800;
 const PAGE_H = 1035;
 
-type Props =
-  { path: string; sample?: never } | { path?: never; sample: Receipt };
-
-export default function ReceiptPreview({ path, sample }: Props) {
+export default function ReceiptPreview({ path }: { path: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
 
@@ -32,15 +25,8 @@ export default function ReceiptPreview({ path, sample }: Props) {
     return () => watcher.disconnect();
   }, []);
 
-  // A sample's PDF is made on the server from its details, carried in
-  // the link.
-  const sampleLink = sample
-    ? `/api/admin/receipt-pdf?r=${toBase64Url(JSON.stringify(sample))}`
-    : "";
-  const pdf = path
-    ? path.replace(/^(\/receipt\/[^?]+)\?/, "$1/pdf?")
-    : sampleLink;
-  const view = path ?? `${sampleLink}&view=1`;
+  const pdf = path.replace(/^(\/receipt\/[^?]+)\?/, "$1/pdf?");
+  const view = path;
 
   const frame = {
     width: PAGE_W,
@@ -51,27 +37,21 @@ export default function ReceiptPreview({ path, sample }: Props) {
   return (
     <div className={styles.wrap}>
       <p className={ui.label}>
-        Receipt{sample ? " · sample booking, so a sample receipt" : ""}
+        Receipt
       </p>
       <div
         ref={box}
         className={styles.paper}
         style={{ height: Math.round(PAGE_H * scale) }}
       >
-        {sample ? (
-          <div className={styles.frame} style={frame} aria-hidden='true'>
-            <ReceiptDoc r={sample} embed />
-          </div>
-        ) : (
-          <iframe
-            src={`${path}&embed=1`}
-            title='Receipt preview'
-            className={styles.frame}
-            style={frame}
-            tabIndex={-1}
-            loading='lazy'
-          />
-        )}
+        <iframe
+          src={`${path}&embed=1`}
+          title='Receipt preview'
+          className={styles.frame}
+          style={frame}
+          tabIndex={-1}
+          loading='lazy'
+        />
         <a
           href={view}
           target='_blank'

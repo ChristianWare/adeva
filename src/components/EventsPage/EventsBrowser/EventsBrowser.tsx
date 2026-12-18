@@ -75,7 +75,7 @@ export default function EventsBrowser({ events }: { events: ListedEvent[] }) {
                   />
                   <span className={styles.lines} aria-hidden='true' />
                   <span className={styles.badge}>
-                    {featured.sample ? "Sample · Next event" : "Next event"}
+                    Next event
                   </span>
                 </div>
 

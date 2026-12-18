@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { addDays, shortDate, type Client } from "@/lib/admin/data";
-import { sampleFormLink } from "@/lib/admin/sampleForm";
 import { FORM_NAME } from "@/lib/consent";
 import { IconFile } from "./icons";
 import { useAdmin } from "./store";
@@ -27,7 +26,6 @@ export default function FormStatus({
   const f = c.form;
   const state = f?.state ?? (c.intakeSignedOn ? "valid" : "none");
   const signedOn = f?.signedOn ?? c.intakeSignedOn;
-  const online = Boolean(c.online);
 
   const note =
     state === "valid"
@@ -63,7 +61,7 @@ export default function FormStatus({
     if (!r.ok) setError(r.error ?? "That didn't work. Please try again.");
   };
 
-  const hasCopy = online && !f?.paper && state !== "none";
+  const hasCopy = !f?.paper && state !== "none";
 
   return (
     <div className={ui.todo} style={{ flexWrap: "wrap" }}>
@@ -100,26 +98,6 @@ export default function FormStatus({
             </a>
           </>
         )}
-        {!online && state === "valid" && (
-          // A sample client: a sample form, made from their sample details.
-          <>
-            <a
-              href={sampleFormLink(c, true)}
-              target='_blank'
-              rel='noopener noreferrer'
-              className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-            >
-              <IconFile /> View form
-            </a>
-            <a
-              href={sampleFormLink(c, false)}
-              download
-              className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-            >
-              PDF
-            </a>
-          </>
-        )}
         {state !== "valid" && (
           <>
             {c.email && (
@@ -132,7 +110,7 @@ export default function FormStatus({
                 {busy ? "Sending…" : "Email form link"}
               </button>
             )}
-            {online && f?.link && (
+            {f?.link && (
               <button
                 type='button'
                 className={`${ui.btn} ${c.email ? ui.ghost : ""} ${ui.small}`}

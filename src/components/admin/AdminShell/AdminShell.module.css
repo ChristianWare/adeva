@@ -241,28 +241,6 @@
   display: none;
 }
 
-.preview {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.8rem 1.2rem;
-  margin-bottom: 2.8rem;
-  font-family: var(--InterTight), system-ui, sans-serif;
-  font-size: 13px;
-  color: var(--gray1);
-}
-
-.previewTag {
-  padding: 0.5rem 1.2rem;
-  border-radius: 99rem;
-  background-color: var(--secondary3);
-  font-family: var(--InterTight600), system-ui, sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gray3);
-}
-
 .tabs,
 .sheetWrap {
   display: none;
@@ -296,11 +274,6 @@
     display: block;
     width: 19rem;
     height: auto;
-  }
-
-  .preview {
-    margin-bottom: 2.4rem;
-    font-size: 12px;
   }
 
   /* Bottom tabs: a floating pine green bar. */

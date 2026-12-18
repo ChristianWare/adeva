@@ -5,12 +5,38 @@ import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import { BOOK_HREF } from "@/lib/booking";
 import styles from "./Visit.module.css";
 import { getSite } from "@/lib/siteSettings";
+import { formatTime } from "@/lib/bookingTimes";
+import { daysText, type StudioHours } from "@/lib/hours";
 
-const HOURS = [
-  { day: "Monday – Tuesday", time: "Closed" },
-  { day: "Wednesday – Friday", time: "11:00 am – 5:00 pm" },
-  { day: "Saturday – Sunday", time: "Closed" },
+const DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
 ];
+
+/** The week, Monday first, as runs of open and closed days:
+ *  "Monday – Tuesday: Closed", "Wednesday – Friday: 11:00 am – 5:00 pm". */
+function weekRows(h: StudioHours) {
+  const open = `${formatTime(h.open)} – ${formatTime(h.close)}`;
+  const rows: { from: number; to: number; time: string }[] = [];
+  for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+    const time = h.days.includes(d) ? open : "Closed";
+    const last = rows.at(-1);
+    if (last && last.time === time) last.to = d;
+    else rows.push({ from: d, to: d, time });
+  }
+  return rows.map((r) => ({
+    day:
+      r.from === r.to
+        ? DAY_NAMES[r.from]
+        : `${DAY_NAMES[r.from]} – ${DAY_NAMES[r.to]}`,
+    time: r.time,
+  }));
+}
 
 const WHERE = [
   "One-on-one sessions — the studio in Central Phoenix",
@@ -38,11 +64,11 @@ export default async function Visit() {
 
             <p className={styles.status}>
               <span className={styles.statusDot} aria-hidden='true' />
-              Open Wednesday to Friday, by appointment
+              Open {daysText(site.hours.days)}, by appointment
             </p>
 
             <dl className={styles.hours}>
-              {HOURS.map((h) => (
+              {weekRows(site.hours).map((h) => (
                 <div key={h.day} className={styles.hour}>
                   <dt>{h.day}</dt>
                   <dd>{h.time}</dd>

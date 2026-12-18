@@ -25,7 +25,8 @@ export default function ClientsList() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [hadFirst, setHadFirst] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   const needle = q.trim().toLowerCase();
   const rows = clients
@@ -114,19 +115,20 @@ export default function ClientsList() {
     },
   ];
 
-  const save = () => {
-    if (!name.trim() || !phone.trim()) return;
-    admin.addClient({
+  const save = async () => {
+    if (!name.trim() || !phone.trim() || saving) return;
+    setSaving(true);
+    setError("");
+    const done = await admin.createClient({
       name: name.trim(),
       phone: phone.trim(),
-      email: email.trim() || "No email yet",
-      since: today,
-      goals: [],
-      conditions: [],
-      alsoListed: [],
-      priorFirstSession: hadFirst,
+      email: email.trim(),
     });
-    admin.toast("Client added");
+    setSaving(false);
+    if (!done.ok) {
+      setError(done.error);
+      return;
+    }
     setAdding(false);
     setName("");
     setPhone("");
@@ -178,31 +180,25 @@ export default function ClientsList() {
                   autoComplete='off'
                 />
               </Field>
-              <label className={`${ui.toggle} ${ui.wide}`}>
-                <span className={ui.toggleText}>
-                  Has already had a first session
-                  <small>
-                    For the clients you see today. It lets them book Biomagnetic
-                    follow-ups online.
-                  </small>
-                </span>
-                <input
-                  type='checkbox'
-                  checked={hadFirst}
-                  onChange={(e) => setHadFirst(e.target.checked)}
-                />
-                <span className={ui.switch} aria-hidden='true' />
-              </label>
             </div>
+            <p className={ui.muted} style={{ marginTop: "1.2rem" }}>
+              For someone you already see. They can book online themselves, and
+              you can add a booking for them any time.
+            </p>
+            {error && (
+              <p className={ui.muted} role='alert' style={{ color: "#9b3b2a" }}>
+                {error}
+              </p>
+            )}
             <div className={ui.formFoot}>
               <div className={ui.btnRow}>
                 <button
                   type='button'
                   className={ui.btn}
-                  disabled={!name.trim() || !phone.trim()}
+                  disabled={!name.trim() || !phone.trim() || saving}
                   onClick={save}
                 >
-                  Save client
+                  {saving ? "Saving…" : "Save client"}
                 </button>
                 <button
                   type='button'

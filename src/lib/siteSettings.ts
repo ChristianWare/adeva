@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, dbConfigured } from "@/lib/db";
+import { asHours, type StudioHours } from "@/lib/hours";
 import {
   DEFAULT_SITE,
   emailOk,
@@ -9,34 +10,42 @@ import {
   type SiteInfo,
 } from "@/lib/siteInfo";
 
-/** Dionna's business details and booking policy wording, as saved in the
- *  admin (a Setting), with the site's own wording for anything not saved.
+/** Dionna's business details, booking policy wording and studio hours,
+ *  as saved in the admin (Settings), with the site's own for anything not
+ *  saved.
  *  Pages read them through getSite(), cached and refreshed the moment she
  *  saves (SITE_TAG); emails and PDFs through site(), after primeSite(). */
 
 export const SITE_TAG = "site-info";
 const KEY = "site";
+const HOURS_KEY = "hours";
 
 export type SiteEdit = Pick<
   SiteInfo,
   "phone" | "email" | "area" | "policy" | "fullPolicy"
 >;
 
-async function readSaved(): Promise<Partial<SiteEdit>> {
+type Saved = Partial<SiteEdit> & { hours?: unknown };
+
+async function readSaved(): Promise<Saved> {
   if (!dbConfigured()) return {};
   try {
-    const row = await db.setting.findUnique({ where: { key: KEY } });
-    const v = row?.value;
-    return v && typeof v === "object" && !Array.isArray(v)
-      ? (v as Partial<SiteEdit>)
-      : {};
+    const rows = await db.setting.findMany({
+      where: { key: { in: [KEY, HOURS_KEY] } },
+    });
+    const v = rows.find((r) => r.key === KEY)?.value;
+    const details =
+      v && typeof v === "object" && !Array.isArray(v)
+        ? (v as Partial<SiteEdit>)
+        : {};
+    return { ...details, hours: rows.find((r) => r.key === HOURS_KEY)?.value };
   } catch (error) {
     console.error("[site settings]", error);
     return {};
   }
 }
 
-function merge(saved: Partial<SiteEdit>): SiteInfo {
+function merge(saved: Saved): SiteInfo {
   const pick = (k: keyof SiteEdit) =>
     typeof saved[k] === "string" && saved[k]!.trim()
       ? saved[k]!.trim()
@@ -49,6 +58,7 @@ function merge(saved: Partial<SiteEdit>): SiteInfo {
     area: pick("area"),
     policy: pick("policy"),
     fullPolicy: pick("fullPolicy"),
+    hours: asHours(saved.hours),
   };
 }
 
@@ -126,12 +136,22 @@ export function readSiteEdit(
 
 /** Saves the parts given, keeping the rest. */
 export async function saveSite(edit: Partial<SiteEdit>) {
-  const saved = await readSaved();
-  const next = { ...saved, ...edit };
+  const { hours, ...details } = await readSaved();
+  const next = { ...details, ...edit };
   await db.setting.upsert({
     where: { key: KEY },
     create: { key: KEY, value: next },
     update: { value: next },
   });
-  return merge(next);
+  return merge({ ...next, hours });
+}
+
+/** Saves the studio hours (already checked with readHours). */
+export async function saveHours(hours: StudioHours) {
+  await db.setting.upsert({
+    where: { key: HOURS_KEY },
+    create: { key: HOURS_KEY, value: hours },
+    update: { value: hours },
+  });
+  return merge({ ...(await readSaved()), hours });
 }

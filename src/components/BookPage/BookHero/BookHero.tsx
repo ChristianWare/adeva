@@ -1,15 +1,18 @@
 import Breadcrumbs from "@/components/shared/Breadcrumbs/Breadcrumbs";
 import Nav from "@/components/shared/Nav/Nav";
 import styles from "./BookHero.module.css";
+import { fillSite } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 const FACTS = [
-  { label: "Hours", value: "Wed–Fri, 11am–5pm" },
+  { label: "Hours", value: "{hoursShort}" },
   { label: "Deposit", value: "Holds your spot" },
   { label: "Where", value: "Central Phoenix · Zoom" },
 ];
 
 /** Same 2rem border and panel as the Services hero. */
-export default function BookHero() {
+export default async function BookHero() {
+  const site = await getSite();
   return (
     <section className={styles.hero}>
       <div className={styles.frame}>
@@ -34,7 +37,9 @@ export default function BookHero() {
               {FACTS.map((f) => (
                 <div key={f.label} className={styles.fact}>
                   <dt className={styles.factLabel}>{f.label}</dt>
-                  <dd className={styles.factValue}>{f.value}</dd>
+                  <dd className={styles.factValue}>
+                    {fillSite(f.value, site)}
+                  </dd>
                 </div>
               ))}
             </dl>

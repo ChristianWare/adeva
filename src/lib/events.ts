@@ -29,13 +29,9 @@ export type SiteEvent = {
   location?: { lat: number; lng: number };
   price: string;
   summary: string;
-  /** Where people get tickets: the host's page, or our own later. Left
-   *  out on sample events. */
+  /** Where people get tickets: the host's page, or our own later. */
   href?: string;
   photos: EventPhoto[];
-  /** A placeholder: marked "Sample" on the Events page, shown only while
-   *  there are no real upcoming events, and never on the home page. */
-  sample?: boolean;
   /** The event's own page. */
   about?: string[];
   experience?: string[];

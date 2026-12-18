@@ -1,9 +1,8 @@
 import BookingDetail from "@/components/admin/Bookings/BookingDetail";
-import { BOOKINGS } from "@/lib/admin/data";
-
-/** The sample bookings are built ahead of time. */
+/** Bookings load in the browser from the database, so one placeholder
+ *  is all that's built ahead of time. */
 export function generateStaticParams() {
-  return BOOKINGS.map((b) => ({ id: b.id }));
+  return [{ id: "preview" }];
 }
 
 type Props = { params: Promise<{ id: string }> };

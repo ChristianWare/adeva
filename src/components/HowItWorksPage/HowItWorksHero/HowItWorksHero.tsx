@@ -5,9 +5,11 @@ import Nav from "@/components/shared/Nav/Nav";
 import Lotus from "@/components/shared/icons/Lotus/Lotus";
 import { BOOK_HREF } from "@/lib/booking";
 import styles from "./HowItWorksHero.module.css";
+import { fillSite } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 const FACTS = [
-  "Wednesday to Friday, 11am to 5pm",
+  "{hours}",
   "Studio in Central Phoenix · Fascia on Zoom",
   "HSA / FSA cards accepted",
 ];
@@ -15,7 +17,8 @@ const FACTS = [
 /** Inside the 2rem border like the other heroes: the words centred on the
  *  photo, two buttons, and a tab in the page colour rising from the
  *  bottom edge with a few quick facts. */
-export default function HowItWorksHero() {
+export default async function HowItWorksHero() {
+  const site = await getSite();
   return (
     <section className={styles.hero}>
       <div className={styles.frame}>
@@ -73,7 +76,7 @@ export default function HowItWorksHero() {
             {FACTS.map((f) => (
               <li key={f} className={styles.fact}>
                 <Lotus className={styles.factIcon} />
-                {f}
+                {fillSite(f, site)}
               </li>
             ))}
           </ul>

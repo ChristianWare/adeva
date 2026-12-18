@@ -68,7 +68,7 @@ export const SERVICE_FAQS = [
 export const HOW_IT_WORKS_FAQS = [
   {
     q: "How do I book?",
-    a: "Book online any time. Sessions are Wednesday to Friday, 11am to 5pm, booked at least 24 hours ahead.",
+    a: "Book online any time. Sessions are {hours}, booked at least {notice} ahead.",
   },
   {
     q: "Why is there a deposit?",

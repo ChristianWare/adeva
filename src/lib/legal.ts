@@ -54,8 +54,8 @@ export const POLICIES: LegalPage = {
         { p: "{policy}" },
         {
           list: [
-            "24 hours or more before your session: reschedule from the link in your confirmation email, and your deposit carries over.",
-            "Cancelling at any time: you can cancel from the same link, but the deposit isn't refunded.",
+            "24 hours or more before your session: text Dionna at {phone} to move it, and your deposit carries over.",
+            "Cancelling at any time: text Dionna to cancel. The deposit isn't refunded.",
             "Less than 24 hours before, or a missed session: deposits and payments aren't refunded.",
             "{fullPolicy}",
           ],
@@ -231,8 +231,7 @@ export const PRIVACY: LegalPage = {
         {
           list: [
             "Square, to take deposits, payments and event tickets.",
-            "Google Calendar, so your appointment time and name appear on Dionna's calendar.",
-            "Zoom, to create the link for an online session.",
+            "Zoom, for sessions held online.",
             "Our email and text message providers, to send confirmations and reminders.",
             "Our website host, which stores the site and its records.",
           ],

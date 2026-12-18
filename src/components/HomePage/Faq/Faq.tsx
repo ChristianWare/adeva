@@ -7,13 +7,20 @@ import { FAQS } from "@/lib/faqs";
 import FaqList from "./FaqList";
 import styles from "./Faq.module.css";
 import { getSite } from "@/lib/siteSettings";
+import { fillSite } from "@/lib/siteInfo";
 
 type FaqItem = { q: string; a: string };
 
 /** `items` defaults to the home page questions; the Services page passes
  *  its own. */
-export default async function Faq({ items = FAQS }: { items?: FaqItem[] }) {
+export default async function Faq({
+  items: written = FAQS,
+}: {
+  items?: FaqItem[];
+}) {
   const site = await getSite();
+  // Answers can mention her hours or details: filled in from Settings.
+  const items = written.map((f) => ({ ...f, a: fillSite(f.a, site) }));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",

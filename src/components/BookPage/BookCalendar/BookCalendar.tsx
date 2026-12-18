@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
-import { HOURS } from "@/lib/bookingConfig";
 import {
   type Busy,
   dayKey,
@@ -12,6 +11,7 @@ import {
   slotsFor,
   todayAZ,
 } from "@/lib/bookingTimes";
+import { daysText, type StudioHours } from "@/lib/hours";
 import styles from "./BookCalendar.module.css";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -24,6 +24,10 @@ type Props = {
   onTime: (minutes: number) => void;
   /** Times already booked, so they show as taken. */
   busy?: Busy[];
+  /** Days Dionna is away: no times. */
+  off?: { from: string; to: string }[];
+  /** Her hours (Hours & time off in the admin). */
+  hours: StudioHours;
 };
 
 /** A month calendar showing only days with open times, then the open
@@ -35,6 +39,8 @@ export default function BookCalendar({
   onDay,
   onTime,
   busy = [],
+  off = [],
+  hours,
 }: Props) {
   const today = todayAZ();
   const [ty, tm] = today.split("-").map(Number);
@@ -50,7 +56,7 @@ export default function BookCalendar({
   const monthIndex = (v: { y: number; m: number }) => v.y * 12 + v.m;
   const offset = monthIndex(view) - monthIndex(first);
   const canPrev = offset > 0;
-  const canNext = offset < HOURS.monthsAhead;
+  const canNext = offset < hours.monthsAhead;
   const move = (d: number) =>
     setView((v) => {
       const i = monthIndex(v) + d;
@@ -70,7 +76,7 @@ export default function BookCalendar({
     { month: "long", year: "numeric", timeZone: "UTC" },
   );
 
-  const slots = day ? slotsFor(day, length, undefined, busy) : [];
+  const slots = day ? slotsFor(day, length, undefined, busy, hours, off) : [];
 
   return (
     <div className={styles.wrap}>
@@ -110,7 +116,8 @@ export default function BookCalendar({
           {cells.map((c, i) => {
             if (!c) return <span key={`e${i}`} aria-hidden='true' />;
             const past = c < today;
-            const open = !past && hasOpenSlot(c, length, undefined, busy);
+            const open =
+              !past && hasOpenSlot(c, length, undefined, busy, hours, off);
             const selected = c === day;
             return (
               <button
@@ -136,7 +143,7 @@ export default function BookCalendar({
 
         <p className={styles.legend}>
           <span className={styles.legendDot} aria-hidden='true' />
-          Open days · Wednesday to Friday, Arizona time
+          Open days · {daysText(hours.days)}, Arizona time
         </p>
       </div>
 
@@ -168,7 +175,7 @@ export default function BookCalendar({
             <p className={styles.timesTitle}>Pick a day</p>
             <p className={styles.timesSub}>
               Open days are marked on the calendar. Sessions are booked at least{" "}
-              {HOURS.noticeHours} hours ahead.
+              {hours.noticeHours} hours ahead.
             </p>
           </div>
         )}

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  PAY_METHODS,
   addDays,
   ageOf,
   atMs,
@@ -15,7 +14,6 @@ import {
   owed,
   priceOf,
   shortDate,
-  type PayMethod,
 } from "@/lib/admin/data";
 import { sessionById } from "@/lib/bookingConfig";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
@@ -33,19 +31,15 @@ import {
 import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
 import ReminderRows from "./ReminderRows";
-import { sampleReceipt } from "@/lib/admin/sampleReceipt";
 import FormStatus from "../FormStatus";
 import ReceiptPreview from "./ReceiptPreview";
 import TakePayment from "./TakePayment";
-import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 export default function BookingDetail({ id }: { id: string }) {
   const admin = useAdmin();
-  const site = useSite();
-  const { bookings, timeOff, client, now, today, canSeeHealth } = admin;
+  const { bookings, timeOff, hours, client, now, today, canSeeHealth } = admin;
   const b = bookings.find((x) => x.id === id);
 
-  const [method, setMethod] = useState<PayMethod>("Card");
   const [note, setNote] = useState("");
   const [asking, setAsking] = useState(false);
   const [restoring, setRestoring] = useState(false);
@@ -70,8 +64,8 @@ export default function BookingDetail({ id }: { id: string }) {
         />
         {admin.ready && (
           <p className={ui.empty}>
-            This booking isn&apos;t here any more. Sample bookings added during
-            a visit are cleared when the page is refreshed.
+            This booking couldn&apos;t be found. It may have been removed, or
+            the link may be wrong.
           </p>
         )}
       </div>
@@ -86,15 +80,8 @@ export default function BookingDetail({ id }: { id: string }) {
   const start = atMs(b.day, b.start);
   const over = atMs(b.day, endOf(b)) < now;
   const times = moveDay
-    ? freeTimes(moveDay, lengthOf(b), bookings, timeOff, b.id)
+    ? freeTimes(moveDay, lengthOf(b), bookings, timeOff, hours, b.id)
     : [];
-
-  const reminders = [
-    { label: "Confirmation", at: atMs(b.bookedOn, 12 * 60) },
-    { label: "3 days before", at: start - 3 * 86_400_000 },
-    { label: "1 day before", at: start - 86_400_000 },
-    { label: "1 hour before", at: start - 3_600_000 },
-  ];
 
   const first = cl?.name.split(" ")[0] ?? "the client";
   const canEmail = Boolean(cl?.email);
@@ -558,10 +545,7 @@ export default function BookingDetail({ id }: { id: string }) {
                     )}
                   </dl>
                 )}
-                <FormStatus
-                  client={cl}
-                  bookingId={b.online ? b.id : undefined}
-                />
+                <FormStatus client={cl} bookingId={b.id} />
               </div>
             ) : (
               <Locked what='Health details and signed forms' />
@@ -625,7 +609,6 @@ export default function BookingDetail({ id }: { id: string }) {
                     <>
                       {money(b.depositPaid)} ·{" "}
                       {b.depositMethod ?? "card through Square"}
-                      {b.online ? "" : ` · ${shortDate(b.bookedOn)}`}
                     </>
                   ) : b.depositLinkSent ? (
                     "Link sent, not paid yet"
@@ -669,94 +652,13 @@ export default function BookingDetail({ id }: { id: string }) {
               )}
             </dl>
 
-            {b.online && (
-              <TakePayment b={b} first={first} email={cl?.email ?? ""} />
+            <TakePayment b={b} first={first} email={cl?.email ?? ""} />
+
+            {/* Once nothing is owed: the receipt, and its PDF. */}
+            {due === 0 && paidTotal > 0 && b.receiptPath && (
+              <ReceiptPreview path={b.receiptPath} />
             )}
 
-            {/* Once nothing is owed: the receipt, and its PDF. A sample
-                booking shows a sample receipt. */}
-            {due === 0 &&
-              paidTotal > 0 &&
-              (b.online ? (
-                b.receiptPath && <ReceiptPreview path={b.receiptPath} />
-              ) : (
-                <ReceiptPreview
-                  sample={sampleReceipt(b, cl, today, site.area)}
-                />
-              ))}
-
-            {!b.online &&
-              b.depositLinkSent &&
-              b.depositPaid === 0 &&
-              b.status === "confirmed" && (
-                <div className={ui.formFoot}>
-                  <div className={ui.btnRow}>
-                    <button
-                      type='button'
-                      className={`${ui.btn} ${ui.small}`}
-                      onClick={() => admin.toast("Deposit link sent again")}
-                    >
-                      Send link again
-                    </button>
-                    <button
-                      type='button'
-                      className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-                      onClick={() => admin.payDeposit(b.id)}
-                    >
-                      Mark deposit paid
-                    </button>
-                  </div>
-                </div>
-              )}
-
-            {!b.online &&
-              due > 0 &&
-              (b.status === "completed" || b.status === "confirmed") &&
-              !(b.depositLinkSent && b.depositPaid === 0) && (
-                <div style={{ marginTop: "2rem" }}>
-                  <p className={ui.label} style={{ marginBottom: "1rem" }}>
-                    How did they pay the {money(due)}?
-                  </p>
-                  <div className={ui.chips}>
-                    {PAY_METHODS.map((m) => (
-                      <button
-                        key={m}
-                        type='button'
-                        className={`${ui.chip} ${method === m ? ui.chipOn : ""}`}
-                        style={
-                          method === m
-                            ? undefined
-                            : { backgroundColor: "var(--secondary4)" }
-                        }
-                        onClick={() => setMethod(m)}
-                      >
-                        {m}
-                      </button>
-                    ))}
-                  </div>
-                  <p
-                    className={ui.muted}
-                    style={{ marginTop: "1.2rem", fontSize: "13px" }}
-                  >
-                    {canEmail
-                      ? `Their thank-you and receipt go to ${cl?.email} as soon as it's marked paid.`
-                      : "There's no email on file, so no receipt is emailed."}
-                  </p>
-                  {errorFor("payment")}
-                  <div className={ui.formFoot}>
-                    <button
-                      type='button'
-                      className={`${ui.btn} ${ui.green}`}
-                      disabled={busy}
-                      onClick={() =>
-                        run("payment", () => admin.payBalance(b.id, method))
-                      }
-                    >
-                      <IconCheck /> Mark balance paid
-                    </button>
-                  </div>
-                </div>
-              )}
           </Card>
 
           {cl && (
@@ -798,24 +700,7 @@ export default function BookingDetail({ id }: { id: string }) {
           )}
 
           <Card title='Reminders' order={6}>
-            {b.online ? (
-              <ReminderRows b={b} hasEmail={canEmail} today={today} />
-            ) : (
-              <dl className={ui.dl}>
-                {reminders.map((r) => (
-                  <div key={r.label}>
-                    <dt>{r.label}</dt>
-                    <dd>
-                      {b.status === "cancelled" && r.at > now
-                        ? "Stopped"
-                        : r.at <= now
-                          ? "Email sent"
-                          : "Email scheduled"}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
+            <ReminderRows b={b} hasEmail={canEmail} today={today} />
             <p className={ui.muted} style={{ marginTop: "1.6rem" }}>
               Text reminders start once the business number is registered.
             </p>

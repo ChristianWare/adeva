@@ -16,7 +16,6 @@ import {
   isUploadedPhoto,
 } from "@/lib/eventPhotos";
 import { EVENTS, type EventKind, type EventPhoto, type SiteEvent } from "@/lib/events";
-import { SAMPLE_EVENTS } from "@/lib/sampleEvents";
 
 /** Events for the public pages: the ones added in the admin and
  *  published, plus any still written into lib/events.ts. Cached and
@@ -118,7 +117,6 @@ export async function newEventId(title: string, day: string) {
   const taken = new Set(
     [
       ...EVENTS.map((e) => e.id),
-      ...SAMPLE_EVENTS.map((e) => e.id),
       ...(
         await db.event.findMany({
           where: { id: { startsWith: stem } },
@@ -160,15 +158,12 @@ export async function siteEvents(): Promise<SiteEvent[]> {
   return [...EVENTS, ...(await readEvents())].sort(byStart);
 }
 
-/** What the Events page lists: real upcoming events, or the samples
- *  while there are none yet. */
+/** What the Events page lists: upcoming events, soonest first. */
 export async function listedEvents(now = new Date()) {
-  const upcoming = (await siteEvents()).filter((e) => new Date(e.end) > now);
-  if (upcoming.length) return upcoming;
-  return SAMPLE_EVENTS.filter((e) => new Date(e.end) > now).sort(byStart);
+  return (await siteEvents()).filter((e) => new Date(e.end) > now);
 }
 
-/** One event by its page address, sample ones included. Cached per
+/** One event by its page address. Cached per
  *  address, and read fresh from the database the first time, so an
  *  event's page works the moment it's published. */
 export async function findEvent(id: string): Promise<SiteEvent | null> {
@@ -178,7 +173,6 @@ export async function findEvent(id: string): Promise<SiteEvent | null> {
   return (
     EVENTS.find((e) => e.id === id) ??
     (await readEvents({ id }))[0] ??
-    SAMPLE_EVENTS.find((e) => e.id === id) ??
     null
   );
 }
@@ -190,11 +184,8 @@ export async function otherEvents(id: string): Promise<SiteEvent[]> {
   cacheTag(EVENTS_TAG);
   cacheLife("hours");
   const now = new Date();
-  const real = [...EVENTS, ...(await readEvents())]
-    .filter((e) => new Date(e.end) > now)
-    .sort(byStart);
-  const list = real.length
-    ? real
-    : SAMPLE_EVENTS.filter((e) => new Date(e.end) > now).sort(byStart);
-  return list.filter((e) => e.id !== id).slice(0, 3);
+  return [...EVENTS, ...(await readEvents())]
+    .filter((e) => new Date(e.end) > now && e.id !== id)
+    .sort(byStart)
+    .slice(0, 3);
 }

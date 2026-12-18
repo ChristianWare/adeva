@@ -13,6 +13,7 @@ import {
 import { useLenis } from "lenis/react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import BookCalendar from "@/components/BookPage/BookCalendar/BookCalendar";
+import { hoursText, type StudioHours } from "@/lib/hours";
 import {
   GROUP_BLURB,
   SESSIONS,
@@ -64,13 +65,21 @@ const STEPS: { n: Step; label: string }[] = [
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-/** Times already booked. Null if they couldn't be loaded: the server
- *  checks again when paying. */
-async function fetchBusy(): Promise<Busy[] | null> {
+/** What the calendar needs: times already booked, the days Dionna is
+ *  away, and her hours right now. */
+type CalendarData = {
+  busy: Busy[];
+  off: { from: string; to: string }[];
+  hours: StudioHours | null;
+};
+
+/** The calendar's data. Null if it couldn't be loaded: the server checks
+ *  again when paying. */
+async function fetchBusy(): Promise<CalendarData | null> {
   try {
     const res = await fetch("/api/book/busy", { cache: "no-store" });
     if (!res.ok) return null;
-    return ((await res.json()) as { busy: Busy[] }).busy;
+    return (await res.json()) as CalendarData;
   } catch {
     return null;
   }
@@ -169,16 +178,22 @@ export default function BookWizard({
     JSON.stringify(intake) !== JSON.stringify(emptyIntake) ||
     agree;
 
-  // Times already booked, so the calendar shows them as taken.
-  const [busy, setBusy] = useState<Busy[]>([]);
+  // Times already booked (shown as taken), days off, and the hours.
+  const [cal, setCal] = useState<CalendarData>({
+    busy: [],
+    off: [],
+    hours: null,
+  });
+  // The hours from the calendar's data are the freshest.
+  const hours = cal.hours ?? site.hours;
   const reloadBusy = () =>
-    fetchBusy().then((list) => {
-      if (list) setBusy(list);
+    fetchBusy().then((got) => {
+      if (got) setCal(got);
     });
   useEffect(() => {
     let live = true;
-    fetchBusy().then((list) => {
-      if (live && list) setBusy(list);
+    fetchBusy().then((got) => {
+      if (live && got) setCal(got);
     });
     return () => {
       live = false;
@@ -827,8 +842,8 @@ export default function BookWizard({
                       2. Pick a date and time
                     </h2>
                     <p className={styles.paneLead}>
-                      Wednesday to Friday, 11am to 5pm, Arizona time. Booked at
-                      least 24 hours ahead.
+                      {hoursText(hours)}, Arizona time. Booked at least{" "}
+                      {hours.noticeHours} hours ahead.
                     </p>
                     <div className={miss(bad.when)}>
                       {mounted ? (
@@ -841,7 +856,9 @@ export default function BookWizard({
                             setTime(null);
                           }}
                           onTime={setTime}
-                          busy={busy}
+                          busy={cal.busy}
+                          off={cal.off}
+                          hours={hours}
                         />
                       ) : (
                         <div className={styles.loading} />

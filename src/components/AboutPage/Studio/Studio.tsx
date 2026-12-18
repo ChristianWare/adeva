@@ -9,6 +9,8 @@ import Breath from "@/components/shared/icons/Breath/Breath";
 import Leaf from "@/components/shared/icons/Leaf/Leaf";
 import Lotus from "@/components/shared/icons/Lotus/Lotus";
 import styles from "./Studio.module.css";
+import { fillSite } from "@/lib/siteInfo";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 
 const SLIDES = [
   {
@@ -42,7 +44,7 @@ const SLIDES = [
     name: "The front door",
     short: "Central Phoenix",
     title: "Come on in",
-    text: "Central Phoenix (85012), Wednesday to Friday, 11am to 5pm. The full address and parking come with your booking.",
+    text: "Central Phoenix (85012), {hours}. The full address and parking come with your booking.",
     image: "/images/d18.jpg",
     alt: "The Adeva4Wellness door with the lotus logo",
     focus: "35%",
@@ -52,6 +54,7 @@ const SLIDES = [
 const EVERY_MS = 6000;
 
 export default function Studio() {
+  const site = useSite();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const s = SLIDES[index];
@@ -122,7 +125,7 @@ export default function Studio() {
                 <div key={index} className={styles.cardInner}>
                   <span className={styles.pill}>{s.name}</span>
                   <p className={styles.title}>{s.title}</p>
-                  <p className={styles.text}>{s.text}</p>
+                  <p className={styles.text}>{fillSite(s.text, site)}</p>
                 </div>
                 <Button
                   href='/book'

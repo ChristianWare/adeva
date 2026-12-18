@@ -1,9 +1,16 @@
 import { FULL_PAYMENT_POLICY, POLICY } from "@/lib/bookingConfig";
 import { CONTACT } from "@/lib/contact";
+import {
+  DEFAULT_HOURS,
+  daysText,
+  hoursShort,
+  hoursText,
+  type StudioHours,
+} from "@/lib/hours";
 
 /** The details Dionna can change in the admin (Settings > Business
- *  details and Booking policy) and that show across the site, in emails
- *  and on receipts. lib/siteSettings.ts loads them; pages and emails read
+ *  details and Booking policy, and Hours & time off) and that show across
+ *  the site, in emails and on receipts. lib/siteSettings.ts loads them; pages and emails read
  *  them from there, and the browser through useSite(). */
 
 export type SiteInfo = {
@@ -18,6 +25,8 @@ export type SiteInfo = {
   policy: string;
   /** The extra line for sessions paid in full. */
   fullPolicy: string;
+  /** Studio hours (Hours & time off). */
+  hours: StudioHours;
 };
 
 export const DEFAULT_SITE: SiteInfo = {
@@ -27,6 +36,7 @@ export const DEFAULT_SITE: SiteInfo = {
   area: CONTACT.area,
   policy: POLICY,
   fullPolicy: FULL_PAYMENT_POLICY,
+  hours: DEFAULT_HOURS,
 };
 
 /** "6029092776" (or any way it's typed) as 602-909-2776, or "" if it
@@ -55,11 +65,17 @@ export const TEXT_DIONNA = "sms:dionna";
 export const linkFor = (href: string, site: SiteInfo) =>
   href === TEXT_DIONNA ? site.sms : href;
 
-/** Written content with {phone}, {email}, {policy} or {fullPolicy} in
- *  it, filled in. */
+/** Written content with {phone}, {email}, {policy}, {fullPolicy},
+ *  {hours} ("Wednesday to Friday, 11am to 5pm"), {hoursShort} ("Wed–Fri,
+ *  11am–5pm"), {days} ("Wednesday to Friday") or {notice} ("24 hours")
+ *  in it, filled in. */
 export const fillSite = (text: string, site: SiteInfo) =>
   text
     .replaceAll("{phone}", site.phone)
     .replaceAll("{email}", site.email)
     .replaceAll("{policy}", site.policy)
-    .replaceAll("{fullPolicy}", site.fullPolicy);
+    .replaceAll("{fullPolicy}", site.fullPolicy)
+    .replaceAll("{hoursShort}", hoursShort(site.hours))
+    .replaceAll("{hours}", hoursText(site.hours))
+    .replaceAll("{days}", daysText(site.hours.days))
+    .replaceAll("{notice}", `${site.hours.noticeHours} hours`);

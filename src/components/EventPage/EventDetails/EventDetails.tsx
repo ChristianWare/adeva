@@ -109,7 +109,7 @@ export default async function EventDetails({
                   />
                 </div>
               )}
-              {e.address && !e.sample && (
+              {e.address && (
                 <a
                   href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
                     [e.venue, e.address].filter(Boolean).join(", "),
@@ -131,14 +131,12 @@ export default async function EventDetails({
                   {e.price || "Details coming soon"}
                 </p>
                 <p className={styles.priceNote}>
-                  {e.sample
-                    ? "Sample event"
-                    : (e.ticketNote ??
-                      (e.tickets
-                        ? e.tickets.priceCents
-                          ? "Per ticket"
-                          : "Free · save your spot"
-                        : "Per person"))}
+                  {e.ticketNote ??
+                    (e.tickets
+                      ? e.tickets.priceCents
+                        ? "Per ticket"
+                        : "Free · save your spot"
+                      : "Per person")}
                 </p>
                 {e.tickets ? (
                   <TicketButton event={e} />

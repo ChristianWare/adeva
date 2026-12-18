@@ -1,4 +1,11 @@
-import { HOURS, TZ_OFFSET } from "@/lib/bookingConfig";
+import { TZ_OFFSET } from "@/lib/bookingConfig";
+import {
+  DEFAULT_HOURS,
+  isOffDay,
+  SLOT_STEP,
+  type StudioHours,
+  type TimeOff,
+} from "@/lib/hours";
 
 /** Dates are "YYYY-MM-DD" strings in Arizona time. */
 
@@ -48,18 +55,25 @@ export function formatTime(minutes: number) {
 
 export type Slot = { minutes: number; open: boolean };
 
-/** Minutes kept free before and after each booked session. */
-export const BUFFER = 15;
+/** Minutes kept free before and after each booked session, unless
+ *  Dionna sets another gap on the Hours page. */
+export const BUFFER = DEFAULT_HOURS.gap;
 
 /** Time already taken on a day, in minutes after midnight, buffer
  *  included. Comes from the saved bookings. */
 export type Busy = { day: string; start: number; end: number };
 
-/** The taken stretch for a booking at `start` lasting `length` minutes. */
-export const busyFor = (day: string, start: number, length: number): Busy => ({
+/** The taken stretch for a booking at `start` lasting `length` minutes,
+ *  with the gap kept around it. */
+export const busyFor = (
+  day: string,
+  start: number,
+  length: number,
+  gap = BUFFER,
+): Busy => ({
   day,
-  start: start - BUFFER,
-  end: start + length + BUFFER,
+  start: start - gap,
+  end: start + length + gap,
 });
 
 const overlaps = (t: number, length: number, b: Busy) =>
@@ -72,30 +86,33 @@ export const startsAt = (day: string, minutes: number) =>
   );
 
 /** The last day that can be booked: the end of the month the calendar
- *  lets you reach, HOURS.monthsAhead months after this one. */
-function lastDay(now: number) {
+ *  lets you reach, `monthsAhead` months after this one. */
+export function lastDay(now: number, monthsAhead = DEFAULT_HOURS.monthsAhead) {
   const [y, m] = todayAZ(new Date(now)).split("-").map(Number);
-  const i = y * 12 + (m - 1) + HOURS.monthsAhead;
+  const i = y * 12 + (m - 1) + monthsAhead;
   const year = Math.floor(i / 12);
   const month = i % 12;
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   return dayKey(year, month, days);
 }
 
-/** Start times for a session of `length` minutes on `day`. Times inside
- *  the notice window are left out; times that run into a booked session
- *  are shown as taken. */
+/** Start times for a session of `length` minutes on `day`, with Dionna's
+ *  hours. Closed days and time off have none; times inside the notice
+ *  window are left out; times that run into a booked session are shown
+ *  as taken. */
 export function slotsFor(
   day: string,
   length: number,
   now = Date.now(),
   busy: Busy[] = [],
+  hours: StudioHours = DEFAULT_HOURS,
+  off: Pick<TimeOff, "from" | "to">[] = [],
 ) {
-  if (!HOURS.days.includes(weekday(day))) return [];
-  const earliest = now + HOURS.noticeHours * 3_600_000;
+  if (!hours.days.includes(weekday(day)) || isOffDay(day, off)) return [];
+  const earliest = now + hours.noticeHours * 3_600_000;
   const taken = busy.filter((b) => b.day === day);
   const slots: Slot[] = [];
-  for (let t = HOURS.open; t + length <= HOURS.close; t += HOURS.step) {
+  for (let t = hours.open; t + length <= hours.close; t += SLOT_STEP) {
     if (startsAt(day, t) < earliest) continue;
     slots.push({ minutes: t, open: !taken.some((b) => overlaps(t, length, b)) });
   }
@@ -107,21 +124,27 @@ export const hasOpenSlot = (
   length: number,
   now?: number,
   busy?: Busy[],
-) => slotsFor(day, length, now, busy).some((s) => s.open);
+  hours?: StudioHours,
+  off?: Pick<TimeOff, "from" | "to">[],
+) => slotsFor(day, length, now, busy, hours, off).some((s) => s.open);
 
 /** True when `minutes` on `day` is a start time the booking page offers
- *  (open hours, on the half hour, with enough notice and not too far
- *  ahead), ignoring what's already booked. The server checks this before
- *  taking a booking. */
+ *  (open hours and not time off, on the half hour, with enough notice and
+ *  not too far ahead), ignoring what's already booked. The server checks
+ *  this before taking a booking. */
 export function isOfferedTime(
   day: string,
   minutes: number,
   length: number,
   now = Date.now(),
+  hours: StudioHours = DEFAULT_HOURS,
+  off: Pick<TimeOff, "from" | "to">[] = [],
 ) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isInteger(minutes)) {
     return false;
   }
-  if (day > lastDay(now)) return false;
-  return slotsFor(day, length, now).some((s) => s.minutes === minutes);
+  if (day > lastDay(now, hours.monthsAhead)) return false;
+  return slotsFor(day, length, now, [], hours, off).some(
+    (s) => s.minutes === minutes,
+  );
 }

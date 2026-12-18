@@ -3,12 +3,14 @@ import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import styles from "./HowBooking.module.css";
+import { fillSite } from "@/lib/siteInfo";
+import { getSite } from "@/lib/siteSettings";
 
 /** From the services copy doc, "How booking works". */
 const STEPS = [
   {
     title: "Pick a session and a time",
-    text: "Book online any time. Sessions are Wednesday to Friday, 11am to 5pm, booked at least 24 hours ahead.",
+    text: "Book online any time. Sessions are {hours}, booked at least {notice} ahead.",
   },
   {
     title: "Pay a small deposit",
@@ -24,7 +26,8 @@ const STEPS = [
   },
 ];
 
-export default function HowBooking() {
+export default async function HowBooking() {
+  const site = await getSite();
   return (
     <section className={styles.section}>
       <LayoutWrapper>
@@ -54,7 +57,7 @@ export default function HowBooking() {
                     </span>
                     <div className={styles.copy}>
                       <h3 className={styles.title}>{s.title}</h3>
-                      <p className={styles.text}>{s.text}</p>
+                      <p className={styles.text}>{fillSite(s.text, site)}</p>
                     </div>
                   </li>
                 ))}

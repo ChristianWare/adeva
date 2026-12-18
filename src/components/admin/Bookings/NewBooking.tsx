@@ -14,12 +14,12 @@ import {
   type PayMethod,
 } from "@/lib/admin/data";
 import {
-  HOURS,
   SESSIONS,
   sessionById,
   type SessionId,
 } from "@/lib/bookingConfig";
 import { formatDay, formatTime, weekday } from "@/lib/bookingTimes";
+import { daysText } from "@/lib/hours";
 import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
@@ -45,11 +45,10 @@ const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 /** For bookings that come in by text, phone or in person. Saved for real:
  *  the time is taken on the website too, and the client can be emailed
- *  their confirmation. Only saved clients can be picked (the sample ones
- *  are for show). */
+ *  their confirmation. */
 export default function NewBooking() {
   const admin = useAdmin();
-  const { clients, bookings, timeOff, today } = admin;
+  const { clients, bookings, timeOff, hours, today } = admin;
   const router = useRouter();
 
   const [who, setWho] = useState("new");
@@ -76,22 +75,20 @@ export default function NewBooking() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Clients saved in the database, newest booking first in the list.
-  const saved = clients
-    .filter((c) => c.online)
-    .sort((a, z) => a.name.localeCompare(z.name));
+  // Every client, by name.
+  const saved = [...clients].sort((a, z) => a.name.localeCompare(z.name));
   const picked = saved.find((c) => c.id === who);
   const emailTo = who === "new" ? email.trim() : (picked?.email ?? "");
   const canEmail = looksLikeEmail(emailTo);
 
   const s = sessionById(sessionId)!;
   const zoom = Boolean(s.zoom) && location === "zoom";
-  const times = day ? freeTimes(day, s.length, bookings, timeOff) : [];
+  const times = day ? freeTimes(day, s.length, bookings, timeOff, hours) : [];
   const dayHint = !day
-    ? "Open days are Wednesday to Friday."
+    ? `Open days are ${daysText(hours.days)}.`
     : isOff(day, timeOff)
       ? "That day is blocked as time off."
-      : !HOURS.days.includes(weekday(day))
+      : !hours.days.includes(weekday(day))
         ? "The studio is closed that day."
         : times.length === 0
           ? "That day is full."

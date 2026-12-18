@@ -1,9 +1,8 @@
 import ClientDetail from "@/components/admin/Clients/ClientDetail";
-import { CLIENTS } from "@/lib/admin/data";
-
-/** The sample clients are built ahead of time. */
+/** Clients load in the browser from the database, so one placeholder is
+ *  all that's built ahead of time. */
 export function generateStaticParams() {
-  return CLIENTS.map((c) => ({ id: c.id }));
+  return [{ id: "preview" }];
 }
 
 type Props = { params: Promise<{ id: string }> };

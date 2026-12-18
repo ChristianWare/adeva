@@ -4,10 +4,13 @@ import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import StepsNav from "./StepsNav";
 import { STEPS } from "./steps";
 import styles from "./FirstVisit.module.css";
+import { hoursText } from "@/lib/hours";
+import { getSite } from "@/lib/siteSettings";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export default function FirstVisit() {
+export default async function FirstVisit() {
+  const site = await getSite();
   return (
     <section className={styles.section}>
       <LayoutWrapper>
@@ -21,8 +24,8 @@ export default function FirstVisit() {
               </h2>
             </div>
             <p className={styles.blurb}>
-              A first Biomagnetic session takes about 2 hours, Wednesday to
-              Friday, 11am to 5pm, in a calm studio in Central Phoenix.
+              A first Biomagnetic session takes about 2 hours,{" "}
+              {hoursText(site.hours)}, in a calm studio in Central Phoenix.
             </p>
           </header>
 

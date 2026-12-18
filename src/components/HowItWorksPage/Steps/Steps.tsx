@@ -11,13 +11,14 @@ import StepsList from "./StepsList";
 import styles from "./Steps.module.css";
 import { linkFor, TEXT_DIONNA } from "@/lib/siteInfo";
 import { getSite } from "@/lib/siteSettings";
+import { fillSite } from "@/lib/siteInfo";
 
 /** From Dionna's booking rules, her session description and her list. */
 const STEPS = [
   {
     tab: "Book",
     title: "Book your session",
-    text: "Pick a session and a time online, any time. Sessions are Wednesday to Friday, 11am to 5pm, booked at least 24 hours ahead. A small deposit holds your spot and goes toward your session.",
+    text: "Pick a session and a time online, any time. Sessions are {hours}, booked at least {notice} ahead. A small deposit holds your spot and goes toward your session.",
     checks: [
       "Choose your session (Fascia can be on Zoom)",
       "Pick a time that suits you",
@@ -113,7 +114,7 @@ export default async function Steps() {
                       Step {i + 1} · {s.tab}
                     </span>
                     <h3 className={styles.title}>{s.title}</h3>
-                    <p className={styles.text}>{s.text}</p>
+                    <p className={styles.text}>{fillSite(s.text, site)}</p>
                     <ul className={styles.checks}>
                       {s.checks.map((c) => (
                         <li key={c}>

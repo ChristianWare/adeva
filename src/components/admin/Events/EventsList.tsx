@@ -111,11 +111,9 @@ export default function EventsList() {
   };
 
   const isUpcoming = (e: AdminEvent) => new Date(e.end).getTime() > now;
-  // Like the Events page: samples show only while there's nothing real.
-  const anyReal = events.some((e) => !e.sample && !e.draft && isUpcoming(e));
-  const shown = events
-    .filter((e) => !(e.sample && anyReal))
-    .sort((a, z) => +new Date(a.start) - +new Date(z.start));
+  const shown = [...events].sort(
+    (a, z) => +new Date(a.start) - +new Date(z.start),
+  );
   const upcoming = shown.filter(isUpcoming);
   const past = shown.filter((e) => !isUpcoming(e));
 
@@ -164,9 +162,6 @@ export default function EventsList() {
                   </span>
                   {e.draft && (
                     <span className={`${ui.pill} ${ui.warn}`}>Draft</span>
-                  )}
-                  {e.sample && (
-                    <span className={`${ui.pill} ${ui.noshow}`}>Sample</span>
                   )}
                 </div>
                 <h2 className={ui.cardTitle}>{e.title}</h2>
