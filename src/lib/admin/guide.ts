@@ -112,6 +112,8 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "View form opens their signed Intake, Consent & Release form; PDF downloads it. Both are only for your login.",
       "No form, or one over a year old? Their next confirmation and reminders ask for it, or Copy link to text it. They get a copy as a PDF, and you get a note when it's signed.",
       "Use Add a client for someone who booked by text or phone.",
+      "Import from Square brings in your Square customers: in Square, export your customers as a CSV, then choose that file here. You see who'll be added before anything is saved. Anyone already here isn't added twice, and nothing they have is changed.",
+      "Notes, on each client's page, are for your own notes about them. Square's notes come over here when you import. Only your login sees them.",
     ],
   },
   {

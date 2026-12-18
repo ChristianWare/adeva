@@ -50,6 +50,8 @@ export type Client = {
   };
   medications?: string;
   allergies?: string;
+  /** Dionna's notes about them. Only for the owner's login. */
+  notes?: string;
   child?: { name: string; dob: string };
   /** Had a first session before this system existed. */
   priorFirstSession?: boolean;

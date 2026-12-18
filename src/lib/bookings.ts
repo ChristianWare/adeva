@@ -497,6 +497,7 @@ export function toAdminClient(
     },
     medications: intake?.medications?.trim() || undefined,
     allergies: intake?.allergies?.trim() || undefined,
+    notes: (canSeeHealth && c.notes?.trim()) || undefined,
     online: true,
   };
 }

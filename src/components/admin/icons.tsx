@@ -118,6 +118,9 @@ export const IconLock = make(
 export const IconDownload = make(
   <path d='M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14' />,
 );
+export const IconUpload = make(
+  <path d='M12 15V3M7 8l5-5 5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' />,
+);
 export const IconFile = make(
   <>
     <path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' />

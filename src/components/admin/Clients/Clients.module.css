@@ -15,3 +15,78 @@
   font-size: 13px;
   color: var(--gray1);
 }
+
+/* Import from Square. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding-left: 2rem;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--secondary3);
+  list-style: decimal;
+}
+
+.steps strong {
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-weight: normal;
+}
+
+.file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.line {
+  display: block;
+}
+
+.names {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gray1);
+}
+
+.linkBtn {
+  margin-left: 0.6rem;
+  font-family: var(--InterTight600), system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--primary1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.skipped {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gray1);
+}
+
+.options {
+  margin-top: 2rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--secondary4);
+}
+
+/* A client's notes. */
+.notes {
+  white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--secondary3);
+  overflow-wrap: anywhere;
+}

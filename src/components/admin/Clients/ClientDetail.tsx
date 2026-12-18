@@ -16,6 +16,7 @@ import { formatTime } from "@/lib/bookingTimes";
 import DataTable, { type Column } from "../DataTable/DataTable";
 import { IconPlus } from "../icons";
 import FormStatus from "../FormStatus";
+import ClientNotes from "./ClientNotes";
 import { useAdmin } from "../store";
 import { Card, Flags, Locked, PageHead, StatusPill } from "../ui";
 import ui from "../ui.module.css";
@@ -231,11 +232,11 @@ export default function ClientDetail({ id }: { id: string }) {
               <dl className={ui.dl}>
                 <div>
                   <dt>Mobile</dt>
-                  <dd>{c.phone}</dd>
+                  <dd>{c.phone || "Not given"}</dd>
                 </div>
                 <div>
                   <dt>Email</dt>
-                  <dd>{c.email}</dd>
+                  <dd>{c.email || "Not given"}</dd>
                 </div>
                 {c.dob && (
                   <div>
@@ -269,6 +270,14 @@ export default function ClientDetail({ id }: { id: string }) {
                 </div>
               </dl>
             </Card>
+
+            {canSeeHealth ? (
+              <ClientNotes client={c} />
+            ) : (
+              <Card title='Notes'>
+                <Locked what='Notes' />
+              </Card>
+            )}
 
             <Card title='Forms'>
               {canSeeHealth ? (

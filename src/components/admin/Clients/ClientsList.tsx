@@ -11,17 +11,19 @@ import {
   type Client,
 } from "@/lib/admin/data";
 import DataTable, { type Column } from "../DataTable/DataTable";
-import { IconFlag, IconPlus, IconSearch } from "../icons";
+import { IconFlag, IconPlus, IconSearch, IconUpload } from "../icons";
 import { useAdmin } from "../store";
 import { Card, Field, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Clients.module.css";
+import ImportClients from "./ImportClients";
 
 export default function ClientsList() {
   const admin = useAdmin();
   const { clients, bookings, today, now } = admin;
   const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -143,14 +145,28 @@ export default function ClientsList() {
       >
         <button
           type='button'
+          className={`${ui.btn} ${ui.ghost}`}
+          onClick={() => {
+            setImporting((v) => !v);
+            setAdding(false);
+          }}
+        >
+          <IconUpload /> Import from Square
+        </button>
+        <button
+          type='button'
           className={ui.btn}
-          onClick={() => setAdding((v) => !v)}
+          onClick={() => {
+            setAdding((v) => !v);
+            setImporting(false);
+          }}
         >
           <IconPlus /> Add client
         </button>
       </PageHead>
 
       <div className={ui.stack}>
+        {importing && <ImportClients onClose={() => setImporting(false)} />}
         {adding && (
           <Card title='Add a client'>
             <div className={`${ui.fields} ${ui.fields3}`}>

@@ -23,6 +23,7 @@ import type { AdminUser } from "@/lib/admin/auth";
 import type { EventInput } from "@/lib/eventInput";
 import { todayAZ } from "@/lib/bookingTimes";
 import type { StudioHours } from "@/lib/hours";
+import type { ImportPlan, ImportRow } from "@/lib/squareImport";
 import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
 import Toasts, {
   toastMs,
@@ -93,7 +94,7 @@ type Store = {
   markReviewed: (id: string) => Promise<Done>;
   /** Marks a client's form as signed on paper. */
   markSigned: (clientId: string) => Promise<Done>;
-  /** Emails a client the link to fill in their intake form. */
+  /** Adds a note to a booking. */
   addNote: (id: string, text: string) => Promise<Done>;
   reschedule: (
     id: string,
@@ -114,6 +115,14 @@ type Store = {
   createBooking: (input: NewBookingInput) => Promise<Created>;
   /** Saves a new client (no booking yet). */
   createClient: (c: NewClientInput) => Promise<Saved>;
+  /** Clients from Square's export: what would happen, or (with `save`)
+   *  the import itself, adding the new and changed clients to the list. */
+  importClients: (
+    rows: ImportRow[],
+    opts: { paper: boolean; save: boolean },
+  ) => Promise<{ ok: true; plan: ImportPlan } | { ok: false; error: string }>;
+  /** Saves Dionna's notes about a client. */
+  saveClientNotes: (id: string, notes: string) => Promise<Done>;
   addTimeOff: (t: Omit<TimeOff, "id">) => Promise<Done>;
   removeTimeOff: (id: string) => Promise<Done>;
   saveHours: (h: StudioHours) => Promise<Done>;
@@ -479,6 +488,38 @@ export function AdminStore({
       );
       toast(`${saved.name} added`);
       return { ok: true, id: saved.id };
+    },
+    importClients: async (rows, opts) => {
+      const got = await send<{ plan: ImportPlan; clients?: Client[] }>(
+        "/api/admin/clients/import",
+        "POST",
+        { rows, ...opts },
+      );
+      if (!got.ok) return got;
+      const changed = got.data.clients ?? [];
+      if (changed.length) {
+        const ids = new Set(changed.map((c) => c.id));
+        setClients((list) => [
+          ...changed,
+          ...list.filter((c) => !ids.has(c.id)),
+        ]);
+      }
+      return { ok: true, plan: got.data.plan };
+    },
+    saveClientNotes: async (id, notes) => {
+      const got = await send<{ notes: string }>(
+        `/api/admin/clients/${encodeURIComponent(id)}`,
+        "PATCH",
+        { notes },
+      );
+      if (!got.ok) return got;
+      setClients((list) =>
+        list.map((c) =>
+          c.id === id ? { ...c, notes: got.data.notes || undefined } : c,
+        ),
+      );
+      toast("Notes saved");
+      return { ok: true };
     },
     addTimeOff: async (t) => {
       const got = await send<{ timeOff: TimeOff[] }>(
