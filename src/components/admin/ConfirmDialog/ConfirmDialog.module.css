@@ -43,28 +43,33 @@
 
 .title {
   font-family: var(--HedvigLettersSerif), serif;
-  font-size: 2.4rem;
+  font-size: 2.5rem;
   font-weight: normal;
   line-height: 1.2;
-  color: var(--secondary3);
+  color: var(--pineGreen);
+  border-bottom: 1px solid var(--pineGreen);
+  padding-bottom: .5rem;
+  margin-bottom: 2rem;
 }
 
 .text {
   display: grid;
-  gap: 1rem;
+  gap: 1.5rem;
   margin-top: 1.2rem;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--gray1);
   hyphens: manual;
 }
 
 .text p {
   hyphens: manual;
+  line-height: inherit;
 }
 
 .text strong {
-  font-family: var(--InterTight600), system-ui, sans-serif;
+  line-height: inherit;
+  font-family: var(--InterTight700), system-ui, sans-serif;
   font-weight: normal;
   color: var(--secondary3);
 }
