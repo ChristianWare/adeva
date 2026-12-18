@@ -18,6 +18,7 @@ import { IconPlus } from "../icons";
 import FormStatus from "../FormStatus";
 import ClientNotes from "./ClientNotes";
 import InTrash from "../Trash/InTrash";
+import ItemHistory from "../History/ItemHistory";
 import { useAdmin } from "../store";
 import { Card, Flags, Locked, PageHead, StatusPill } from "../ui";
 import ui from "../ui.module.css";
@@ -321,6 +322,8 @@ export default function ClientDetail({ id }: { id: string }) {
                 <Locked what='Signed forms' />
               )}
             </Card>
+
+            <ItemHistory area='client' id={c.id} stamp={JSON.stringify(c)} />
           </div>
         </div>
       </div>

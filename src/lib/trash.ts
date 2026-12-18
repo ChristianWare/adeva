@@ -6,6 +6,7 @@ import { sessionById } from "@/lib/bookingConfig";
 import { busyFor, formatDay } from "@/lib/bookingTimes";
 import { db } from "@/lib/db";
 import { EVENTS_TAG } from "@/lib/eventsData";
+import { purgeHistory } from "@/lib/history";
 import { bookingRows, orderRow, toKept } from "@/lib/moneyRows";
 import { site as business } from "@/lib/siteSettings";
 
@@ -238,7 +239,9 @@ export async function deleteForGood(ids: TrashIds) {
 }
 
 /** Everything in Trash now. */
-async function inTrash(where: { deletedAt: Prisma.DateTimeNullableFilter }) {
+export async function inTrash(where: {
+  deletedAt: Prisma.DateTimeNullableFilter;
+}) {
   const [bookings, clients, events] = await Promise.all([
     db.booking.findMany({ where, select: { id: true } }),
     db.client.findMany({ where, select: { id: true } }),
@@ -256,9 +259,11 @@ export async function emptyTrash() {
   return deleteForGood(await inTrash({ deletedAt: { not: null } }));
 }
 
-/** Deletes for good what's been in Trash more than 30 days. Run when the
- *  admin loads its bookings and by the daily reminders job. */
+/** Deletes for good what's been in Trash more than 30 days, and change
+ *  history over two years old. Run when the admin loads its bookings and
+ *  by the daily reminders job. */
 export async function purgeTrash(now = new Date()) {
+  await purgeHistory(now);
   const before = new Date(now.getTime() - KEEP_DELETED_DAYS * DAY_MS);
   const old = await inTrash({ deletedAt: { lt: before } });
   if (!old.bookings.length && !old.clients.length && !old.events.length) {

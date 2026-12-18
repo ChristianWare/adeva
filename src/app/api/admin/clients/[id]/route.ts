@@ -3,6 +3,7 @@ import { fail, json, sameOrigin } from "@/lib/admin/http";
 import { currentAdmin } from "@/lib/admin/session";
 import { saveClientNotes } from "@/lib/clientImport";
 import { dbConfigured } from "@/lib/db";
+import { clientLabel, record } from "@/lib/history";
 
 /** Dionna's notes about a client. Only the owner's login sees them. */
 
@@ -22,6 +23,12 @@ export async function PATCH(request: Request, { params }: Ctx) {
       await request.json().catch(() => null),
     );
     if (!result.ok) return fail(result.status, result.error);
+    await record(me, {
+      area: "client",
+      targetId: id,
+      label: await clientLabel(id),
+      action: "Changed the notes",
+    });
     return json({ notes: result.notes });
   } catch (error) {
     console.error("[admin client notes]", error);

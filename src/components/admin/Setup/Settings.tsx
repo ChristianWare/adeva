@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { AdminUser } from "@/lib/admin/auth";
+import { roleLabel, type AdminUser } from "@/lib/admin/auth";
 import type { ReminderSettings as Reminders } from "@/lib/reminders";
 import { useAdmin } from "../store";
 import { Card, PageHead, Toggle } from "../ui";
@@ -120,15 +120,17 @@ export default function Settings() {
                   </span>
                   <span className={ui.todoNote}>
                     Signs in as {u.username}.{" "}
-                    {u.role === "owner"
-                      ? "Sees everything."
-                      : "Health details stay hidden."}
+                    {u.title && u.role === "owner"
+                      ? "Sees everything, to help when you need it."
+                      : u.role === "owner"
+                        ? "Sees everything."
+                        : "Health details stay hidden."}
                   </span>
                 </span>
                 <span
-                  className={`${ui.pill} ${u.role === "owner" ? ui.completed : ""}`}
+                  className={`${ui.pill} ${u.role === "owner" && !u.title ? ui.completed : ""}`}
                 >
-                  {u.role === "owner" ? "Owner" : "Support"}
+                  {roleLabel(u)}
                 </span>
               </div>
             ))}

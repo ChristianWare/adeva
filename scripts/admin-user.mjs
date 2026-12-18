@@ -10,6 +10,10 @@
 //
 // For scripting, the answers can be passed in instead of typed:
 //   ADMIN_PASSWORD=… npm run admin:user -- --username dionna --name "Dionna Carranza" --role owner
+//
+// --title "..." shows in place of Owner or Support (the side menu and
+// Settings > Who can sign in), like "Site support (Fonts & Footers)".
+// --title "" clears it. Left out, an existing login keeps its title.
 
 import { createInterface } from "node:readline/promises";
 import process from "node:process";
@@ -116,7 +120,7 @@ async function list() {
       ? `last signed in ${u.lastLoginAt.toISOString().slice(0, 10)}`
       : "never signed in";
     console.log(
-      `  ${u.username.padEnd(16)} ${u.role.toLowerCase().padEnd(8)} ${u.name} (${last})`,
+      `  ${u.username.padEnd(16)} ${u.role.toLowerCase().padEnd(8)} ${u.name}${u.title ? ` · ${u.title}` : ""} (${last})`,
     );
   }
   console.log("");
@@ -194,12 +198,19 @@ async function save() {
 
   const passwordHash = password ? await bcrypt.hash(password, 12) : undefined;
 
+  // Only set when --title is given; "" clears it.
+  const title =
+    typeof flags.title === "string"
+      ? flags.title.trim().slice(0, 60) || null
+      : undefined;
+
   if (before) {
     await db.adminUser.update({
       where: { username },
       data: {
         name: finalName,
         role,
+        ...(title !== undefined ? { title } : {}),
         // A new password or role signs out every device using this login.
         ...(passwordHash || role !== before.role
           ? { sessionVersion: { increment: 1 } }
@@ -211,7 +222,13 @@ async function save() {
     console.log(`\nUpdated "${username}" (${role.toLowerCase()}).\n`);
   } else {
     await db.adminUser.create({
-      data: { username, name: finalName, role, passwordHash },
+      data: {
+        username,
+        name: finalName,
+        role,
+        passwordHash,
+        title: title ?? null,
+      },
     });
     console.log(
       `\nAdded "${username}" (${role.toLowerCase()}). Sign in at /login.\n`,

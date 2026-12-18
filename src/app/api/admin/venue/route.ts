@@ -3,6 +3,7 @@ import { fail, json, sameOrigin } from "@/lib/admin/http";
 import { currentAdmin } from "@/lib/admin/session";
 import { dbConfigured } from "@/lib/db";
 import { readVenue, savedVenue, saveVenue, zoomLinkOk } from "@/lib/venue";
+import { record } from "@/lib/history";
 
 /** The studio address and Zoom details clients get in their emails
  *  (Settings > Studio & Zoom). Anyone signed in can see them; only the
@@ -45,7 +46,14 @@ export async function PUT(request: Request) {
     );
   }
   try {
-    return json({ venue: await saveVenue(venue) });
+    const saved = await saveVenue(venue);
+    await record(me, {
+      area: "settings",
+      targetId: "settings",
+      label: "Studio & Zoom",
+      action: "Changed the studio address or Zoom details",
+    });
+    return json({ venue: saved });
   } catch (error) {
     console.error("[venue]", error);
     return fail(503, DB_DOWN);

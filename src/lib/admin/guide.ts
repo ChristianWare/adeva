@@ -118,6 +118,18 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     ],
   },
   {
+    path: "/admin/history",
+    title: "Change history",
+    tips: [
+      "Every change made in the admin is listed here, newest first: who made it, when, and what it was.",
+      "Tap Everyone or a name to see one person's changes, and Bookings, Clients and so on to see one part of the admin.",
+      "Tap what was changed to open it. Something deleted for good stays listed, without the link.",
+      "Bookings, clients and events also have a History card on their own page.",
+      "Bookings and ticket sales made on the website aren't listed: only changes made in the admin.",
+      "Changes are kept for two years.",
+    ],
+  },
+  {
     path: "/admin/trash",
     title: "Trash",
     tips: [

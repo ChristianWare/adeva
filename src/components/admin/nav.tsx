@@ -5,6 +5,7 @@ import {
   IconClock,
   IconCog,
   IconDollar,
+  IconHistory,
   IconHome,
   IconList,
   IconTag,
@@ -53,6 +54,12 @@ export const NAV: NavGroup[] = [
       { title: "Hours & time off", href: "/admin/hours", icon: <IconClock /> },
       { title: "Settings", href: "/admin/settings", icon: <IconCog /> },
       {
+        title: "Change history",
+        href: "/admin/history",
+        icon: <IconHistory />,
+        ownerOnly: true,
+      },
+      {
         title: "Trash",
         href: "/admin/trash",
         icon: <IconTrash />,
@@ -62,7 +69,7 @@ export const NAV: NavGroup[] = [
   },
 ];
 
-/** The menu for a login: Trash is the owner's only. */
+/** The menu for a login: the ownerOnly pages are the owner's only. */
 export const navFor = (owner: boolean): NavGroup[] =>
   NAV.map((g) => ({
     ...g,

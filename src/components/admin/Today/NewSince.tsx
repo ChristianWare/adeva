@@ -29,7 +29,7 @@ const dayOf = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: AZ });
 
 /** "Today, 9:42 am", "Yesterday, 4:10 pm" or "Mon, Dec 14, 4:10 pm"
  *  ("today, …" in the middle of a sentence). */
-function when(iso: string, now: number, inSentence = false) {
+export function when(iso: string, now: number, inSentence = false) {
   const d = new Date(iso);
   const time = d
     .toLocaleTimeString("en-US", {

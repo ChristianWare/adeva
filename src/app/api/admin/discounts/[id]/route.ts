@@ -8,6 +8,7 @@ import {
   listCodes,
   readCodeInput,
 } from "@/lib/discountCodes";
+import { record } from "@/lib/history";
 
 /** One discount code: change it (or just turn it on or off), or delete a
  *  code that's never been used. */
@@ -35,11 +36,13 @@ export async function PATCH(request: Request, { params }: Ctx) {
       string,
       unknown
     > | null;
+    let action = "Changed the code";
     if (body && Object.keys(body).length === 1 && "active" in body) {
       await db.discountCode.update({
         where: { id },
         data: { active: body.active === true },
       });
+      action = body.active === true ? "Turned it on" : "Turned it off";
     } else {
       const input = readCodeInput(body);
       if (!input.ok) return fail(400, input.error);
@@ -49,6 +52,15 @@ export async function PATCH(request: Request, { params }: Ctx) {
       await db.discountCode.update({ where: { id }, data: input.data });
     }
     const code = (await listCodes()).find((c) => c.id === id);
+    const me = await currentAdmin();
+    if (me) {
+      await record(me, {
+        area: "discount",
+        targetId: id,
+        label: code?.code ?? existing.code,
+        action,
+      });
+    }
     return json({ code });
   } catch (error) {
     console.error("[admin discount change]", error);
@@ -61,8 +73,23 @@ export async function DELETE(request: Request, { params }: Ctx) {
   const refused = await owner(request);
   if (refused) return refused;
   try {
-    const done = await deleteCode((await params).id);
-    return done.ok ? json({ ok: true }) : fail(409, done.error);
+    const id = (await params).id;
+    const before = await db.discountCode.findUnique({
+      where: { id },
+      select: { code: true },
+    });
+    const done = await deleteCode(id);
+    if (!done.ok) return fail(409, done.error);
+    const me = await currentAdmin();
+    if (me && before) {
+      await record(me, {
+        area: "discount",
+        targetId: id,
+        label: before.code,
+        action: "Deleted the code",
+      });
+    }
+    return json({ ok: true });
   } catch (error) {
     console.error("[admin discount delete]", error);
     return fail(503, "That didn't work just now. Please try again.");

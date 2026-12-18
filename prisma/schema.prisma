@@ -41,6 +41,9 @@ model AdminUser {
   /// are emailed. Always lowercase. Saved only once a code sent to it is
   /// entered (lib/admin/account.ts).
   email          String?   @unique
+  /// Shown in place of "Owner" or "Support", like "Site support (Fonts &
+  /// Footers)". Set with npm run admin:user -- --title "...".
+  title          String?
   codes          AdminCode[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
@@ -393,4 +396,25 @@ model DiscountCode {
   orders         TicketOrder[]
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+/// Change history: who changed what in the admin, and when. Kept two years.
+/// `who` and `label` are copied at the time, so they still read after a
+/// login or the thing itself is gone.
+model Activity {
+  id       String   @id @default(cuid())
+  at       DateTime @default(now())
+  adminId  String?
+  who      String
+  /// "booking", "client", "event", "discount", "settings" or "account"
+  area     String
+  targetId String?
+  /// What it was about, like "Jane Doe · Biomagnetic · Thu, Dec 31".
+  label    String
+  /// What was done, like "Moved to Thu, Dec 31 at 12:00 pm".
+  action   String
+
+  @@index([at])
+  @@index([area, targetId, at])
+  @@index([adminId, at])
 }

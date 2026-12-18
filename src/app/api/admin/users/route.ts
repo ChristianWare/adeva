@@ -19,6 +19,7 @@ export async function GET() {
         username: u.username,
         name: u.name,
         role: roleOf(u),
+        title: u.title,
       })),
     });
   } catch (error) {

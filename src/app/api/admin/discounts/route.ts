@@ -6,8 +6,11 @@ import {
   codeTaken,
   listCodes,
   readCodeInput,
+  ruleOf,
   toAdminDiscount,
 } from "@/lib/discountCodes";
+import { ruleLabel } from "@/lib/discounts";
+import { record } from "@/lib/history";
 
 /** Discount codes (the owner's login): list them, or add one. */
 
@@ -45,6 +48,21 @@ export async function POST(request: Request) {
       return fail(409, "There's already a code with that name.");
     }
     const row = await db.discountCode.create({ data: input.data });
+    const me = await currentAdmin();
+    if (me) {
+      const event = row.eventId
+        ? await db.event.findUnique({
+            where: { id: row.eventId },
+            select: { title: true },
+          })
+        : null;
+      await record(me, {
+        area: "discount",
+        targetId: row.id,
+        label: row.code,
+        action: `Added the code: ${ruleLabel(ruleOf(row))}${event ? ` on ${event.title} tickets` : ""}`,
+      });
+    }
     return json({ code: toAdminDiscount(row) }, 201);
   } catch (error) {
     console.error("[admin discount add]", error);

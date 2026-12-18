@@ -9,6 +9,7 @@ import {
 } from "@/lib/admin/account";
 import { currentAdmin, startSession } from "@/lib/admin/session";
 import { dbConfigured } from "@/lib/db";
+import { record } from "@/lib/history";
 
 /** The signed-in login's own email and password (Settings > Your login,
  *  lib/admin/account.ts). */
@@ -47,7 +48,14 @@ export async function POST(request: Request) {
       }
       case "email-confirm": {
         const r = await confirmEmail(me.id, text(b.code, 20));
-        return r.ok ? json({ email: r.email }) : fail(r.status, r.error);
+        if (!r.ok) return fail(r.status, r.error);
+        await record(me, {
+          area: "account",
+          targetId: me.id,
+          label: me.name,
+          action: "Changed their sign-in email",
+        });
+        return json({ email: r.email });
       }
       case "password-start": {
         const r = await startPassword(
@@ -62,6 +70,12 @@ export async function POST(request: Request) {
         if (!r.ok) return fail(r.status, r.error);
         // Every other device is signed out; this one stays signed in.
         await startSession(r.user, isHttps(request));
+        await record(me, {
+          area: "account",
+          targetId: me.id,
+          label: me.name,
+          action: "Changed their password",
+        });
         return json({ ok: true });
       }
     }

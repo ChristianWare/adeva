@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { confirmLeave } from "@/components/shared/LeaveGuard/LeaveGuard";
 import Logo from "@/components/shared/Logo/Logo";
-import type { AdminUser } from "@/lib/admin/auth";
+import { roleLabel, type AdminUser } from "@/lib/admin/auth";
 import { initials } from "@/lib/admin/data";
 import { AdminStore } from "../store";
 import { GuideProvider, HelpButton } from "../Guide/Guide";
@@ -131,9 +131,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                 <span className={styles.avatar}>{initials(user.name)}</span>
                 <span className={styles.whoText}>
                   <span className={styles.whoName}>{user.name}</span>
-                  <span className={styles.whoRole}>
-                    {user.role === "owner" ? "Owner" : "Support"}
-                  </span>
+                  <span className={styles.whoRole}>{roleLabel(user)}</span>
                 </span>
               </div>
               <HelpButton className={styles.footLink} />
@@ -208,9 +206,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
                     <span className={styles.avatar}>{initials(user.name)}</span>
                     <span className={styles.whoText}>
                       <span className={styles.whoName}>{user.name}</span>
-                      <span className={styles.whoRole}>
-                        {user.role === "owner" ? "Owner" : "Support"}
-                      </span>
+                      <span className={styles.whoRole}>{roleLabel(user)}</span>
                     </span>
                   </div>
                   <button

@@ -21,6 +21,7 @@ import styles from "./Events.module.css";
 import AddressField from "../AddressField/AddressField";
 import DateField from "../DateField/DateField";
 import EventCodes, { saveNewCodes, type NewEventCode } from "./EventCodes";
+import ItemHistory from "../History/ItemHistory";
 import ListItems from "./ListItems";
 import PhotoPicker from "./PhotoPicker";
 import TimeField from "../TimeField/TimeField";
@@ -475,6 +476,10 @@ export default function EventForm({
             </>
             )}
           </Card>
+
+          {(saved ?? trashed) && (
+            <ItemHistory area='event' id={(saved ?? trashed)!.id} />
+          )}
         </div>
       </div>
       </fieldset>

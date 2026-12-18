@@ -3,6 +3,7 @@ import { fail, json, sameOrigin } from "@/lib/admin/http";
 import { currentAdmin } from "@/lib/admin/session";
 import { dbConfigured } from "@/lib/db";
 import { markPaper } from "@/lib/forms";
+import { clientLabel, record } from "@/lib/history";
 
 /** A client's intake form, from the admin: mark it signed on paper
  *  ("paper"). (Clients get the form while booking, or from the button in
@@ -25,6 +26,12 @@ export async function POST(request: Request, { params }: Ctx) {
     if (body?.action === "paper") {
       const result = await markPaper(id);
       if (!result.ok) return fail(result.status, result.error);
+      await record(me, {
+        area: "client",
+        targetId: id,
+        label: await clientLabel(id),
+        action: "Marked the intake form signed on paper",
+      });
       return json({ ok: true });
     }
     return fail(400, "Something went wrong. Please try again.");

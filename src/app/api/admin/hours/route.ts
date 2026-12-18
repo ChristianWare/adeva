@@ -6,6 +6,7 @@ import { dbConfigured } from "@/lib/db";
 import { readHours } from "@/lib/hours";
 import { freshSite, saveHours, SITE_TAG } from "@/lib/siteSettings";
 import { readTimeOff } from "@/lib/timeOff";
+import { record } from "@/lib/history";
 
 /** Dionna's studio hours and time off (Hours & time off). Saving the
  *  hours updates online booking and every page that says them. Anyone
@@ -33,6 +34,12 @@ export async function PUT(request: Request) {
   try {
     const { hours } = await saveHours(read.hours);
     revalidateTag(SITE_TAG, { expire: 0 });
+    await record(me, {
+      area: "settings",
+      targetId: "hours",
+      label: "Hours",
+      action: "Changed the studio hours",
+    });
     return json({ hours });
   } catch (error) {
     console.error("[hours]", error);

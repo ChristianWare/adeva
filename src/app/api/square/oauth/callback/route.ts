@@ -4,6 +4,7 @@ import { currentAdmin } from "@/lib/admin/session";
 import { SQUARE_CALLBACK_PATH, squareSetup } from "@/lib/square/config";
 import { connect } from "@/lib/square/connection";
 import { STATE_COOKIE } from "@/lib/square/state";
+import { record } from "@/lib/history";
 
 /** Where Square sends the owner after its Allow page. This address is the
  *  Redirect URL registered in the Square developer console.
@@ -60,6 +61,12 @@ export async function GET(request: NextRequest) {
 
   try {
     const row = await connect(setup, code, me.name);
+    await record(me, {
+      area: "settings",
+      targetId: "settings",
+      label: "Square",
+      action: "Connected Square",
+    });
     console.info(
       `[square] connected merchant ${row.merchantId} (${setup.env}) by ${me.username}`,
     );

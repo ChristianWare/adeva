@@ -3,6 +3,7 @@ import { fail, json, sameOrigin, siteOrigin } from "@/lib/admin/http";
 import { currentAdmin } from "@/lib/admin/session";
 import { dbConfigured } from "@/lib/db";
 import { chargeBooking, type PayKind } from "@/lib/payments";
+import { bookingLabel, payKindText, record } from "@/lib/history";
 
 /** Charges a card Dionna types in (a client paying over the phone) for a
  *  saved booking, and records it. */
@@ -35,6 +36,12 @@ export async function POST(request: Request, { params }: Ctx) {
       notify: true,
     });
     if (!result.ok) return fail(result.status, result.error);
+    await record(me, {
+      area: "booking",
+      targetId: id,
+      label: await bookingLabel(id),
+      action: `Charged a card $${result.amount} for the ${payKindText(kind)}`,
+    });
     return json(result);
   } catch (error) {
     console.error("[admin charge]", error);

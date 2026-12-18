@@ -7,6 +7,7 @@ import { checkEvent } from "@/lib/eventInput";
 import { EVENTS_TAG, inputToRow } from "@/lib/eventsData";
 import { toAdminEvent } from "@/lib/adminEvents";
 import { soldByEvent } from "@/lib/ticketOrders";
+import { record } from "@/lib/history";
 
 /** Change, publish or unpublish one event added in the admin. Deleting
  *  goes through Trash (api/admin/trash). */
@@ -56,6 +57,28 @@ export async function PATCH(request: Request, { params }: Ctx) {
 
     const row = await db.event.update({ where: { id }, data });
     revalidateTag(EVENTS_TAG, { expire: 0 });
+    const me = await currentAdmin();
+    if (me) {
+      const onlyPublish = Object.keys(data).length === 1;
+      const turned =
+        row.published === existing.published
+          ? ""
+          : row.published
+            ? "published it"
+            : "took it off the site";
+      await record(me, {
+        area: "event",
+        targetId: id,
+        label: row.title,
+        action: onlyPublish
+          ? turned
+            ? turned[0].toUpperCase() + turned.slice(1)
+            : "Saved it"
+          : turned
+            ? `Changed the event and ${turned}`
+            : "Changed the event",
+      });
+    }
     const sold = (await soldByEvent()).get(id);
     return json({ event: toAdminEvent(row, sold) });
   } catch (error) {

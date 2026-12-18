@@ -34,6 +34,7 @@ import {
 import ui from "../ui.module.css";
 import DateField from "../DateField/DateField";
 import ReminderRows from "./ReminderRows";
+import ItemHistory from "../History/ItemHistory";
 import FormStatus from "../FormStatus";
 import ReceiptPreview from "./ReceiptPreview";
 import TakePayment from "./TakePayment";
@@ -814,6 +815,13 @@ export default function BookingDetail({ id }: { id: string }) {
               Text reminders start once the business number is registered.
             </p>
           </Card>
+
+          <ItemHistory
+            area='booking'
+            id={b.id}
+            stamp={JSON.stringify(b)}
+            order={6}
+          />
         </div>
       </div>
 

@@ -9,6 +9,7 @@ import {
   getConnection,
   toPublic,
 } from "@/lib/square/connection";
+import { record } from "@/lib/history";
 
 /** The Square card in Settings: read the connection, pick the location,
  *  or disconnect. Tokens are never part of any reply. */
@@ -59,6 +60,12 @@ export async function PATCH(request: Request) {
 
     const row = await chooseLocation(squareSetup().env, body.locationId);
     if (!row) return fail(400, "That location can't take card payments.");
+    await record(me, {
+      area: "settings",
+      targetId: "settings",
+      label: "Square",
+      action: "Chose the location payments go to",
+    });
     return json({ connection: toPublic(row) });
   } catch (error) {
     console.error("[square location]", error);
@@ -79,6 +86,12 @@ export async function DELETE(request: Request) {
     const setup = squareSetup();
     if (!setup.ready) return fail(503, "Square isn't set up on this site.");
     await disconnect(setup);
+    await record(me, {
+      area: "settings",
+      targetId: "settings",
+      label: "Square",
+      action: "Disconnected Square",
+    });
     console.info(`[square] disconnected (${setup.env}) by ${me.username}`);
     return json({ ok: true });
   } catch (error) {

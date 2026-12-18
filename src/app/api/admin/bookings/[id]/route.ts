@@ -3,6 +3,7 @@ import { fail, json, sameOrigin, siteOrigin } from "@/lib/admin/http";
 import { currentAdmin } from "@/lib/admin/session";
 import { changeBooking, readChange } from "@/lib/bookingChanges";
 import { dbConfigured } from "@/lib/db";
+import { bookingChangeText, bookingLabel, record } from "@/lib/history";
 
 /** One change to a saved booking: cancel, restore, done, no-show,
  *  reschedule, balance paid, health flags reviewed or a private note.
@@ -28,6 +29,12 @@ export async function PATCH(request: Request, { params }: Ctx) {
       owner: me.role === "owner",
     });
     if (!result.ok) return fail(result.status, result.error);
+    await record(me, {
+      area: "booking",
+      targetId: id,
+      label: await bookingLabel(id),
+      action: bookingChangeText(change, result),
+    });
     return json(result);
   } catch (error) {
     console.error("[admin change booking]", error);

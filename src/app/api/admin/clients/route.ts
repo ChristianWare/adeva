@@ -3,6 +3,7 @@ import { fail, json, sameOrigin } from "@/lib/admin/http";
 import { currentAdmin } from "@/lib/admin/session";
 import { addAdminClient } from "@/lib/bookings";
 import { dbConfigured } from "@/lib/db";
+import { record } from "@/lib/history";
 
 /** A client added by hand (Clients > Add client), before any booking. */
 export async function POST(request: Request) {
@@ -17,6 +18,12 @@ export async function POST(request: Request) {
       me.role === "owner",
     );
     if (!result.ok) return fail(400, result.error);
+    await record(me, {
+      area: "client",
+      targetId: result.client.id,
+      label: result.client.name,
+      action: "Added the client",
+    });
     return json({ client: result.client });
   } catch (error) {
     console.error("[admin add client]", error);

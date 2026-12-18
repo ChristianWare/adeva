@@ -7,6 +7,7 @@ import {
   readAdminBooking,
 } from "@/lib/bookings";
 import { dbConfigured } from "@/lib/db";
+import { bookingLabel, record } from "@/lib/history";
 
 /** The bookings made on the website, for every admin page. Health
  *  details only go to the owner. */
@@ -39,6 +40,14 @@ export async function POST(request: Request) {
 
     const result = await addAdminBooking(input, siteOrigin(request));
     if (!result.ok) return fail(result.status, result.error);
+    await record(me, {
+      area: "booking",
+      targetId: result.booking.id,
+      label: await bookingLabel(result.booking.id),
+      action: result.emailed
+        ? "Added the booking · emailed the client"
+        : "Added the booking",
+    });
     return json(result);
   } catch (error) {
     console.error("[admin add booking]", error);

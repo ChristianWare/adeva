@@ -7,6 +7,7 @@ import { checkEvent } from "@/lib/eventInput";
 import { EVENTS_TAG, inputToRow, newEventId } from "@/lib/eventsData";
 import { toAdminEvent } from "@/lib/adminEvents";
 import { soldByEvent } from "@/lib/ticketOrders";
+import { record } from "@/lib/history";
 
 /** Events added in the admin: list them, or add one. Publishing one puts
  *  it on the home page and the Events page straight away. */
@@ -46,6 +47,14 @@ export async function POST(request: Request) {
       data: { id, ...inputToRow(checked.event) },
     });
     revalidateTag(EVENTS_TAG, { expire: 0 });
+    await record(me, {
+      area: "event",
+      targetId: row.id,
+      label: row.title,
+      action: row.published
+        ? "Added the event and published it"
+        : "Added the event as a draft",
+    });
     return json({ event: toAdminEvent(row) }, 201);
   } catch (error) {
     console.error("[admin events add]", error);

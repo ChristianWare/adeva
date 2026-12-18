@@ -62,5 +62,6 @@ export async function currentAdmin(): Promise<SignedInAdmin | null> {
     username: user.username,
     name: user.name,
     role: roleOf(user),
+    title: user.title,
   };
 }

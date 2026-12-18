@@ -8,6 +8,7 @@ import {
   runReminders,
   saveReminderSettings,
 } from "@/lib/reminders";
+import { record, REMINDER_NAMES } from "@/lib/history";
 
 /** Which reminder emails are on (GET, PATCH), and sending today's now
  *  (POST) instead of waiting for the morning run. */
@@ -46,6 +47,22 @@ export async function PATCH(request: Request) {
       tomorrow: typeof b.tomorrow === "boolean" ? b.tomorrow : now.tomorrow,
       thankYou: typeof b.thankYou === "boolean" ? b.thankYou : now.thankYou,
     });
+    const flipped = (["soon", "tomorrow", "thankYou"] as const).filter(
+      (k) => settings[k] !== now[k],
+    );
+    if (flipped.length) {
+      await record(me, {
+        area: "settings",
+        targetId: "settings",
+        label: "Reminder emails",
+        action: flipped
+          .map(
+            (k) =>
+              `Turned ${settings[k] ? "on" : "off"} "${REMINDER_NAMES[k]}"`,
+          )
+          .join(", "),
+      });
+    }
     return json({ settings });
   } catch (error) {
     console.error("[reminder settings]", error);
@@ -61,7 +78,14 @@ export async function POST(request: Request) {
   if (me.role !== "owner") return fail(403, "Only the owner can do that.");
   if (!dbConfigured()) return fail(503, DB_DOWN);
   try {
-    return json(await runReminders(siteOrigin(request)));
+    const sent = await runReminders(siteOrigin(request));
+    await record(me, {
+      area: "settings",
+      targetId: "settings",
+      label: "Reminder emails",
+      action: "Sent today's reminders now",
+    });
+    return json(sent);
   } catch (error) {
     console.error("[reminders now]", error);
     return fail(503, "The reminders couldn't be sent right now.");

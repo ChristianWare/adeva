@@ -3,6 +3,7 @@ import { fail, json, sameOrigin, siteOrigin } from "@/lib/admin/http";
 import { currentAdmin } from "@/lib/admin/session";
 import { dbConfigured } from "@/lib/db";
 import { createPayLink, type PayKind } from "@/lib/payments";
+import { bookingLabel, payKindText, record } from "@/lib/history";
 
 /** Makes a payment link for a saved booking (the deposit, the full price
  *  or the balance), and emails it to the client when asked. */
@@ -32,6 +33,12 @@ export async function POST(request: Request, { params }: Ctx) {
         typeof body?.message === "string" ? body.message.slice(0, 1000) : "",
     });
     if (!result.ok) return fail(result.status, result.error);
+    await record(me, {
+      area: "booking",
+      targetId: id,
+      label: await bookingLabel(id),
+      action: `Made a $${result.amount} payment link for the ${payKindText(kind)}${result.emailed ? " and emailed it" : ""}`,
+    });
     return json(result);
   } catch (error) {
     console.error("[admin pay link]", error);

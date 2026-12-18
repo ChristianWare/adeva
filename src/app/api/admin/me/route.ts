@@ -11,7 +11,12 @@ export async function GET() {
     const me = await currentAdmin();
     if (!me) return fail(401, "Not signed in.");
     return json({
-      user: { username: me.username, name: me.name, role: me.role },
+      user: {
+        username: me.username,
+        name: me.name,
+        role: me.role,
+        title: me.title ?? null,
+      },
     });
   } catch (error) {
     console.error("[admin me]", error);

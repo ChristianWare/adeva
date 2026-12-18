@@ -9,6 +9,7 @@ import {
   saveSite,
   SITE_TAG,
 } from "@/lib/siteSettings";
+import { listText, record, SITE_FIELDS } from "@/lib/history";
 
 /** Dionna's business details and booking policy wording (Settings).
  *  Saving updates the whole site at once: pages, emails and receipts.
@@ -33,7 +34,19 @@ export async function PUT(request: Request) {
   const read = readSiteEdit(await request.json().catch(() => null));
   if (!read.ok) return fail(400, read.error);
   try {
+    const was = await freshSite();
     const site = await saveSite(read.edit);
+    const changed = (Object.keys(read.edit) as (keyof typeof read.edit)[])
+      .filter((k) => was[k] !== site[k])
+      .map((k) => SITE_FIELDS[k] ?? k);
+    if (changed.length) {
+      await record(me, {
+        area: "settings",
+        targetId: "settings",
+        label: "Settings",
+        action: `Changed the ${listText(changed)}`,
+      });
+    }
     // Every page showing them is rebuilt on its next visit.
     revalidateTag(SITE_TAG, { expire: 0 });
     return json({ site });
