@@ -1,6 +1,11 @@
 import "server-only";
 import { renderToBuffer } from "@react-pdf/renderer";
-import { loadReceipt, loadSignedForm, type Receipt } from "@/lib/documents";
+import {
+  loadReceipt,
+  loadSignedForm,
+  type Receipt,
+  type SignedForm,
+} from "@/lib/documents";
 import type { Attachment } from "@/lib/email/send";
 import ReceiptPdf from "./ReceiptPdf";
 import SignedFormPdf from "./SignedFormPdf";
@@ -23,7 +28,11 @@ export async function receiptPdfFrom(r: Receipt) {
 
 export async function signedFormPdf(clientId: string) {
   const f = await loadSignedForm(clientId);
-  if (!f) return null;
+  return f ? signedFormPdfFrom(f) : null;
+}
+
+/** A signed form's PDF from its details. */
+export async function signedFormPdfFrom(f: SignedForm) {
   registerFonts();
   const buffer = await renderToBuffer(<SignedFormPdf f={f} />);
   const name = f.name.replace(/[^\p{L}\p{N} .-]/gu, "").trim();

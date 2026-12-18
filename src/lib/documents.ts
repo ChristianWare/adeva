@@ -134,6 +134,8 @@ export type SignedForm = {
   /** True when the form was signed before the wording was saved with
    *  it: the wording shown is today's. */
   consentFromToday: boolean;
+  /** A sample made from the admin's sample data: no one signed it. */
+  sample?: boolean;
 };
 
 export async function loadSignedForm(

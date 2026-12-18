@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ReceiptDoc from "@/components/Documents/ReceiptDoc";
+import { toBase64Url } from "@/lib/admin/base64url";
 import type { Receipt } from "@/lib/documents";
 import ui from "../ui.module.css";
 import styles from "./ReceiptPreview.module.css";
@@ -94,13 +95,4 @@ export default function ReceiptPreview({ path, sample }: Props) {
       </div>
     </div>
   );
-}
-
-/** Text as base64url, for a link (works with any letters). */
-function toBase64Url(text: string) {
-  let bin = "";
-  for (const byte of new TextEncoder().encode(text)) {
-    bin += String.fromCharCode(byte);
-  }
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }

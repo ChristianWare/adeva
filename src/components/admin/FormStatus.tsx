@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addDays, shortDate, type Client } from "@/lib/admin/data";
+import { sampleFormLink } from "@/lib/admin/sampleForm";
 import { FORM_NAME } from "@/lib/consent";
 import { IconFile } from "./icons";
 import { useAdmin } from "./store";
@@ -100,15 +101,24 @@ export default function FormStatus({
           </>
         )}
         {!online && state === "valid" && (
-          <button
-            type='button'
-            className={`${ui.btn} ${ui.ghost} ${ui.small}`}
-            onClick={() =>
-              admin.toast("Sample clients don't have a signed form", "info")
-            }
-          >
-            <IconFile /> View form
-          </button>
+          // A sample client: a sample form, made from their sample details.
+          <>
+            <a
+              href={sampleFormLink(c, true)}
+              target='_blank'
+              rel='noopener noreferrer'
+              className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+            >
+              <IconFile /> View form
+            </a>
+            <a
+              href={sampleFormLink(c, false)}
+              download
+              className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+            >
+              PDF
+            </a>
+          </>
         )}
         {state !== "valid" && (
           <>
