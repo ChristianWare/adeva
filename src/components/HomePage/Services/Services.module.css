@@ -13,8 +13,8 @@ page colour so the cards slide behind it. The padding above is pulled
 back with a matching negative margin, so the layout doesn't move. */
 .header {
   background-color: var(--white);
-  position: sticky;
-  top: 0;
+  /* position: sticky;
+  top: 0; */
   z-index: 2;
   display: flex;
   align-items: flex-end;
