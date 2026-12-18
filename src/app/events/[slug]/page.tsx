@@ -5,6 +5,7 @@ import EventDetails from "@/components/EventPage/EventDetails/EventDetails";
 import MoreEvents from "@/components/EventPage/MoreEvents/MoreEvents";
 import { toListed } from "@/lib/events";
 import { findEvent, otherEvents, siteEvents } from "@/lib/eventsData";
+import Testimonials from "@/components/HomePage/Testimonials/Testimonials";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -34,6 +35,7 @@ export default async function EventPage({ params }: Props) {
       <EventHero event={e} />
       <EventDetails event={e} />
       <MoreEvents events={more} />
+      <Testimonials />
     </main>
   );
 }
