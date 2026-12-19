@@ -535,6 +535,7 @@ export function toAdminClient(
     medications: intake?.medications?.trim() || undefined,
     allergies: intake?.allergies?.trim() || undefined,
     notes: (canSeeHealth && c.notes?.trim()) || undefined,
+    priorFirstSession: c.priorFirstSession || undefined,
     deletedAt: c.deletedAt?.toISOString(),
     online: true,
   };
@@ -837,12 +838,27 @@ export async function addAdminBooking(
     } else if (n!.email) {
       client = await tx.client.upsert({
         where: { email: n!.email },
-        create: { name: n!.name, email: n!.email, phone: n!.phone },
-        update: { name: n!.name, phone: n!.phone, deletedAt: null },
+        create: {
+          name: n!.name,
+          email: n!.email,
+          phone: n!.phone,
+          priorFirstSession: n!.hadFirst,
+        },
+        update: {
+          name: n!.name,
+          phone: n!.phone,
+          deletedAt: null,
+          ...(n!.hadFirst ? { priorFirstSession: true } : {}),
+        },
       });
     } else {
       client = await tx.client.create({
-        data: { name: n!.name, email: null, phone: n!.phone },
+        data: {
+          name: n!.name,
+          email: null,
+          phone: n!.phone,
+          priorFirstSession: n!.hadFirst,
+        },
       });
     }
 
@@ -854,6 +870,7 @@ export async function addAdminBooking(
     const firstVisit =
       !session.returningOnly &&
       !(n?.hadFirst ?? false) &&
+      !client.priorFirstSession &&
       before === 0 &&
       !client.intakeSignedAt;
 

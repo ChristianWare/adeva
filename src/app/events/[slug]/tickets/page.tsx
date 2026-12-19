@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import TicketCheckout from "@/components/TicketsPage/TicketCheckout";
 import TicketHero from "@/components/TicketsPage/TicketHero";
 import { toListed } from "@/lib/events";
@@ -27,7 +28,9 @@ export default async function TicketsPage({ params }: Props) {
   return (
     <main>
       <TicketHero event={e} />
-      <TicketCheckout event={e} />
+      <FreshForm>
+        <TicketCheckout event={e} />
+      </FreshForm>
     </main>
   );
 }

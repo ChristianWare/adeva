@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import {
   ageOf,
   byWhen,
@@ -16,6 +17,7 @@ import { formatTime } from "@/lib/bookingTimes";
 import DataTable, { type Column } from "../DataTable/DataTable";
 import { IconPlus } from "../icons";
 import FormStatus from "../FormStatus";
+import ClientEdit from "./ClientEdit";
 import ClientNotes from "./ClientNotes";
 import InTrash from "../Trash/InTrash";
 import ItemHistory from "../History/ItemHistory";
@@ -27,6 +29,7 @@ export default function ClientDetail({ id }: { id: string }) {
   const admin = useAdmin();
   const { bookings, today, now, canSeeHealth } = admin;
   const c = admin.client(id);
+  const [editing, setEditing] = useState(false);
 
   if (!c) {
     return (
@@ -102,8 +105,8 @@ export default function ClientDetail({ id }: { id: string }) {
       cell: (b) => money(paidOn(b)),
     },
   ];
-  const hadFirst =
-    c.priorFirstSession || done.some((b) => b.sessionId === "bio-first");
+  const firstHere = done.some((b) => b.sessionId === "bio-first");
+  const hadFirst = c.priorFirstSession || firstHere;
 
   return (
     <div>
@@ -264,47 +267,68 @@ export default function ClientDetail({ id }: { id: string }) {
           </div>
 
           <div className={ui.stack}>
-            <Card title='Contact'>
-              <dl className={ui.dl}>
-                <div>
-                  <dt>Mobile</dt>
-                  <dd>{c.phone || "Not given"}</dd>
-                </div>
-                <div>
-                  <dt>Email</dt>
-                  <dd>{c.email || "Not given"}</dd>
-                </div>
-                {c.dob && (
+            <Card
+              title='Contact'
+              action={
+                !trashed && canSeeHealth && !editing ? (
+                  <button
+                    type='button'
+                    className={ui.link}
+                    onClick={() => setEditing(true)}
+                  >
+                    Edit
+                  </button>
+                ) : undefined
+              }
+            >
+              {editing && !trashed ? (
+                <ClientEdit
+                  client={c}
+                  firstHere={firstHere}
+                  onDone={() => setEditing(false)}
+                />
+              ) : (
+                <dl className={ui.dl}>
                   <div>
-                    <dt>Date of birth</dt>
+                    <dt>Mobile</dt>
+                    <dd>{c.phone || "Not given"}</dd>
+                  </div>
+                  <div>
+                    <dt>Email</dt>
+                    <dd>{c.email || "Not given"}</dd>
+                  </div>
+                  {c.dob && (
+                    <div>
+                      <dt>Date of birth</dt>
+                      <dd>
+                        {shortDate(c.dob, true)} · {ageOf(c.dob, today)}
+                      </dd>
+                    </div>
+                  )}
+                  {c.occupation && (
+                    <div>
+                      <dt>Occupation</dt>
+                      <dd>{c.occupation}</dd>
+                    </div>
+                  )}
+                  {c.child && (
+                    <div>
+                      <dt>Child</dt>
+                      <dd>
+                        {c.child.name} · born {shortDate(c.child.dob, true)}
+                      </dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>Follow-ups</dt>
                     <dd>
-                      {shortDate(c.dob, true)} · {ageOf(c.dob, today)}
+                      {hadFirst
+                        ? "Can book Biomagnetic follow-ups"
+                        : "Opens after a first Biomagnetic session"}
                     </dd>
                   </div>
-                )}
-                {c.occupation && (
-                  <div>
-                    <dt>Occupation</dt>
-                    <dd>{c.occupation}</dd>
-                  </div>
-                )}
-                {c.child && (
-                  <div>
-                    <dt>Child</dt>
-                    <dd>
-                      {c.child.name} · born {shortDate(c.child.dob, true)}
-                    </dd>
-                  </div>
-                )}
-                <div>
-                  <dt>Follow-ups</dt>
-                  <dd>
-                    {hadFirst
-                      ? "Can book Biomagnetic follow-ups"
-                      : "Opens after a first Biomagnetic session"}
-                  </dd>
-                </div>
-              </dl>
+                </dl>
+              )}
             </Card>
 
             {canSeeHealth ? (

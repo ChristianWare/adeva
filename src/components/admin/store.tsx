@@ -70,6 +70,10 @@ export type TrashIds = {
   events: string[];
 };
 export type NewClientInput = { name: string; phone: string; email: string };
+export type ClientDetailsInput = NewClientInput & {
+  /** Had a first Biomagnetic session before: follow-ups are open. */
+  priorFirstSession: boolean;
+};
 type Store = {
   user: AdminUser;
   /** Health details are for the owner only. */
@@ -139,6 +143,8 @@ type Store = {
   ) => Promise<{ ok: true; plan: ImportPlan } | { ok: false; error: string }>;
   /** Saves Dionna's notes about a client. */
   saveClientNotes: (id: string, notes: string) => Promise<Done>;
+  /** Saves a client's name, mobile, email and follow-ups switch. */
+  saveClient: (id: string, details: ClientDetailsInput) => Promise<Done>;
   addTimeOff: (t: Omit<TimeOff, "id">) => Promise<Done>;
   removeTimeOff: (id: string) => Promise<Done>;
   saveHours: (h: StudioHours) => Promise<Done>;
@@ -580,6 +586,30 @@ export function AdminStore({
         ),
       );
       toast("Notes saved");
+      return { ok: true };
+    },
+    saveClient: async (id, details) => {
+      const got = await send<{ client: Client; changed: number }>(
+        `/api/admin/clients/${encodeURIComponent(id)}`,
+        "PATCH",
+        { details },
+      );
+      if (!got.ok) return got;
+      const c = got.data.client;
+      setClients((list) =>
+        list.map((x) =>
+          x.id === id
+            ? {
+                ...x,
+                name: c.name,
+                email: c.email,
+                phone: c.phone,
+                priorFirstSession: c.priorFirstSession,
+              }
+            : x,
+        ),
+      );
+      toast(got.data.changed ? `${c.name} saved` : "Nothing to change");
       return { ok: true };
     },
     addTimeOff: async (t) => {

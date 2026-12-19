@@ -95,13 +95,10 @@ export default function LeaveGuard({
   when,
   look = "site",
   fallback = "/",
-  onLeave,
 }: {
   /** On while there's something to lose. */
   when: boolean;
   look?: Look;
-  /** Called when they choose Leave: what they entered can be let go. */
-  onLeave?: () => void;
   /** Where "Leave" goes after the back button if there's no page before
    *  this one (the page was opened in a new tab). */
   fallback?: string;
@@ -193,9 +190,8 @@ export default function LeaveGuard({
     const go = pending;
     leaving.current = true;
     setPending(null);
-    onLeave?.();
     go?.();
-  }, [pending, onLeave]);
+  }, [pending]);
 
   if (!pending) return null;
   return createPortal(

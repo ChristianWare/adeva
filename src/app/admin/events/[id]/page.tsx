@@ -1,3 +1,4 @@
+import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import EditEvent from "@/components/admin/Events/EditEvent";
 
 type Props = { params: Promise<{ id: string }> };
@@ -8,5 +9,9 @@ export const instant = false;
 
 export default async function Page({ params }: Props) {
   const { id } = await params;
-  return <EditEvent id={decodeURIComponent(id)} />;
+  return (
+    <FreshForm>
+      <EditEvent id={decodeURIComponent(id)} />
+    </FreshForm>
+  );
 }

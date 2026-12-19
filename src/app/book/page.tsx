@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import BookHero from "@/components/BookPage/BookHero/BookHero";
 import BookWizard from "@/components/BookPage/BookWizard/BookWizard";
+import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import { hoursText } from "@/lib/hours";
 import { getSite } from "@/lib/siteSettings";
 
@@ -25,9 +26,11 @@ export default function BookPage({ searchParams }: Props) {
   return (
     <main>
       <BookHero />
-      <Suspense fallback={<BookWizard />}>
-        <Wizard searchParams={searchParams} />
-      </Suspense>
+      <FreshForm>
+        <Suspense fallback={<BookWizard />}>
+          <Wizard searchParams={searchParams} />
+        </Suspense>
+      </FreshForm>
     </main>
   );
 }

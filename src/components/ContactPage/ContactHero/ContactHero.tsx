@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import Breadcrumbs from "@/components/shared/Breadcrumbs/Breadcrumbs";
 import Nav from "@/components/shared/Nav/Nav";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
@@ -99,7 +100,9 @@ export default async function ContactHero() {
             </div>
           </div>
 
-          <ContactForm />
+          <FreshForm>
+            <ContactForm />
+          </FreshForm>
         </div>
       </div>
     </section>

@@ -126,6 +126,21 @@ export function bookingChangeText(
   return r.emailed ? `${text} · emailed the client` : text;
 }
 
+/** "Changed the name from Tina to Tina Morales", "Added the email …",
+ *  "Turned on Biomagnetic follow-ups". */
+export function detailChangeText(c: {
+  field: string;
+  from: string;
+  to: string;
+}) {
+  if (c.field === "follow-ups") {
+    return `Turned ${c.to} Biomagnetic follow-ups (had a first session before)`;
+  }
+  if (!c.from) return `Added the ${c.field} ${c.to}`;
+  if (!c.to) return `Removed the ${c.field} ${c.from}`;
+  return `Changed the ${c.field} from ${c.from} to ${c.to}`;
+}
+
 /** "deposit", "full price" or "balance". */
 export const payKindText = (kind: string) =>
   kind === "full" ? "full price" : kind;

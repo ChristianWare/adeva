@@ -120,6 +120,9 @@ model Client {
   /// Dionna's notes about them (Square's memo, for imported clients).
   /// Only the owner sees them.
   notes          String?
+  /// Had a first Biomagnetic session before (with Dionna before the site,
+  /// say), so follow-ups are open to them. Set in the admin.
+  priorFirstSession Boolean @default(false)
   /// When it was moved to Trash in the admin, with its bookings. It can be
   /// restored for 30 days, then it's deleted for good (lib/trash.ts).
   deletedAt      DateTime?

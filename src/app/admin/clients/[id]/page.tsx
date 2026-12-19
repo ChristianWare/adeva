@@ -1,3 +1,4 @@
+import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import ClientDetail from "@/components/admin/Clients/ClientDetail";
 /** Clients load in the browser from the database, so one placeholder is
  *  all that's built ahead of time. */
@@ -9,5 +10,9 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function Page({ params }: Props) {
   const { id } = await params;
-  return <ClientDetail id={id} />;
+  return (
+    <FreshForm>
+      <ClientDetail id={id} />
+    </FreshForm>
+  );
 }

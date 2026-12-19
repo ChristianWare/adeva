@@ -1,3 +1,4 @@
+import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import BookingDetail from "@/components/admin/Bookings/BookingDetail";
 /** Bookings load in the browser from the database, so one placeholder
  *  is all that's built ahead of time. */
@@ -9,5 +10,9 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function Page({ params }: Props) {
   const { id } = await params;
-  return <BookingDetail id={id} />;
+  return (
+    <FreshForm>
+      <BookingDetail id={id} />
+    </FreshForm>
+  );
 }

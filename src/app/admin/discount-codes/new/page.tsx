@@ -1,5 +1,10 @@
+import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import DiscountForm from "@/components/admin/Discounts/DiscountForm";
 
 export default function Page() {
-  return <DiscountForm />;
+  return (
+    <FreshForm>
+      <DiscountForm />
+    </FreshForm>
+  );
 }

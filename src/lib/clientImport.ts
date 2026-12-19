@@ -24,7 +24,7 @@ const phoneKey = (v: string) => {
 /** "+1 602-555-0101" or "6025550101" as (602) 555-0101, the way the
  *  booking form saves it. Any other number with enough digits (one from
  *  abroad) is kept as written. */
-function asPhone(v: string) {
+export function asPhone(v: string) {
   let d = digits(v);
   if (d.length === 11 && d.startsWith("1")) d = d.slice(1);
   if (d.length === 10)
@@ -189,4 +189,72 @@ export async function saveClientNotes(
   if (!c) return { ok: false, status: 404, error: "That client wasn't found." };
   await db.client.update({ where: { id }, data: { notes: notes || null } });
   return { ok: true, notes };
+}
+
+/** What changed when a client's details were edited, for the change
+ *  history: "name", from, to. */
+export type DetailChange = { field: string; from: string; to: string };
+
+/** A client's name, mobile, email and "had a first session" switch, as
+ *  edited in the admin. An email another client already has is refused,
+ *  since online bookings find clients by their email. */
+export async function saveClientDetails(
+  id: string,
+  body: unknown,
+  canSeeHealth: boolean,
+): Promise<
+  | { ok: true; client: Client; changes: DetailChange[] }
+  | { ok: false; status: number; error: string }
+> {
+  const b = (body && typeof body === "object" ? body : {}) as Record<
+    string,
+    unknown
+  >;
+  const str = (x: unknown, max: number) =>
+    typeof x === "string" ? x.trim().slice(0, max) : "";
+  const bad = (error: string, status = 400) =>
+    ({ ok: false, status, error }) as const;
+
+  const name = str(b.name, 120).replace(/\s+/g, " ");
+  if (name.length < 2) return bad("Please add their name.");
+  const phone = asPhone(str(b.phone, 40));
+  if (!phone) return bad("Please add a 10-digit mobile number.");
+  const email = str(b.email, 200).toLowerCase();
+  if (email && !isEmail(email)) return bad("That email doesn't look right.");
+  const prior = b.priorFirstSession === true;
+
+  const c = await db.client.findUnique({ where: { id } });
+  if (!c) return bad("That client wasn't found.", 404);
+  if (c.deletedAt)
+    return bad("This client is in Trash. Restore them first.", 409);
+
+  if (email && email !== (c.email ?? "")) {
+    const other = await db.client.findUnique({
+      where: { email },
+      select: { id: true, name: true, deletedAt: true },
+    });
+    if (other && other.id !== id) {
+      return bad(
+        `That email is already used by ${other.name}${other.deletedAt ? " (in Trash)" : ""}.`,
+        409,
+      );
+    }
+  }
+
+  const changes: DetailChange[] = [];
+  const note = (field: string, from: string, to: string) => {
+    if (from !== to) changes.push({ field, from, to });
+  };
+  note("name", c.name, name);
+  note("mobile", c.phone, phone);
+  note("email", c.email ?? "", email);
+  note("follow-ups", c.priorFirstSession ? "on" : "off", prior ? "on" : "off");
+
+  const row = changes.length
+    ? await db.client.update({
+        where: { id },
+        data: { name, phone, email: email || null, priorFirstSession: prior },
+      })
+    : c;
+  return { ok: true, client: toAdminClient(row, canSeeHealth), changes };
 }

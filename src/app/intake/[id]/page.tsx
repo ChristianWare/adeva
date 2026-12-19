@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import IntakeLinkForm from "@/components/Intake/IntakeLinkForm";
 import LoadingLotus from "@/components/shared/LoadingLotus/LoadingLotus";
 import { loadFormPage } from "@/lib/forms";
@@ -39,13 +40,15 @@ async function Load({
   const page = await loadFormPage(id, b ?? null);
   if (!page) notFound();
   return (
-    <IntakeLinkForm
-      clientId={id}
-      k={k!}
-      bookingId={b ?? null}
-      page={page}
-      reason={formAskReason(page.state)}
-    />
+    <FreshForm>
+      <IntakeLinkForm
+        clientId={id}
+        k={k!}
+        bookingId={b ?? null}
+        page={page}
+        reason={formAskReason(page.state)}
+      />
+    </FreshForm>
   );
 }
 
