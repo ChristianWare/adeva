@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import SquareCard, {
   type CardHandle,
 } from "@/components/BookPage/BookWizard/SquareCard";
@@ -41,8 +41,36 @@ const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 /** For bookings that come in by text, phone or in person. Saved for real:
  *  the time is taken on the website too, and the client can be emailed
- *  their confirmation. */
+ *  their confirmation.
+ *
+ *  The admin keeps a page it has left in the background, filled in as it
+ *  was, so going back to it is quick. Once a booking is saved, or Dionna
+ *  chooses Leave on a half-filled form, this one starts blank the next
+ *  time she opens it. */
 export default function NewBooking() {
+  const [round, setRound] = useState(0);
+  const finished = useRef(false);
+  // Runs as the page is left (hidden or closed): a finished form is swapped
+  // for a blank one, ready for next time.
+  useEffect(
+    () => () => {
+      if (!finished.current) return;
+      finished.current = false;
+      setRound((r) => r + 1);
+    },
+    [],
+  );
+  return (
+    <NewBookingForm
+      key={round}
+      onFinished={() => {
+        finished.current = true;
+      }}
+    />
+  );
+}
+
+function NewBookingForm({ onFinished }: { onFinished: () => void }) {
   const admin = useAdmin();
   const { clients, bookings, timeOff, hours, today } = admin;
   const router = useRouter();
@@ -198,13 +226,19 @@ export default function NewBooking() {
         .filter(Boolean)
         .join(" · "),
     );
+    onFinished();
     await releaseLeaveGuard();
     router.push(`/admin/bookings/${result.id}`);
   };
 
   return (
     <div>
-      <LeaveGuard when={started} look='admin' fallback='/admin/bookings' />
+      <LeaveGuard
+        when={started}
+        look='admin'
+        fallback='/admin/bookings'
+        onLeave={onFinished}
+      />
       <PageHead
         title='Add a booking'
         sub='For bookings that come in by text, phone or in person.'
