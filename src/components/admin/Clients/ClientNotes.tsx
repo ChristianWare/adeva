@@ -40,7 +40,11 @@ export default function ClientNotes({
       action={
         !editing &&
         !readOnly && (
-          <button type='button' className={ui.link} onClick={start}>
+          <button
+            type='button'
+            className={`${ui.btn} ${ui.ghost} ${ui.small}`}
+            onClick={start}
+          >
             {client.notes ? "Edit" : "Add notes"}
           </button>
         )

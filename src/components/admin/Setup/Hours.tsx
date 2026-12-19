@@ -257,7 +257,7 @@ export default function Hours() {
                 {owner && openDays.length > 1 && !allSame && (
                   <button
                     type='button'
-                    className={ui.link}
+                    className={`${ui.btn} ${ui.ghost} ${ui.small}`}
                     style={{ alignSelf: "flex-start" }}
                     onClick={copyFirst}
                   >

@@ -146,7 +146,7 @@ export default function AdminCalendar() {
             off ? (
               <button
                 type='button'
-                className={ui.link}
+                className={`${ui.btn} ${ui.ghost} ${ui.small}`}
                 onClick={() => removeTimeOff(off.id)}
               >
                 Remove time off
@@ -154,7 +154,7 @@ export default function AdminCalendar() {
             ) : openDay ? (
               <button
                 type='button'
-                className={ui.link}
+                className={`${ui.btn} ${ui.ghost} ${ui.small}`}
                 onClick={() =>
                   addTimeOff({ from: picked, to: picked, label: "Day off" })
                 }
@@ -178,7 +178,7 @@ export default function AdminCalendar() {
                   Clients can&apos;t book then.{" "}
                   <button
                     type='button'
-                    className={ui.link}
+                    className={`${ui.btn} ${ui.ghost} ${ui.small}`}
                     onClick={() => removeTimeOff(t.id)}
                   >
                     Remove

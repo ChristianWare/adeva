@@ -273,7 +273,7 @@ export default function ClientDetail({ id }: { id: string }) {
                 !trashed && canSeeHealth && !editing ? (
                   <button
                     type='button'
-                    className={ui.link}
+                    className={`${ui.btn} ${ui.ghost} ${ui.small}`}
                     onClick={() => setEditing(true)}
                   >
                     Edit
