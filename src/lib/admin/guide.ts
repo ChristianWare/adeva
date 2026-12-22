@@ -119,6 +119,19 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     ],
   },
   {
+    path: "/admin/assets",
+    title: "Brand assets",
+    tips: [
+      "Everything here is ready for social posts, flyers and Canva: photos, the logo, colours, fonts and the words the site uses.",
+      "Each photo downloads as the original, or cropped for an Instagram post (square) or story (tall). The crop keeps the most important part of the photo, usually a face.",
+      "The logo comes in pine green, deep brown and white, as a PNG for posts or an SVG for a printer.",
+      "Tap Copy beside a colour to paste its exact code into Canva.",
+      "Add the fonts in Canva under Brand Kit, Fonts (Canva Pro), or install them by opening the file.",
+      'Words for posts has the booking link, the text line and the disclaimer, ready to copy. Add "Results are based on each individual." to posts about sessions.',
+      "The QR code opens the booking page. Download it for flyers and event tables.",
+    ],
+  },
+  {
     path: "/admin/history",
     title: "Change history",
     tips: [

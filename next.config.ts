@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
   // site's fonts, read from public/fonts: ship them with every function.
   outputFileTracingIncludes: {
     "/**": ["./public/fonts/*.ttf"],
+    // Brand assets: the photos it crops to post and story sizes.
+    "/api/admin/assets/photo": [
+      "./public/images/*.jpg",
+      "./public/images/*.png",
+    ],
   },
   images: {
     remotePatterns: [

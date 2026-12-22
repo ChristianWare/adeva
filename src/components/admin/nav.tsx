@@ -7,6 +7,7 @@ import {
   IconDollar,
   IconHistory,
   IconHome,
+  IconImage,
   IconList,
   IconTag,
   IconTicket,
@@ -46,6 +47,7 @@ export const NAV: NavGroup[] = [
         ownerOnly: true,
       },
       { title: "Analytics", href: "/admin/analytics", icon: <IconChart /> },
+      { title: "Brand assets", href: "/admin/assets", icon: <IconImage /> },
     ],
   },
   {
