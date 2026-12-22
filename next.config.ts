@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
     "/api/admin/assets/photo": [
       "./public/images/*.jpg",
       "./public/images/*.png",
+      "./public/images/events/*.jpg",
     ],
   },
   images: {

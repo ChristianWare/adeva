@@ -36,7 +36,7 @@ export async function GET(request: Request) {
       .jpeg({ quality: 88, mozjpeg: true })
       .toBuffer();
 
-    const name = `adeva4wellness-${file.replace(/\.\w+$/, "")}-${size}.jpg`;
+    const name = `adeva4wellness-${file.replace(/^.*\//, "").replace(/\.\w+$/, "")}-${size}.jpg`;
     return new Response(new Uint8Array(out), {
       headers: {
         "Content-Type": "image/jpeg",

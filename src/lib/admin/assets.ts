@@ -1,10 +1,7 @@
-/** Brand assets (admin > Brand assets): the site's photos, logo, colours
+/** Brand assets (admin > Brand assets): the site's photos, logo, colors
  *  and fonts, for Dionna's social posts and flyers. Safe to import
- *  anywhere.
- *
- *  Left out on purpose: the photos of children and babies (a parent's OK
- *  for the website isn't one for social media), the Balencia studio
- *  photos (they'd show where the studio is), and the small service icons. */
+ *  anywhere. The photos she uploads to events come from the events
+ *  themselves (see eventPhotoUrl). The small service icons aren't here. */
 
 import { LOTUS_PATH, WORDMARK_PATH } from "@/lib/logoPaths";
 
@@ -38,6 +35,26 @@ export const PHOTO_GROUPS: PhotoGroup[] = [
     ],
   },
   {
+    name: "Babies & children",
+    photos: [
+      { file: "babies.jpg", label: "Baby" },
+      { file: "kids-forehead.jpg", label: "Child, forehead" },
+      { file: "kids-magnets.jpg", label: "Child with magnets" },
+      { file: "kids-stretch.jpg", label: "Child, stretch" },
+    ],
+  },
+  {
+    name: "Balencia Wellness Studio",
+    photos: [
+      { file: "events/balencia-dionna.jpg", label: "Dionna at Balencia" },
+      { file: "events/balencia-studio.jpg", label: "The movement room" },
+      { file: "events/balencia-hall.jpg", label: "The hallway" },
+      { file: "events/balencia-lobby.jpg", label: "The lobby" },
+      { file: "events/balencia-lounge.jpg", label: "The lounge" },
+      { file: "events/events-bg.jpg", label: "The room, soft focus" },
+    ],
+  },
+  {
     name: "Oils, herbs & the room",
     photos: [
       { file: "oils.jpg", label: "Oils" },
@@ -63,7 +80,7 @@ export const PHOTO_SIZES = {
 } as const;
 export type PhotoSize = keyof typeof PHOTO_SIZES;
 
-/** The brand colours, most used first (from globals.css). */
+/** The brand colors, most used first (from globals.css). */
 export const COLORS = [
   { name: "Deep brown", hex: "#633b2c", use: "Headings and buttons" },
   { name: "Pine green", hex: "#24442f", use: "The logo, titles" },
@@ -137,10 +154,22 @@ export function logoSvg(kind: LogoKind, color: LogoColor): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_KINDS[kind].viewBox}" fill="${fill}">${body}</svg>`;
 }
 
-/** Words for posts, as the site says them. */
-export const WORDS = {
-  disclaimer:
-    "Biomagnetic Adjustment Therapy, fascia maneuvers, emotional release work and herbal support are wellness practices, not medical care. Dionna does not diagnose, treat, cure or heal any disease or condition. Results are based on each individual.",
-  short: "Results are based on each individual.",
-  avoid: ["cure", "treat", "heal", "diagnose"],
-} as const;
+/** An event photo she uploaded (Cloudinary) as a download: the original,
+ *  or cropped to a post or story by Cloudinary itself (g_auto keeps the
+ *  most important part in the frame). */
+export function eventPhotoUrl(
+  src: string,
+  size: PhotoSize | "original",
+  name: string,
+) {
+  const at = src.indexOf("/image/upload/");
+  if (at < 0) return src;
+  const head = src.slice(0, at + "/image/upload/".length);
+  const tail = src.slice(head.length);
+  const file = name.replace(/[^a-z0-9_-]+/gi, "-").slice(0, 80);
+  const crop =
+    size === "original"
+      ? ""
+      : `c_fill,g_auto,w_${PHOTO_SIZES[size].width},h_${PHOTO_SIZES[size].height},q_90,f_jpg/`;
+  return `${head}${crop}fl_attachment:${file}/${tail}`;
+}

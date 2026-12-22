@@ -9,16 +9,15 @@ import {
   LOGO_KINDS,
   PHOTO_GROUPS,
   PHOTO_SIZES,
-  WORDS,
+  eventPhotoUrl,
   rgbOf,
   type LogoColor,
   type LogoKind,
   type PhotoSize,
 } from "@/lib/admin/assets";
-import { CONTACT } from "@/lib/contact";
-import { SERVICE_PILLS } from "@/lib/services";
-import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
+import { isUploadedPhoto } from "@/lib/eventPhotos";
 import { IconCheck, IconDownload } from "../icons";
+import { useAdmin } from "../store";
 import { Card, PageHead } from "../ui";
 import ui from "../ui.module.css";
 import styles from "./Assets.module.css";
@@ -75,32 +74,29 @@ const logoHref = (kind: LogoKind, color: LogoColor, format: "png" | "svg") =>
   `/api/admin/assets/logo?kind=${kind}&color=${color}&format=${format}`;
 
 /** Admin > Brand assets: the site's photos (with ready-made post and story
- *  sizes), logo, colours, fonts, the words to use in posts and a QR code to
- *  the booking page, all to download or copy. */
+ *  sizes), the photos uploaded to events, the logo, colors, fonts and a QR
+ *  code to the booking page, to download or copy. */
 export default function Assets() {
-  const site = useSite();
+  const admin = useAdmin();
   const origin = useOrigin();
-  const host = origin.replace(/^https?:\/\//, "");
   const bookUrl = origin ? `${origin}/book` : "";
 
-  const words = [
-    { label: "Business name", text: "Adeva4Wellness" },
-    { label: "Website", text: host },
-    { label: "Booking link", text: bookUrl },
-    { label: "Text line", text: `Text ${site.phone} (texts only)` },
-    { label: "Email", text: site.email },
-    { label: "Where", text: site.area },
-    {
-      label: "Services",
-      text: SERVICE_PILLS.map((s) => s.label).join(" · "),
-    },
-  ];
+  // Events added in the admin (not in Trash) with photos she uploaded,
+  // newest first
+  const eventPhotos = admin.events
+    .filter((e) => e.saved && !e.deletedAt)
+    .map((e) => ({
+      event: e,
+      photos: e.photos.filter((p) => isUploadedPhoto(p.src)),
+    }))
+    .filter((x) => x.photos.length > 0)
+    .sort((a, b) => b.event.start.localeCompare(a.event.start));
 
   return (
     <div className={ui.stack}>
       <PageHead
         title='Brand assets'
-        sub='Photos, the logo, colours, fonts and the words to use, ready for posts and flyers.'
+        sub='Photos, the logo, colors, fonts and a QR code, ready for posts and flyers.'
       />
 
       {/* ── Photos ── */}
@@ -108,8 +104,7 @@ export default function Assets() {
         <p className={`${ui.muted} ${styles.lead}`}>
           Each photo comes as the original, or cropped for an Instagram post (
           {PHOTO_SIZES.post.note}) or story ({PHOTO_SIZES.story.note}). The crop
-          keeps the most important part of the photo, usually a face. The photos
-          of children and of the Balencia studio aren&apos;t here.
+          keeps the most important part of the photo, usually a face.
         </p>
         {PHOTO_GROUPS.map((group) => (
           <section key={group.name} className={styles.group}>
@@ -149,6 +144,75 @@ export default function Assets() {
         ))}
       </Card>
 
+      {/* ── Event photos ── */}
+      <Card title='Event photos'>
+        <p className={`${ui.muted} ${styles.lead}`}>
+          The photos you uploaded to your events, newest event first. The same
+          sizes as above.
+        </p>
+        {!admin.ready ? (
+          <p className={ui.muted}>Loading your events…</p>
+        ) : eventPhotos.length === 0 ? (
+          <p className={ui.muted}>
+            No uploaded photos yet. Photos you upload when you add or change an
+            event show up here.
+          </p>
+        ) : (
+          eventPhotos.map(({ event, photos }) => (
+            <section key={event.id} className={styles.group}>
+              <h3 className={styles.groupTitle}>
+                {event.title}{" "}
+                <span className={styles.groupCount}>{photos.length}</span>
+              </h3>
+              <p className={ui.hint}>
+                {event.longDate}
+                {event.draft ? " · Draft" : ""}
+              </p>
+              <ul className={styles.photos}>
+                {photos.map((p, i) => {
+                  const name = `adeva4wellness-${event.id}-${i + 1}`;
+                  return (
+                    <li key={p.src} className={styles.photo}>
+                      <a
+                        href={p.src}
+                        target='_blank'
+                        rel='noreferrer'
+                        className={styles.thumb}
+                        aria-label={`Open photo ${i + 1} full size`}
+                      >
+                        <Image
+                          src={p.src}
+                          alt={p.alt}
+                          fill
+                          sizes='(max-width: 568px) 50vw, (max-width: 968px) 33vw, 220px'
+                          className={styles.thumbImg}
+                        />
+                      </a>
+                      <p className={styles.photoLabel}>Photo {i + 1}</p>
+                      <div className={styles.photoBtns}>
+                        <Download href={eventPhotoUrl(p.src, "original", name)}>
+                          Original
+                        </Download>
+                        <Download
+                          href={eventPhotoUrl(p.src, "post", `${name}-post`)}
+                        >
+                          Post
+                        </Download>
+                        <Download
+                          href={eventPhotoUrl(p.src, "story", `${name}-story`)}
+                        >
+                          Story
+                        </Download>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))
+        )}
+      </Card>
+
       {/* ── Logo ── */}
       <Card title='Logo'>
         <p className={`${ui.muted} ${styles.lead}`}>
@@ -184,8 +248,8 @@ export default function Assets() {
         </ul>
       </Card>
 
-      {/* ── Colours ── */}
-      <Card title='Colours'>
+      {/* ── Colors ── */}
+      <Card title='Colors'>
         <p className={`${ui.muted} ${styles.lead}`}>
           Tap Copy and paste the code into Canva (or any app) to match the site
           exactly.
@@ -245,58 +309,6 @@ export default function Assets() {
             </li>
           ))}
         </ul>
-      </Card>
-
-      {/* ── Words ── */}
-      <Card title='Words for posts'>
-        <p className={`${ui.muted} ${styles.lead}`}>
-          The same details and wording as the website, ready to copy.
-        </p>
-        <ul className={styles.words}>
-          {words.map((w) => (
-            <li key={w.label} className={styles.word}>
-              <div className={styles.wordText}>
-                <p className={ui.hint}>{w.label}</p>
-                <p className={styles.wordValue}>{w.text || "…"}</p>
-              </div>
-              {w.text && <Copy text={w.text} />}
-            </li>
-          ))}
-          {CONTACT.social.map((s) => (
-            <li key={s.key} className={styles.word}>
-              <div className={styles.wordText}>
-                <p className={ui.hint}>{s.label}</p>
-                <p className={styles.wordValue}>{s.href}</p>
-              </div>
-              <Copy text={s.href} />
-            </li>
-          ))}
-        </ul>
-
-        <div className={styles.rules}>
-          <h3 className={styles.groupTitle}>On every post about sessions</h3>
-          <div className={styles.word}>
-            <div className={styles.wordText}>
-              <p className={ui.hint}>The short line</p>
-              <p className={styles.wordValue}>{WORDS.short}</p>
-            </div>
-            <Copy text={WORDS.short} />
-          </div>
-          <div className={styles.word}>
-            <div className={styles.wordText}>
-              <p className={ui.hint}>The full disclaimer, as on the site</p>
-              <p className={styles.wordValue}>{WORDS.disclaimer}</p>
-            </div>
-            <Copy text={WORDS.disclaimer} />
-          </div>
-          <p className={`${ui.muted} ${styles.avoid}`}>
-            <span className={ui.strong}>Words to leave out:</span>{" "}
-            {WORDS.avoid.join(", ")}. Say what a session is like, and how
-            clients describe feeling, instead of what it fixes. The phone number
-            is for texts only, so write &ldquo;Text&rdquo;, not
-            &ldquo;Call&rdquo;.
-          </p>
-        </div>
       </Card>
 
       {/* ── QR code ── */}

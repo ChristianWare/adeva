@@ -102,7 +102,7 @@
   height: 70%;
 }
 
-/* ── Colours ── */
+/* ── Colors ── */
 .colors {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -166,46 +166,6 @@
   color: var(--secondary3);
 }
 
-/* ── Words ── */
-.words {
-  display: grid;
-  gap: 0.8rem;
-  list-style: none;
-}
-
-.word {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.6rem;
-  padding: 1.2rem 1.4rem;
-  border: 1px solid rgba(99, 59, 44, 0.12);
-  border-radius: 1.2rem;
-  background-color: #ffffff;
-}
-
-.wordText {
-  min-width: 0;
-}
-
-.wordValue {
-  margin-top: 0.2rem;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--secondary3);
-  overflow-wrap: anywhere;
-}
-
-.rules {
-  display: grid;
-  gap: 0.8rem;
-  margin-top: 3.2rem;
-}
-
-.avoid {
-  margin-top: 0.8rem;
-}
-
 /* ── QR code ── */
 .qr {
   display: flex;
@@ -229,11 +189,6 @@
   .photos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem 1.2rem;
-  }
-
-  .word {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   .qr {
