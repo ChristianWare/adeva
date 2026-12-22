@@ -133,6 +133,7 @@ export const FONTS = [
 /** The logo, as the site draws it (components/shared/Logo). */
 export const LOGO_KINDS = {
   full: { label: "Full logo", viewBox: "0 0 1537 150" },
+  stacked: { label: "Stacked logo", viewBox: "0 0 1293 520" },
   lotus: { label: "Lotus only", viewBox: "0 0 768 543" },
 } as const;
 export type LogoKind = keyof typeof LOGO_KINDS;
@@ -140,6 +141,8 @@ export type LogoKind = keyof typeof LOGO_KINDS;
 export const LOGO_COLORS = {
   green: { label: "Pine green", hex: "#24442f" },
   brown: { label: "Deep brown", hex: "#633b2c" },
+  caramel: { label: "Caramel", hex: "#986a3e" },
+  black: { label: "Ink", hex: "#0f0f11" },
   white: { label: "White", hex: "#ffffff" },
 } as const;
 export type LogoColor = keyof typeof LOGO_COLORS;
@@ -147,10 +150,15 @@ export type LogoColor = keyof typeof LOGO_COLORS;
 /** The logo as an SVG file, on a clear background. */
 export function logoSvg(kind: LogoKind, color: LogoColor): string {
   const fill = LOGO_COLORS[color].hex;
+  // Stacked, as on the studio door: the lotus centred over the wordmark.
+  // The lotus is 768 x 543 and the wordmark 1293 x 76, so at 0.707 the
+  // lotus is 543 wide (centred at x 375), with a 60 gap above the words.
   const body =
     kind === "full"
       ? `<path transform="scale(0.27574)" d="${LOTUS_PATH}"/><path transform="translate(247.8 37.0)" d="${WORDMARK_PATH}"/>`
-      : `<path d="${LOTUS_PATH}"/>`;
+      : kind === "stacked"
+        ? `<path transform="translate(375 0) scale(0.707)" d="${LOTUS_PATH}"/><path transform="translate(0 444)" d="${WORDMARK_PATH}"/>`
+        : `<path d="${LOTUS_PATH}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_KINDS[kind].viewBox}" fill="${fill}">${body}</svg>`;
 }
 

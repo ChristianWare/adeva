@@ -10,9 +10,9 @@ import {
   type LogoKind,
 } from "@/lib/admin/assets";
 
-/** The logo as a download (Brand assets): ?kind= full or lotus, ?color=
- *  green, brown or white, ?format= png (3000px wide, clear background) or
- *  svg. Signed-in admins only. */
+/** The logo as a download (Brand assets): ?kind= full, stacked or lotus,
+ *  ?color= one of LOGO_COLORS (lib/admin/assets.ts), ?format= png (large,
+ *  clear background) or svg. Signed-in admins only. */
 export async function GET(request: Request) {
   await connection();
   const me = await currentAdmin();
@@ -39,7 +39,9 @@ export async function GET(request: Request) {
 
   try {
     const png = await sharp(Buffer.from(svg), { density: 600 })
-      .resize({ width: kind === "full" ? 3000 : 1600 })
+      .resize({
+        width: kind === "full" ? 3000 : kind === "stacked" ? 2400 : 1600,
+      })
       .png()
       .toBuffer();
     return new Response(new Uint8Array(png), {

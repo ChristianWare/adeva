@@ -125,7 +125,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Everything here is ready for social posts, flyers and Canva: the site's photos, your event photos, the logo, colors, fonts and a QR code.",
       "Each photo downloads as the original, or cropped for an Instagram post (square) or story (tall). The crop keeps the most important part of the photo, usually a face.",
       "Event photos lists the photos you uploaded to your events, newest event first.",
-      "The logo comes in pine green, deep brown and white, as a PNG for posts or an SVG for a printer.",
+      "The logo comes three ways (on one line, stacked like the studio door, or the lotus alone) in pine green, deep brown, caramel, ink and white, as a PNG for posts or an SVG for a printer.",
       "Tap Copy beside a color to paste its exact code into Canva.",
       "Add the fonts in Canva under Brand Kit, Fonts (Canva Pro), or install them by opening the file.",
       "The QR code opens the booking page. Download it for flyers and event tables.",

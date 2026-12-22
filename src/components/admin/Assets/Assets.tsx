@@ -231,7 +231,11 @@ export default function Assets() {
                     src={logoHref(kind, color, "svg")}
                     alt={`${LOGO_KINDS[kind].label} in ${LOGO_COLORS[color].label}`}
                     className={
-                      kind === "full" ? styles.logoFull : styles.logoLotus
+                      kind === "full"
+                        ? styles.logoFull
+                        : kind === "stacked"
+                          ? styles.logoStacked
+                          : styles.logoLotus
                     }
                   />
                 </div>
