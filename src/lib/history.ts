@@ -160,6 +160,9 @@ export const SITE_FIELDS: Record<string, string> = {
   prepSteps: "before-your-session steps",
   prepBring: "what to bring",
   prepSkip: "what to skip",
+  beforeHeading: "About page heading",
+  beforeFacts: "About page facts",
+  beforeText: "About page paragraph",
 };
 
 export const REMINDER_NAMES: Record<string, string> = {

@@ -6,8 +6,8 @@ import { useAdmin } from "../store";
 import { Card, Field } from "../ui";
 import ui from "../ui.module.css";
 
-/** Settings > Business details, Booking policy and Before you come. What
- *  Dionna saves here
+/** Settings > Business details, Booking policy, Before you come and About
+ *  page. What Dionna saves here
  *  shows across the whole site at once: the pages, every email, receipts
  *  and signed forms (see lib/siteSettings.ts). */
 
@@ -20,7 +20,10 @@ type Editable =
   | "ticketPolicy"
   | "prepSteps"
   | "prepBring"
-  | "prepSkip";
+  | "prepSkip"
+  | "beforeHeading"
+  | "beforeFacts"
+  | "beforeText";
 
 /** The saved details, and saving some of them. */
 function useSiteSettings(keys: Editable[]) {
@@ -324,6 +327,82 @@ export function PrepCard() {
         error={s.error}
         label='Save Before you come'
         onSave={() => s.save("Before you come saved")}
+      />
+    </Card>
+  );
+}
+
+export function AboutCard() {
+  const s = useSiteSettings(["beforeHeading", "beforeFacts", "beforeText"]);
+  return (
+    <Card
+      title='About page'
+      action={
+        <a
+          href='/about'
+          target='_blank'
+          rel='noopener noreferrer'
+          className={ui.link}
+        >
+          See the page
+        </a>
+      }
+    >
+      {s.saved === null ? (
+        <p className={ui.muted}>Loading…</p>
+      ) : (
+        <div className={ui.fields}>
+          <Field
+            label='Before this: heading'
+            hint='The large sentence at the top of the section.'
+            wide
+          >
+            <textarea
+              className={ui.input}
+              style={{ minHeight: "9rem" }}
+              value={s.v.beforeHeading ?? ""}
+              onChange={(e) => s.set("beforeHeading", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+          <Field
+            label='Before this: facts'
+            hint='One per line, with a colon between the big part and the small part, like “20+ years: As a cosmetologist before biomagnetism”. Up to 6.'
+            wide
+          >
+            <textarea
+              className={ui.input}
+              style={{ minHeight: "9rem" }}
+              value={s.v.beforeFacts ?? ""}
+              onChange={(e) => s.set("beforeFacts", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+          <Field
+            label='Before this: paragraph'
+            hint='The words beside the photo.'
+            wide
+          >
+            <textarea
+              className={ui.input}
+              style={{ minHeight: "9rem" }}
+              value={s.v.beforeText ?? ""}
+              onChange={(e) => s.set("beforeText", e.target.value)}
+              disabled={!s.owner}
+            />
+          </Field>
+        </div>
+      )}
+      <p className={ui.muted} style={{ marginTop: "1.2rem" }}>
+        The “Before this” section of your About page. Save and the page updates.
+      </p>
+      <Foot
+        owner={s.owner}
+        busy={s.busy}
+        changed={s.changed}
+        error={s.error}
+        label='Save About page'
+        onSave={() => s.save("About page saved")}
       />
     </Card>
   );

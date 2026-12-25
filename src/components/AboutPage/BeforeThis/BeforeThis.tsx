@@ -6,30 +6,26 @@ import Button from "@/components/shared/Button/Button";
 import LayoutWrapper from "@/components/shared/LayoutWrapper";
 import SectionHeading from "@/components/shared/SectionHeading/SectionHeading";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
+import { useSite } from "@/components/shared/SiteInfo/SiteInfo";
+import { factsOf } from "@/lib/siteInfo";
 import styles from "./BeforeThis.module.css";
-
-/** Facts from Dionna's own answers; nothing estimated. */
-const SLIDES = [
-  {
-    value: "20+ years",
-    label: "As a business owner, starting out selling burritos",
-  },
-  { value: "2020", label: "The year I began working with clients" },
-  {
-    value: "4 weeks+",
-    label: "The youngest clients I see, with a parent in the room",
-  },
-];
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** About page: where Dionna comes from. Heading, a small fact slider, a
- *  photo, and a few words on faith. Like Mesa Midnight's "Who we drive". */
+ *  photo, and a few words on faith. Like Mesa Midnight's "Who we drive".
+ *
+ *  The words are Dionna's own, and she can change them in the admin
+ *  (Settings > About page); the ones in lib/siteInfo.ts show until she
+ *  does. */
 export default function BeforeThis() {
-  const [i, setI] = useState(0);
+  const site = useSite();
+  const slides = factsOf(site.beforeFacts);
+  const [n, setN] = useState(0);
+  const i = slides.length ? n % slides.length : 0;
   const go = (d: number) =>
-    setI((p) => (p + d + SLIDES.length) % SLIDES.length);
-  const s = SLIDES[i];
+    setN((i + d + slides.length) % Math.max(slides.length, 1));
+  const s = slides[i];
 
   return (
     <section className={styles.section} aria-labelledby='before-heading'>
@@ -38,9 +34,7 @@ export default function BeforeThis() {
           <div className={styles.top}>
             <SectionHeading text='Before this' className={styles.label} />
             <h2 id='before-heading' className={`h5 ${styles.heading}`}>
-              From burritos to biomagnetism: twenty years of running my own
-              businesses taught me that people remember how you make them feel,
-              and I still work that way.
+              {site.beforeHeading}
             </h2>
           </div>
 
@@ -52,34 +46,40 @@ export default function BeforeThis() {
           <div className={styles.grid}>
             <div className={styles.slider}>
               <div className={styles.slide} aria-live='polite'>
-                <p key={i} className={styles.slideInner}>
-                  <span className={styles.value}>{s.value}</span>
-                  <span className={styles.slideLabel}>{s.label}</span>
-                </p>
+                {s && (
+                  <p key={i} className={styles.slideInner}>
+                    <span className={styles.value}>{s.value}</span>
+                    <span className={styles.slideLabel}>{s.label}</span>
+                  </p>
+                )}
               </div>
-              <div className={styles.controls}>
-                <div className={styles.arrows}>
-                  <button
-                    type='button'
-                    className={styles.arrow}
-                    onClick={() => go(-1)}
-                    aria-label='Previous'
-                  >
-                    <Arrow className={`${styles.arrowIcon} ${styles.left}`} />
-                  </button>
-                  <button
-                    type='button'
-                    className={styles.arrow}
-                    onClick={() => go(1)}
-                    aria-label='Next'
-                  >
-                    <Arrow className={`${styles.arrowIcon} ${styles.right}`} />
-                  </button>
+              {slides.length > 1 && (
+                <div className={styles.controls}>
+                  <div className={styles.arrows}>
+                    <button
+                      type='button'
+                      className={styles.arrow}
+                      onClick={() => go(-1)}
+                      aria-label='Previous'
+                    >
+                      <Arrow className={`${styles.arrowIcon} ${styles.left}`} />
+                    </button>
+                    <button
+                      type='button'
+                      className={styles.arrow}
+                      onClick={() => go(1)}
+                      aria-label='Next'
+                    >
+                      <Arrow
+                        className={`${styles.arrowIcon} ${styles.right}`}
+                      />
+                    </button>
+                  </div>
+                  <span className={styles.counter}>
+                    {pad(i + 1)}/{pad(slides.length)}
+                  </span>
                 </div>
-                <span className={styles.counter}>
-                  {pad(i + 1)}/{pad(SLIDES.length)}
-                </span>
-              </div>
+              )}
             </div>
 
             <div className={styles.photo}>
@@ -93,11 +93,7 @@ export default function BeforeThis() {
             </div>
 
             <div className={styles.text}>
-              <p className={`textLead ${styles.copy}`}>
-                My faith is at the center of everything I do. I see this work as
-                a way to serve, and every person who walks through my door is
-                welcomed with care.
-              </p>
+              <p className={`textLead ${styles.copy}`}>{site.beforeText}</p>
               <Button href='/book' text='Book a session' variant='link' />
             </div>
           </div>

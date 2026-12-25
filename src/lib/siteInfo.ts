@@ -11,8 +11,8 @@ import {
 } from "@/lib/hours";
 
 /** The details Dionna can change in the admin (Settings > Business
- *  details and Booking policy, and Hours & time off) and that show across
- *  the site, in emails and on receipts. lib/siteSettings.ts loads them; pages and emails read
+ *  details, Booking policy and About page, and Hours & time off) and that
+ *  show across the site, in emails and on receipts. lib/siteSettings.ts loads them; pages and emails read
  *  them from there, and the browser through useSite(). */
 
 export type SiteInfo = {
@@ -38,6 +38,12 @@ export type SiteInfo = {
   prepBring: string;
   /** What to skip, one per line. */
   prepSkip: string;
+  /** About page, "Before this" (Settings > About page): the heading. */
+  beforeHeading: string;
+  /** Its facts, one per line as "20+ years: As a cosmetologist". */
+  beforeFacts: string;
+  /** Its closing paragraph, beside the photo. */
+  beforeText: string;
 };
 
 export const DEFAULT_SITE: SiteInfo = {
@@ -53,6 +59,15 @@ export const DEFAULT_SITE: SiteInfo = {
   prepBring:
     "Bring up to 10 things you use every day (foods, drinks, supplements or body products)",
   prepSkip: PREP.avoid.join("\n"),
+  beforeHeading:
+    "From cosmetology to biomagnetism: more than twenty years of caring for clients taught me that people remember how you make them feel, and I still work that way.",
+  beforeFacts: [
+    "20+ years: As a cosmetologist before biomagnetism",
+    "2020: The year I began working with clients",
+    "4 weeks+: The youngest clients I see, with a parent in the room",
+  ].join("\n"),
+  beforeText:
+    "My faith is at the center of everything I do. I see this work as a way to serve, and every person who walks through my door is welcomed with care.",
 };
 
 /** The lines of a "one per line" setting, without blanks. */
@@ -61,6 +76,23 @@ export const linesOf = (text: string) =>
     .split("\n")
     .map((l) => l.trim())
     .filter(Boolean);
+
+/** The facts of "Before this": each line of the setting split at its first
+ *  colon into the big part and the small part ("20+ years" and "As a
+ *  cosmetologist…"). A line without a colon is left out. */
+export const MAX_FACTS = 6;
+
+export function factsOf(text: string) {
+  return linesOf(text)
+    .map((line) => {
+      const at = line.indexOf(":");
+      return at < 1
+        ? null
+        : { value: line.slice(0, at).trim(), label: line.slice(at + 1).trim() };
+    })
+    .filter((f): f is { value: string; label: string } => !!f?.label)
+    .slice(0, MAX_FACTS);
+}
 
 /** "6029092776" (or any way it's typed) as 602-909-2776, or "" if it
  *  isn't a 10-digit US number. */

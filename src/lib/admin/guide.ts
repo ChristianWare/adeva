@@ -224,6 +224,7 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
       "Booking policy: the words clients see before paying and in their emails. Changing them doesn't change how refunds work. Event tickets has the line for paid events, shown at checkout and in the ticket email.",
       "Your login: add your email once (we send a code to check it). Then Change password emails you a code to finish, and Forgot password? on the sign-in page emails you a link.",
       "Before you come: the preparation list in confirmation and reminder emails, one item per line. Preview it in Emails.",
+      "About page: the words of the Before this section on your About page (its heading, the facts in the slider and the paragraph beside the photo). Save and the page updates.",
       "You get an email when someone books online, pays a link, or signs their form.",
       "Reminders to clients go out by email every morning: 3 days before, the day before, and a thank-you the day after.",
       "Emails > See every email shows each email your website sends.",

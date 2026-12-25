@@ -5,8 +5,10 @@ import { asHours, type StudioHours } from "@/lib/hours";
 import {
   DEFAULT_SITE,
   emailOk,
+  factsOf,
   formatPhone,
   linesOf,
+  MAX_FACTS,
   smsFor,
   type SiteInfo,
 } from "@/lib/siteInfo";
@@ -32,6 +34,9 @@ export type SiteEdit = Pick<
   | "prepSteps"
   | "prepBring"
   | "prepSkip"
+  | "beforeHeading"
+  | "beforeFacts"
+  | "beforeText"
 >;
 
 type Saved = Partial<SiteEdit> & { hours?: unknown };
@@ -73,6 +78,9 @@ function merge(saved: Saved): SiteInfo {
     // These two may be saved empty, to leave them out.
     prepBring: saved.prepBring?.trim() ?? DEFAULT_SITE.prepBring,
     prepSkip: saved.prepSkip?.trim() ?? DEFAULT_SITE.prepSkip,
+    beforeHeading: pick("beforeHeading"),
+    beforeFacts: pick("beforeFacts"),
+    beforeText: pick("beforeText"),
   };
 }
 
@@ -114,6 +122,9 @@ const LIMITS: Record<keyof SiteEdit, number> = {
   prepSteps: 1200,
   prepBring: 300,
   prepSkip: 800,
+  beforeHeading: 260,
+  beforeFacts: 700,
+  beforeText: 500,
 };
 
 /** Checks what the admin sent: the cleaned details, or what's wrong. */
@@ -154,6 +165,40 @@ export function readSiteEdit(
       ok: false,
       error: "Please add at least one thing to do before the session.",
     };
+  }
+  if (edit.beforeHeading !== undefined && edit.beforeHeading.length < 10) {
+    return { ok: false, error: "Please write a heading for Before this." };
+  }
+  if (edit.beforeFacts !== undefined) {
+    const lines = linesOf(edit.beforeFacts);
+    const facts = factsOf(edit.beforeFacts);
+    if (!facts.length) {
+      return {
+        ok: false,
+        error:
+          "Please add at least one fact, like “20+ years: As a cosmetologist”.",
+      };
+    }
+    if (lines.length > MAX_FACTS) {
+      return { ok: false, error: `Please keep it to ${MAX_FACTS} facts.` };
+    }
+    if (facts.length < lines.length) {
+      return {
+        ok: false,
+        error:
+          "Each fact needs a colon between its two parts, like “2020: The year I began”.",
+      };
+    }
+    if (facts.some((f) => f.value.length > 14)) {
+      return {
+        ok: false,
+        error:
+          "The part before the colon shows very large, so keep it short (like “20+ years”).",
+      };
+    }
+  }
+  if (edit.beforeText !== undefined && edit.beforeText.length < 10) {
+    return { ok: false, error: "Please write the paragraph for Before this." };
   }
   return { ok: true, edit };
 }
