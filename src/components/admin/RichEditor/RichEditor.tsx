@@ -172,19 +172,21 @@ export default function RichEditor({
     run: () => void,
     face: React.ReactNode,
   ) => (
-    <button
-      type='button'
-      className={`${styles.tool} ${on ? styles.toolOn : ""}`}
-      aria-label={name}
-      aria-pressed={Boolean(on)}
-      title={name}
-      disabled={disabled || !editor}
-      // Keep the words selected while the button is pressed.
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={run}
-    >
-      {face}
-    </button>
+    // The span carries the tooltip: its name, shown above it on hover.
+    <span className={styles.tip} data-tip={name}>
+      <button
+        type='button'
+        className={`${styles.tool} ${on ? styles.toolOn : ""}`}
+        aria-label={name}
+        aria-pressed={Boolean(on)}
+        disabled={disabled || !editor}
+        // Keep the words selected while the button is pressed.
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={run}
+      >
+        {face}
+      </button>
+    </span>
   );
 
   return (
@@ -200,21 +202,23 @@ export default function RichEditor({
         tabIndex={invalid ? -1 : undefined}
       >
         <div className={styles.bar} role='toolbar' aria-label='Formatting'>
-          <select
-            className={styles.style}
-            aria-label='Text style'
-            value={state?.style ?? "p"}
-            disabled={disabled || !editor}
-            onChange={(e) =>
-              setStyle(e.target.value as (typeof STYLES)[number]["value"])
-            }
-          >
-            {STYLES.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+          <span className={styles.tip} data-tip='Text style'>
+            <select
+              className={styles.style}
+              aria-label='Text style'
+              value={state?.style ?? "p"}
+              disabled={disabled || !editor}
+              onChange={(e) =>
+                setStyle(e.target.value as (typeof STYLES)[number]["value"])
+              }
+            >
+              {STYLES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </span>
           <span className={styles.gap} aria-hidden='true' />
           {tool(
             "Bold",
@@ -326,9 +330,9 @@ export default function RichEditor({
 
         <EditorContent editor={editor} className={styles.content} />
       </div>
-<br />
+      <br />
       {hint && <span className={ui.hint}>{hint}</span>}
-<br />
+      <br />
       {length > MAX_RICH_CHARS * 0.9 && (
         <span className={ui.hint}>
           {length.toLocaleString()} of {MAX_RICH_CHARS.toLocaleString()}{" "}
