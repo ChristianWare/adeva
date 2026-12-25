@@ -326,8 +326,9 @@ export default function RichEditor({
 
         <EditorContent editor={editor} className={styles.content} />
       </div>
-
+<br />
       {hint && <span className={ui.hint}>{hint}</span>}
+<br />
       {length > MAX_RICH_CHARS * 0.9 && (
         <span className={ui.hint}>
           {length.toLocaleString()} of {MAX_RICH_CHARS.toLocaleString()}{" "}

@@ -595,7 +595,7 @@
 /* The event form's fields, with more room between them than the admin's
    other forms. */
 .roomy {
-  gap: 2.2rem;
+  gap: 3rem;
 }
 
 /* What a section still needs, under its title. */
@@ -629,3 +629,5 @@
   font-family: var(--InterTight700), system-ui, sans-serif;
   color: var(--secondary3);
 }
+
+
