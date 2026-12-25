@@ -387,6 +387,9 @@ export type AdminEvent = ListedEvent & {
   draft?: boolean;
   /** Added in the admin and saved, so it can be changed or deleted. */
   saved?: boolean;
+  /** How many photos were picked for it. `photos` always has one, a
+   *  stand-in when none were. */
+  photoCount?: number;
   /** When it was moved to Trash (ISO). */
   deletedAt?: string;
 };

@@ -58,6 +58,7 @@ export function PageHead({
 export function Card({
   title,
   count,
+  mark,
   action,
   green,
   order,
@@ -65,6 +66,8 @@ export function Card({
 }: {
   title?: string;
   count?: number;
+  /** Shown right after the title, e.g. the "needs attention" mark. */
+  mark?: ReactNode;
   action?: ReactNode;
   green?: boolean;
   /** Where the card sits once the page's columns stack (with ui.flat). */
@@ -81,6 +84,7 @@ export function Card({
             <h2 className={ui.cardTitle}>
               {title}
               {count ? <span className={ui.count}>{count}</span> : null}
+              {mark ? <span className={ui.titleMark}>{mark}</span> : null}
             </h2>
           )}
           {action}

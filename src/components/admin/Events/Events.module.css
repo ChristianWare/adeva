@@ -591,3 +591,41 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The event form's fields, with more room between them than the admin's
+   other forms. */
+.roomy {
+  gap: 2.2rem;
+}
+
+/* What a section still needs, under its title. */
+.sectionNote {
+  margin-bottom: 2.2rem;
+}
+
+/* Events list: what an event still needs. */
+.attention {
+  max-width: 62rem;
+}
+
+/* Photos: what to add, above the upload box. */
+.photoTips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-bottom: 0.4rem;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gray1);
+}
+
+.photoTips p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: inherit;
+}
+
+.photoTips strong {
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  color: var(--secondary3);
+}

@@ -116,6 +116,13 @@
   width: 100%;
 }
 
+/* A mark after a card's title (the "needs attention" one). */
+.titleMark {
+  display: inline-flex;
+  margin-left: 1rem;
+  vertical-align: middle;
+}
+
 .cardGreen .cardTitle {
   color: var(--gray3);
 }

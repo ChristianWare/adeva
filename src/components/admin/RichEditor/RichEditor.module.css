@@ -16,6 +16,24 @@
   box-shadow: 0 0 0 3px rgba(152, 106, 62, 0.15);
 }
 
+/* Needs filling in. */
+.box[aria-invalid="true"],
+.box[aria-invalid="true"]:focus-within {
+  border-color: #c2412d;
+  box-shadow: 0 0 0 3px rgba(194, 65, 45, 0.14);
+  outline: none;
+}
+
+/* A label only screen readers need. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .box[data-disabled] {
   opacity: 0.7;
 }

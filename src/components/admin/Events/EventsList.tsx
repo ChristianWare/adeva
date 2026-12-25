@@ -12,6 +12,8 @@ import tbl from "../DataTable/DataTable.module.css";
 import { IconExternal, IconPlus } from "../icons";
 import ConfirmDialog from "../ConfirmDialog/ConfirmDialog";
 import AddAttendee from "./AddAttendee";
+import { AttentionMark, AttentionNote } from "../Attention/Attention";
+import { issuesOfEvent } from "@/lib/eventIssues";
 import { useAdmin } from "../store";
 import { PageHead } from "../ui";
 import ui from "../ui.module.css";
@@ -176,6 +178,7 @@ export default function EventsList() {
         )}
         {upcoming.map((e) => {
           const left = (e.spots ?? 0) - (e.sold ?? 0);
+          const issues = issuesOfEvent(e).map((x) => x.text);
           return (
             <article key={e.id} className={styles.event}>
               <div className={styles.photo}>
@@ -198,7 +201,19 @@ export default function EventsList() {
                     <span className={`${ui.pill} ${ui.warn}`}>Draft</span>
                   )}
                 </div>
-                <h2 className={ui.cardTitle}>{e.title}</h2>
+                <h2 className={ui.cardTitle}>
+                  {e.title}
+                  {issues.length > 0 && (
+                    <span className={ui.titleMark}>
+                      <AttentionMark
+                        label={`Needs attention: ${issues.join(" ")}`}
+                      />
+                    </span>
+                  )}
+                </h2>
+                {issues.length > 0 && (
+                  <AttentionNote items={issues} className={styles.attention} />
+                )}
                 <p className={ui.muted}>
                   {e.longDate} · {e.time}
                   <br />

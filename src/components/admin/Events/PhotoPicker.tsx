@@ -327,11 +327,23 @@ export default function PhotoPicker({
 
   return (
     <div>
-      <p className={ui.muted}>
-        Upload your own or pick from the site&apos;s photos, up to {MAX_PHOTOS}{" "}
-        in all. The first one is the cover.{" "}
-        {photos.length === 0 && "None picked: the first site photo is used."}
-      </p>
+      <div className={styles.photoTips}>
+        <p>
+          <strong>{MAX_PHOTOS} different photos are recommended.</strong> The
+          top of the event&apos;s page always shows {MAX_PHOTOS}, so with
+          fewer they repeat: if you add only one, that same photo shows{" "}
+          {MAX_PHOTOS} times.
+        </p>
+        <p>
+          A suggestion: photos without words on them work best. Flyers and
+          graphics with text get cropped to fit and are hard to read.
+        </p>
+        <p>
+          Upload your own or pick from the site&apos;s photos. The first one
+          is the cover.{" "}
+          {photos.length === 0 && "None picked: the first site photo is used."}
+        </p>
+      </div>
 
       <div
         className={`${styles.drop} ${over ? styles.dropOver : ""}`}

@@ -25,6 +25,8 @@ import ItemHistory from "../History/ItemHistory";
 import ListItems from "./ListItems";
 import PhotoPicker from "./PhotoPicker";
 import RichEditor, { ClaimNote } from "../RichEditor/RichEditor";
+import { AttentionMark, AttentionNote } from "../Attention/Attention";
+import { issuesOfInput, type EventSection } from "@/lib/eventIssues";
 import { claimWords } from "@/lib/richText";
 import TimeField from "../TimeField/TimeField";
 
@@ -56,6 +58,8 @@ export default function EventForm({
   // Fields marked red after a save that needed them. Each clears as it's
   // changed.
   const [bad, setBad] = useState<ReadonlySet<EventField>>(new Set());
+  // A save was tried: from then on a new event shows what it's missing.
+  const [tried, setTried] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const red = (k: EventField) => bad.has(k) || undefined;
 
@@ -86,6 +90,7 @@ export default function EventForm({
   };
 
   const save = async (publish: boolean) => {
+    setTried(true);
     let input = { ...f, published: publish };
     const checked = checkEvent(input);
     if (!checked.ok) {
@@ -158,6 +163,17 @@ export default function EventForm({
   // The site's wording rule, as a reminder under the short description
   // (the editor shows its own).
   const summaryClaims = claimWords(`${f.title} ${f.summary}`);
+  // What each section still needs: a red mark on its title, and the
+  // reasons under it. A brand-new event isn't marked until it's saved
+  // once or a save was tried, so an empty form doesn't open covered in red.
+  const showIssues = !trashed && (editing || tried);
+  const issues = showIssues ? issuesOfInput(f) : [];
+  const issuesFor = (section: EventSection) =>
+    issues.filter((x) => x.section === section).map((x) => x.text);
+  const sectionMark = (section: EventSection) =>
+    issuesFor(section).length ? (
+      <AttentionMark label='This section needs attention' />
+    ) : undefined;
   // New events start today or later; a past event keeps its own date.
   const today = todayAZ();
   const wasLive = Boolean(initial?.published);
@@ -201,8 +217,15 @@ export default function EventForm({
       <fieldset disabled={Boolean(trashed)} className={styles.plain}>
       <div className={ui.cols}>
         <div className={ui.stack}>
-          <Card title='The basics'>
-            <div className={ui.fields}>
+          <Card
+            title='The basics'
+            mark={sectionMark("basics")}
+          >
+            <AttentionNote
+              items={issuesFor("basics")}
+              className={styles.sectionNote}
+            />
+            <div className={`${ui.fields} ${styles.roomy}`}>
               <Field label='Title' wide>
                 <input
                   className={ui.input}
@@ -306,9 +329,20 @@ export default function EventForm({
                   <ClaimNote words={summaryClaims} />
                 </div>
               )}
+            </div>
+          </Card>
+
+          <Card title='About this event' mark={sectionMark("about")}>
+            <AttentionNote
+              items={issuesFor("about")}
+              className={styles.sectionNote}
+            />
+            <div className={`${ui.fields} ${styles.roomy}`}>
               <RichEditor
-                label='More about it (optional)'
-                hint="For the event's own page. Use the first box for headings, and the buttons for bold, lists and links. Pasting keeps headings and lists."
+                label='About this event'
+                hideLabel
+                hint="This is the main text of the event's own page, and it's needed to publish. Use the first box for headings, and the buttons for bold, lists and links. Pasting keeps headings and lists."
+                invalid={bad.has("about")}
                 value={f.about}
                 onChange={(doc) => set("about", doc)}
                 disabled={Boolean(trashed)}
@@ -323,7 +357,11 @@ export default function EventForm({
             </div>
           </Card>
 
-          <Card title='Photos'>
+          <Card title='Photos' mark={sectionMark("photos")}>
+            <AttentionNote
+              items={issuesFor("photos")}
+              className={styles.sectionNote}
+            />
             <PhotoPicker
               photos={f.photos}
               onChange={(photos) => set("photos", photos)}
@@ -372,7 +410,10 @@ export default function EventForm({
               ))}
             </div>
 
-            <div className={ui.fields} style={{ marginTop: "2rem" }}>
+            <div
+              className={`${ui.fields} ${styles.roomy}`}
+              style={{ marginTop: "2.2rem" }}
+            >
               {f.mode === "link" && (
                 <Field label="The host's ticket page" wide>
                   <input

@@ -26,11 +26,14 @@
   border-bottom: 1px solid rgba(254, 253, 249, 0.35);
 }
 
-/* Date, time and place, each with its icon, as on the "Next event" card. */
+/* Date, time and place, each with its icon, side by side on one line.
+   Where a card is too narrow for all three (a phone, a long place name),
+   the last drops to a second line, so nothing is cut off. */
 .facts {
   display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.6rem;
   margin-top: 2rem;
   padding: 1.6rem 0;
   border-top: 1px solid var(--secondary4);
@@ -43,7 +46,8 @@
 .fact {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.7rem;
+  white-space: nowrap;
 }
 
 .factIcon {

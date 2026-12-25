@@ -11,8 +11,9 @@ import button from "@/components/shared/Button/Button.module.css";
 import styles from "./EventCard.module.css";
 
 /** The "More services" card (tag, title, arrow, line) plus the white
- *  guide lines on the photo, then the date, time and place with the same
- *  icons as the large "Next event" card, and a View details button. The
+ *  guide lines on the photo, then the date, time and place on one line with
+ *  the same icons as the large "Next event" card, and a View details
+ *  button. The
  *  whole card links to the event's own page. */
 export default function EventCard({ event: e }: { event: ListedEvent }) {
   return (
@@ -48,8 +49,10 @@ export default function EventCard({ event: e }: { event: ListedEvent }) {
         </span>
         <span className={styles.fact}>
           <Location className={styles.factIcon} />
-          {e.venue}
-          {e.price && ` · ${e.price}`}
+          <span>
+            {e.venue}
+            {e.price && ` · ${e.price}`}
+          </span>
         </span>
       </span>
       {/* The card is the link, so this is its button in looks only. */}

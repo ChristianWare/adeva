@@ -40,13 +40,19 @@ const STYLES: { value: "p" | `h${Level}`; label: string }[] = [
 
 export default function RichEditor({
   label,
+  hideLabel,
   hint,
+  invalid,
   value,
   onChange,
   disabled,
 }: {
   label: string;
+  /** When the card it sits in already says it: kept for screen readers. */
+  hideLabel?: boolean;
   hint?: string;
+  /** Needs filling in: a red edge, like the other fields. */
+  invalid?: boolean;
   value: RichDoc;
   onChange: (doc: RichDoc) => void;
   disabled?: boolean;
@@ -183,11 +189,16 @@ export default function RichEditor({
 
   return (
     <div className={`${ui.field} ${ui.wide}`}>
-      <span className={ui.label} id={`${id}-label`}>
+      <span className={hideLabel ? styles.hidden : ui.label} id={`${id}-label`}>
         {label}
       </span>
 
-      <div className={styles.box} data-disabled={disabled || undefined}>
+      <div
+        className={styles.box}
+        data-disabled={disabled || undefined}
+        aria-invalid={invalid || undefined}
+        tabIndex={invalid ? -1 : undefined}
+      >
         <div className={styles.bar} role='toolbar' aria-label='Formatting'>
           <select
             className={styles.style}

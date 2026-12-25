@@ -1,0 +1,45 @@
+/* A red circle with a tan exclamation mark: something here needs
+   attention. */
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background-color: #c2412d;
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--primary3);
+  user-select: none;
+}
+
+/* The mark with its reasons beside it. */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: 1.2rem;
+  background-color: #f6e4dc;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #8a3323;
+}
+
+.note p,
+.note ul {
+  align-self: center;
+  font-size: 14px;
+  line-height: 1.45;
+  color: inherit;
+}
+
+.note ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-left: 1.8rem;
+  list-style: disc;
+}

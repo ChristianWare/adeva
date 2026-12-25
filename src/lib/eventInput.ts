@@ -1,6 +1,6 @@
 import { EVENT_KINDS, type EventKind } from "@/lib/events";
 import { MAX_PHOTOS, isEventPhoto, isUploadedPhoto } from "@/lib/eventPhotos";
-import { EMPTY_DOC, cleanDoc, type RichDoc } from "@/lib/richText";
+import { EMPTY_DOC, cleanDoc, isEmptyDoc, type RichDoc } from "@/lib/richText";
 
 /** The admin's event form, as it's sent to the server. Shared, so the
  *  form and the server check it the same way. */
@@ -21,7 +21,8 @@ export type EventInput = {
   /** Dollars as typed, e.g. "35". Empty: "Details coming soon". */
   price: string;
   summary: string;
-  /** "More about it", from the editor: headings, lists, bold, links. */
+  /** "About this event", from the editor: headings, lists, bold, links.
+   *  Needed to publish. */
   about: RichDoc;
   /** One per line. */
   experience: string;
@@ -157,6 +158,9 @@ export function checkEvent(
   }
   if (event.published && !event.summary) {
     need("summary", "Add a short description before publishing.");
+  }
+  if (event.published && isEmptyDoc(event.about)) {
+    need("about", "Write the About this event section before publishing.");
   }
   if (event.mode === "tickets") {
     const spots = Number(event.spots);
