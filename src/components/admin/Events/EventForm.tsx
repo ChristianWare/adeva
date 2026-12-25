@@ -515,6 +515,7 @@ export default function EventForm({
                     : "Save as a draft"}
               </button>
             </div>
+            <br />
             <p className={ui.hint}>
               {wasLive
                 ? "This event is on the site now."
