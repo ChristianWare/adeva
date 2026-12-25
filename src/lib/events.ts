@@ -1,6 +1,8 @@
 /** Events written into the site. New ones are added in the admin
  *  (Events > Add event) and saved in the database; see lib/eventsData.ts.
  *  Past ones drop off the home page on their own. */
+import type { RichDoc } from "@/lib/richText";
+
 export type EventPhoto = { src: string; alt: string };
 
 /** What kind of event it is: the filters on the Events page. */
@@ -32,8 +34,10 @@ export type SiteEvent = {
   /** Where people get tickets: the host's page, or our own later. */
   href?: string;
   photos: EventPhoto[];
-  /** The event's own page. */
+  /** The event's own page: plain paragraphs, or aboutDoc when it was
+   *  written in the admin's editor (headings, lists, bold, links). */
   about?: string[];
+  aboutDoc?: RichDoc;
   experience?: string[];
   /** Under the price, e.g. who sells the tickets. */
   ticketNote?: string;

@@ -1,0 +1,105 @@
+/* Formatted text from the admin's editor: an event's "More about it".
+   The site's own h2 to h6 are page-heading sizes, far too big inside a
+   block of text, so they're scaled down here, a step under the section's
+   own title ("About this event"). The same rules style the
+   editor, so what Dionna types looks like the page. */
+.rich {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  color: var(--gray1);
+  hyphens: none;
+}
+
+.rich p {
+  color: inherit;
+}
+
+.rich h2,
+.rich h3,
+.rich h4,
+.rich h5,
+.rich h6 {
+  margin-top: 1.6rem;
+  color: var(--secondary3);
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.rich > :first-child {
+  margin-top: 0;
+}
+
+.rich h2 {
+  font-size: 2.3rem;
+  line-height: 1.2;
+}
+
+.rich h3 {
+  font-size: 2rem;
+  line-height: 1.25;
+}
+
+.rich h4 {
+  font-size: 1.8rem;
+  line-height: 1.3;
+}
+
+/* The two smallest are the body font, bold, so they still read as
+   headings at text size. */
+.rich h5,
+.rich h6 {
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  line-height: 1.35;
+}
+
+.rich h5 {
+  font-size: 1.7rem;
+}
+
+.rich h6 {
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rich strong {
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--secondary3);
+}
+
+.rich em {
+  font-style: italic;
+}
+
+.rich a {
+  color: var(--secondary3);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.rich ul,
+.rich ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding-left: 2.2rem;
+}
+
+.rich ul {
+  list-style: disc;
+}
+
+.rich ol {
+  list-style: decimal;
+}
+
+.rich li::marker {
+  color: var(--secondary2);
+}
+
+.rich li > ul,
+.rich li > ol {
+  margin-top: 0.8rem;
+}

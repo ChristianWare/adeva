@@ -176,6 +176,8 @@ export const PAGE_HELP: { path: string; title: string; tips: string[] }[] = [
     tips: [
       "Create an event with a title, date, place, photos and tickets.",
       "An event stays a draft until you publish it. Then it shows on your website and people can buy tickets.",
+      "More about it is a small word processor: pick Heading from the first box, and use the buttons for bold, lists and links. Text pasted from a document keeps its headings and lists.",
+      "When an event is over it moves to Past events at the bottom of your Events page on its own, and its page says it has ended.",
       "Tickets bought on the site show under Payments.",
       "See attendees lists who's coming, with the names of anyone they bring. Tap a heading to sort the list.",
       'Add someone puts a person on the list yourself, like family or someone who paid you in person. Switch off No charge to record what they paid. You can email them the "You\'re in" confirmation.',

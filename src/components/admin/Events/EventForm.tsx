@@ -24,6 +24,8 @@ import EventCodes, { saveNewCodes, type NewEventCode } from "./EventCodes";
 import ItemHistory from "../History/ItemHistory";
 import ListItems from "./ListItems";
 import PhotoPicker from "./PhotoPicker";
+import RichEditor, { ClaimNote } from "../RichEditor/RichEditor";
+import { claimWords } from "@/lib/richText";
 import TimeField from "../TimeField/TimeField";
 
 /** Add an event, or change one added here before. Saved as a draft or
@@ -153,6 +155,9 @@ export default function EventForm({
     setAskDelete(false);
     router.push("/admin/events");
   };
+  // The site's wording rule, as a reminder under the short description
+  // (the editor shows its own).
+  const summaryClaims = claimWords(`${f.title} ${f.summary}`);
   // New events start today or later; a past event keeps its own date.
   const today = todayAZ();
   const wasLive = Boolean(initial?.published);
@@ -296,17 +301,18 @@ export default function EventForm({
                   onChange={(e) => set("summary", e.target.value)}
                 />
               </Field>
-              <Field
+              {summaryClaims.length > 0 && (
+                <div className={ui.wide}>
+                  <ClaimNote words={summaryClaims} />
+                </div>
+              )}
+              <RichEditor
                 label='More about it (optional)'
-                hint="For the event's own page. Leave a blank line between paragraphs."
-                wide
-              >
-                <textarea
-                  className={`${ui.input} ${styles.tall}`}
-                  value={f.about}
-                  onChange={(e) => set("about", e.target.value)}
-                />
-              </Field>
+                hint="For the event's own page. Use the first box for headings, and the buttons for bold, lists and links. Pasting keeps headings and lists."
+                value={f.about}
+                onChange={(doc) => set("about", doc)}
+                disabled={Boolean(trashed)}
+              />
               <ListItems
                 label="What you'll experience (optional)"
                 hint='Short points, one per box. Each shows with a tick on the event page. Press Enter for the next one.'

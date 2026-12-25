@@ -10,6 +10,8 @@ import Money from "@/components/shared/icons/Money/Money";
 import Together from "@/components/shared/icons/Together/Together";
 import type { ListedEvent } from "@/lib/events";
 import styles from "./EventDetails.module.css";
+import RichText from "@/components/shared/RichText/RichText";
+import TicketArea from "./TicketArea";
 import TicketButton from "./TicketButton";
 import VenueMap from "./VenueMap";
 import { getSite } from "@/lib/siteSettings";
@@ -39,14 +41,20 @@ export default async function EventDetails({
           <div className={styles.main}>
             <p className={styles.lead}>{e.summary}</p>
 
-            {e.about && (
+            {(e.aboutDoc || e.about) && (
               <div className={styles.block}>
                 <h2 className={styles.blockTitle}>About this event</h2>
-                {e.about.map((t) => (
-                  <p key={t} className={styles.text}>
-                    {t}
-                  </p>
-                ))}
+                {/* Written in the admin's editor, with its headings and
+                    lists; or an older event's plain paragraphs. */}
+                {e.aboutDoc ? (
+                  <RichText doc={e.aboutDoc} />
+                ) : (
+                  e.about?.map((t) => (
+                    <p key={t} className={styles.text}>
+                      {t}
+                    </p>
+                  ))
+                )}
                 <p className={styles.small}>
                   Results are based on each individual.
                 </p>
@@ -138,21 +146,23 @@ export default async function EventDetails({
                         : "Free · save your spot"
                       : "Per person")}
                 </p>
-                {e.tickets ? (
-                  <TicketButton event={e} />
-                ) : e.href ? (
-                  <Button
-                    href={e.href}
-                    text='Get tickets'
-                    className={styles.button}
-                  />
-                ) : (
-                  <Button
-                    href={site.sms}
-                    text='Ask Dionna'
-                    className={styles.button}
-                  />
-                )}
+                <TicketArea end={e.end}>
+                  {e.tickets ? (
+                    <TicketButton event={e} />
+                  ) : e.href ? (
+                    <Button
+                      href={e.href}
+                      text='Get tickets'
+                      className={styles.button}
+                    />
+                  ) : (
+                    <Button
+                      href={site.sms}
+                      text='Ask Dionna'
+                      className={styles.button}
+                    />
+                  )}
+                </TicketArea>
                 <dl className={styles.rows}>
                   {rows.map(({ label, value, Icon }) => (
                     <div key={label} className={styles.row}>

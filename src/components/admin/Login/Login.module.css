@@ -75,9 +75,13 @@
   gap: 0.8rem;
 }
 
+/* As the admin's other labels (ui.module.css). */
 .label {
-  font-family: var(--InterTight600), system-ui, sans-serif;
-  font-size: 13px;
+  font-family: var(--InterTight700), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--secondary3);
 }
 

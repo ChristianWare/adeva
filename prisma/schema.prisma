@@ -229,8 +229,13 @@ model Event {
   /// As shown, e.g. "$35". Empty: "Details coming soon".
   price      String   @default("")
   summary    String
-  /// Paragraphs for the event's page.
+  /// The words of "More about it", one entry per paragraph, heading or
+  /// list item. Kept in step with aboutDoc, which has the formatting.
   about      String[]
+  /// "More about it" as written in the admin's editor, with its headings,
+  /// lists, bold and links (lib/richText.ts). Null on events saved before
+  /// the editor: their page shows the plain paragraphs above.
+  aboutDoc   Json?
   /// "What you'll experience", one item each.
   experience String[]
   /// The host's ticket page. Left empty, people text Dionna to join.

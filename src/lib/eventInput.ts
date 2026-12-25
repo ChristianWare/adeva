@@ -1,5 +1,6 @@
 import { EVENT_KINDS, type EventKind } from "@/lib/events";
 import { MAX_PHOTOS, isEventPhoto, isUploadedPhoto } from "@/lib/eventPhotos";
+import { EMPTY_DOC, cleanDoc, type RichDoc } from "@/lib/richText";
 
 /** The admin's event form, as it's sent to the server. Shared, so the
  *  form and the server check it the same way. */
@@ -20,8 +21,8 @@ export type EventInput = {
   /** Dollars as typed, e.g. "35". Empty: "Details coming soon". */
   price: string;
   summary: string;
-  /** Paragraphs, a blank line between each. */
-  about: string;
+  /** "More about it", from the editor: headings, lists, bold, links. */
+  about: RichDoc;
   /** One per line. */
   experience: string;
   /** link: a host sells the tickets · text: people text Dionna to join ·
@@ -48,7 +49,7 @@ export const BLANK_EVENT: EventInput = {
   lng: null,
   price: "",
   summary: "",
-  about: "",
+  about: EMPTY_DOC,
   experience: "",
   mode: "text",
   spots: "20",
@@ -84,12 +85,6 @@ export function priceCents(price: string): number | null {
   if (!/^\d{1,5}(\.\d{1,2})?$/.test(p)) return null;
   return Math.round(Number(p) * 100);
 }
-
-export const paragraphs = (text: string) =>
-  text
-    .split(/\n\s*\n/)
-    .map((x) => x.replace(/\s*\n\s*/g, " ").trim())
-    .filter(Boolean);
 
 export const lines = (text: string) =>
   text
@@ -136,7 +131,7 @@ export function checkEvent(
     lng: lat !== null && lng !== null ? lng : null,
     price: str(b.price, 40),
     summary: str(b.summary, 600),
-    about: str(b.about, 4000),
+    about: cleanDoc(b.about),
     experience: str(b.experience, 2000),
     mode: b.mode === "link" || b.mode === "tickets" ? b.mode : "text",
     spots: str(b.spots, 6),

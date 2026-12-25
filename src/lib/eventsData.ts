@@ -1,10 +1,9 @@
 import "server-only";
-import type { Event as EventRow, Prisma } from "@prisma/client";
+import { Prisma, type Event as EventRow } from "@prisma/client";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, dbConfigured } from "@/lib/db";
 import {
   lines,
-  paragraphs,
   priceCents,
   priceLabel,
   type EventInput,
@@ -16,6 +15,7 @@ import {
   isUploadedPhoto,
 } from "@/lib/eventPhotos";
 import { EVENTS, type EventKind, type EventPhoto, type SiteEvent } from "@/lib/events";
+import { cleanDoc, docParagraphs, isEmptyDoc } from "@/lib/richText";
 
 /** Events for the public pages: the ones added in the admin and
  *  published, plus any still written into lib/events.ts. Cached and
@@ -43,6 +43,9 @@ const photosOf = (v: Prisma.JsonValue): EventPhoto[] => {
 };
 
 export function rowToSite(row: EventRow): SiteEvent {
+  // Cleaned again on the way out, so the page only ever draws what the
+  // editor can make.
+  const doc = row.aboutDoc ? cleanDoc(row.aboutDoc) : null;
   return {
     id: row.id,
     title: row.title,
@@ -64,6 +67,7 @@ export function rowToSite(row: EventRow): SiteEvent {
         ? { priceCents: row.priceCents ?? 0, spots: row.spots }
         : undefined,
     about: row.about.length ? row.about : undefined,
+    aboutDoc: doc && !isEmptyDoc(doc) ? doc : undefined,
     experience: row.experience.length ? row.experience : undefined,
   };
 }
@@ -83,7 +87,10 @@ export function inputToRow(e: EventInput) {
     lng: e.lng,
     price: cents !== null ? centsLabel(cents) : priceLabel(e.price),
     summary: e.summary,
-    about: paragraphs(e.about),
+    about: docParagraphs(e.about),
+    aboutDoc: isEmptyDoc(e.about)
+      ? Prisma.DbNull
+      : (e.about as unknown as Prisma.InputJsonValue),
     experience: lines(e.experience),
     href: e.mode === "link" ? e.href : null,
     sellTickets: selling,
@@ -161,6 +168,14 @@ export async function siteEvents(): Promise<SiteEvent[]> {
 /** What the Events page lists: upcoming events, soonest first. */
 export async function listedEvents(now = new Date()) {
   return (await siteEvents()).filter((e) => new Date(e.end) > now);
+}
+
+/** Events that have ended, the latest first: "Past events" on the Events
+ *  page. */
+export async function pastEvents(now = new Date()) {
+  return (await siteEvents())
+    .filter((e) => new Date(e.end) <= now)
+    .reverse();
 }
 
 /** One event by its page address. Cached per

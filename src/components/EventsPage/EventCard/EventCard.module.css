@@ -25,3 +25,37 @@
   border-top: 1px solid rgba(254, 253, 249, 0.35);
   border-bottom: 1px solid rgba(254, 253, 249, 0.35);
 }
+
+/* Date, time and place, each with its icon, as on the "Next event" card. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 2rem;
+  padding: 1.6rem 0;
+  border-top: 1px solid var(--secondary4);
+  border-bottom: 1px solid var(--secondary4);
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--secondary3);
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.factIcon {
+  flex-shrink: 0;
+  width: 1.7rem;
+  height: 1.7rem;
+  color: var(--secondary2);
+}
+
+/* Pushed to the bottom, so the buttons of a row of cards line up. */
+.action {
+  display: flex;
+  margin-top: auto;
+  padding-top: 2rem;
+}

@@ -2,6 +2,7 @@
 
 import type { EventInput } from "@/lib/eventInput";
 import type { AdminEvent } from "@/lib/admin/data";
+import { docFromParagraphs } from "@/lib/richText";
 import { useAdmin } from "../store";
 import { PageHead } from "../ui";
 import ui from "../ui.module.css";
@@ -25,7 +26,8 @@ function toInput(e: AdminEvent): EventInput {
         : ""
       : e.price.replace(/^\$/, ""),
     summary: e.summary,
-    about: (e.about ?? []).join("\n\n"),
+    // Written in the editor, or the plain paragraphs of an older event.
+    about: e.aboutDoc ?? docFromParagraphs(e.about ?? []),
     experience: (e.experience ?? []).join("\n"),
     mode: e.mode === "tickets" ? "tickets" : e.href ? "link" : "text",
     spots: e.tickets ? String(e.tickets.spots) : "20",
