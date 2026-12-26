@@ -13,6 +13,7 @@ import {
 import { useLenis } from "lenis/react";
 import Arrow from "@/components/shared/icons/Arrow/Arrow";
 import BookCalendar from "@/components/BookPage/BookCalendar/BookCalendar";
+import BookCalendarSkeleton from "@/components/BookPage/BookCalendar/BookCalendarSkeleton";
 import { hoursText, type OffSpan, type StudioHours } from "@/lib/hours";
 import {
   GROUP_BLURB,
@@ -179,6 +180,10 @@ export default function BookWizard({
   });
   // The hours from the calendar's data are the freshest.
   const hours = cal.hours ?? site.hours;
+  // The first load has come back (or failed: the server checks again
+  // when paying). Until then the calendar shows its loading shapes, so no
+  // time is offered that turns out to be taken.
+  const [calReady, setCalReady] = useState(false);
   const reloadBusy = () =>
     fetchBusy().then((got) => {
       if (got) setCal(got);
@@ -186,7 +191,9 @@ export default function BookWizard({
   useEffect(() => {
     let live = true;
     fetchBusy().then((got) => {
-      if (live && got) setCal(got);
+      if (!live) return;
+      if (got) setCal(got);
+      setCalReady(true);
     });
     return () => {
       live = false;
@@ -865,7 +872,7 @@ export default function BookWizard({
                       {hours.noticeHours} hours ahead.
                     </p>
                     <div className={miss(bad.when)}>
-                      {mounted ? (
+                      {mounted && calReady ? (
                         <BookCalendar
                           length={session.length}
                           day={day}
@@ -880,7 +887,7 @@ export default function BookWizard({
                           hours={hours}
                         />
                       ) : (
-                        <div className={styles.loading} />
+                        <BookCalendarSkeleton />
                       )}
                     </div>
                   </>

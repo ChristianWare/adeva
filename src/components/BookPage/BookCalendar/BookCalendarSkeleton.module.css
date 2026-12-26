@@ -1,0 +1,25 @@
+/* The booking calendar's loading shapes (BookCalendarSkeleton.tsx). */
+.weekday {
+  display: grid;
+  place-items: center;
+  padding-bottom: 0.8rem;
+}
+
+/* A day: a round shape in a square cell, like the real days. */
+.day {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+
+.dot {
+  aspect-ratio: 1;
+}
+
+.legend {
+  margin-top: 1.6rem;
+}
+
+.sub {
+  margin-top: 1rem;
+}

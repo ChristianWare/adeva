@@ -848,12 +848,6 @@
   color: #9b3b2a;
 }
 
-.loading {
-  height: 42rem;
-  border-radius: 1.6rem;
-  background-color: var(--primary2);
-}
-
 /* Summary */
 .side {
   min-width: 0;

@@ -1,0 +1,108 @@
+/* The admin's loading shapes (AdminSkeleton.tsx): the spacing the admin's
+   own styles (ui.module.css) don't already give them. */
+
+.back {
+  margin-bottom: 1.8rem;
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.sub {
+  margin-top: 1.2rem;
+}
+
+/* Filters and the search box, above a table. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem 2rem;
+  margin-bottom: 2rem;
+}
+
+/* A table's rows. */
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem 0;
+  border-top: 1px solid var(--secondary4);
+}
+
+.row:first-child {
+  padding-top: 0.4rem;
+  border-top: none;
+}
+
+.row:last-child {
+  padding-bottom: 0.4rem;
+}
+
+/* Label and value lines. */
+.pairs {
+  display: flex;
+  flex-direction: column;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1.6rem;
+  padding: 1.3rem 0;
+  border-top: 1px solid var(--secondary4);
+}
+
+.pair:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+/* The calendar's month: five weeks of days. */
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.day {
+  aspect-ratio: 1;
+}
+
+.receipt {
+  aspect-ratio: 4 / 5;
+  margin-top: 2rem;
+}
+
+.gapSmall {
+  margin-top: 1rem;
+}
+
+.gap {
+  margin-top: 2rem;
+}
+
+/* On a phone a row keeps its first three shapes. */
+@media screen and (max-width: 768px) {
+  .row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 1.2rem;
+  }
+
+  .row > :nth-child(n + 4) {
+    display: none;
+  }
+
+  .pair {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+}

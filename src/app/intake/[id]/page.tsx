@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import IntakeLinkForm from "@/components/Intake/IntakeLinkForm";
-import LoadingLotus from "@/components/shared/LoadingLotus/LoadingLotus";
+import IntakeSkeleton from "@/components/Intake/IntakeSkeleton";
 import { loadFormPage } from "@/lib/forms";
 import { formAskReason, formKeyOk } from "@/lib/intake";
 
@@ -55,7 +55,7 @@ async function Load({
 export default async function IntakePage({ params, searchParams }: Props) {
   const { id } = await params;
   return (
-    <Suspense fallback={<LoadingLotus />}>
+    <Suspense fallback={<IntakeSkeleton />}>
       <Load id={id} searchParams={searchParams} />
     </Suspense>
   );

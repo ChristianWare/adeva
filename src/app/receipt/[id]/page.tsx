@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import ReceiptDoc from "@/components/Documents/ReceiptDoc";
 import { loadReceipt } from "@/lib/documents";
 import { receiptKeyOk } from "@/lib/receiptKey";
-import LoadingLotus from "@/components/shared/LoadingLotus/LoadingLotus";
+import DocSkeleton from "@/components/Documents/DocSkeleton";
 
 export const metadata: Metadata = {
   title: "Receipt | Adeva4Wellness",
@@ -53,7 +53,7 @@ async function Load({
 export default async function ReceiptPage({ params, searchParams }: Props) {
   const { id } = await params;
   return (
-    <Suspense fallback={<LoadingLotus />}>
+    <Suspense fallback={<DocSkeleton kind='receipt' />}>
       <Load id={id} searchParams={searchParams} />
     </Suspense>
   );

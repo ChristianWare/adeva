@@ -1,5 +1,13 @@
 import BookingsList from "@/components/admin/Bookings/BookingsList";
+import {
+  AdminReady,
+  BookingsSkeleton,
+} from "@/components/admin/AdminSkeleton/AdminSkeleton";
 
 export default function Page() {
-  return <BookingsList />;
+  return (
+    <AdminReady fallback={<BookingsSkeleton />}>
+      <BookingsList />
+    </AdminReady>
+  );
 }

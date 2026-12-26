@@ -10,7 +10,7 @@ import { sessionById } from "@/lib/bookingConfig";
 import { formatDay, formatTime } from "@/lib/bookingTimes";
 import { db } from "@/lib/db";
 import { receiptPath } from "@/lib/receiptKey";
-import LoadingLotus from "@/components/shared/LoadingLotus/LoadingLotus";
+import DocSkeleton from "@/components/Documents/DocSkeleton";
 import { getSite } from "@/lib/siteSettings";
 
 export const metadata: Metadata = {
@@ -176,7 +176,7 @@ async function Load({ token }: { token: string }) {
 export default async function PayPage({ params }: Props) {
   const { token } = await params;
   return (
-    <Suspense fallback={<LoadingLotus />}>
+    <Suspense fallback={<DocSkeleton kind='pay' />}>
       <Load token={token} />
     </Suspense>
   );

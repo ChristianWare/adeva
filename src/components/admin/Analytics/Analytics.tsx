@@ -11,6 +11,7 @@ import {
 } from "@/lib/analytics";
 import { GOALS } from "@/lib/analyticsEvents";
 import { Card, PageHead } from "../ui";
+import { Bone } from "@/components/shared/Skeleton/Skeleton";
 import ui from "../ui.module.css";
 import styles from "./Analytics.module.css";
 import TrafficChart, { type ChartMetric } from "./TrafficChart";
@@ -473,7 +474,9 @@ export default function Analytics() {
                     <span className={ui.tileLabel}>{t.label}</span>
                     <Info k={t.key} open={open} onToggle={toggle} />
                   </div>
-                  <span className={ui.tileValue}>{data ? t.show(v) : "—"}</span>
+                  <span className={ui.tileValue}>
+                    {data ? t.show(v) : <Bone w='7rem' h='3.6rem' />}
+                  </span>
                   <div className={styles.tileFoot}>
                     {data && (
                       <Change
@@ -515,7 +518,7 @@ export default function Analytics() {
               ))}
             </div>
             {!data ? (
-              <p className={ui.empty}>Loading…</p>
+              <Bone w='100%' h='26rem' r='1.2rem' />
             ) : data.series.every((p) => !p.visitors && !p.pageviews) ? (
               <p className={ui.empty}>
                 No visits in this time yet. Traffic shows here as people visit

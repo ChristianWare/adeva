@@ -1,5 +1,9 @@
 import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import EditEvent from "@/components/admin/Events/EditEvent";
+import {
+  AdminReady,
+  EventFormSkeleton,
+} from "@/components/admin/AdminSkeleton/AdminSkeleton";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -11,7 +15,9 @@ export default async function Page({ params }: Props) {
   const { id } = await params;
   return (
     <FreshForm>
-      <EditEvent id={decodeURIComponent(id)} />
+      <AdminReady fallback={<EventFormSkeleton />}>
+        <EditEvent id={decodeURIComponent(id)} />
+      </AdminReady>
     </FreshForm>
   );
 }
