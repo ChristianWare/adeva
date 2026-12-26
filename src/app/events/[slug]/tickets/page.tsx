@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import FreshForm from "@/components/shared/FreshForm/FreshForm";
 import TicketCheckout from "@/components/TicketsPage/TicketCheckout";
 import TicketHero from "@/components/TicketsPage/TicketHero";
+import TicketsSkeleton from "@/components/TicketsPage/TicketsSkeleton";
 import { toListed } from "@/lib/events";
 import { findEvent } from "@/lib/eventsData";
 
@@ -21,7 +23,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function TicketsPage({ params }: Props) {
+/** While it loads, grey shapes in the page's own layout stand in for the
+ *  form (TicketsSkeleton), so the footer stays at the bottom and nothing
+ *  jumps. */
+export default function TicketsPage({ params }: Props) {
+  return (
+    <Suspense fallback={<TicketsSkeleton />}>
+      <TicketsContent params={params} />
+    </Suspense>
+  );
+}
+
+async function TicketsContent({ params }: Props) {
   const raw = await findEvent((await params).slug);
   if (!raw?.tickets) notFound();
   const e = toListed(raw);

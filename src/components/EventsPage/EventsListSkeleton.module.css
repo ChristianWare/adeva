@@ -1,0 +1,26 @@
+/* The large "Next event" card's shapes (EventsListSkeleton.tsx): what the
+   real card's own styles don't already size. */
+.next {
+  gap: 2rem;
+  width: 100%;
+}
+
+.nextTitle {
+  width: 100%;
+}
+
+.nextText {
+  width: 100%;
+  font-size: 1.6rem;
+  line-height: 1.5;
+}
+
+.nextFacts {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  width: 100%;
+  padding: 2rem 0;
+  border-top: 1px solid var(--secondary4);
+  border-bottom: 1px solid var(--secondary4);
+}

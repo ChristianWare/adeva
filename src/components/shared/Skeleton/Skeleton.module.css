@@ -1,0 +1,67 @@
+/* A loading shape: a soft brown tint with a sheen moving across it. */
+.bone {
+  display: block;
+  flex-shrink: 0;
+  max-width: 100%;
+  border-radius: 0.6em;
+  background-color: rgba(99, 59, 44, 0.09);
+  background-image: linear-gradient(
+    100deg,
+    rgba(254, 253, 249, 0) 30%,
+    rgba(254, 253, 249, 0.6) 50%,
+    rgba(254, 253, 249, 0) 70%
+  );
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  background-position: 150% 0;
+  animation: sheen 1.6s ease-in-out infinite;
+}
+
+/* On the green panels. */
+.light {
+  background-color: rgba(254, 253, 249, 0.16);
+  background-image: linear-gradient(
+    100deg,
+    rgba(254, 253, 249, 0) 30%,
+    rgba(254, 253, 249, 0.18) 50%,
+    rgba(254, 253, 249, 0) 70%
+  );
+}
+
+@keyframes sheen {
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Lines of text: each box is one line of the text around it tall, with
+   the shape in the middle of it. */
+.lines {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  height: 1.5em;
+  height: 1lh;
+}
+
+/* For screen readers only. */
+.note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+    background-image: none;
+  }
+}

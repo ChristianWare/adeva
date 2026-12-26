@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
+import { Suspense } from "react";
 import EventsHero from "@/components/EventsPage/EventsHero/EventsHero";
 import EventsBrowser from "@/components/EventsPage/EventsBrowser/EventsBrowser";
+import { EventsListSkeleton } from "@/components/EventsPage/EventsListSkeleton";
 import PastEvents from "@/components/EventsPage/PastEvents/PastEvents";
 import { toListed, type ListedEvent } from "@/lib/events";
 import { EVENTS_TAG, listedEvents, pastEvents } from "@/lib/eventsData";
@@ -30,13 +32,26 @@ async function past(): Promise<ListedEvent[]> {
   return (await pastEvents()).slice(0, 60).map(toListed);
 }
 
-export default async function EventsPage() {
-  const [events, ended] = await Promise.all([upcoming(), past()]);
+/** The hero is the same for everyone, so it shows at once. The lists wait
+ *  for the events; until they arrive, grey shapes in the same layout hold
+ *  their place (EventsListSkeleton), so the footer stays at the bottom. */
+export default function EventsPage() {
   return (
     <main>
       <EventsHero />
+      <Suspense fallback={<EventsListSkeleton />}>
+        <EventsLists />
+      </Suspense>
+    </main>
+  );
+}
+
+async function EventsLists() {
+  const [events, ended] = await Promise.all([upcoming(), past()]);
+  return (
+    <>
       <EventsBrowser events={events} />
       <PastEvents events={ended} />
-    </main>
+    </>
   );
 }

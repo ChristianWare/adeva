@@ -1,0 +1,34 @@
+/* The few sizes the real sections' styles don't already give the loading
+   shapes (EventPageSkeleton.tsx). */
+
+/* The title: one line of the heading's own size. */
+.title {
+  width: 100%;
+}
+
+/* A paragraph of body text. */
+.text {
+  font-size: 1.6rem;
+  line-height: 1.6;
+}
+
+/* A tick and its line. */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.gapSmall {
+  margin-top: 1.2rem;
+}
+
+.gap {
+  margin-top: 2.4rem;
+}
+
+.hostText {
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.5;
+}
