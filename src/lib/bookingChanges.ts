@@ -3,7 +3,8 @@ import type { AdminBooking } from "@/lib/admin/data";
 import { PAY_METHODS, type PayMethod } from "@/lib/admin/data";
 import { isTestEnv, sessionById } from "@/lib/bookingConfig";
 import { busyFor, startsAt, todayAZ } from "@/lib/bookingTimes";
-import { asChild, takenWhere } from "@/lib/bookings";
+import { Prisma } from "@prisma/client";
+import { asChild, readChild, takenWhere } from "@/lib/bookings";
 import { db } from "@/lib/db";
 import { adminView, refundBooking, voidLinks } from "@/lib/payments";
 import { paymentEmail } from "@/lib/email/payments";
@@ -38,7 +39,13 @@ export type BookingChange =
   | ({ action: "reschedule"; day: string; time: number } & Notify)
   | ({ action: "balance"; method: PayMethod } & Notify)
   | { action: "reviewed" }
-  | { action: "note"; text: string };
+  | { action: "note"; text: string }
+  /** Who the session is for: a child's name and date of birth, or null
+   *  when it's for the client. */
+  | {
+      action: "child";
+      child: { name: string; dob: string } | "bad-dob" | null;
+    };
 
 const text = (v: unknown, max: number) =>
   typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -80,6 +87,8 @@ export function readChange(body: unknown): BookingChange | null {
       const t = text(b.text, 2000);
       return t ? { action: "note", text: t } : null;
     }
+    case "child":
+      return { action: "child", child: readChild(b.child) };
     default:
       return null;
   }
@@ -265,6 +274,13 @@ export async function changeBooking(
       data = { notes: [...notes, { on: todayAZ(now), text: change.text }] };
       break;
     }
+
+    case "child":
+      if (change.child === "bad-dob") {
+        return bad("The child's date of birth doesn't look right.", 400);
+      }
+      data = { child: change.child ?? Prisma.DbNull };
+      break;
   }
 
   let updated = await db.booking.update({ where: { id: row.id }, data });

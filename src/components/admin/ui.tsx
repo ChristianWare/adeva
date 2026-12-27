@@ -162,13 +162,15 @@ export function BookingRow({
         </small>
       </span>
       <span className={ui.rowMain}>
+        {/* For a child: the child's name, with the parent under it. */}
         <span className={ui.rowName}>
-          {cl?.name ?? "Client"}
-          {cl?.child && b.sessionId === "babies"
+          {b.child ? b.child.name : (cl?.name ?? "Client")}
+          {!b.child && cl?.child && b.sessionId === "babies"
             ? ` · for ${cl.child.name.split(" ")[0]}`
             : ""}
         </span>
         <span className={ui.rowMeta}>
+          {b.child && <span>With {cl?.name ?? "a parent"}</span>}
           {sessionShort(b.sessionId)}
           <Where b={b} />
         </span>

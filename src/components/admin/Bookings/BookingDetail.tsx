@@ -55,6 +55,10 @@ export default function BookingDetail({ id }: { id: string }) {
   const [moving, setMoving] = useState(false);
   const [moveDay, setMoveDay] = useState("");
   const [moveTime, setMoveTime] = useState("");
+  // Who it's for: a child's name and date of birth, on the booking.
+  const [naming, setNaming] = useState(false);
+  const [childName, setChildName] = useState("");
+  const [childDob, setChildDob] = useState("");
   // Emailing the client about a change, and Dionna's own words for it.
   const [notify, setNotify] = useState(true);
   const [message, setMessage] = useState("");
@@ -188,6 +192,13 @@ export default function BookingDetail({ id }: { id: string }) {
       </p>
     );
 
+  const openNaming = () => {
+    setChildName(b.child?.name ?? "");
+    setChildDob(b.child?.dob ?? "");
+    setError(null);
+    setNaming(true);
+  };
+
   const saveNote = () => {
     if (!note.trim()) return;
     void run(
@@ -312,18 +323,49 @@ export default function BookingDetail({ id }: { id: string }) {
                 <div>
                   <dt>For</dt>
                   <dd>
-                    {b.child.name}, {ageOf(b.child.dob, today)}.{" "}
+                    {b.child.name}
+                    {b.child.dob ? `, ${ageOf(b.child.dob, today)}` : ""}.{" "}
                     {cl?.name.split(" ")[0]} stays in the room.
+                    {!trashed && !naming && (
+                      <>
+                        {" "}
+                        <button
+                          type='button'
+                          className={ui.link}
+                          onClick={openNaming}
+                        >
+                          Change
+                        </button>
+                      </>
+                    )}
+                  </dd>
+                </div>
+              ) : cl?.child && b.sessionId === "babies" ? (
+                <div>
+                  <dt>For</dt>
+                  <dd>
+                    {cl.child.name}, {ageOf(cl.child.dob, today)}.{" "}
+                    {cl.name.split(" ")[0]} stays in the room.
                   </dd>
                 </div>
               ) : (
-                cl?.child &&
-                b.sessionId === "babies" && (
+                !trashed && (
                   <div>
                     <dt>For</dt>
                     <dd>
-                      {cl.child.name}, {ageOf(cl.child.dob, today)}.{" "}
-                      {cl.name.split(" ")[0]} stays in the room.
+                      {cl?.name ?? "The client"}
+                      {!naming && (
+                        <>
+                          {" "}
+                          <button
+                            type='button'
+                            className={ui.link}
+                            onClick={openNaming}
+                          >
+                            It&apos;s for a child
+                          </button>
+                        </>
+                      )}
                     </dd>
                   </div>
                 )
@@ -350,6 +392,78 @@ export default function BookingDetail({ id }: { id: string }) {
                 </div>
               )}
             </dl>
+
+            {naming && (
+              <div className={ui.noteItem}>
+                <small>Who this session is for</small>
+                <div className={ui.fields} style={{ marginTop: "1rem" }}>
+                  <Field
+                    label='Child’s name'
+                    hint={`Shows on your calendar and in ${first}'s emails. ${first} stays the client, as the parent.`}
+                  >
+                    <input
+                      className={ui.input}
+                      value={childName}
+                      onChange={(e) => setChildName(e.target.value)}
+                      autoComplete='off'
+                    />
+                  </Field>
+                  <Field label='Child’s date of birth (optional)'>
+                    <input
+                      className={ui.input}
+                      type='date'
+                      max={today}
+                      value={childDob}
+                      onChange={(e) => setChildDob(e.target.value)}
+                    />
+                  </Field>
+                </div>
+                {errorFor("child")}
+                <div className={ui.btnRow} style={{ marginTop: "1.4rem" }}>
+                  <button
+                    type='button'
+                    className={ui.btn}
+                    disabled={!childName.trim() || busy}
+                    onClick={() =>
+                      run(
+                        "child",
+                        () =>
+                          admin.setChild(b.id, {
+                            name: childName.trim(),
+                            dob: childDob,
+                          }),
+                        () => setNaming(false),
+                      )
+                    }
+                  >
+                    {busy ? "Saving…" : "Save"}
+                  </button>
+                  {b.child && (
+                    <button
+                      type='button'
+                      className={`${ui.btn} ${ui.ghost}`}
+                      disabled={busy}
+                      onClick={() =>
+                        run(
+                          "child",
+                          () => admin.setChild(b.id, null),
+                          () => setNaming(false),
+                        )
+                      }
+                    >
+                      Not for a child
+                    </button>
+                  )}
+                  <button
+                    type='button'
+                    className={`${ui.btn} ${ui.ghost}`}
+                    onClick={() => setNaming(false)}
+                  >
+                    Never mind
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className={ui.formFoot}>
               {!trashed && b.status === "confirmed" && !moving && !asking && (

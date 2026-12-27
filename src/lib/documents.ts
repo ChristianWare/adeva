@@ -153,9 +153,15 @@ export async function loadSignedForm(
   const intake = asStoredIntake(c?.intake);
   // Forms signed on paper are Dionna's paper copy: nothing to show here.
   if (!c || !intake || intake.how === "paper") return null;
-  // A child's details are on the booking the form was signed with.
+  // A child's details are on the booking the form was signed with:
+  // one booked online. (A child Dionna adds to a booking in the admin
+  // says nothing about who the parent's own form is for.)
   const first = await db.booking.findFirst({
-    where: { clientId, child: { not: Prisma.DbNull } },
+    where: {
+      clientId,
+      child: { not: Prisma.DbNull },
+      environment: { not: "admin" },
+    },
     orderBy: { createdAt: "asc" },
     select: { child: true },
   });

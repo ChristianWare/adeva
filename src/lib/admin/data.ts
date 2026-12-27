@@ -121,7 +121,8 @@ export type AdminBooking = {
     tomorrow?: string;
     thankYou?: string;
   };
-  /** Who the session is for, when it's a child (online bookings). */
+  /** Who the session is for, when it's a child: the client is the
+   *  parent. The date of birth can be empty on one Dionna added. */
   child?: { name: string; dob: string };
   receiptUrl?: string;
   /** Our own receipt page for this booking (saved bookings). */

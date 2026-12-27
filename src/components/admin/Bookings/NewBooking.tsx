@@ -53,6 +53,11 @@ export default function NewBooking() {
   const [phone, setPhone] = useState("");
   const [hadFirst, setHadFirst] = useState(false);
   const [sessionId, setSessionId] = useState<SessionId>("bio-first");
+  // For a child: the client is the parent, and the child's name goes on
+  // the booking. Always asked for a Babies & Children session.
+  const [forChild, setForChild] = useState(false);
+  const [childName, setChildName] = useState("");
+  const [childDob, setChildDob] = useState("");
   const [location, setLocation] = useState<"studio" | "zoom">("studio");
   const [day, setDay] = useState("");
   const [time, setTime] = useState("");
@@ -81,7 +86,19 @@ export default function NewBooking() {
   const emailTo = who === "new" ? email.trim() : (picked?.email ?? "");
   const canEmail = looksLikeEmail(emailTo);
 
+  // Typed as new, but the email is already someone's: the booking goes
+  // under them, as they're saved.
+  const sameEmail =
+    who === "new" && looksLikeEmail(email.trim())
+      ? saved.find((c) => c.email.toLowerCase() === email.trim().toLowerCase())
+      : undefined;
+
   const s = sessionById(sessionId)!;
+  const askChild = Boolean(s.childOnly) || forChild;
+  const child =
+    askChild && childName.trim()
+      ? { name: childName.trim(), dob: childDob }
+      : null;
   const zoom = Boolean(s.zoom) && location === "zoom";
   const times = day ? adminTimes(day, s.length, bookings, timeOff, hours) : [];
   const usual = times.filter((t) => !t.why).length;
@@ -104,6 +121,8 @@ export default function NewBooking() {
     who !== "new" ||
     Boolean(name.trim() || email.trim() || phone || day || time) ||
     Boolean(note.trim()) ||
+    Boolean(childName.trim() || childDob) ||
+    forChild ||
     hadFirst ||
     sessionId !== "bio-first" ||
     location !== "studio" ||
@@ -169,6 +188,7 @@ export default function NewBooking() {
         who === "new"
           ? { name: name.trim(), email: email.trim(), phone, hadFirst }
           : null,
+      child,
       sessionId,
       location: zoom ? "zoom" : "studio",
       day,
@@ -252,7 +272,11 @@ export default function NewBooking() {
                   </Field>
                   <Field
                     label='Email (optional)'
-                    hint='Their booking confirmation goes here.'
+                    hint={
+                      sameEmail
+                        ? `This email is already ${sameEmail.name}'s, so the booking goes under ${sameEmail.name}. For their child, add the child's name under Session.`
+                        : "Their booking confirmation goes here."
+                    }
                     wide
                   >
                     <input
@@ -300,6 +324,47 @@ export default function NewBooking() {
                   ))}
                 </select>
               </Field>
+              {!s.childOnly && (
+                <label className={`${ui.toggle} ${ui.wide}`}>
+                  <span className={ui.toggleText}>
+                    This session is for a child
+                    <small>
+                      The client is the parent. The child&apos;s name shows
+                      on your calendar.
+                    </small>
+                  </span>
+                  <input
+                    type='checkbox'
+                    checked={forChild}
+                    onChange={(e) => setForChild(e.target.checked)}
+                  />
+                  <span className={ui.switch} aria-hidden='true' />
+                </label>
+              )}
+              {askChild && (
+                <>
+                  <Field
+                    label='Child’s name'
+                    hint='Shows on your calendar and in the parent’s emails. The client above is the parent.'
+                  >
+                    <input
+                      className={ui.input}
+                      value={childName}
+                      onChange={(e) => setChildName(e.target.value)}
+                      autoComplete='off'
+                    />
+                  </Field>
+                  <Field label='Child’s date of birth (optional)'>
+                    <input
+                      className={ui.input}
+                      type='date'
+                      max={today}
+                      value={childDob}
+                      onChange={(e) => setChildDob(e.target.value)}
+                    />
+                  </Field>
+                </>
+              )}
               {s.zoom && (
                 <Field label='Where' wide>
                   <select

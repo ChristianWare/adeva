@@ -51,7 +51,7 @@ export default function BookingsList() {
   const shown = sets[tab].filter((b) => {
     if (!needle) return true;
     const cl = client(b.clientId);
-    return `${cl?.name} ${cl?.child?.name ?? ""} ${sessionShort(b.sessionId)}`
+    return `${cl?.name} ${b.child?.name ?? cl?.child?.name ?? ""} ${sessionShort(b.sessionId)}`
       .toLowerCase()
       .includes(needle);
   });

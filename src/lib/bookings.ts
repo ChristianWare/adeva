@@ -438,6 +438,23 @@ export const asChild = (v: Prisma.JsonValue | null) =>
     ? (v as { name?: string; dob?: string })
     : null;
 
+/** A child's name and date of birth as the admin sent them. No name: not
+ *  for a child. The date is YYYY-MM-DD, or empty when Dionna doesn't have
+ *  it yet ("bad-dob" when it isn't a date, or is in the future). */
+export function readChild(
+  v: unknown,
+): { name: string; dob: string } | "bad-dob" | null {
+  if (!v || typeof v !== "object") return null;
+  const c = v as Record<string, unknown>;
+  const name = pick(c.name, 120).replace(/\s+/g, " ");
+  if (!name) return null;
+  const dob = pick(c.dob, 10);
+  if (dob && (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || dob > todayAZ(new Date()))) {
+    return "bad-dob";
+  }
+  return { name, dob };
+}
+
 const STATUSES: BookingStatus[] = ["confirmed", "completed", "cancelled", "no-show"];
 const PAY_METHODS: PayMethod[] = ["Card", "Cash", "Zelle", "HSA/FSA"];
 
@@ -649,7 +666,8 @@ export function toAdminBooking(
         : undefined,
     online: true,
     testMode: isTestEnv(row.environment),
-    child: child?.name && child.dob ? { name: child.name, dob: child.dob } : undefined,
+    // Added in the admin, the date of birth may be missing.
+    child: child?.name ? { name: child.name, dob: child.dob ?? "" } : undefined,
     receiptUrl: row.receiptUrl ?? undefined,
     receiptPath: receiptPath(row.id),
     sent: {
@@ -674,6 +692,9 @@ export type AdminBookingInput = {
     phone: string;
     hadFirst: boolean;
   } | null;
+  /** Who the session is for, when it's a child ("bad-dob": the date of
+   *  birth isn't a date). The client is the parent. */
+  child: { name: string; dob: string } | "bad-dob" | null;
   sessionId: SessionId;
   location: "studio" | "zoom";
   day: string;
@@ -714,6 +735,7 @@ export function readAdminBooking(body: unknown): AdminBookingInput | null {
           hadFirst: n.hadFirst === true,
         }
       : null,
+    child: readChild(b.child),
     sessionId: pick(b.sessionId, 40) as SessionId,
     location: b.location === "zoom" ? "zoom" : "studio",
     day: pick(b.day, 10),
@@ -771,6 +793,10 @@ export async function addAdminBooking(
   if (r.deposit === "card" && !r.cardToken) {
     return bad("Please enter the card details.");
   }
+  if (r.child === "bad-dob") {
+    return bad("The child's date of birth doesn't look right.");
+  }
+  const child = r.child;
 
   const n = r.clientId ? null : r.newClient;
   if (!r.clientId) {
@@ -844,9 +870,10 @@ export async function addAdminBooking(
           phone: n!.phone,
           priorFirstSession: n!.hadFirst,
         },
+        // Someone already saved under this email keeps their name and
+        // mobile: a child's name typed with a parent's email must not
+        // rename the parent on every booking they have.
         update: {
-          name: n!.name,
-          phone: n!.phone,
           deletedAt: null,
           ...(n!.hadFirst ? { priorFirstSession: true } : {}),
         },
@@ -892,6 +919,7 @@ export async function addAdminBooking(
         payMethod: paid > 0 ? r.payMethod : null,
         environment: "admin",
         adminNote: r.note || null,
+        child: child ?? undefined,
       },
     });
     return { booking, client, firstVisit };
@@ -972,7 +1000,7 @@ export async function addAdminBooking(
       name: client.name,
       email: client.email,
       phone: client.phone,
-      child: null,
+      child,
       firstVisit,
       price: final.price,
       paid: paidNow,

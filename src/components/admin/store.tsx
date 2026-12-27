@@ -40,6 +40,8 @@ type Saved = { ok: true; id: string } | { ok: false; error: string };
 export type NewBookingInput = {
   clientId: string | null;
   newClient: { name: string; email: string; phone: string; hadFirst: boolean } | null;
+  /** Who the session is for, when it's a child. */
+  child?: { name: string; dob: string } | null;
   sessionId: string;
   location: "studio" | "zoom";
   day: string;
@@ -116,6 +118,12 @@ type Store = {
   markSigned: (clientId: string) => Promise<Done>;
   /** Adds a note to a booking. */
   addNote: (id: string, text: string) => Promise<Done>;
+  /** Who a booking is for: a child (the client is the parent), or null
+   *  for the client themselves. */
+  setChild: (
+    id: string,
+    child: { name: string; dob: string } | null,
+  ) => Promise<Done>;
   reschedule: (
     id: string,
     day: string,
@@ -437,6 +445,12 @@ export function AdminStore({
     },
     addNote: async (id, text) =>
       save(id, { action: "note", text }, "Note added"),
+    setChild: async (id, child) =>
+      save(
+        id,
+        { action: "child", child },
+        child ? "Child saved" : "Set as not for a child",
+      ),
     reschedule: async (id, day, start, opts) =>
       save(
         id,

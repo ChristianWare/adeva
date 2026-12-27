@@ -122,6 +122,12 @@ export function bookingChangeText(
     case "note":
       text = "Changed the private note";
       break;
+    case "child":
+      text =
+        c.child && c.child !== "bad-dob"
+          ? `Set who it's for: ${c.child.name}`
+          : "Set it as for the client, not a child";
+      break;
   }
   return r.emailed ? `${text} · emailed the client` : text;
 }
