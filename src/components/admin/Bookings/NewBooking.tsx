@@ -64,6 +64,9 @@ export default function NewBooking() {
   const [deposit, setDeposit] = useState<Deposit>("skip");
   // Family or a favor: nothing to pay.
   const [noCharge, setNoCharge] = useState(false);
+  // A price of her own for this one booking, in place of the usual.
+  const [ownPrice, setOwnPrice] = useState(false);
+  const [ownPriceText, setOwnPriceText] = useState("");
   // A discount code, checked for one session on one day.
   const [discount, setDiscount] = useState<AppliedCode | null>(null);
   const [method, setMethod] = useState<PayMethod | "">("");
@@ -128,13 +131,28 @@ export default function NewBooking() {
     location !== "studio" ||
     deposit !== "skip" ||
     noCharge ||
+    ownPrice ||
     !notify;
 
   // A code is only good for what it was checked for.
   const codeKey = `${sessionId}|${day}`;
-  const code = !noCharge && discount?.key === codeKey ? discount : null;
-  const totals = sessionTotals(s.price, s.deposit, zoom, code?.rule ?? null);
+  // Her own price: whole dollars, $1 or more (free is the No charge
+  // switch). A code isn't used with it.
+  const pricing = ownPrice && !noCharge;
+  const typedPrice = /^\d{1,4}$/.test(ownPriceText.trim())
+    ? Number(ownPriceText.trim())
+    : 0;
+  const custom = pricing && typedPrice >= 1 ? typedPrice : null;
+  const code =
+    !noCharge && !pricing && discount?.key === codeKey ? discount : null;
+  const totals = sessionTotals(
+    custom ?? s.price,
+    s.deposit,
+    zoom,
+    code?.rule ?? null,
+  );
   const price = totals.price;
+  const usually = price !== s.price ? ` (usually ${money(s.price)})` : "";
   // Zoom sessions are always paid in full.
   const kind = zoom || s.deposit >= price ? "full" : payKind;
   const amount = kind === "full" ? price : s.deposit;
@@ -143,6 +161,7 @@ export default function NewBooking() {
 
   const ready =
     Boolean(day && time) &&
+    (!pricing || custom !== null) &&
     (noCharge || covered || deposit !== "paid" || Boolean(method)) &&
     (noCharge || covered || deposit !== "card" || cardReady) &&
     (who !== "new" ||
@@ -189,6 +208,7 @@ export default function NewBooking() {
           ? { name: name.trim(), email: email.trim(), phone, hadFirst }
           : null,
       child,
+      price: custom,
       sessionId,
       location: zoom ? "zoom" : "studio",
       day,
@@ -416,8 +436,10 @@ export default function NewBooking() {
                 : covered
                   ? `Usually ${money(s.price)}. The code covers it: nothing is due.`
                   : zoom
-                    ? `Zoom sessions are paid in full: ${money(price)}${code ? ` (usually ${money(s.price)})` : ""}.`
-                    : `${money(Math.min(s.deposit, price))} deposit toward the ${money(price)} session${code ? ` (usually ${money(s.price)})` : ""}.`}
+                    ? `Zoom sessions are paid in full: ${money(price)}${usually}.`
+                    : s.deposit >= price
+                      ? `This session is ${money(price)}${usually}: one payment, no separate deposit.`
+                      : `${money(s.deposit)} deposit toward the ${money(price)} session${usually}.`}
             </p>
             <label className={ui.toggle} style={{ marginBottom: "0.8rem" }}>
               <span className={ui.toggleText}>
@@ -434,6 +456,39 @@ export default function NewBooking() {
               <span className={ui.switch} aria-hidden='true' />
             </label>
             {!noCharge && (
+              <label className={ui.toggle} style={{ marginBottom: "0.8rem" }}>
+                <span className={ui.toggleText}>
+                  A different price
+                  <small>
+                    For this booking only. Their emails, payment link and
+                    receipt all show it.
+                  </small>
+                </span>
+                <input
+                  type='checkbox'
+                  checked={ownPrice}
+                  onChange={(e) => setOwnPrice(e.target.checked)}
+                />
+                <span className={ui.switch} aria-hidden='true' />
+              </label>
+            )}
+            {pricing && (
+              <div style={{ margin: "0.4rem 0 1.4rem" }}>
+                <Field
+                  label='Price for this booking ($)'
+                  hint={`Whole dollars. Usually ${money(s.price)}. A discount code isn't used with your own price.`}
+                >
+                  <input
+                    className={ui.input}
+                    inputMode='numeric'
+                    value={ownPriceText}
+                    onChange={(e) => setOwnPriceText(e.target.value)}
+                    autoComplete='off'
+                  />
+                </Field>
+              </div>
+            )}
+            {!noCharge && !pricing && (
               <div style={{ margin: "0.4rem 0 1.4rem" }}>
                 <DiscountCodeField
                   applied={code}

@@ -42,6 +42,9 @@ export type NewBookingInput = {
   newClient: { name: string; email: string; phone: string; hadFirst: boolean } | null;
   /** Who the session is for, when it's a child. */
   child?: { name: string; dob: string } | null;
+  /** A price for this one booking, in whole dollars, in place of the
+   *  session's own. */
+  price?: number | null;
   sessionId: string;
   location: "studio" | "zoom";
   day: string;

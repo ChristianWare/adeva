@@ -455,6 +455,10 @@ export function readChild(
   return { name, dob };
 }
 
+/** The most a single booking can be priced at, in dollars: a guard
+ *  against a slip of the finger, far above any session. */
+export const MAX_PRICE = 5000;
+
 const STATUSES: BookingStatus[] = ["confirmed", "completed", "cancelled", "no-show"];
 const PAY_METHODS: PayMethod[] = ["Card", "Cash", "Zelle", "HSA/FSA"];
 
@@ -692,6 +696,11 @@ export type AdminBookingInput = {
     phone: string;
     hadFirst: boolean;
   } | null;
+  /** A price for this one booking in place of the session's own, in
+   *  whole dollars (NaN when what was typed isn't one). Null: the usual
+   *  price. Not used with No charge, and a discount code isn't applied
+   *  on top of it. */
+  price: number | null;
   /** Who the session is for, when it's a child ("bad-dob": the date of
    *  birth isn't a date). The client is the parent. */
   child: { name: string; dob: string } | "bad-dob" | null;
@@ -735,6 +744,12 @@ export function readAdminBooking(body: unknown): AdminBookingInput | null {
           hadFirst: n.hadFirst === true,
         }
       : null,
+    price:
+      b.price === null || b.price === undefined
+        ? null
+        : typeof b.price === "number" && Number.isInteger(b.price)
+          ? b.price
+          : NaN,
     child: readChild(b.child),
     sessionId: pick(b.sessionId, 40) as SessionId,
     location: b.location === "zoom" ? "zoom" : "studio",
@@ -807,10 +822,22 @@ export async function addAdminBooking(
       return bad("That email doesn't look right.");
   }
 
-  // A discount code (not with No charge): off the price, the deposit
-  // the same unless the new price is lower.
+  // A price Dionna set for this booking (not with No charge). The same as
+  // the usual price is just the usual price.
+  let custom = r.noCharge ? null : r.price;
+  if (custom !== null) {
+    if (!Number.isInteger(custom) || custom < 1 || custom > MAX_PRICE) {
+      return bad(
+        "Please enter the price in whole dollars. For a free session, turn on No charge.",
+      );
+    }
+    if (custom === session.price) custom = null;
+  }
+
+  // A discount code (not with No charge or a price of her own): off the
+  // price, the deposit the same unless the new price is lower.
   let code: DiscountCode | null = null;
-  if (r.code && !r.noCharge) {
+  if (r.code && !r.noCharge && custom === null) {
     const email = r.clientId
       ? ((
           await db.client.findUnique({
@@ -827,15 +854,18 @@ export async function addAdminBooking(
     if (!found.ok) return bad(found.error);
     code = found.row;
   }
+  // With her own price the deposit follows the same rule as with a code:
+  // the usual deposit, unless the price is lower than it.
   const totals = sessionTotals(
-    session.price,
+    custom ?? session.price,
     session.deposit,
     location === "zoom" && ZOOM_PAID_IN_FULL,
     code ? ruleOf(code) : null,
   );
   // Nothing left to pay with the code: nothing to take now either.
   if (code && totals.price === 0) r = { ...r, deposit: "none" };
-  const amount = code ? totals.today : dueToday(session, location);
+  const amount =
+    code || custom !== null ? totals.today : dueToday(session, location);
   const paid = r.deposit === "paid" ? amount : 0;
   const now = new Date();
 

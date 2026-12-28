@@ -6,8 +6,23 @@ import {
   adminBookings,
   readAdminBooking,
 } from "@/lib/bookings";
+import type { AdminBooking } from "@/lib/admin/data";
+import { sessionById } from "@/lib/bookingConfig";
 import { dbConfigured } from "@/lib/db";
 import { bookingLabel, record } from "@/lib/history";
+
+/** For the history, when a booking was added at a price of Dionna's own
+ *  (not the usual one, a code's, or No charge). */
+function ownPriceNote(b: AdminBooking) {
+  const usual = sessionById(b.sessionId)?.price;
+  return b.price !== undefined &&
+    b.price > 0 &&
+    !b.discount &&
+    usual !== undefined &&
+    b.price !== usual
+    ? ` at $${b.price} (usually $${usual})`
+    : "";
+}
 
 /** The bookings made on the website, for every admin page. Health
  *  details only go to the owner. */
@@ -44,9 +59,10 @@ export async function POST(request: Request) {
       area: "booking",
       targetId: result.booking.id,
       label: await bookingLabel(result.booking.id),
-      action: result.emailed
-        ? "Added the booking · emailed the client"
-        : "Added the booking",
+      action:
+        "Added the booking" +
+        ownPriceNote(result.booking) +
+        (result.emailed ? " · emailed the client" : ""),
     });
     return json(result);
   } catch (error) {

@@ -4,7 +4,7 @@ import { PAY_METHODS, type PayMethod } from "@/lib/admin/data";
 import { isTestEnv, sessionById } from "@/lib/bookingConfig";
 import { busyFor, startsAt, todayAZ } from "@/lib/bookingTimes";
 import { Prisma } from "@prisma/client";
-import { asChild, readChild, takenWhere } from "@/lib/bookings";
+import { asChild, MAX_PRICE, readChild, takenWhere } from "@/lib/bookings";
 import { db } from "@/lib/db";
 import { adminView, refundBooking, voidLinks } from "@/lib/payments";
 import { paymentEmail } from "@/lib/email/payments";
@@ -117,10 +117,6 @@ export type ChangeResult =
       priceWas?: number;
     }
   | { ok: false; status: number; error: string };
-
-/** The most a single booking can be set to, in dollars: a guard against
- *  a slip of the finger, far above any session. */
-const MAX_PRICE = 5000;
 
 const bad = (error: string, status = 409) =>
   ({ ok: false, status, error }) as const;
