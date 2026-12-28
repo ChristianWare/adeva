@@ -97,7 +97,7 @@ export const eventLabel = async (id: string) =>
  *  health details are never copied in. */
 export function bookingChangeText(
   c: BookingChange,
-  r: { emailed?: boolean; refunded?: number },
+  r: { emailed?: boolean; refunded?: number; priceWas?: number },
 ) {
   let text: string;
   switch (c.action) {
@@ -127,6 +127,13 @@ export function bookingChangeText(
         c.child && c.child !== "bad-dob"
           ? `Set who it's for: ${c.child.name}`
           : "Set it as for the client, not a child";
+      break;
+    case "price":
+      text =
+        (r.priceWas === undefined
+          ? `Changed the price to $${c.price}`
+          : `Changed the price from $${r.priceWas} to $${c.price}`) +
+        (c.reason ? ` · ${c.reason}` : "");
       break;
   }
   return r.emailed ? `${text} · emailed the client` : text;

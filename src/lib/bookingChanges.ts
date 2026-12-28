@@ -45,7 +45,10 @@ export type BookingChange =
   | {
       action: "child";
       child: { name: string; dob: string } | "bad-dob" | null;
-    };
+    }
+  /** A new price for this one booking, in whole dollars (NaN when what
+   *  was typed isn't one), and why: a private note for the history. */
+  | { action: "price"; price: number; reason: string };
 
 const text = (v: unknown, max: number) =>
   typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -89,6 +92,15 @@ export function readChange(body: unknown): BookingChange | null {
     }
     case "child":
       return { action: "child", child: readChild(b.child) };
+    case "price":
+      return {
+        action: "price",
+        price:
+          typeof b.price === "number" && Number.isInteger(b.price)
+            ? b.price
+            : NaN,
+        reason: text(b.reason, 200),
+      };
     default:
       return null;
   }
@@ -101,8 +113,14 @@ export type ChangeResult =
       emailed: boolean;
       refunded?: number;
       refundError?: string | null;
+      /** After a price change: the price before it. */
+      priceWas?: number;
     }
   | { ok: false; status: number; error: string };
+
+/** The most a single booking can be set to, in dollars: a guard against
+ *  a slip of the finger, far above any session. */
+const MAX_PRICE = 5000;
 
 const bad = (error: string, status = 409) =>
   ({ ok: false, status, error }) as const;
@@ -281,9 +299,55 @@ export async function changeBooking(
       }
       data = { child: change.child ?? Prisma.DbNull };
       break;
+
+    // A different price for this one booking: a courtesy rate, or an
+    // extra agreed at the visit. Everything owed is worked out from the
+    // booking's price, so the balance, the next payment link, a card
+    // taken in person and the receipt all follow it.
+    case "price": {
+      if (!opts.owner) return bad("Only the owner can do that.", 403);
+      if (row.status !== "confirmed" && row.status !== "completed") {
+        return bad("This booking has been cancelled.");
+      }
+      if (row.balancePaidAt) {
+        return bad("The balance is already marked paid, so the price is set.");
+      }
+      const price = change.price;
+      if (!Number.isInteger(price) || price < 0 || price > MAX_PRICE) {
+        return bad("Please enter the price in whole dollars.", 400);
+      }
+      if (price === row.price) return bad("That's already the price.", 400);
+      // Lower than what's been paid would be a refund, which this isn't.
+      if (price < row.paid) {
+        return bad(
+          `They've already paid $${row.paid}, so the price can't be lower than that.`,
+          400,
+        );
+      }
+      // A link someone is paying right now would take the old amount.
+      const paying = await db.paymentLink.count({
+        where: {
+          bookingId: row.id,
+          status: "paying",
+          updatedAt: { gt: new Date(now.getTime() - 120_000) },
+        },
+      });
+      if (paying > 0) {
+        return bad(
+          "A card payment is going through right now. Try again in a minute.",
+        );
+      }
+      // A code's "$X off" no longer adds up to the new price, so the
+      // receipt shows the price alone. (The code stays on the booking.)
+      data = { price, discount: 0 };
+      break;
+    }
   }
 
   let updated = await db.booking.update({ where: { id: row.id }, data });
+
+  // A link made before a price change asks for the old amount.
+  if (change.action === "price") await voidLinks(row.id);
 
   // A cancel stops any payment link, and may refund a full payment.
   let refunded = 0;
@@ -333,5 +397,6 @@ export async function changeBooking(
     emailed,
     refunded,
     refundError,
+    ...(change.action === "price" && { priceWas: row.price }),
   };
 }

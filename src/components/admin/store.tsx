@@ -124,6 +124,9 @@ type Store = {
     id: string,
     child: { name: string; dob: string } | null,
   ) => Promise<Done>;
+  /** A new price for one booking, in whole dollars, with a private
+   *  reason for its history. An open payment link stops working. */
+  setPrice: (id: string, price: number, reason: string) => Promise<Done>;
   reschedule: (
     id: string,
     day: string,
@@ -451,6 +454,8 @@ export function AdminStore({
         { action: "child", child },
         child ? "Child saved" : "Set as not for a child",
       ),
+    setPrice: async (id, price, reason) =>
+      save(id, { action: "price", price, reason }, "Price changed"),
     reschedule: async (id, day, start, opts) =>
       save(
         id,

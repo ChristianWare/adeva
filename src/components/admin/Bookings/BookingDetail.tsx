@@ -59,6 +59,10 @@ export default function BookingDetail({ id }: { id: string }) {
   const [naming, setNaming] = useState(false);
   const [childName, setChildName] = useState("");
   const [childDob, setChildDob] = useState("");
+  // A different price for this one booking.
+  const [pricing, setPricing] = useState(false);
+  const [newPrice, setNewPrice] = useState("");
+  const [priceWhy, setPriceWhy] = useState("");
   // Emailing the client about a change, and Dionna's own words for it.
   const [notify, setNotify] = useState(true);
   const [message, setMessage] = useState("");
@@ -191,6 +195,22 @@ export default function BookingDetail({ id }: { id: string }) {
         There&apos;s no email on file for {first}, so nothing is sent.
       </p>
     );
+
+  // The owner can change the price until the balance is paid.
+  const canPrice =
+    admin.canSeeHealth &&
+    !trashed &&
+    !b.balance &&
+    (b.status === "confirmed" || b.status === "completed");
+  const openPricing = () => {
+    setNewPrice(String(price));
+    setPriceWhy("");
+    setError(null);
+    setPricing(true);
+  };
+  const typedPrice = /^\d{1,5}$/.test(newPrice.trim())
+    ? Number(newPrice.trim())
+    : null;
 
   const openNaming = () => {
     setChildName(b.child?.name ?? "");
@@ -805,7 +825,21 @@ export default function BookingDetail({ id }: { id: string }) {
                     ? `${money(price)} with ${b.discount.code} (−${money(b.discount.amount)}, usually ${money(price + b.discount.amount)})`
                     : price === 0
                       ? `No charge (usually ${money(s.price)})`
-                      : money(price)}
+                      : price !== s.price
+                        ? `${money(price)} (usually ${money(s.price)})`
+                        : money(price)}
+                  {canPrice && !pricing && (
+                    <>
+                      {" "}
+                      <button
+                        type='button'
+                        className={ui.link}
+                        onClick={openPricing}
+                      >
+                        Change
+                      </button>
+                    </>
+                  )}
                 </dd>
               </div>
               {price > 0 && (
@@ -865,6 +899,79 @@ export default function BookingDetail({ id }: { id: string }) {
                 </div>
               )}
             </dl>
+
+            {pricing && canPrice && (
+              <div className={ui.noteItem} style={{ marginTop: "1.6rem" }}>
+                <small>A different price for this booking</small>
+                <div className={ui.fields} style={{ marginTop: "1rem" }}>
+                  <Field
+                    label='New price ($)'
+                    hint={
+                      b.depositPaid > 0
+                        ? `${first} has paid ${money(b.depositPaid)} so far, so it can't be less than that.`
+                        : "Whole dollars. The usual price stays the same for everyone else."
+                    }
+                  >
+                    <input
+                      className={ui.input}
+                      inputMode='numeric'
+                      value={newPrice}
+                      onChange={(e) => setNewPrice(e.target.value)}
+                      autoComplete='off'
+                    />
+                  </Field>
+                  <Field
+                    label='Reason (optional)'
+                    hint={`Only you see this, in the booking's history. ${first} isn't emailed about the change.`}
+                  >
+                    <input
+                      className={ui.input}
+                      value={priceWhy}
+                      maxLength={200}
+                      onChange={(e) => setPriceWhy(e.target.value)}
+                      autoComplete='off'
+                    />
+                  </Field>
+                </div>
+                {b.payLink && (
+                  <p style={{ marginTop: "1.2rem" }}>
+                    The {money(b.payLink.amount)} payment link you made will
+                    stop working. Send a new one after you save.
+                  </p>
+                )}
+                {errorFor("price")}
+                <div className={ui.btnRow} style={{ marginTop: "1.4rem" }}>
+                  <button
+                    type='button'
+                    className={ui.btn}
+                    disabled={
+                      typedPrice === null || typedPrice === price || busy
+                    }
+                    onClick={() =>
+                      run(
+                        "price",
+                        () =>
+                          admin.setPrice(b.id, typedPrice!, priceWhy.trim()),
+                        () => setPricing(false),
+                      )
+                    }
+                  >
+                    {busy
+                      ? "Saving…"
+                      : typedPrice !== null && typedPrice !== price
+                        ? `Change to ${money(typedPrice)}`
+                        : "Change the price"}
+                  </button>
+                  <button
+                    type='button'
+                    className={`${ui.btn} ${ui.ghost}`}
+                    onClick={() => setPricing(false)}
+                  >
+                    Never mind
+                  </button>
+                </div>
+              </div>
+            )}
 
             {!trashed && (
               <TakePayment b={b} first={first} email={cl?.email ?? ""} />
